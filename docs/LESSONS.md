@@ -1449,6 +1449,17 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 - **Database-Level Operations**: Tận dụng tối đa khả năng lọc và phân trang của Postgres qua Prisma/Kysely. Không nạp bản ghi dư thừa về Node.js để lọc bằng JS `.filter()`.
 - **Shared Helpers**: Khi cần hàm tiện ích chuẩn (như slugify), đặt tại `src/lib/` dùng chung giữa các route, không sao chép inline regex.
 
+## L-069 — 2026-11-25: Nhồi Điều khoản sử dụng vào màn hình Đăng nhập thay vì chỉ để ở Đăng ký
+
+**Lỗi người dùng chỉ ra:** Trang `LoginPage` (`frontend/src/features/auth/pages/login-page.tsx`) hiển thị khối cảnh báo "Điều khoản sử dụng cho lần đăng nhập đầu tiên" kèm nút và hộp thoại `TermsDialog`, gây thừa thãi và đi ngược trải nghiệm đăng nhập chuẩn. Điều khoản sử dụng chỉ cần xuất hiện ở luồng Đăng ký (`RegisterPage`) và trang tĩnh `/terms`.
+
+**Nguyên nhân gốc:**
+1. Thêm hộp thông báo điều khoản theo kiểu "thừa còn hơn thiếu" vào form đăng nhập dù người dùng đã phải đồng ý điều khoản bắt buộc ngay lúc tạo tài khoản (`RegisterPage`).
+
+**Cách khắc phục & phòng tránh:**
+- Gỡ bỏ hoàn toàn khối `Alert`, nút và `TermsDialog` khỏi `LoginPage`; chỉ giữ luồng chấp nhận Điều khoản sử dụng ở `RegisterPage` (và liên kết `/terms` ở menu).
+- Giữ màn hình đăng nhập tối giản theo chuẩn UX thực tế: Email, Mật khẩu, nút Đăng nhập, Google (nếu bật), Quên mật khẩu và liên kết chuyển sang Đăng ký.
+
 
 
 

@@ -1,7 +1,4 @@
-import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useLocalStorage } from "@uidotdev/usehooks"
-import { FileTextIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate } from "react-router"
 import { parseAsString, useQueryState } from "nuqs"
@@ -21,7 +18,6 @@ import {
 import { useSendVerificationEmail } from "../hooks/use-send-verification-email"
 import { AuthLayout } from "../components/auth-layout"
 import { PasswordInput } from "../components/password-input"
-import { TermsDialog } from "../components/terms-dialog"
 import { safeRedirectPath } from "../lib/safe-redirect"
 import { serverErrorField } from "../lib/server-field-error"
 
@@ -47,8 +43,6 @@ export function LoginPage() {
   const login = useLogin()
   const resend = useSendVerificationEmail()
   const { data: providersData } = useAuthProviders()
-  const [loginTermsSeen, setLoginTermsSeen] = useLocalStorage("rendez:login-terms-seen", false)
-  const [termsOpen, setTermsOpen] = useState(false)
   useAuthPageTitle("Đăng nhập")
 
   const form = useForm<LoginForm>({
@@ -65,7 +59,6 @@ export function LoginPage() {
   const onSubmit = (values: LoginForm) => {
     login.mutate(values, {
       onSuccess: (profile) => {
-        setLoginTermsSeen(true)
         void navigate(next ?? defaultAuthenticatedPath(profile.role))
       },
       onError: (error) => {
@@ -189,69 +182,18 @@ export function LoginPage() {
             </>
           ) : null}
 
-          {!loginTermsSeen ? (
-            <Alert>
-              <FileTextIcon className="size-4" aria-hidden="true" />
-              <AlertTitle>Điều khoản sử dụng cho lần đăng nhập đầu tiên</AlertTitle>
-              <AlertDescription className="space-y-1.5">
-                <p>
-                  Tài khoản đã đăng ký trên Rendez mặc định tuân thủ{" "}
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="h-auto p-0 align-baseline font-medium"
-                    onClick={() => setTermsOpen(true)}
-                  >
-                    Điều khoản sử dụng
-                  </Button>{" "}
-                  và{" "}
-                  <Link
-                    to="/privacy"
-                    className="font-medium text-primary underline underline-offset-4"
-                  >
-                    Chính sách bảo mật
-                  </Link>
-                  .
-                </p>
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
           <FieldSeparator />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center text-sm text-muted-foreground">
             <Link
               to="/forgot-password"
               className="inline-flex min-h-11 items-center underline-offset-4 hover:underline sm:min-h-0"
             >
               Quên mật khẩu?
             </Link>
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              className="h-auto p-0 font-normal text-muted-foreground"
-              onClick={() => setTermsOpen(true)}
-            >
-              Điều khoản sử dụng
-            </Button>
           </div>
         </FieldGroup>
       </form>
-
-      <TermsDialog
-        open={termsOpen}
-        onOpenChange={(nextOpen) => {
-          setTermsOpen(nextOpen)
-          if (!nextOpen) setLoginTermsSeen(true)
-        }}
-        acceptLabel="Tôi đã hiểu"
-        onAccept={() => {
-          setLoginTermsSeen(true)
-          setTermsOpen(false)
-        }}
-      />
     </AuthLayout>
   )
 }

@@ -77,15 +77,10 @@ describe("Terms visibility and registration enforcement", () => {
     )
   })
 
-  it("hiển thị thông báo Điều khoản sử dụng ở lần đăng nhập đầu tiên", async () => {
-    const user = userEvent.setup()
+  it("không hiển thị Điều khoản sử dụng trên trang Đăng nhập", () => {
     renderWithProviders(<LoginPage />, "/login")
 
-    expect(screen.getByText(/Điều khoản sử dụng cho lần đăng nhập đầu tiên/u)).toBeInTheDocument()
-    const termsButtons = screen.getAllByRole("button", { name: "Điều khoản sử dụng" })
-    expect(termsButtons.length).toBeGreaterThan(0)
-    await user.click(termsButtons[0])
-    expect(screen.getByText(/Điều khoản sử dụng Rendez/u)).toBeInTheDocument()
+    expect(screen.queryByText(/Điều khoản sử dụng/u)).not.toBeInTheDocument()
   })
 
   it("trang /terms đầy đủ nội dung và không trỏ tới trang Giới thiệu đã xóa", () => {
