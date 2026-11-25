@@ -1463,3 +1463,21 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 
 
 
+
+## L-070 — Hai hook cùng debounce & ghi đè `?q=` gây lỗi gõ chữ mới nhảy ngược về query cũ
+
+**Ngày:** 2026-11-25
+**Lỗi người dùng chỉ ra:**
+
+> "Phần search bị lỗi, gõ chữ mới là nhảy lại query cũ. Khi search thì phải ưu tiên hiển thị kết quả search lên trước và ẩn phần 'Gợi ý hôm nay', 'Bạn vừa xem'... đi"
+
+**Nguyên nhân gốc:**
+
+1. **Dual-debounce / dual-sync cho cùng 1 URL param `?q=`**: Trên `/discover`, `TopBar` dùng `useSearchQuerySync()` (có `draft` + `useDebounce(280)` + `setQParam`), đồng thời `DiscoverPage` dùng `useDiscoverFilters()` (cũng giữ `draftQuery` + `useDebounce(280)` + `setUrlState({ q })` dù không hề bind vào ô input nào). Khi `TopBar` ghi `?q=` mới lên URL, ở render ngay lập tức `useDiscoverFilters` có `query` mới nhưng `draftQuery === debouncedDraft` vẫn là giá trị cũ → `useEffect` của `useDiscoverFilters` ghi đè URL ngược lại từ khóa cũ, kéo `TopBar` nhảy về query cũ.
+2. **Thiếu phân tách chế độ Khám phá vs. Tìm kiếm/Lọc trên `/discover`**: 3 khối `DailyPicksSection`, `RecommendedSection`, `RecentlyViewedSection` render vô điều kiện ở trên `DiscoverContent`, đẩy kết quả tìm kiếm/lọc xuống dưới.
+
+**Cách sửa & phòng tránh:**
+
+1. Chỉ giữ **1 nguồn chân lý duy nhất** cho trạng thái gõ nháp & debounce `?q=` là `useSearchQuerySync` (tại `TopBar`); `useDiscoverFilters` đọc `query` trực tiếp từ URL (`urlState.q`) và cập nhật thẳng `setUrlState` khi `commitQueryNow`/`removeParsedChip`/`resetAll`.
+2. Trên `DiscoverPage`, ẩn toàn bộ khối gợi ý khám phá khi `query` không rỗng hoặc có bất kỳ bộ lọc/sắp xếp nào đang bật, đưa kết quả lên đầu kèm tiêu đề ngữ cảnh (`Kết quả tìm kiếm` / `Địa điểm phù hợp`).
+3. Khoá bằng unit test mount đồng thời `useSearchQuerySync` + `useDiscoverFilters` (`use-search-query-sync.test.tsx`) và test hiển thị/ẩn section (`discover-page.test.tsx`).

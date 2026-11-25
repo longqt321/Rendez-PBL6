@@ -51,15 +51,22 @@ export function useSearchQuerySync() {
     void setQParam(trimmed)
   }, [debouncedDraft, draft, isSearchPage, isFilterPage, setQParam])
 
-  const submit = useCallback(() => {
-    const trimmed = draft.trim()
-    lastWritten.current = trimmed
-    if (isFilterPage) {
-      void setQParam(trimmed || null)
-      return
-    }
-    void navigate(trimmed ? `/discover?q=${encodeURIComponent(trimmed)}` : "/discover")
-  }, [draft, isFilterPage, navigate, setQParam])
+  const submit = useCallback(
+    (overrideTerm?: string) => {
+      const nextRaw = overrideTerm ?? draft
+      const trimmed = nextRaw.trim()
+      lastWritten.current = trimmed
+      if (overrideTerm !== undefined) {
+        setDraft(trimmed)
+      }
+      if (isFilterPage) {
+        void setQParam(trimmed || null)
+        return
+      }
+      void navigate(trimmed ? `/discover?q=${encodeURIComponent(trimmed)}` : "/discover")
+    },
+    [draft, isFilterPage, navigate, setQParam],
+  )
 
   const clear = useCallback(() => {
     lastWritten.current = ""

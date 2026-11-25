@@ -16,7 +16,7 @@ import {
   UserPlusIcon,
   XIcon,
 } from "lucide-react"
-import { Link, useLocation, useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useSkin } from "@/app/providers/skin-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -82,7 +82,6 @@ export function TopBar() {
   const isDesktop = useIsDesktop()
   const { draft, setDraft, submit, clear, isFilterPage } = useSearchQuerySync()
   const [recentSearches, setRecentSearches] = useLocalStorage<string[]>("recent-searches", [])
-  const location = useLocation()
   const navigate = useNavigate()
   const [commandOpen, setCommandOpen] = useState(false)
 
@@ -212,10 +211,8 @@ export function TopBar() {
                     value={`recent-${term}`}
                     onSelect={() => {
                       setCommandOpen(false)
-                      setDraft(term)
                       addRecentSearch(term)
-                      const targetPath = isFilterPage ? location.pathname : "/discover"
-                      void navigate(`${targetPath}?q=${encodeURIComponent(term)}`)
+                      submit(term)
                     }}
                   >
                     <ClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -234,10 +231,9 @@ export function TopBar() {
                   value={`landmark-${landmark}`}
                   onSelect={() => {
                     setCommandOpen(false)
-                    setDraft(`Gần ${landmark}`)
-                    addRecentSearch(`Gần ${landmark}`)
-                    const targetPath = isFilterPage ? location.pathname : "/discover"
-                    void navigate(`${targetPath}?q=${encodeURIComponent(`Gần ${landmark}`)}`)
+                    const nextTerm = `Gần ${landmark}`
+                    addRecentSearch(nextTerm)
+                    submit(nextTerm)
                   }}
                 >
                   <MapPinIcon className="size-4 text-primary" aria-hidden="true" />

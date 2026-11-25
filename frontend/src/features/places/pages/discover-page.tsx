@@ -39,9 +39,11 @@ function getEmptyDescription(room: unknown, district: string, priceMax: string):
 interface DiscoverContentProps {
   readonly view: ReturnType<typeof useDiscoverView>
   readonly sentinelRef: React.Ref<HTMLDivElement>
+  readonly heading: string
+  readonly isFiltering: boolean
 }
 
-function DiscoverContent({ view, sentinelRef }: DiscoverContentProps) {
+function DiscoverContent({ view, sentinelRef, heading, isFiltering }: DiscoverContentProps) {
   const { filters, room } = view
 
   if (view.isPending) {
@@ -93,11 +95,15 @@ function DiscoverContent({ view, sentinelRef }: DiscoverContentProps) {
 
   return (
     <section
-      className={cn("mt-8 transition-opacity duration-150", view.isUpdating && "opacity-65")}
+      className={cn(
+        isFiltering ? "mt-4" : "mt-8",
+        "transition-opacity duration-150",
+        view.isUpdating && "opacity-65",
+      )}
       aria-labelledby="discover-grid-heading"
       aria-busy={view.isUpdating || undefined}
     >
-      <SectionHeading id="discover-grid-heading">Tất cả địa điểm</SectionHeading>
+      <SectionHeading id="discover-grid-heading">{heading}</SectionHeading>
 
       <StaggerList className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {view.placesWithDistance.map(({ place, distanceKm }) => (
@@ -130,6 +136,14 @@ export function DiscoverPage() {
     fetchNextPage: view.fetchNextPage,
   })
 
+  const hasActiveQuery = filters.query.trim().length > 0
+  const isFiltering = hasActiveQuery || filters.activeFilterCount > 0 || filters.sort !== "newest"
+  const listHeading = hasActiveQuery
+    ? "Kết quả tìm kiếm"
+    : isFiltering
+      ? "Địa điểm phù hợp"
+      : "Tất cả địa điểm"
+
   return (
     <PageContainer size="wide" className="pt-0 pb-6 md:py-6 lg:py-8">
       <h1 className="sr-only">Khám phá địa điểm Đà Nẵng</h1>
@@ -144,13 +158,22 @@ export function DiscoverPage() {
         </Alert>
       ) : null}
 
-      <DidYouMean suggestion={view.meta?.didYouMean} onSelect={filters.setDraftQuery} />
+      <DidYouMean suggestion={view.meta?.didYouMean} onSelect={filters.commitQueryNow} />
 
-      <DailyPicksSection />
-      <RecommendedSection />
-      <RecentlyViewedSection />
+      {!isFiltering ? (
+        <>
+          <DailyPicksSection />
+          <RecommendedSection />
+          <RecentlyViewedSection />
+        </>
+      ) : null}
 
-      <DiscoverContent view={view} sentinelRef={sentinelRef} />
+      <DiscoverContent
+        view={view}
+        sentinelRef={sentinelRef}
+        heading={listHeading}
+        isFiltering={isFiltering}
+      />
     </PageContainer>
   )
 }

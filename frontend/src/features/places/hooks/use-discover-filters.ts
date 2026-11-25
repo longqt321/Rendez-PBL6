@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import {
   parseNaturalFilterQuery,
@@ -6,7 +6,6 @@ import {
   type ParsedFilterChip,
   type ParsedNaturalQuery,
 } from "@rendez/schema"
-import { useDebounce } from "@uidotdev/usehooks"
 import { formatCoordinate } from "@/lib/format"
 import type { DiscoverSort } from "../api/get-places"
 import type { PlaceCategory } from "../types/place"
@@ -40,8 +39,6 @@ export interface DiscoverFiltersState {
   category: PlaceCategory | "all"
   district: string
   query: string
-  draftQuery: string
-  setDraftQuery: (value: string) => void
   commitQueryNow: (value?: string) => void
   parsedQuery: ParsedNaturalQuery
   removeParsedChip: (chip: ParsedFilterChip) => void
@@ -73,47 +70,25 @@ export function useDiscoverFilters(): DiscoverFiltersState {
     : "all"
   const isNearbyActive = sort === "distance"
 
-  const [draftQuery, setDraftQuery] = useState(query)
-  const debouncedDraft = useDebounce(draftQuery, 280)
-  const lastWritten = useRef(query)
-
-  useEffect(() => {
-    if (query === lastWritten.current) return
-    lastWritten.current = query
-    setDraftQuery(query)
-  }, [query])
-
-  useEffect(() => {
-    if (debouncedDraft !== draftQuery) return
-    const trimmed = draftQuery.trim()
-    if (trimmed === query) return
-    lastWritten.current = trimmed
-    void setUrlState({ q: trimmed || null })
-  }, [debouncedDraft, draftQuery, query, setUrlState])
-
   const commitQueryNow = useCallback(
     (nextValue?: string) => {
-      const value = (nextValue ?? draftQuery).trim()
-      if (nextValue !== undefined) setDraftQuery(nextValue)
-      lastWritten.current = value
+      const value = (nextValue ?? query).trim()
       void setUrlState({ q: value || null })
     },
-    [draftQuery, setUrlState],
+    [query, setUrlState],
   )
 
-  const parsedQuery = useMemo(() => parseNaturalFilterQuery(draftQuery), [draftQuery])
+  const parsedQuery = useMemo(() => parseNaturalFilterQuery(query), [query])
 
   const removeParsedChip = useCallback(
     (chip: ParsedFilterChip) => {
-      const nextQuery = removeChipFromQuery(draftQuery, chip)
-      lastWritten.current = nextQuery
-      setDraftQuery(nextQuery)
+      const nextQuery = removeChipFromQuery(query, chip)
       void setUrlState({
         q: nextQuery || null,
         ...(chip.field === "nearMe" ? { sort: null, lat: null, lng: null } : {}),
       })
     },
-    [draftQuery, setUrlState],
+    [query, setUrlState],
   )
 
   const setSort = useCallback(
@@ -147,8 +122,6 @@ export function useDiscoverFilters(): DiscoverFiltersState {
     category,
     district,
     query,
-    draftQuery,
-    setDraftQuery,
     commitQueryNow,
     parsedQuery,
     removeParsedChip,
@@ -163,8 +136,6 @@ export function useDiscoverFilters(): DiscoverFiltersState {
     setDistrict: (value) => void setUrlState({ district: value === "all" ? null : value }),
     setIsNearbyActive: (value) => setSort(value ? "distance" : "newest"),
     resetAll: () => {
-      lastWritten.current = ""
-      setDraftQuery("")
       void setUrlState({
         category: null,
         district: null,
