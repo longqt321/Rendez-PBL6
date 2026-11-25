@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import type { AdminUser } from "@rendez/schema"
 import { useDebounce } from "@uidotdev/usehooks"
 import { CheckCircle2Icon, RotateCcwIcon, SearchIcon, UserCogIcon, UsersIcon } from "lucide-react"
-import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs"
+import { useQueryState } from "nuqs"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -12,13 +12,11 @@ import { formatDate, formatNumber } from "@/lib/format"
 import type { AdminUserRoleFilter, AdminUserStatusFilter } from "../api/admin-api"
 import { useAdminOverview, useAdminUsers } from "../hooks/use-admin"
 import { ADMIN_UI, USER_ROLE_LABELS } from "../lib/admin-constants"
+import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
 import { useAdminRuntime } from "./shared/admin-env-store"
 import { EditUserSheet } from "./users/edit-user-sheet"
 import { UsersSummary } from "./users/users-summary"
-
-const ROLE_VALUES = ["all", "user", "moderator", "admin"] as const
-const STATUS_VALUES = ["all", "active", "banned"] as const
 
 const ROLE_FILTERS: { value: AdminUserRoleFilter; label: string }[] = [
   { value: "all", label: "Mọi vai trò" },
@@ -35,19 +33,10 @@ const STATUS_FILTERS: { value: AdminUserStatusFilter; label: string }[] = [
 
 export function UsersTab({ currentUserId }: Readonly<{ currentUserId: string }>) {
   const { runtime } = useAdminRuntime()
-  const [searchText, setSearchText] = useQueryState(
-    "uQ",
-    parseAsString.withDefault("").withOptions({ history: "replace" }),
-  )
+  const [searchText, setSearchText] = useQueryState("uQ", ADMIN_URL_PARSERS.uQ)
   const debouncedQuery = useDebounce(searchText, ADMIN_UI.DEBOUNCE_SEARCH_MS)
-  const [role, setRole] = useQueryState(
-    "uRole",
-    parseAsStringLiteral(ROLE_VALUES).withDefault("all").withOptions({ history: "replace" }),
-  )
-  const [status, setStatus] = useQueryState(
-    "uStatus",
-    parseAsStringLiteral(STATUS_VALUES).withDefault("all").withOptions({ history: "replace" }),
-  )
+  const [role, setRole] = useQueryState("uRole", ADMIN_URL_PARSERS.uRole)
+  const [status, setStatus] = useQueryState("uStatus", ADMIN_URL_PARSERS.uStatus)
   const [editing, setEditing] = useState<AdminUser | null>(null)
 
   const overviewQuery = useAdminOverview()

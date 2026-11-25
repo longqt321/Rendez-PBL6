@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import type { AdminReport, AdminReportStatus } from "@rendez/schema"
 import { ExternalLinkIcon, FlagIcon } from "lucide-react"
-import { parseAsStringLiteral, useQueryState } from "nuqs"
+import { useQueryState } from "nuqs"
 import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,11 +13,10 @@ import { cn } from "@/lib/utils"
 import type { AdminReportStatusFilter } from "../api/admin-api"
 import { useAdminOverview, useAdminReports } from "../hooks/use-admin"
 import { resolveReportSlaUrgency } from "../lib/admin-constants"
+import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { ReportResolutionSheet } from "./reports/report-resolution-sheet"
 import { ReportsCharts } from "./reports/reports-charts"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
-
-const REPORT_STATUS_VALUES = ["pending", "reviewed", "dismissed", "all"] as const
 
 const REPORT_STATUS_LABELS: Record<AdminReportStatus, string> = {
   pending: "Chờ xử lý",
@@ -33,12 +32,7 @@ const REPORT_STATUS_FILTERS: { value: AdminReportStatusFilter; label: string }[]
 ]
 
 export function ReportsTab() {
-  const [status, setStatus] = useQueryState(
-    "rStatus",
-    parseAsStringLiteral(REPORT_STATUS_VALUES)
-      .withDefault("pending")
-      .withOptions({ history: "replace" }),
-  )
+  const [status, setStatus] = useQueryState("rStatus", ADMIN_URL_PARSERS.rStatus)
   const [editing, setEditing] = useState<AdminReport | null>(null)
   const overviewQuery = useAdminOverview()
   const reportsQuery = useAdminReports({ status })

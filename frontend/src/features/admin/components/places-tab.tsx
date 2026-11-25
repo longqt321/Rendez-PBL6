@@ -9,7 +9,7 @@ import {
   RotateCcwIcon,
   SearchIcon,
 } from "lucide-react"
-import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs"
+import { useQueryState } from "nuqs"
 import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,19 +23,17 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { CATEGORY_META, PLACE_CATEGORIES, categoryLabel } from "@/features/places/lib/category-meta"
+import { CATEGORY_META, categoryLabel } from "@/features/places/lib/category-meta"
 import { DANANG_DISTRICTS } from "@/features/places/lib/danang-districts"
 import { priceLevelLabel } from "@/features/places/lib/price-level"
 import { formatCoordinate, formatNumber } from "@/lib/format"
 import type { AdminPlaceCategoryFilter, AdminPlaceVisibilityFilter } from "../api/admin-api"
 import { useAdminOverview, useAdminPlaces } from "../hooks/use-admin"
 import { ADMIN_UI } from "../lib/admin-constants"
+import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { DistrictPlacesChart } from "./places/district-places-chart"
 import { EditPlaceSheet } from "./places/edit-place-sheet"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
-
-const VISIBILITY_VALUES = ["all", "published", "unpublished", "closed"] as const
-const CATEGORY_VALUES = ["all", ...PLACE_CATEGORIES] as const
 
 const VISIBILITY_FILTERS: { value: AdminPlaceVisibilityFilter; label: string }[] = [
   { value: "all", label: "Tất cả" },
@@ -50,23 +48,11 @@ const CATEGORY_OPTIONS = Object.entries(CATEGORY_META).map(([value, meta]) => ({
 }))
 
 export function PlacesTab() {
-  const [searchText, setSearchText] = useQueryState(
-    "pQ",
-    parseAsString.withDefault("").withOptions({ history: "replace" }),
-  )
+  const [searchText, setSearchText] = useQueryState("pQ", ADMIN_URL_PARSERS.pQ)
   const debouncedQuery = useDebounce(searchText, ADMIN_UI.DEBOUNCE_SEARCH_MS)
-  const [visibility, setVisibility] = useQueryState(
-    "pVis",
-    parseAsStringLiteral(VISIBILITY_VALUES).withDefault("all").withOptions({ history: "replace" }),
-  )
-  const [district, setDistrict] = useQueryState(
-    "pDistrict",
-    parseAsString.withDefault("all").withOptions({ history: "replace" }),
-  )
-  const [category, setCategory] = useQueryState(
-    "pCat",
-    parseAsStringLiteral(CATEGORY_VALUES).withDefault("all").withOptions({ history: "replace" }),
-  )
+  const [visibility, setVisibility] = useQueryState("pVis", ADMIN_URL_PARSERS.pVis)
+  const [district, setDistrict] = useQueryState("pDistrict", ADMIN_URL_PARSERS.pDistrict)
+  const [category, setCategory] = useQueryState("pCat", ADMIN_URL_PARSERS.pCat)
   const [editing, setEditing] = useState<AdminPlace | null>(null)
 
   const overviewQuery = useAdminOverview()

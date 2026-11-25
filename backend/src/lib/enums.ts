@@ -4,7 +4,12 @@ import type {
   RoomProposalField as PrismaProposalField,
 } from "../../generated/prisma/client"
 import type { NotificationKind } from "./notifications"
-import type { PlaceCategory, PlaceReportReason, RoomProposalField } from "@rendez/schema"
+import {
+  PLACE_CATEGORY_LABELS,
+  type PlaceCategory,
+  type PlaceReportReason,
+  type RoomProposalField,
+} from "@rendez/schema"
 
 const CATEGORY_TO_PRISMA: Record<PlaceCategory, string> = {
   cafe: "cafe",
@@ -42,15 +47,8 @@ export function parseApiCategory(value: string): PlaceCategory | null {
   return CATEGORY_TO_API[value] ?? null
 }
 
-/** Nhãn loại hình tiếng Việt — dùng cho reason gợi ý và mô tả đề xuất phòng. */
-export const CATEGORY_LABEL: Record<PlaceCategory, string> = {
-  cafe: "Cà phê",
-  restaurant: "Quán ăn",
-  "street-food": "Ăn vặt",
-  bakery: "Tiệm bánh",
-  dessert: "Tráng miệng",
-  bar: "Quán bar",
-}
+/** Nhãn loại hình tiếng Việt — dẫn xuất 1 nguồn duy nhất từ `@rendez/schema`. */
+export const CATEGORY_LABEL: Record<PlaceCategory, string> = PLACE_CATEGORY_LABELS
 
 export function toPrismaCategory(value: PlaceCategory): string {
   return CATEGORY_TO_PRISMA[value]

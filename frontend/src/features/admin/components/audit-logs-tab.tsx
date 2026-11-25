@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import type { AuditLogEntry } from "@rendez/schema"
 import { useDebounce } from "@uidotdev/usehooks"
 import { ChevronDownIcon, RotateCcwIcon, ScrollTextIcon, SearchIcon } from "lucide-react"
-import { parseAsString, useQueryState } from "nuqs"
+import { useQueryState } from "nuqs"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatRelativeTime } from "@/lib/format"
 import { useAdminOverview, useAuditLogs } from "../hooks/use-admin"
 import { ADMIN_UI, auditActionVariant } from "../lib/admin-constants"
+import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { AuditFrequencyChart } from "./audit-logs/audit-frequency-chart"
 import { AuditInspectorSheet } from "./audit-logs/audit-inspector-sheet"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
@@ -60,19 +61,10 @@ function summarizeMeta(meta: Record<string, unknown>): string {
 
 export function AuditLogsTab() {
   const { runtime } = useAdminRuntime()
-  const [searchText, setSearchText] = useQueryState(
-    "lQ",
-    parseAsString.withDefault("").withOptions({ history: "replace" }),
-  )
+  const [searchText, setSearchText] = useQueryState("lQ", ADMIN_URL_PARSERS.lQ)
   const debouncedQuery = useDebounce(searchText, ADMIN_UI.DEBOUNCE_SEARCH_MS)
-  const [entity, setEntity] = useQueryState(
-    "lEntity",
-    parseAsString.withDefault("all").withOptions({ history: "replace" }),
-  )
-  const [action, setAction] = useQueryState(
-    "lAction",
-    parseAsString.withDefault("all").withOptions({ history: "replace" }),
-  )
+  const [entity, setEntity] = useQueryState("lEntity", ADMIN_URL_PARSERS.lEntity)
+  const [action, setAction] = useQueryState("lAction", ADMIN_URL_PARSERS.lAction)
   const [selected, setSelected] = useState<AuditLogEntry | null>(null)
 
   const overviewQuery = useAdminOverview()

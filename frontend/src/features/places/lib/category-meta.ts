@@ -1,5 +1,7 @@
-import { PLACE_CATEGORY_LABELS } from "@rendez/schema"
+import { PLACE_CATEGORIES, PLACE_CATEGORY_LABELS } from "@rendez/schema"
 import type { PlaceCategory } from "../types/place"
+
+export { PLACE_CATEGORIES }
 
 interface CategoryMeta {
   label: string
@@ -41,15 +43,6 @@ export const CATEGORY_META: Record<PlaceCategory, CategoryMeta> = {
     icon: `<path d="M8 22h8" /><path d="M7 10h10" /><path d="M12 15v7" /><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z" />`,
   },
 }
-
-export const PLACE_CATEGORIES = [
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-] as const satisfies readonly PlaceCategory[]
 
 export function categoryLabel(category: PlaceCategory): string {
   return CATEGORY_META[category].label

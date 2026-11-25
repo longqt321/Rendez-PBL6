@@ -25,16 +25,22 @@ export const recommendedDishCountSchema = z.object({
   count: z.number().int().min(1),
 }) satisfies z.ZodType<RecommendedDishCount>
 
-const placeCategorySchema = z.enum([
+export const PLACE_CATEGORIES = [
   "cafe",
   "restaurant",
   "street-food",
   "bakery",
   "dessert",
   "bar",
-]) satisfies z.ZodType<PlaceCategory>
+] as const satisfies readonly PlaceCategory[]
 
-const placeStatusSchema = z.enum(["open", "closed", "unknown"]) satisfies z.ZodType<PlaceStatus>
+export const placeCategorySchema = z.enum(PLACE_CATEGORIES) satisfies z.ZodType<PlaceCategory>
+
+export const placeStatusSchema = z.enum([
+  "open",
+  "closed",
+  "unknown",
+]) satisfies z.ZodType<PlaceStatus>
 
 export const placeMediaKindSchema = z.enum([
   "venue",
@@ -57,7 +63,7 @@ export const addPlaceImagesInputSchema = z.object({
     .array(
       z.object({
         url: z.string().trim().min(1),
-        kind: z.enum(["dish_real", "menu_price", "venue"]),
+        kind: placeMediaKindSchema,
       }),
     )
     .min(1)

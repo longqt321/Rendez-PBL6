@@ -73,6 +73,9 @@ export {
 export { isOpenNow, getOpeningHoursDetail, type OpeningHoursDetail } from "./opening-hours"
 export * from "./constants"
 export {
+  PLACE_CATEGORIES,
+  placeCategorySchema,
+  placeStatusSchema,
   placeMediaKindSchema,
   placeMediaItemSchema,
   addPlaceImagesInputSchema,

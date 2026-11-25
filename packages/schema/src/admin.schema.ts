@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { placeCategorySchema, placeStatusSchema } from "./place.schema";
 import { PLACE_REPORT_REASONS } from "./types/place-report";
 import { userRoleSchema } from "./profile.schema";
 import type {
@@ -15,17 +16,6 @@ const adminReportStatusSchema = z.enum([
   "reviewed",
   "dismissed",
 ]) satisfies z.ZodType<AdminReportStatus>;
-
-const placeCategorySchema = z.enum([
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-]);
-
-const placeStatusSchema = z.enum(["open", "closed", "unknown"]);
 
 const adminRuntimeEnvSchema = z.enum([
   "development",

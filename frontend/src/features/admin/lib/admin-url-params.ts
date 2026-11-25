@@ -1,3 +1,4 @@
+import { PLACE_CATEGORIES } from "@rendez/schema"
 import { parseAsString, parseAsStringLiteral } from "nuqs"
 
 export const ADMIN_TAB_KEYS = [
@@ -12,15 +13,7 @@ export const ADMIN_TAB_KEYS = [
 
 export const ADMIN_REPORT_STATUS_VALUES = ["pending", "reviewed", "dismissed", "all"] as const
 export const ADMIN_PLACE_VISIBILITY_VALUES = ["all", "published", "unpublished", "closed"] as const
-export const ADMIN_PLACE_CATEGORY_VALUES = [
-  "all",
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-] as const
+export const ADMIN_PLACE_CATEGORY_VALUES = ["all", ...PLACE_CATEGORIES] as const
 export const ADMIN_USER_ROLE_VALUES = ["all", "user", "moderator", "admin"] as const
 export const ADMIN_USER_STATUS_VALUES = ["all", "active", "banned"] as const
 export const ADMIN_OBS_KIND_VALUES = [

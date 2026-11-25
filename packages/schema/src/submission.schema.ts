@@ -1,16 +1,8 @@
 import { z } from "zod"
+import { placeCategorySchema } from "./place.schema"
 import type { PlaceSubmission, SubmissionStatus } from "./types/submission"
 
 const submissionStatusSchema = z.enum(["pending", "reviewed", "dismissed"]) satisfies z.ZodType<SubmissionStatus>
-
-const placeCategorySchema = z.enum([
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-])
 
 export const createPlaceSubmissionInputSchema = z.object({
   name: z.string().trim().min(2, "Tên địa điểm cần ít nhất 2 ký tự").max(120),

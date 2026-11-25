@@ -104,12 +104,12 @@ async function readSyncedLocation(userId: string): Promise<SyncedLocation | null
       sealed = await redis.get(key)
     } catch (err) {
       logger.warn({ err }, "Lỗi đọc vị trí đồng bộ từ Redis — fallback memory")
+      sealed = memoryLocations.get(key) ?? null
     }
-  }
-  if (!sealed) {
+  } else {
     sealed = memoryLocations.get(key) ?? null
-    if (!sealed) return null
   }
+  if (!sealed) return null
 
   const decrypted = decryptJsonForUser<unknown>(userId, sealed)
   if (!decrypted) return null
@@ -124,6 +124,7 @@ async function writeSyncedLocation(userId: string, location: SyncedLocation): Pr
   if (redis) {
     try {
       await redis.set(key, sealed, "EX", SYNCED_LOCATION_TTL_SECONDS)
+      memoryLocations.delete(key)
       return
     } catch (err) {
       logger.warn({ err }, "Lỗi ghi vị trí đồng bộ vào Redis — fallback memory")

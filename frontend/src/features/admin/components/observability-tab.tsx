@@ -8,7 +8,7 @@ import {
   RefreshCwIcon,
   SearchIcon,
 } from "lucide-react"
-import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs"
+import { useQueryState } from "nuqs"
 import { ErrorState } from "@/components/shared/error-state"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import type { ObservabilityEventItem, ObservabilityEventKind } from "../api/admin-api"
 import { useAdminObservability } from "../hooks/use-admin"
 import { ADMIN_UI, describeApiRoute, formatUptime } from "../lib/admin-constants"
+import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { EventInspectorSheet } from "./observability/event-inspector-sheet"
 import {
   BehaviorChart,
@@ -38,8 +39,6 @@ import { WebVitalsCard } from "./observability/web-vitals-card"
 import { AdminDataTable } from "./shared/admin-data-table"
 import { AdminKpiCard } from "./shared/admin-kpi-card"
 
-const OBS_KINDS = ["all", "slow_request", "server_error", "client_error", "web_vital"] as const
-
 const KIND_FILTERS: { value: ObservabilityEventKind; label: string }[] = [
   { value: "all", label: "Tất cả" },
   { value: "slow_request", label: "Phản hồi chậm" },
@@ -49,14 +48,8 @@ const KIND_FILTERS: { value: ObservabilityEventKind; label: string }[] = [
 ]
 
 export function ObservabilityTab() {
-  const [kind, setKind] = useQueryState(
-    "obsKind",
-    parseAsStringLiteral(OBS_KINDS).withDefault("all").withOptions({ history: "replace" }),
-  )
-  const [searchText, setSearchText] = useQueryState(
-    "obsQ",
-    parseAsString.withDefault("").withOptions({ history: "replace" }),
-  )
+  const [kind, setKind] = useQueryState("obsKind", ADMIN_URL_PARSERS.obsKind)
+  const [searchText, setSearchText] = useQueryState("obsQ", ADMIN_URL_PARSERS.obsQ)
   const debouncedQ = useDebounce(searchText, ADMIN_UI.DEBOUNCE_FAST_MS)
   const [selectedEvent, setSelectedEvent] = useState<ObservabilityEventItem | null>(null)
 

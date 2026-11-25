@@ -130,6 +130,22 @@ export function createTtlCache<T>(options: {
 
     clear(): void {
       entries.clear()
+      const redis = getRedis()
+      if (!redis) return
+      void (async () => {
+        try {
+          let cursor = "0"
+          do {
+            const [nextCursor, keys] = await redis.scan(cursor, "MATCH", `${prefix}*`, "COUNT", 100)
+            cursor = nextCursor
+            if (keys.length > 0) {
+              await redis.unlink(...keys)
+            }
+          } while (cursor !== "0")
+        } catch (err) {
+          logger.debug({ err, prefix }, "Redis cache clear lỗi — bỏ qua")
+        }
+      })()
     },
   }
 }

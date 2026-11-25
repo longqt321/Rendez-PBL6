@@ -1,12 +1,13 @@
-import type {
-  AdminPlace,
-  AdminReport,
-  AdminReportStatus,
-  AdminUser,
-  AuditLogEntry,
-  PlaceCategory,
-  PlaceStatus,
-  UserRole,
+import {
+  PLACE_CATEGORIES,
+  type AdminPlace,
+  type AdminReport,
+  type AdminReportStatus,
+  type AdminUser,
+  type AuditLogEntry,
+  type PlaceCategory,
+  type PlaceStatus,
+  type UserRole,
 } from "@rendez/schema"
 import { maskEmailForAdmin, maskIpForAdmin } from "../../lib/admin-privacy"
 import { decodeCursor } from "../../lib/cursor"
@@ -31,14 +32,7 @@ export const ADMIN_CONSTANTS = {
 
 export const REPORT_STATUS_FILTERS = new Set(["pending", "reviewed", "dismissed", "all"])
 export const PLACE_VISIBILITY_FILTERS = new Set(["all", "published", "unpublished", "closed"])
-export const PLACE_CATEGORY_FILTERS = new Set<PlaceCategory>([
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-])
+export const PLACE_CATEGORY_FILTERS = new Set<PlaceCategory>(PLACE_CATEGORIES)
 export const USER_ROLE_FILTERS = new Set(["all", "user", "moderator", "admin"])
 export const USER_STATUS_FILTERS = new Set(["all", "active", "banned"])
 

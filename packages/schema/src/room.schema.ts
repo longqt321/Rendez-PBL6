@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { placeSchema } from "./place.schema"
+import { placeCategorySchema, placeSchema } from "./place.schema"
 import type {
   Room,
   RoomCandidate,
@@ -11,15 +11,6 @@ import type {
   RoomVotingMode,
   RoomVotingProgress,
 } from "./types/room"
-
-const placeCategoryEnum = z.enum([
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-])
 
 export const roomPhaseSchema = z.enum([
   "filtering",
@@ -56,8 +47,8 @@ export const roomProposalSchema = z.object({
 }) satisfies z.ZodType<RoomProposal>
 
 export const roomFilterSchema = z.object({
-  categories: z.array(placeCategoryEnum),
-  excludedCategories: z.array(placeCategoryEnum),
+  categories: z.array(placeCategorySchema),
+  excludedCategories: z.array(placeCategorySchema),
   districts: z.array(z.string()),
   excludedDistricts: z.array(z.string()),
   includeKeywords: z.array(z.string()),
