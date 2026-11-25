@@ -18,6 +18,7 @@ export function useUpsertReview(placeId: string) {
       // Prefix `["places"]` làm mới cả trang chi tiết lẫn danh sách discover
       // (thẻ quán hiện điểm đánh giá) — một nguồn dữ liệu, cùng cập nhật.
       void queryClient.invalidateQueries({ queryKey: ["places"] })
+      void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
     },
   })
 }

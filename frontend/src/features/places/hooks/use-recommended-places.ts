@@ -5,7 +5,7 @@ export function useRecommendedPlaces(limit = 6) {
   return useQuery({
     queryKey: ["recommended-places", limit],
     queryFn: ({ signal }) => getRecommendedPlaces(limit, signal),
-    staleTime: 5 * 60_000,
+    staleTime: 0,
     retry: 1,
   })
 }

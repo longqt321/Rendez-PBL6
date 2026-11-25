@@ -226,7 +226,7 @@ export function createPostsRouter() {
 
     const post = await prisma.post.findFirst({
       where: { id: postId, deletedAt: null },
-      select: { id: true, authorId: true },
+      select: { id: true, authorId: true, placeId: true },
     })
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
     if (post.authorId !== userId) throw new ApiError(403, "Không phải bài đăng của bạn")
@@ -252,7 +252,7 @@ export function createPostsRouter() {
 
     const post = await prisma.post.findFirst({
       where: { id: postId, deletedAt: null },
-      select: { id: true, authorId: true },
+      select: { id: true, authorId: true, placeId: true },
     })
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
     if (post.authorId !== userId) throw new ApiError(403, "Không phải bài đăng của bạn")
@@ -336,7 +336,7 @@ export function createPostsRouter() {
 
     const post = await prisma.post.findFirst({
       where: { id: postId, deletedAt: null },
-      select: { id: true, authorId: true },
+      select: { id: true, authorId: true, placeId: true },
     })
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
 
@@ -364,7 +364,7 @@ export function createPostsRouter() {
       await prisma.postLike.deleteMany({ where: { postId, userId } })
     }
 
-    if (liked) await recordEvent({ eventType: "post_like", userId, postId })
+    if (liked) await recordEvent({ eventType: "post_like", userId, postId, placeId: post.placeId })
 
     const updated = await findPost(postId, userId)
     if (!updated) throw new ApiError(404, "Không tìm thấy bài đăng")
@@ -379,7 +379,7 @@ export function createPostsRouter() {
 
     const post = await prisma.post.findFirst({
       where: { id: postId, deletedAt: null },
-      select: { id: true },
+      select: { id: true, placeId: true },
     })
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
 
@@ -395,7 +395,7 @@ export function createPostsRouter() {
       await prisma.postSave.deleteMany({ where: { postId, userId } })
     }
 
-    if (saved) await recordEvent({ eventType: "post_save", userId, postId })
+    if (saved) await recordEvent({ eventType: "post_save", userId, postId, placeId: post.placeId })
 
     const updated = await findPost(postId, userId)
     if (!updated) throw new ApiError(404, "Không tìm thấy bài đăng")
@@ -430,7 +430,7 @@ export function createPostsRouter() {
 
     const post = await prisma.post.findFirst({
       where: { id: postId, deletedAt: null },
-      select: { id: true, authorId: true },
+      select: { id: true, authorId: true, placeId: true },
     })
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
 
@@ -471,7 +471,7 @@ export function createPostsRouter() {
 
     const comment = await findComment(created.id, userId)
     if (!comment) throw new ApiError(500, "Không tạo được bình luận")
-    await recordEvent({ eventType: "comment_created", userId, postId })
+    await recordEvent({ eventType: "comment_created", userId, postId, placeId: post.placeId })
     return c.json(comment, 201)
   })
 

@@ -23,6 +23,7 @@ export function useDeleteReview(placeId: string) {
       void queryClient.invalidateQueries({ queryKey: ["places", placeId, "reviews"] })
       void queryClient.invalidateQueries({ queryKey: ["places", placeId] })
       void queryClient.invalidateQueries({ queryKey: ["places"] })
+      void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
     },
   })
 }

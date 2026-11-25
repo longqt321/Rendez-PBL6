@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react"
+import { parseNaturalFilterQuery } from "@rendez/schema"
 import { toast } from "sonner"
 import { useUserLocation, type ResolvedLocationSource } from "@/hooks/use-user-location"
 import { useRooms, type JoinRoomStatus } from "@/features/rooms/hooks/use-rooms"
@@ -93,14 +94,18 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
     ],
   )
 
-  // Khi người dùng gõ "gần tôi" / "gần đây" vào thanh Search, tự động bật định vị & sort distance.
+  // Khi người dùng gõ "gần tôi" / "gần đây" vào thanh Search (sau debounce/commit), tự động bật định vị & sort distance.
   const { setSort, isNearbyActive } = filters
+  const committedNearMe = useMemo(
+    () => parseNaturalFilterQuery(filters.query).nearMe,
+    [filters.query],
+  )
   useEffect(() => {
-    if (filters.parsedQuery.nearMe && !isNearbyActive) {
+    if (committedNearMe && !isNearbyActive) {
       setSort("distance")
       requestLocation()
     }
-  }, [filters.parsedQuery.nearMe, isNearbyActive, setSort, requestLocation])
+  }, [committedNearMe, isNearbyActive, setSort, requestLocation])
 
   // Toạ độ lên URL khi `sort=distance` (làm tròn 4 chữ số) để link chia sẻ tái
   // tạo đúng thứ tự khoảng cách; tắt sort distance thì dọn khỏi URL.

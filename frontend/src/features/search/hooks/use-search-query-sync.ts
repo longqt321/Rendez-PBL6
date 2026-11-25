@@ -24,10 +24,9 @@ export function useSearchQuerySync() {
   useEffect(() => {
     urlQueryRef.current = urlQuery
     if (urlQuery === lastWritten.current) return
-    if (draft.trim() !== lastWritten.current) return
     lastWritten.current = urlQuery
     setDraft(urlQuery)
-  }, [urlQuery, draft])
+  }, [urlQuery])
 
   useEffect(() => {
     if (!isSearchPage && !isFilterPage) return
@@ -46,12 +45,11 @@ export function useSearchQuerySync() {
     }
 
     if (trimmed.length === 0) {
-      void navigate("/discover", { replace: true })
       return
     }
 
     void setQParam(trimmed)
-  }, [debouncedDraft, draft, isSearchPage, isFilterPage, navigate, setQParam])
+  }, [debouncedDraft, draft, isSearchPage, isFilterPage, setQParam])
 
   const submit = useCallback(() => {
     const trimmed = draft.trim()
