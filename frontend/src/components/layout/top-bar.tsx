@@ -141,6 +141,7 @@ export function TopBar() {
                 type="search"
                 name="q"
                 value={draft}
+                className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return

@@ -1481,3 +1481,18 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 1. Chỉ giữ **1 nguồn chân lý duy nhất** cho trạng thái gõ nháp & debounce `?q=` là `useSearchQuerySync` (tại `TopBar`); `useDiscoverFilters` đọc `query` trực tiếp từ URL (`urlState.q`) và cập nhật thẳng `setUrlState` khi `commitQueryNow`/`removeParsedChip`/`resetAll`.
 2. Trên `DiscoverPage`, ẩn toàn bộ khối gợi ý khám phá khi `query` không rỗng hoặc có bất kỳ bộ lọc/sắp xếp nào đang bật, đưa kết quả lên đầu kèm tiêu đề ngữ cảnh (`Kết quả tìm kiếm` / `Địa điểm phù hợp`).
 3. Khoá bằng unit test mount đồng thời `useSearchQuerySync` + `useDiscoverFilters` (`use-search-query-sync.test.tsx`) và test hiển thị/ẩn section (`discover-page.test.tsx`).
+
+## L-071 — `input[type="search"]` đi kèm nút xoá custom gây hiển thị 2 dấu `×` trên Chromium/WebKit
+
+**Ngày:** 2026-11-25
+**Lỗi người dùng chỉ ra:**
+
+> "Thanh search có 2 dấu x"
+
+**Nguyên nhân gốc:**
+
+`<InputGroupInput type="search" />` trong `TopBar` để trình duyệt Chromium/WebKit tự render nút `::-webkit-search-cancel-button` mặc định ngay bên cạnh nút `<XIcon />` custom (`InputGroupButton`) mà không ẩn pseudo-element native.
+
+**Cách sửa & phòng tránh:**
+
+- Giữ `type="search"` (để bàn phím mobile hiện phím Tìm kiếm và giữ đúng ngữ nghĩa HTML), đồng thời thêm `[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden` trên mọi ô `type="search"` có gắn nút clear custom.
