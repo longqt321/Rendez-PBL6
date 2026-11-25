@@ -6,6 +6,7 @@ import { RoomsProvider } from "@/features/rooms/hooks/rooms-provider"
 import { QueryProvider } from "./query-provider"
 import { SkinProvider } from "./skin-provider"
 import { ThemeProvider } from "./theme-provider"
+import { UserLocationProvider } from "./user-location-provider"
 
 export function AppProvider({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -14,10 +15,12 @@ export function AppProvider({ children }: Readonly<{ children: ReactNode }>) {
         <SkinProvider>
           <QueryProvider>
             <TooltipProvider>
-              <RoomsProvider>
-                {children}
-                <Toaster />
-              </RoomsProvider>
+              <UserLocationProvider>
+                <RoomsProvider>
+                  {children}
+                  <Toaster />
+                </RoomsProvider>
+              </UserLocationProvider>
             </TooltipProvider>
           </QueryProvider>
         </SkinProvider>

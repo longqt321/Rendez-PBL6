@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocalStorage, type GeolocationState } from "@uidotdev/usehooks"
 import type { CityLandmark, SyncedLocation, UserLocationAnchor } from "@rendez/schema"
@@ -238,10 +247,25 @@ export function useMobileGpsAutoSync() {
   }, [isAuthenticated, hasHardwareGps, qc])
 }
 
-export function useUserLocation() {
+export interface UseUserLocationResult {
+  coordinates: UserCoordinates | null
+  hasHardwareGps: boolean
+  locationSource: ResolvedLocationSource | null
+  selectedSourceKey: string | null
+  selectLocationSource: (key: string | null) => void
+  isLocating: boolean
+  locationError: string | null
+  requestLocation: () => void
+  clearLocation: () => void
+  locationGate: ReactNode
+}
+
+export const UserLocationContext = createContext<UseUserLocationResult | null>(null)
+
+export function useUserLocationState(enabled: boolean): UseUserLocationResult {
   const { data: me } = useMe()
   const qc = useQueryClient()
-  const isAuthenticated = Boolean(me)
+  const isAuthenticated = enabled && Boolean(me)
   const hasHardwareGps = useMemo(() => detectHardwareGpsDevice(), [])
   const [requested, setRequested] = useState(false)
   const [geo, setGeo] = useState<GeolocationState | null>(null)
@@ -263,10 +287,10 @@ export function useUserLocation() {
 
   // Chỉ thiết bị có GPS phần cứng (Mobile) mới được phép đẩy vị trí lên /me/location.
   useEffect(() => {
-    if (!isAuthenticated || !hasHardwareGps) return
+    if (!enabled || !isAuthenticated || !hasHardwareGps) return
     if (geo?.latitude == null || geo?.longitude == null || geo.accuracy == null) return
     pushMobileGps(geo.latitude, geo.longitude, geo.accuracy)
-  }, [isAuthenticated, hasHardwareGps, geo, pushMobileGps])
+  }, [enabled, isAuthenticated, hasHardwareGps, geo, pushMobileGps])
 
   const handleState = useCallback((state: GeolocationState) => setGeo(state), [])
 
@@ -330,8 +354,15 @@ export function useUserLocation() {
     locationError,
     requestLocation,
     clearLocation,
-    locationGate: requested ? (
-      <GeolocationWatcher options={GEOLOCATION_OPTIONS} onState={handleState} />
-    ) : null,
+    locationGate:
+      enabled && requested ? (
+        <GeolocationWatcher options={GEOLOCATION_OPTIONS} onState={handleState} />
+      ) : null,
   }
+}
+
+export function useUserLocation(): UseUserLocationResult {
+  const shared = useContext(UserLocationContext)
+  const fallback = useUserLocationState(shared === null)
+  return shared ?? fallback
 }

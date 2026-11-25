@@ -8,9 +8,8 @@ export function useUpdatePost() {
   return useMutation({
     mutationFn: ({ postId, input }: { postId: string; input: UpdatePostInput }) =>
       updatePost(postId, input),
-    onSuccess: (_data, variables) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["posts"] })
-      void queryClient.invalidateQueries({ queryKey: ["post", variables.postId] })
       void queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })

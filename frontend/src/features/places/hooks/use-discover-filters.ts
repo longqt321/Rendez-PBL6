@@ -8,18 +8,10 @@ import {
 } from "@rendez/schema"
 import { formatCoordinate } from "@/lib/format"
 import type { DiscoverSort } from "../api/get-places"
+import { PLACE_CATEGORIES } from "../lib/category-meta"
 import type { PlaceCategory } from "../types/place"
 
 export type PriceMaxFilter = 1 | 2 | 3 | "all"
-
-const PLACE_CATEGORIES = [
-  "cafe",
-  "restaurant",
-  "street-food",
-  "bakery",
-  "dessert",
-  "bar",
-] as const satisfies readonly PlaceCategory[]
 
 const DISCOVER_SORTS = ["newest", "rating", "distance"] as const satisfies readonly DiscoverSort[]
 
@@ -53,6 +45,7 @@ export interface DiscoverFiltersState {
   setIsNearbyActive: (value: boolean) => void
   resetAll: () => void
   activeFilterCount: number
+  toolbarFilterCount: number
 }
 
 export function useDiscoverFilters(): DiscoverFiltersState {
@@ -118,6 +111,16 @@ export function useDiscoverFilters(): DiscoverFiltersState {
     [category, district, query, priceMax, isNearbyActive],
   )
 
+  const toolbarFilterCount = useMemo(
+    () =>
+      (category === "all" ? 0 : 1) +
+      (district === "all" ? 0 : 1) +
+      (priceMax === "all" ? 0 : 1) +
+      (sort === "rating" ? 1 : 0) +
+      (isNearbyActive ? 1 : 0),
+    [category, district, priceMax, sort, isNearbyActive],
+  )
+
   return {
     category,
     district,
@@ -147,5 +150,6 @@ export function useDiscoverFilters(): DiscoverFiltersState {
       })
     },
     activeFilterCount,
+    toolbarFilterCount,
   }
 }

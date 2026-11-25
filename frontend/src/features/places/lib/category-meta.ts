@@ -42,6 +42,15 @@ export const CATEGORY_META: Record<PlaceCategory, CategoryMeta> = {
   },
 }
 
+export const PLACE_CATEGORIES = [
+  "cafe",
+  "restaurant",
+  "street-food",
+  "bakery",
+  "dessert",
+  "bar",
+] as const satisfies readonly PlaceCategory[]
+
 export function categoryLabel(category: PlaceCategory): string {
   return CATEGORY_META[category].label
 }

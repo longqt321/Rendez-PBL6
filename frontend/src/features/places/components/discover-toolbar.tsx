@@ -89,12 +89,7 @@ export function DiscoverToolbar({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const isDesktop = useIsDesktop()
   const { filters } = view
-  const activeFilterCount =
-    (filters.category !== "all" ? 1 : 0) +
-    (filters.district !== "all" ? 1 : 0) +
-    (filters.priceMax !== "all" ? 1 : 0) +
-    (filters.sort === "rating" ? 1 : 0) +
-    (filters.isNearbyActive ? 1 : 0)
+  const activeFilterCount = filters.toolbarFilterCount
 
   const sourcePlaces = placesOverride ?? view.sortedPlaces
   const totalCount = totalOverride ?? view.meta?.totalResults ?? sourcePlaces.length

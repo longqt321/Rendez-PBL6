@@ -62,6 +62,7 @@ function buildMockView(overrides?: {
       setIsNearbyActive: vi.fn(),
       resetAll: vi.fn(),
       activeFilterCount,
+      toolbarFilterCount: activeFilterCount,
     },
     room: undefined,
     createRoom: vi.fn(),
