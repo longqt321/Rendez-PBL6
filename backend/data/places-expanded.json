@@ -9,12 +9,12 @@
       "bar": 31
     },
     "byDistrict": {
-      "Hải Châu": 134,
+      "Hải Châu": 135,
       "Sơn Trà": 62,
       "Thanh Khê": 61,
       "Ngũ Hành Sơn": 44,
       "Liên Chiểu": 50,
-      "Cẩm Lệ": 40
+      "Cẩm Lệ": 39
     },
     "collectedAt": "2026-11-15",
     "count": 391,
@@ -5739,7 +5739,7 @@
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Cẩm Lệ",
+      "district": "Hải Châu",
       "geoPrecision": "address",
       "geoSource": "arcgis",
       "id": "hoi-cafe-boardgame-ha-huy-giap-196-198-ha-huy-giap-cam-le",
@@ -5757,7 +5757,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Cà phê & Trà", "Cẩm Lệ"],
+      "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=H%E1%BB%99i+Cafe+%26+Boardgame+%28H%C3%A0+Huy+Gi%C3%A1p%29+196-198+H%C3%A0+Huy+Gi%C3%A1p+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
