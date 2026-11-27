@@ -1,24 +1,24 @@
 {
   "meta": {
     "byCategory": {
-      "cafe": 86,
+      "cafe": 85,
       "dessert": 11,
-      "bakery": 28,
-      "bar": 32,
-      "street-food": 47,
-      "restaurant": 203
+      "bakery": 26,
+      "street-food": 40,
+      "restaurant": 198,
+      "bar": 31
     },
     "byDistrict": {
-      "Hải Châu": 140,
-      "Sơn Trà": 65,
-      "Thanh Khê": 62,
-      "Ngũ Hành Sơn": 47,
-      "Liên Chiểu": 53,
+      "Hải Châu": 134,
+      "Sơn Trà": 62,
+      "Thanh Khê": 61,
+      "Ngũ Hành Sơn": 44,
+      "Liên Chiểu": 50,
       "Cẩm Lệ": 40
     },
     "collectedAt": "2026-11-15",
-    "count": 407,
-    "name": "Đà Nẵng F&B & Nightlife — 407 địa điểm đã chuẩn hoá",
+    "count": 391,
+    "name": "Đà Nẵng F&B & Nightlife — 391 địa điểm đã chuẩn hoá",
     "note": "Đã lọc bỏ 100% địa điểm phi ẩm thực, chuẩn hoá 6 category F&B/Nightlife, kiểm định toạ độ qua @turf/boolean-point-in-polygon trên 6 quận Đà Nẵng và gán ảnh địa điểm thật.",
     "source": "collected-places-websearch.json",
     "cleanedAt": "2026-11-27"
@@ -258,35 +258,6 @@
       "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Brio+Mart+and+Cafe+161+Tr%E1%BA%A7n+Ph%C3%BA+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đường Hồ Xanh, Thọ Quang",
-      "category": "cafe",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Sơn Trà",
-      "geoPrecision": "poi",
-      "geoSource": "photon",
-      "id": "son-tra-marina-duong-ho-xanh-tho-quang-son-tra",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.1021731,
-      "lng": 108.2485821,
-      "name": "Sơn Trà Marina",
-      "openingHours": null,
-      "originalCategory": "cafe",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Cà phê & Trà", "Sơn Trà"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=S%C6%A1n+Tr%C3%A0+Marina+%C4%90%C6%B0%E1%BB%9Dng+H%E1%BB%93+Xanh%2C+Th%E1%BB%8D+Quang+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
       "vibes": []
     },
@@ -884,35 +855,6 @@
       "vibes": []
     },
     {
-      "address": "Ven biển Xuân Hà",
-      "category": "bar",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Thanh Khê",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "gravel-coffee-pub-ven-bien-xuan-ha-thanh-khe",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0653,
-      "lng": 108.1897,
-      "name": "GRAVEL Coffee Pub",
-      "openingHours": null,
-      "originalCategory": "cafe",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Bar & Pub", "Thanh Khê"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=GRAVEL+Coffee+Pub+Ven+bi%E1%BB%83n+Xu%C3%A2n+H%C3%A0+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
       "address": "66 Đỗ Quang, Vĩnh Trung",
       "category": "cafe",
       "collectedAt": "2026-11-14",
@@ -1294,7 +1236,7 @@
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Hải Châu",
+      "district": "Cẩm Lệ",
       "geoPrecision": "address",
       "geoSource": "arcgis",
       "id": "millennium-cafe-23-nguyen-cong-hoan-cam-le",
@@ -1302,8 +1244,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.035244998539,
-      "lng": 108.208518013455,
+      "lat": 16.0408,
+      "lng": 108.1812,
       "name": "Millennium Cafe",
       "openingHours": null,
       "originalCategory": "cafe",
@@ -1639,35 +1581,6 @@
       "vibes": []
     },
     {
-      "address": "Ngô Văn Sở",
-      "category": "restaurant",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Liên Chiểu",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "com-ga-3-lu-ngo-van-so-lien-chieu",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0685075,
-      "lng": 108.1497723,
-      "name": "Cơm gà 3 Lu",
-      "openingHours": null,
-      "originalCategory": "quan-an",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Quán ăn & Cơm", "Liên Chiểu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=C%C6%A1m+g%C3%A0+3+Lu+Ng%C3%B4+V%C4%83n+S%E1%BB%9F+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
       "address": "277 Hồ Tùng Mậu, Hòa Minh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
@@ -1784,11 +1697,11 @@
       "vibes": []
     },
     {
-      "address": "Hoàng Sa",
+      "address": "97 Nguyễn Chí Thanh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Sơn Trà",
+      "district": "Hải Châu",
       "geoPrecision": "poi",
       "geoSource": "nominatim_cache",
       "id": "banh-canh-tom-tit-cong-trieu-hoang-sa-son-tra",
@@ -1796,17 +1709,17 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0950991,
-      "lng": 108.252064,
+      "lat": 16.0699,
+      "lng": 108.2211,
       "name": "Bánh canh tôm tít Công Triều",
-      "openingHours": null,
+      "openingHours": "06:30-20:30",
       "originalCategory": "quan-an",
       "osmId": null,
-      "phone": null,
+      "phone": "0772 784 864",
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Quán ăn & Cơm", "Sơn Trà"],
+      "tags": ["Bún & Phở", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=B%C3%A1nh+canh+t%C3%B4m+t%C3%ADt+C%C3%B4ng+Tri%E1%BB%81u+Ho%C3%A0ng+Sa+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -3471,7 +3384,7 @@
       "category": "bakery",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Liên Chiểu",
+      "district": "Thanh Khê",
       "geoPrecision": "poi",
       "geoSource": "nominatim_cache",
       "id": "banh-mi-ba-lan-thanh-khe-34-tran-tong-thanh-khe",
@@ -3479,8 +3392,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0779158,
-      "lng": 108.1673819,
+      "lat": 16.0665,
+      "lng": 108.1815,
       "name": "Bánh mì Bà Lan (Thanh Khê)",
       "openingHours": null,
       "originalCategory": "banh-mi",
@@ -4283,7 +4196,7 @@
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Ngũ Hành Sơn",
+      "district": "Sơn Trà",
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "id": "hai-san-be-ni-2-228-vo-nguyen-giap-son-tra",
@@ -4291,8 +4204,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0461926,
-      "lng": 108.2495496,
+      "lat": 16.0598,
+      "lng": 108.2472,
       "name": "Hải sản Bé Ni 2",
       "openingHours": null,
       "originalCategory": "hai-san",
@@ -4520,7 +4433,7 @@
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Gần cảng cá, giá niêm yết.",
-      "district": "Sơn Trà",
+      "district": "Hải Châu",
       "geoPrecision": "poi",
       "geoSource": "nominatim_cache",
       "id": "hai-san-ba-ro-115-ly-tu-trong-hai-chau",
@@ -4528,8 +4441,8 @@
       "imageKind": "venue",
       "imageNote": null,
       "images": ["images/venues/hai-san-ba-ro-gm-1.jpg"],
-      "lat": 16.1066174,
-      "lng": 108.2576592,
+      "lat": 16.0772,
+      "lng": 108.2145,
       "name": "Hải sản Bà Rô",
       "openingHours": null,
       "originalCategory": "hai-san",
@@ -4604,7 +4517,7 @@
       "vibes": []
     },
     {
-      "address": "Hồ Nghinh",
+      "address": "Ngã tư Phạm Văn Đồng – Hồ Nghinh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -4622,7 +4535,7 @@
       "openingHours": null,
       "originalCategory": "hai-san",
       "osmId": null,
-      "phone": null,
+      "phone": "090 551 67 26",
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
@@ -4720,7 +4633,7 @@
       "vibes": []
     },
     {
-      "address": "Nguyễn Tất Thành, Hòa Minh",
+      "address": "120 Giáp Văn Cương",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -4732,8 +4645,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0792,
-      "lng": 108.1635,
+      "lat": 16.0742,
+      "lng": 108.1645,
       "name": "Hải sản Phương 2",
       "openingHours": null,
       "originalCategory": "hai-san",
@@ -4803,122 +4716,6 @@
       "tags": ["Quán nhậu & Lai rai", "Ngũ Hành Sơn"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Qu%C3%A1n+C%C3%A2y+Ng%C3%B4+%C4%90%E1%BB%93ng+223+L%C3%AA+V%C4%83n+Hi%E1%BA%BFn+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đường Song Hào",
-      "category": "restaurant",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Ngũ Hành Sơn",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "quan-gio-dong-duong-song-hao-ngu-hanh-son",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 15.9922945,
-      "lng": 108.2610895,
-      "name": "Quán Gió Đồng",
-      "openingHours": null,
-      "originalCategory": "quan-nhau",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Quán nhậu & Lai rai", "Ngũ Hành Sơn"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Qu%C3%A1n+Gi%C3%B3+%C4%90%E1%BB%93ng+%C4%90%C6%B0%E1%BB%9Dng+Song+H%C3%A0o+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Cách Mạng Tháng Tám",
-      "category": "restaurant",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Cẩm Lệ",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "de-nghia-cam-le-cach-mang-thang-tam-cam-le",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.01499,
-      "lng": 108.2003808,
-      "name": "Dê Nghĩa (Cẩm Lệ)",
-      "openingHours": null,
-      "originalCategory": "quan-nhau",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Quán nhậu & Lai rai", "Cẩm Lệ"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=D%C3%AA+Ngh%C4%A9a+%28C%E1%BA%A9m+L%E1%BB%87%29+C%C3%A1ch+M%E1%BA%A1ng+Th%C3%A1ng+T%C3%A1m+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đống Đa",
-      "category": "restaurant",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Hải Châu",
-      "geoPrecision": "address",
-      "geoSource": "nominatim",
-      "id": "de-nghia-hai-chau-dong-da-hai-chau",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0824806,
-      "lng": 108.2205999,
-      "name": "Dê Nghĩa (Hải Châu)",
-      "openingHours": null,
-      "originalCategory": "quan-nhau",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Quán nhậu & Lai rai", "Hải Châu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=D%C3%AA+Ngh%C4%A9a+%28H%E1%BA%A3i+Ch%C3%A2u%29+%C4%90%E1%BB%91ng+%C4%90a+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đường Thanh Hóa, Hòa Xuân",
-      "category": "restaurant",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Cẩm Lệ",
-      "geoPrecision": "address",
-      "geoSource": "nominatim",
-      "id": "deli-garden-food-beer-duong-thanh-hoa-hoa-xuan-cam-le",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0048722,
-      "lng": 108.2187825,
-      "name": "Deli Garden Food & Beer",
-      "openingHours": null,
-      "originalCategory": "quan-nhau",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Quán nhậu & Lai rai", "Cẩm Lệ"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Deli+Garden+Food+%26+Beer+%C4%90%C6%B0%E1%BB%9Dng+Thanh+H%C3%B3a%2C+H%C3%B2a+Xu%C3%A2n+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
       "vibes": []
     },
@@ -5815,7 +5612,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Cắm trại & Glamping", "Sơn Trà"],
+      "tags": ["Nướng & BBQ", "Sơn Trà"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=An+BBQ+Glamping+90+H%E1%BB%93+H%C3%A1n+Th%C6%B0%C6%A1ng+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5844,7 +5641,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Hải Châu"],
+      "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=CYA+Board+Game+%26+Caf%C3%A9+27+Ho%C3%A0ng+Di%E1%BB%87u+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5873,7 +5670,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Hải Châu"],
+      "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+M%E1%BB%8B+%E2%80%93+C%C3%A0+Ph%C3%AA+Ngon+%28T%C3%B4+t%C6%B0%E1%BB%A3ng+%26+Tarot%29+654%2F11%2F14+Tr%C6%B0ng+N%E1%BB%AF+V%C6%B0%C6%A1ng+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5902,7 +5699,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Ngũ Hành Sơn"],
+      "tags": ["Tráng miệng", "Ngũ Hành Sơn"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=LaraChill+Milk+Tea+%26+Coffee+%28T%C3%B4+t%C6%B0%E1%BB%A3ng%29+163+-+165+Ch%C3%A2u+Th%E1%BB%8B+V%C4%A9nh+T%E1%BA%BF+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5931,7 +5728,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Hải Châu"],
+      "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=H%E1%BB%99i+Cafe+%26+Board+Games+%28Nguy%E1%BB%85n+Ch%C3%AD+Thanh%29+46+Nguy%E1%BB%85n+Ch%C3%AD+Thanh+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5942,7 +5739,7 @@
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": null,
-      "district": "Hải Châu",
+      "district": "Cẩm Lệ",
       "geoPrecision": "address",
       "geoSource": "arcgis",
       "id": "hoi-cafe-boardgame-ha-huy-giap-196-198-ha-huy-giap-cam-le",
@@ -5960,7 +5757,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Cẩm Lệ"],
+      "tags": ["Cà phê & Trà", "Cẩm Lệ"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=H%E1%BB%99i+Cafe+%26+Boardgame+%28H%C3%A0+Huy+Gi%C3%A1p%29+196-198+H%C3%A0+Huy+Gi%C3%A1p+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -5989,7 +5786,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Workshop & Nghệ thuật", "Hải Châu"],
+      "tags": ["Cà phê & Trà", "Hải Châu"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=CYA+Board+Games+Coffee+%28L%C3%BD+T%E1%BB%B1+Tr%E1%BB%8Dng%29+200+L%C3%BD+T%E1%BB%B1+Tr%E1%BB%8Dng+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -6315,7 +6112,7 @@
       "vibes": []
     },
     {
-      "address": "Khu phố An Thượng",
+      "address": "48 Phan Tứ, Mỹ An",
       "category": "bar",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -6327,8 +6124,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0465373,
-      "lng": 108.2470111,
+      "lat": 16.0507,
+      "lng": 108.2442,
       "name": "The Craftsman Cocktail Bar",
       "openingHours": null,
       "originalCategory": "bar-pub",
@@ -6946,7 +6743,7 @@
       "quality": 85,
       "sources": ["search_web"],
       "status": "unknown",
-      "tags": ["Bar & Pub & Bia thủ công", "Ngũ Hành Sơn"],
+      "tags": ["Bar & Pub & Bia thủ công", "Sơn Trà"],
       "tier": "curated-websearch",
       "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Vietgangz+Beach+Club+B%C3%A3i+bi%E1%BB%83n+M%E1%BB%B9+Kh%C3%AA%2C+V%C3%B5+Nguy%C3%AAn+Gi%C3%A1p+%C4%90%C3%A0+N%E1%BA%B5ng",
       "verified": false,
@@ -7156,209 +6953,6 @@
       "vibes": []
     },
     {
-      "address": "Đường Bạch Đằng ven sông Hàn",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Hải Châu",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "pho-di-bo-cho-dem-bach-dang-duong-bach-dang-ven-song-han-hai",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0542,
-      "lng": 108.217,
-      "name": "Phố đi bộ & Chợ đêm Bạch Đằng",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Hải Châu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%91+%C4%91i+b%E1%BB%99+%26+Ch%E1%BB%A3+%C4%91%C3%AAm+B%E1%BA%A1ch+%C4%90%E1%BA%B1ng+%C4%90%C6%B0%E1%BB%9Dng+B%E1%BA%A1ch+%C4%90%E1%BA%B1ng+ven+s%C3%B4ng+H%C3%A0n+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Góc Lý Nam Đế & Mai Hắc Đế",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Sơn Trà",
-      "geoPrecision": "street",
-      "geoSource": "arcgis",
-      "id": "cho-dem-son-tra-goc-ly-nam-de-mai-hac-de-son-tra",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.062117883033,
-      "lng": 108.23189271066,
-      "name": "Chợ đêm Sơn Trà",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Sơn Trà"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+S%C6%A1n+Tr%C3%A0+G%C3%B3c+L%C3%BD+Nam+%C4%90%E1%BA%BF+%26+Mai+H%E1%BA%AFc+%C4%90%E1%BA%BF+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đường 2 Tháng 9",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Hải Châu",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim",
-      "id": "cho-dem-helio-duong-2-thang-9-hai-chau",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0370944,
-      "lng": 108.2248186,
-      "name": "Chợ đêm Helio",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Hải Châu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+Helio+%C4%90%C6%B0%E1%BB%9Dng+2+Th%C3%A1ng+9+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Khu An Thượng, Mỹ An",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Ngũ Hành Sơn",
-      "geoPrecision": "address",
-      "geoSource": "nominatim",
-      "id": "pho-du-lich-an-thuong-khu-an-thuong-my-an-ngu-hanh-son",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.025095,
-      "lng": 108.2595335,
-      "name": "Phố du lịch An Thượng",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Ngũ Hành Sơn"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%91+du+l%E1%BB%8Bch+An+Th%C6%B0%E1%BB%A3ng+Khu+An+Th%C6%B0%E1%BB%A3ng%2C+M%E1%BB%B9+An+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Kiệt 144 Lê Duẩn",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Hải Châu",
-      "geoPrecision": "address",
-      "geoSource": "arcgis",
-      "id": "cho-dem-le-duan-kiet-144-le-duan-hai-chau",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.070649989914,
-      "lng": 108.214918015625,
-      "name": "Chợ đêm Lê Duẩn",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Hải Châu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+L%C3%AA+Du%E1%BA%A9n+Ki%E1%BB%87t+144+L%C3%AA+Du%E1%BA%A9n+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Âu Cơ - Nguyễn Lương Bằng",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Liên Chiểu",
-      "geoPrecision": "poi",
-      "geoSource": "nominatim_cache",
-      "id": "cho-dem-hoa-khanh-au-co-nguyen-luong-bang-lien-chieu",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0653,
-      "lng": 108.14269999999999,
-      "name": "Chợ đêm Hòa Khánh",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Liên Chiểu"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+H%C3%B2a+Kh%C3%A1nh+%C3%82u+C%C6%A1+-+Nguy%E1%BB%85n+L%C6%B0%C6%A1ng+B%E1%BA%B1ng+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
-      "address": "Đường Yên Khê 1",
-      "category": "street-food",
-      "collectedAt": "2026-11-14",
-      "description": null,
-      "district": "Thanh Khê",
-      "geoPrecision": "address",
-      "geoSource": "nominatim",
-      "id": "cho-dem-thanh-khe-tay-duong-yen-khe-1-thanh-khe",
-      "image": null,
-      "imageKind": null,
-      "imageNote": "Dùng placeholder",
-      "images": [],
-      "lat": 16.0695785,
-      "lng": 108.1789504,
-      "name": "Chợ đêm Thanh Khê Tây",
-      "openingHours": null,
-      "originalCategory": "cho-dem",
-      "osmId": null,
-      "phone": null,
-      "quality": 85,
-      "sources": ["search_web"],
-      "status": "unknown",
-      "tags": ["Chợ đêm & Phố đi bộ", "Thanh Khê"],
-      "tier": "curated-websearch",
-      "venuePageUrl": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+Thanh+Kh%C3%AA+T%C3%A2y+%C4%90%C6%B0%E1%BB%9Dng+Y%C3%AAn+Kh%C3%AA+1+%C4%90%C3%A0+N%E1%BA%B5ng",
-      "verified": false,
-      "vibes": []
-    },
-    {
       "id": "mi-quang-1a",
       "name": "Mì Quảng 1A",
       "category": "restaurant",
@@ -7384,7 +6978,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/M%C3%AC%20Qu%E1%BA%A3ng%201A%201A%20H%E1%BA%A3i%20Ph%C3%B2ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "dac-san-tran",
@@ -7412,7 +7007,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/Qu%C3%A1n%20%C4%90%E1%BA%B7c%20s%E1%BA%A3n%20Tr%E1%BA%A7n%204%20L%C3%AA%20Du%E1%BA%A9n%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bun-mam-van",
@@ -7441,7 +7037,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%BAn%20m%E1%BA%AFm%20n%C3%AAm%20V%C3%A2n%20K23%2F14%20Tr%E1%BA%A7n%20K%E1%BA%BF%20X%C6%B0%C6%A1ng%20(OSM)%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "hai-san-nam-ranh",
@@ -7470,7 +7067,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/H%E1%BA%A3i%20s%E1%BA%A3n%20N%C4%83m%20R%E1%BA%A3nh%2001%20Ch%C6%B0%C6%A1ng%20D%C6%B0%C6%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "com-ga-a-hai",
@@ -7498,7 +7096,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/C%C6%A1m%20g%C3%A0%20A%20H%E1%BA%A3i%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "hai-san-ba-tam",
@@ -7526,7 +7125,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/H%E1%BA%A3i%20s%E1%BA%A3n%20B%C3%A0%20T%C3%A1m%20596%2F14%20Ho%C3%A0ng%20Di%E1%BB%87u%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bun-mam-ba-hang",
@@ -7554,7 +7154,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%BAn%20m%E1%BA%AFm%20n%C3%AAm%20B%C3%A0%20H%E1%BA%B1ng%20K227%2F57%20Tr%E1%BA%A7n%20Ph%C3%BA%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "ram-cuon-cai-di-hoa-6152681085",
@@ -7581,7 +7182,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "mi-quang-ech-bep-trang",
@@ -7613,7 +7215,8 @@
       "venuePageUrl": "https://www.google.com/maps/search/M%C3%AC%20Qu%E1%BA%A3ng%20%E1%BA%BEch%20B%E1%BA%BFp%20Trang%20441%20%C3%94ng%20%C3%8Dch%20Khi%C3%AAm%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "imageCredit": "Google Maps",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "comnhanamco12thang-490",
@@ -7626,7 +7229,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": "0933.859.496",
-      "openingHours": "8h-22h30",
+      "openingHours": "08:00-22:30",
       "description": null,
       "sources": ["https://www.facebook.com/namco12thangkitchen/?locale=vi_VN"],
       "image": null,
@@ -7638,7 +7241,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quanbanhxeonemnuongathanh-447",
@@ -7663,7 +7267,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "sashibbqbeer-478",
@@ -7690,7 +7295,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tram247cnlythaitong-456",
@@ -7715,7 +7321,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tram247cnninhton-458",
@@ -7742,7 +7349,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tram247cnxovietnghetinh-457",
@@ -7769,7 +7377,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bepmena-481",
@@ -7794,7 +7403,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tiemcom75s-454",
@@ -7807,7 +7417,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": null,
-      "openingHours": "10:00–14:00, 17:00–20:00",
+      "openingHours": "10:00-14:00",
       "description": null,
       "sources": [
         "https://www.tripadvisor.com.vn/Restaurant_Review-g298085-d17515183-Reviews-Tiem_Com_75S-Da_Nang.html"
@@ -7821,7 +7431,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banh-xeo-ba-duong",
@@ -7848,7 +7459,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20B%C3%A0%20D%C6%B0%E1%BB%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bun-cha-ca-ong-ta",
@@ -7875,7 +7487,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/place/B%C3%BAn+Ch%E1%BA%A3+c%C3%A1+%C3%94ng+T%E1%BA%A1/@16.0741357,108.2209089,17z/data=!3m1!4b1!4m6!3m5!1s0x314218312790debb:0xf0d34db7493bbb50!8m2!3d16.0741357!4d108.2209089!16s%2Fg%2F11g8p88vdl?authuser=0&hl=vi&entry=ttu&g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bunbohue106vanon-487",
@@ -7900,7 +7513,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "haiman-453",
@@ -7927,7 +7541,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quannhauxuanlan-475",
@@ -7952,7 +7567,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tiemnuonganlauvanuongsanvuon-484",
@@ -7977,7 +7593,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "cafe2424thanhkhe-474",
@@ -7990,7 +7607,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": null,
-      "openingHours": "24/24",
+      "openingHours": "24/7",
       "description": null,
       "sources": ["https://www.danangcafes.com/cafe/cafe-2424-ml964fpaaeq"],
       "image": null,
@@ -8002,7 +7619,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "icoffee121anduongvuong-461",
@@ -8015,7 +7633,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": null,
-      "openingHours": "7:00 AM - 10:00 PM",
+      "openingHours": "07:00-22:00",
       "description": null,
       "sources": [
         "https://www.facebook.com/icoffee191hoangdieu/posts/%C4%91%C3%A2y-kh%C3%B4ng-ph%E1%BA%A3i-l%C3%A0-th%C6%B0-vi%E1%BB%87n%C4%91%C3%A2y-l%C3%A0-icoffee-%EF%B8%8Ft%E1%BB%A5i-m%C3%ACnh-m%E1%BB%9F-2424h-%E1%BB%9F-%C4%91%C3%A0-n%E1%BA%B5ng-n%C6%A1i-m%E1%BB%97i-ng/860700376826440/"
@@ -8029,7 +7647,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "ikafe357nguyentatthanh-462",
@@ -8042,7 +7661,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": null,
-      "openingHours": "6h30 - 22h30",
+      "openingHours": "06:30-22:30",
       "description": null,
       "sources": [
         "https://www.facebook.com/icoffee191hoangdieu/posts/qu%C3%A1n-cafe-m%E1%BB%9F-c%E1%BB%ADa-xuy%C3%AAn-%C4%91%C3%AAm-cho-sinh-vi%C3%AAn-hay-b%E1%BB%8B-deadline-d%C3%AD-kh%C3%B4ng-gian-y%C3%AAn-t%C4%A9nh-/274673242095826/"
@@ -8056,7 +7675,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "mirkocoffeechillbeer-493",
@@ -8082,7 +7702,8 @@
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
       "vibes": [],
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "quality": 70
     },
     {
       "id": "zonesix214luongnhuhoc-463",
@@ -8095,7 +7716,7 @@
       "geoPrecision": "address",
       "geoSource": "nominatim",
       "phone": null,
-      "openingHours": "24/24",
+      "openingHours": "24/7",
       "description": null,
       "sources": ["https://www.facebook.com/zone6milktea/"],
       "image": null,
@@ -8107,7 +7728,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banh-mi-ba-dao",
@@ -8134,34 +7756,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20B%C3%A0%20%C4%90%C3%A0o%2059%20An%20Th%C6%B0%E1%BB%A3ng%202%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "tags": [],
-      "vibes": []
-    },
-    {
-      "id": "banh-mi-ba-lan",
-      "name": "Bánh mì Bà Lan",
-      "category": "bakery",
-      "district": "Hải Châu",
-      "address": "62 Trưng Nữ Vương",
-      "lat": 16.0437652,
-      "lng": 108.2077989,
-      "geoPrecision": "street",
-      "geoSource": "nominatim",
-      "osmId": null,
-      "phone": null,
-      "openingHours": null,
-      "description": "Bánh mì truyền thống hơn 30 năm; pate, chả, muối tiêu Sa Huỳnh.",
-      "sources": ["mia.vn"],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
-      "verified": false,
-      "collectedAt": "2026-11-09",
-      "tier": "curated",
-      "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20B%C3%A0%20Lan%2062%20Tr%C6%B0ng%20N%E1%BB%AF%20V%C6%B0%C6%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banh-mi-co-huong",
@@ -8189,34 +7785,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20C%C3%B4%20H%C6%B0%C6%A1ng%201%20L%C3%AA%20Th%C3%A1nh%20T%C3%B4n%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "tags": [],
-      "vibes": []
-    },
-    {
-      "id": "banh-mi-ong-ty",
-      "name": "Bánh mì Ông Tý",
-      "category": "bakery",
-      "district": "Hải Châu",
-      "address": "272 Hùng Vương",
-      "lat": 16.0676353,
-      "lng": 108.2151379,
-      "geoPrecision": "address",
-      "geoSource": "nominatim",
-      "osmId": null,
-      "phone": null,
-      "openingHours": null,
-      "description": "Chả bò, chả heo tự làm theo công thức gia truyền.",
-      "sources": ["dongtienbakery.com"],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
-      "verified": false,
-      "collectedAt": "2026-11-09",
-      "tier": "curated",
-      "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20%C3%94ng%20T%C3%BD%20272%20H%C3%B9ng%20V%C6%B0%C6%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banh-xeo-nam-hien",
@@ -8243,7 +7813,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20t%C3%B4m%20nh%E1%BA%A3y%20N%C4%83m%20Hi%E1%BB%81n%2046%20Phan%20Ch%C3%A2u%20Trinh%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "com-ga-ba-buoi",
@@ -8270,7 +7841,8 @@
       "images": [],
       "venuePageUrl": "https://www.google.com/maps/search/C%C6%A1m%20g%C3%A0%20B%C3%A0%20Bu%E1%BB%99i%2026%20Ng%C3%B4%20Gia%20T%E1%BB%B1%20%C4%90%C3%A0%20N%E1%BA%B5ng",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tram247station1nguhanhson-459",
@@ -8297,7 +7869,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banhcanhcohoa-477",
@@ -8324,7 +7897,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bunbolocui-489",
@@ -8349,7 +7923,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "buncangoclien-482",
@@ -8374,7 +7949,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "buncaphuongteo-483",
@@ -8399,7 +7975,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bunchacahien-488",
@@ -8424,7 +8001,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bunxuongmaham-474",
@@ -8449,7 +8027,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "chaolonghong-449",
@@ -8474,7 +8053,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "haisan258-478",
@@ -8501,7 +8081,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "haisantudoii-480",
@@ -8528,7 +8109,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "laubooty-475",
@@ -8553,7 +8135,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "miquangcosau-491",
@@ -8578,7 +8161,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "miquangtiengquoi-476",
@@ -8605,7 +8189,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "myquangsonle-492",
@@ -8630,7 +8215,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quananmen-446",
@@ -8655,7 +8241,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quanchaytaman-479",
@@ -8682,7 +8269,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quanghienseoul-452",
@@ -8707,7 +8295,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quannhaunhungnguoiban-486",
@@ -8734,7 +8323,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "quansontra-479",
@@ -8761,7 +8351,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "xoibachanh-448",
@@ -8786,7 +8377,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "yolobuffet-470",
@@ -8813,7 +8405,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "caphenhan-472",
@@ -8838,7 +8431,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "cherrycoffee-473",
@@ -8863,7 +8457,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "grandtcoffee-444",
@@ -8888,7 +8483,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "havana-442",
@@ -8913,7 +8509,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "kaycoffee-445",
@@ -8940,7 +8537,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "leevinsstudycoffee-477",
@@ -8967,7 +8565,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "omgarden-469",
@@ -8994,7 +8593,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "shugardencoffee-443",
@@ -9019,7 +8619,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "tram247station2lethanhnghi-460",
@@ -9046,7 +8647,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "trinhcaphe111nguyenhuutho-468",
@@ -9071,7 +8673,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "trinhcaphe334uong29-467",
@@ -9098,7 +8701,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "a-nang-com-chay-2-5804107053",
@@ -9125,7 +8729,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "a-tri-5911447385",
@@ -9152,7 +8757,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "arowana-88-10783641305",
@@ -9179,7 +8785,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "ba-duong-4541527689",
@@ -9206,7 +8813,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bababa-japanese-restaurant-11906566069",
@@ -9233,7 +8841,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "banh-beo-nong-12603314868",
@@ -9260,7 +8869,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bao-an-macrobiotic-5947469393",
@@ -9287,7 +8897,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bep-cua-ma-com-nieu-va-mon-hue-11758839350",
@@ -9314,7 +8925,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bo-de-tam-bodhicitta-10768346405",
@@ -9341,7 +8953,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bo-ne-3-ngon-13040636501",
@@ -9368,7 +8981,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bodhicitta-7271270243",
@@ -9395,7 +9009,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "buffet-hai-san-da-nang-mr-moc-1050234335",
@@ -9422,7 +9037,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bun-bo-ba-dieu-6147088185",
@@ -9449,7 +9065,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "bun-cha-hue-chi-5123239421",
@@ -9476,7 +9093,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "ca-sau-nuong-da-thanh-2-8624261430",
@@ -9503,7 +9121,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "carol-lounge-10537046604",
@@ -9530,7 +9149,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "chao-ech-singapore-ng-8552881467",
@@ -9557,7 +9177,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "chay-hanh-phuc-vegan-food-14062977601",
@@ -9584,7 +9205,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "com-ba-thoi-6594176685",
@@ -9611,7 +9233,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "com-trua-lau-nuong-rammus-7370362779",
@@ -9638,7 +9261,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "de-nhat-sui-cao-hoan-my-hoan-my-dumplings-king-10779745505",
@@ -9665,7 +9289,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "doi-gio-5293335937",
@@ -9692,7 +9317,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "goom-vegan-5793917955",
@@ -9719,7 +9345,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "huong-cau-2988980334",
@@ -9746,7 +9373,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "ken-sushi-12811815201",
@@ -9773,7 +9401,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "kurumi-healthy-vegan-food-desserts-10310109109",
@@ -9800,7 +9429,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "la-cabana-house-of-bbq-11276780187",
@@ -9827,7 +9457,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "lang-toi-banh-khoai-ca-kinh-hue-10798682806",
@@ -9854,7 +9485,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "le-comptoir-13009347078",
@@ -9881,7 +9513,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "luk-lak-12433230010",
@@ -9908,7 +9541,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "m-kitchen-14105254901",
@@ -9935,7 +9569,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "madam-thao-vegan-restaurant-14057537001",
@@ -9962,7 +9597,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "markets-6378039485",
@@ -9989,7 +9625,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "mi-quang-ech-5116302323",
@@ -10016,7 +9653,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "missteak-13165204025",
@@ -10043,7 +9681,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "my-casa-4778581323",
@@ -10070,7 +9709,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "id": "my-quang-co-sau-12337003901",
@@ -10097,7 +9737,8 @@
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
       "tags": [],
-      "vibes": []
+      "vibes": [],
+      "quality": 70
     },
     {
       "address": "97 Phan Châu Trinh",
@@ -10402,8 +10043,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0476393,
-      "lng": 108.2222434,
+      "lat": 16.0531,
+      "lng": 108.2241,
       "name": "Mì Cay Seoul (CN 2/9)",
       "openingHours": null,
       "originalCategory": "restaurant",
@@ -11388,8 +11029,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0706786,
-      "lng": 108.2211286,
+      "lat": 16.0752,
+      "lng": 108.2208,
       "name": "Xiên Nướng Banjiro",
       "openingHours": null,
       "originalCategory": "restaurant",
@@ -11417,8 +11058,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0476393,
-      "lng": 108.2222434,
+      "lat": 16.0598,
+      "lng": 108.2229,
       "name": "Võ Sĩ Đạo Restaurant",
       "openingHours": "10:00-22:00",
       "originalCategory": "restaurant",
@@ -11562,8 +11203,8 @@
       "imageKind": null,
       "imageNote": "Dùng placeholder",
       "images": [],
-      "lat": 16.0706786,
-      "lng": 108.2211286,
+      "lat": 16.0709,
+      "lng": 108.2208,
       "name": "Kachou Fugetsu",
       "openingHours": null,
       "originalCategory": "restaurant",
