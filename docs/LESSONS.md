@@ -1514,3 +1514,11 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 - Gắn mỗi query với TopicKey đúng; từ chối nhãn không có hoặc mơ hồ.
 - Chỉ so sánh những chế độ API thực sự hỗ trợ; xác minh request schema trước khi gọi là ablation.
 - Không lấy latency làm kết quả chính khi người dùng yêu cầu chất lượng/relevance.
+
+## L-073 — 2026-12-03: Giải mã metadata Wikimedia sai khi trường value không phải chuỗi
+
+**Lỗi người dùng chỉ ra:** Tool tải ảnh dừng tìm kiếm với `json: cannot unmarshal number into Go struct field ... extmetadata...value of type string`.
+
+**Nguyên nhân gốc:** API Wikimedia Commons trả `extmetadata` có các thuộc tính mở rộng với kiểu JSON của `value` không đồng nhất; cấu trúc Go ép mọi giá trị thành `string`, làm một trường số khiến giải mã toàn bộ phản hồi thất bại.
+
+**Cách sửa & phòng tránh:** Giải mã `value` bằng `json.RawMessage`, sau đó chuyển chuỗi JSON thành string khi có thể và giữ biểu diễn JSON gốc cho kiểu scalar khác. Với metadata từ API mở rộng, không giả định mọi giá trị cùng một kiểu; thêm regression test cho cả giá trị chuỗi và số.

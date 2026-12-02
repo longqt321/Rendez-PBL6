@@ -65,4 +65,6 @@ backend/data/eval/rec-scores-user-place.csv
 backend/data/eval/rec-scores-user-place.json
 backend/data/uploads/
 backend/data/tile-cache/
+backend/data/place-image-candidates/
+backend/scripts/place-images/place-images
 deploy/certs/
