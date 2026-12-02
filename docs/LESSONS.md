@@ -1496,3 +1496,21 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 **Cách sửa & phòng tránh:**
 
 - Giữ `type="search"` (để bàn phím mobile hiện phím Tìm kiếm và giữ đúng ngữ nghĩa HTML), đồng thời thêm `[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden` trên mọi ô `type="search"` có gắn nút clear custom.
+
+## L-072 — Benchmark lệch sang latency và dùng ground truth không đủ chặt
+
+**Ngày:** 2026-12-03
+**Lỗi người dùng chỉ ra:** Benchmark cần tập trung vào precision, recall, accuracy; không lấy độ trễ làm tiêu chí chính.
+
+**Nguyên nhân gốc:**
+
+1. Dùng latency và throughput làm phần nổi bật dù yêu cầu là đánh giá chất lượng kết quả.
+2. Tái sử dụng benchmark so sánh BM25/vector/hybrid nhưng API không nhận `mode`, nên cả ba lượt thực tế đều chạy cùng pipeline.
+3. So khớp substring thay vì nhãn ổn định cho kết quả đúng, đồng thời báo recall@1 mà thiếu precision và exact-match accuracy.
+
+**Cách sửa & phòng tránh:**
+
+- Chốt loại metric và định nghĩa ground truth trước khi chạy benchmark; với retrieval, báo P@K, R@K và exact-match accuracy@1.
+- Gắn mỗi query với TopicKey đúng; từ chối nhãn không có hoặc mơ hồ.
+- Chỉ so sánh những chế độ API thực sự hỗ trợ; xác minh request schema trước khi gọi là ablation.
+- Không lấy latency làm kết quả chính khi người dùng yêu cầu chất lượng/relevance.
