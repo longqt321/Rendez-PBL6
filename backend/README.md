@@ -8,7 +8,7 @@ Hono 4 + Bun 1.3 + Prisma 7 + Kysely + PostgreSQL 17 (`pgvector`, `pg_trgm`, `un
 
 ## Hiện trạng hệ thống
 
-- **Cơ sở dữ liệu:** **30 migration**, **43 model Prisma** và **15 enum** (`prisma/schema.prisma`, chuẩn hóa 3NF cho `tags`/`place_tags` và `sources`/`place_sources`); seed chính thức **360 địa điểm Đà Nẵng** (`data/places-expanded.json`).
+- **Cơ sở dữ liệu:** **30 migration**, **43 model Prisma** và **15 enum** (`prisma/schema.prisma`, chuẩn hóa 3NF cho `tags`/`place_tags` và `sources`/`place_sources`); nguồn dữ liệu chuẩn duy nhất cho seed và frontend mock là **512 địa điểm** trong `data/places.json`.
 - **Tầng truy vấn lai:** Prisma 7 cho CRUD chuẩn kết hợp Kysely (`src/lib/kysely.ts`, sinh kiểu tự động qua `prisma-kysely`) cho các truy vấn ghép bảng phức tạp, CTE và `distinctOn`.
 - **Route & Kiểm thử:** **18 nhóm route** (`src/routes/index.ts`), **52 file test** trong `test/` (`bun run test` chạy tuần tự từng file qua `scripts/test-all.sh` cùng Testcontainers Postgres).
 - **Xác thực (`better-auth`):** Hỗ trợ email/mật khẩu (bắt buộc xác thực email), đăng nhập Google OAuth có điều kiện và cron `auth-cleanup` dọn token hết hạn lúc `04:15` giờ VN.

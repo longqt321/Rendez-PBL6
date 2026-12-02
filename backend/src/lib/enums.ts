@@ -18,6 +18,7 @@ const CATEGORY_TO_PRISMA: Record<PlaceCategory, string> = {
   bakery: "bakery",
   dessert: "dessert",
   bar: "bar",
+  entertainment: "entertainment",
 }
 
 const CATEGORY_TO_API: Record<string, PlaceCategory> = {
@@ -30,6 +31,7 @@ const CATEGORY_TO_API: Record<string, PlaceCategory> = {
   bakery: "bakery",
   dessert: "dessert",
   bar: "bar",
+  entertainment: "entertainment",
 }
 
 export function toApiCategory(value: string): PlaceCategory {

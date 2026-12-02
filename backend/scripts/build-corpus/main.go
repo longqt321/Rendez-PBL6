@@ -3,7 +3,7 @@
 // Chạy: cd backend/scripts/build-corpus && go build -o build-corpus . && ./build-corpus
 //
 // Đọc mọi file trong ../data/raw/osm-*.json (không ghi đè), lọc 6 tầng, in
-// bảng funnel + phân bố, xuất ../data/places-expanded.json theo ĐÚNG shape của
+// bảng funnel + phân bố, xuất ../data/places.json theo ĐÚNG shape của
 // frontend/data/cold-start/places.json để seed.ts dùng lại không cần sửa logic.
 //
 // Nguyên tắc: mỗi tầng phải đếm số vào/ra. Không tầng nào lọc im lặng.
@@ -2149,7 +2149,7 @@ func saveCorpusDataset(outPath string, out []outPlace, curatedCount, cafeDropped
 
 func main() {
 	rawDir := flag.String("raw", "../../data/raw", "thư mục chứa osm-*.json (tính từ backend/scripts/build-corpus)")
-	outPath := flag.String("out", "../../data/places-expanded.json", "file kết quả (seed.ts đọc backend/data/places-expanded.json)")
+	outPath := flag.String("out", "../../data/places.json", "file kết quả (seed.ts đọc backend/data/places.json)")
 	origPath := flag.String("original", "../../../frontend/data/cold-start/places.json", "dataset gốc 491 — giữ lại quán curated/curated-v2")
 	capCafe := flag.Float64("cap-cafe", 0.35, "tỉ lệ cafe tối đa trong corpus (0 = không giới hạn). Downsample có seed cố định")
 	minSignals := flag.Int("min-signals", 2, "số tín hiệu kinh doanh thật tối thiểu (phone/website/giờ mở/brand/chuỗi) để giữ quán ăn-cafe-giải trí")

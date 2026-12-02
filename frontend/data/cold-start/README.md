@@ -1,11 +1,13 @@
 # Cold-start data — quán ăn & cafe Đà Nẵng
 
 > [!NOTE]
-> **Trạng thái chỉ đọc (theo D-065/D-066):** `places.json` hiện chỉ được giữ làm fixture
-> chỉ đọc cho mock server FE (`frontend/src/mocks/`) và tham chiếu ảnh thật trong `images/venues/`.
-> Nguồn sự thật chính thức của backend hiện là `backend/data/places-expanded.json` (358 địa điểm).
-
-Bộ data **thật** (không mock) ban đầu dùng cho mock server và fallback seed. Độc lập với runtime API.
+> **Thư mục này là archive, không phải nguồn dữ liệu hiện hành.** Nguồn chuẩn duy nhất là
+> [`backend/data/places.json`](../../../backend/data/places.json) (512 địa điểm);
+> backend seed và frontend mock cùng đọc file đó. Các số liệu lịch sử bên dưới mô tả đợt dữ liệu cũ,
+> không dùng để báo cáo quy mô hiện tại.
+>
+> `places.json` và ảnh trong thư mục này được giữ để truy nguyên dữ liệu cũ. Pipeline làm sạch có
+> thể dùng thông tin curated/ảnh làm dữ liệu bổ sung, nhưng không ghi lại archive này.
 
 ## Quy mô (tái sinh 2026-11-09, quyết định D-046)
 
@@ -110,17 +112,15 @@ Bộ data **thật** (không mock) ban đầu dùng cho mock server và fallback
 3. Bổ sung ảnh thật cho quán `curated-v2` (hiện dùng ảnh món đại diện).
 4. Giấy phép ảnh quán (Foody/Google Maps) — cần xin phép trước khi phát hành công khai.
 
-## ⚠️ Trạng thái: ARCHIVE (từ 2026-11-14, D-065)
+## ⚠️ Trạng thái: ARCHIVE
 
-`places.json` (491) và `places.json.bak` (1.701) trong thư mục này **không còn là
-nguồn sự thật**. Nguồn duy nhất để seed DB là `backend/data/places-expanded.json`
-(344 place, corpus OSM đã qua build-corpus).
+`places.json` (487 địa điểm) chỉ còn là snapshot cũ; không dùng làm nguồn seed hoặc frontend mock.
+Nguồn chuẩn duy nhất là `backend/data/places.json` (512 địa điểm). Các script pipeline cũ
+trong `frontend/scripts/cold-start/` chỉ dành cho archive này, không dùng để cập nhật catalog hiện hành.
 
-Chỉ đọc các file này để tra cứu lịch sử; không sửa và không dùng để seed.
+Duyệt dữ liệu hiện hành bằng đường dẫn tường minh:
 
-Duyệt dữ liệu hiện hành:
-
-```
+```sh
 cd frontend
-node scripts/cold-start/review-server.mjs --data ../backend/data/places-expanded.json --port 5199
+node scripts/cold-start/review-server.mjs --data ../backend/data/places.json --port 5199
 ```

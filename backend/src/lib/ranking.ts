@@ -35,6 +35,18 @@ const CATEGORY_KEYWORDS: Record<PlaceCategory, string[]> = {
   bakery: ["tiem banh", "banh ngot", "banh my", "bakery"],
   dessert: ["che", "kem", "flan", "trang mieng"],
   bar: ["bar", "bia", "cocktail", "rooftop", "pub"],
+  entertainment: [
+    "karaoke",
+    "music box",
+    "bida",
+    "billiards",
+    "bowling",
+    "rap chieu phim",
+    "cinema",
+    "vui choi",
+    "giai tri",
+    "workshop",
+  ],
 }
 
 export interface RankCandidate {

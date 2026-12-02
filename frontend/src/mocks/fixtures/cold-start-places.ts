@@ -1,6 +1,6 @@
 import { parseISO, subDays } from "date-fns"
 import type { Place, PlaceCategory } from "@/features/places/types/place"
-import coldStartDataset from "../../../data/cold-start/places.json"
+import coldStartDataset from "../../../../backend/data/places.json"
 
 export type MockPlace = Place & { publishedAt: string | null }
 

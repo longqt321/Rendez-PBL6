@@ -71,10 +71,18 @@ const PHRASE_SPECS: PhraseSpec[] = [
     category: "bar",
     maskFromResidual: true,
   }),
+  ...spec(["karaoke", "music box", "bida", "billiards", "bowling", "rap chieu phim", "cinema", "vui choi", "giai tri", "to tuong", "board game", "workshop"], {
+    kind: "category",
+    category: "entertainment",
+    maskFromResidual: true,
+  }),
 
-  // --- 6 Quận Đà Nẵng ---
+  // --- 12 Phường Đà Nẵng (sau sáp nhập 2025, phạm vi Đà Nẵng cũ) ---
   ...spec(["hai chau"], { kind: "district", district: "Hải Châu", maskFromResidual: true }),
+  ...spec(["hoa cuong"], { kind: "district", district: "Hòa Cường", maskFromResidual: true }),
   ...spec(["thanh khe"], { kind: "district", district: "Thanh Khê", maskFromResidual: true }),
+  ...spec(["an khe"], { kind: "district", district: "An Khê", maskFromResidual: true }),
+  ...spec(["an hai"], { kind: "district", district: "An Hải", maskFromResidual: true }),
   ...spec(["ban dao son tra", "son tra"], {
     kind: "district",
     district: "Sơn Trà",
@@ -85,8 +93,11 @@ const PHRASE_SPECS: PhraseSpec[] = [
     district: "Ngũ Hành Sơn",
     maskFromResidual: true,
   }),
+  ...spec(["hoa khanh"], { kind: "district", district: "Hòa Khánh", maskFromResidual: true }),
   ...spec(["lien chieu"], { kind: "district", district: "Liên Chiểu", maskFromResidual: true }),
+  ...spec(["hai van"], { kind: "district", district: "Hải Vân", maskFromResidual: true }),
   ...spec(["cam le"], { kind: "district", district: "Cẩm Lệ", maskFromResidual: true }),
+  ...spec(["hoa xuan"], { kind: "district", district: "Hòa Xuân", maskFromResidual: true }),
 
   // --- Mức giá ---
   ...spec(["duoi 50k", "duoi 40k", "duoi 30k", "gia re", "binh dan", "gia sinh vien", "sinh vien"], {

@@ -58,8 +58,9 @@ Seed **không tự chạy** trong container. Nếu DB trống (lần đầu), ch
 docker compose run --rm migrate bun run seed
 ```
 
-Seed idempotent (chạy lại không nhân đôi), nạp corpus chính thức **358 địa điểm
-Đà Nẵng** (`backend/data/places-expanded.json`). Kiểm tra:
+Seed idempotent (chạy lại không nhân đôi), nạp **512 địa điểm** từ nguồn dữ liệu chuẩn duy nhất
+`backend/data/places.json`. Frontend mock cũng đọc cùng file này; bộ JSON cũ trong
+`frontend/data/cold-start/` chỉ là archive.
 
 ```bash
 docker exec rendez-postgres psql -U rendez -d rendez -c "select count(*) from places;"
@@ -192,8 +193,8 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
 
 ### Dữ liệu đầu
 
-- Seed nạp **358 địa điểm** (`backend/data/places-expanded.json`, `backend/scripts/seed.ts`).
-  Đánh giá/bài đăng/bộ sưu tập để rỗng — nội dung do bạn tạo khi nghiệm thu.
+- Seed nạp **512 địa điểm** từ nguồn chuẩn duy nhất (`backend/data/places.json`);
+  frontend mock dùng cùng dataset. Đánh giá/bài đăng/bộ sưu tập để rỗng — nội dung do bạn tạo khi nghiệm thu.
 - Job nền pg-boss chạy cron `*/5 * * * *` (tự đề xuất địa điểm cho bài chưa gắn
   địa điểm) — không cần thao tác gì.
 

@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url"
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
 const dataDir = join(root, "data/cold-start")
 const cacheDir = join(dataDir, ".cache")
-const stateFile = join(dataDir, "review-state.json")
+const placesFile = join(root, "../backend/data/places.json")
+const stateFile = `${placesFile}.review-state.json`
 const apply = process.argv.includes("--apply")
 
 if (!existsSync(stateFile)) {
@@ -30,7 +31,7 @@ if (!existsSync(stateFile)) {
 }
 
 const state = JSON.parse(await readFile(stateFile, "utf8"))
-const dataset = JSON.parse(await readFile(join(dataDir, "places.json"), "utf8"))
+const dataset = JSON.parse(await readFile(placesFile, "utf8"))
 const places = dataset.places
 const byId = new Map(places.map((p) => [p.id, p]))
 
@@ -95,7 +96,7 @@ if (apply) {
       closed++
     }
   }
-  await writeFile(join(dataDir, "places.json"), JSON.stringify(dataset, null, 2))
+  await writeFile(placesFile, JSON.stringify(dataset, null, 2))
   console.log(`Đã áp dụng: blocklist ${merged.length} URL, đóng ${closed} quán`)
 
   if (duplicates.length) {

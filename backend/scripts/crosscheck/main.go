@@ -347,8 +347,8 @@ func saveCrosscheckDataset(outPath string, ds dataset, res matchResult, total, w
 }
 
 func main() {
-	inPath := flag.String("in", "../../data/places-expanded.json", "corpus đã lọc")
-	outPath := flag.String("out", "../../data/places-expanded.json", "ghi đè cùng file")
+	inPath := flag.String("in", "../../data/places.json", "corpus đã lọc")
+	outPath := flag.String("out", "../../data/places.json", "ghi đè cùng file")
 	timeout := flag.Duration("timeout", 180*time.Second, "timeout truy vấn Wikidata")
 	flag.Parse()
 

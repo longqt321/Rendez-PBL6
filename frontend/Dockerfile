@@ -17,6 +17,8 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts --filter frontend
 
 COPY frontend frontend
+# Frontend mocks consume the canonical catalog shared with backend seed.
+COPY backend/data/places.json backend/data/places.json
 
 ARG VITE_APP_ORIGIN=""
 ARG VITE_ENABLE_MOCKS="false"

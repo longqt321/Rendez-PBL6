@@ -1,6 +1,13 @@
 import type { RecommendedDishCount, ReviewTierSummary } from "./review"
 
-export type PlaceCategory = "cafe" | "restaurant" | "street-food" | "bakery" | "dessert" | "bar"
+export type PlaceCategory =
+  | "cafe"
+  | "restaurant"
+  | "street-food"
+  | "bakery"
+  | "dessert"
+  | "bar"
+  | "entertainment"
 
 export type PlaceStatus = "open" | "closed" | "unknown"
 

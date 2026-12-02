@@ -2,19 +2,31 @@ import type { PlaceCategory } from "../types/place"
 
 export type DanangDistrictName =
   | "Hải Châu"
+  | "Hòa Cường"
   | "Thanh Khê"
+  | "An Khê"
+  | "An Hải"
   | "Sơn Trà"
   | "Ngũ Hành Sơn"
+  | "Hòa Khánh"
   | "Liên Chiểu"
+  | "Hải Vân"
   | "Cẩm Lệ"
+  | "Hòa Xuân"
 
 export const DANANG_DISTRICTS_CANONICAL: readonly DanangDistrictName[] = [
   "Hải Châu",
+  "Hòa Cường",
   "Thanh Khê",
+  "An Khê",
+  "An Hải",
   "Sơn Trà",
   "Ngũ Hành Sơn",
+  "Hòa Khánh",
   "Liên Chiểu",
+  "Hải Vân",
   "Cẩm Lệ",
+  "Hòa Xuân",
 ] as const
 
 export const PLACE_CATEGORY_LABELS: Record<PlaceCategory, string> = {
@@ -24,6 +36,7 @@ export const PLACE_CATEGORY_LABELS: Record<PlaceCategory, string> = {
   bakery: "Tiệm bánh",
   dessert: "Tráng miệng",
   bar: "Quán bar",
+  entertainment: "Vui chơi",
 }
 
 export interface ParsedFilterChip {

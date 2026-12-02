@@ -120,7 +120,8 @@ const CATEGORY_MAP: Record<string, PlaceCategory> = {
   "goi-ca": "restaurant",
   chay: "restaurant",
   "quan-nhau": "restaurant",
-  "music-box": "cafe",
+  "music-box": "entertainment",
+  entertainment: "entertainment",
 }
 
 const PRISMA_CATEGORY: Record<PlaceCategory, PrismaPlaceCategory> = {
@@ -130,6 +131,7 @@ const PRISMA_CATEGORY: Record<PlaceCategory, PrismaPlaceCategory> = {
   bakery: "bakery",
   dessert: "dessert",
   bar: "bar",
+  entertainment: "entertainment",
 }
 
 const UNPUBLISHED_IDS = new Set(["ram-cuon-cai-di-hoa-6152681085"])
@@ -185,8 +187,7 @@ function seedRank(place: ColdStartPlace): number {
   return place.tier === "osm" ? 2 : 1
 }
 
-const ORIGINAL_PATH = join(import.meta.dir, "../../frontend/data/cold-start/places.json")
-const EXPANDED_PATH = join(import.meta.dir, "../data/places-expanded.json")
+const PLACES_PATH = join(import.meta.dir, "../data/places.json")
 
 function toStatus(raw: string): PlaceStatus {
   return raw === "open" || raw === "closed" ? raw : "unknown"
@@ -492,27 +493,21 @@ async function main(): Promise<void> {
   const mode = resolveSeedMode()
   console.info(`[seed] Chế độ đang chạy: SEED_MODE=${mode}`)
 
-  let datasetPath = EXPANDED_PATH
-  if (!(await Bun.file(EXPANDED_PATH).exists())) {
-    datasetPath = ORIGINAL_PATH
-  }
-  const file = Bun.file(datasetPath)
+  const file = Bun.file(PLACES_PATH)
   if (!(await file.exists())) {
-    throw new Error(`Không tìm thấy dataset: ${datasetPath}`)
+    throw new Error(`Không tìm thấy dataset chuẩn: ${PLACES_PATH}`)
   }
 
   const dataset = (await file.json()) as ColdStartDataset
-  console.info(`[seed] Đọc ${dataset.places.length} place từ ${datasetPath}`)
+  console.info(`[seed] Đọc ${dataset.places.length} place từ ${PLACES_PATH}`)
 
-  if (datasetPath === EXPANDED_PATH) {
-    const unknown = [...new Set(dataset.places.map((place) => place.category))].filter(
-      (category) => !(category in CATEGORY_MAP),
+  const unknown = [...new Set(dataset.places.map((place) => place.category))].filter(
+    (category) => !(category in CATEGORY_MAP),
+  )
+  if (unknown.length > 0) {
+    throw new Error(
+      `[seed] Nhãn chưa map trong CATEGORY_MAP: ${unknown.join(", ")} — sửa seed.ts hoặc build-corpus (L-019)`,
     )
-    if (unknown.length > 0) {
-      throw new Error(
-        `[seed] Nhãn chưa map trong CATEGORY_MAP: ${unknown.join(", ")} — sửa seed.ts hoặc build-corpus (L-019)`,
-      )
-    }
   }
 
   const places = [...dataset.places].sort((a, b) => seedRank(a) - seedRank(b))

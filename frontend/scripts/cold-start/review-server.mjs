@@ -8,12 +8,10 @@
  * đụng code app, không ảnh hưởng production.
  *
  * Chạy: node scripts/cold-start/review-server.mjs [--port 5198]
- *       node scripts/cold-start/review-server.mjs --data ../backend/data/places-expanded.json
+ *       node scripts/cold-start/review-server.mjs --data <file> [--state <file>]
+ * Mặc định duyệt nguồn chuẩn `../backend/data/places.json`; `--data`
+ * chỉ dùng khi cần duyệt dataset archive/khác.
  * Mở:  http://localhost:5198
- *
- * `--data` duyệt dataset khác `places.json` (mặc định). Khi dùng `--data`, overlay
- * quyết định mặc định ghi cạnh file đó (`<file>.review-state.json`) để không trộn
- * phán quyết giữa hai bộ dữ liệu; có thể chỉ định rõ bằng `--state <file>`.
  */
 import { createServer } from "node:http"
 import { readFile, writeFile, rename, stat } from "node:fs/promises"
@@ -31,10 +29,8 @@ const portArg = process.argv.indexOf("--port")
 const PORT = portArg > -1 ? Number(process.argv[portArg + 1]) : 5198
 
 /**
- * `--data <file>` cho phép duyệt một dataset KHÁC `places.json` — dùng để duyệt
- * corpus đang là nguồn sự thật (`backend/data/places-expanded.json`, 344 place)
- * thay vì dataset cold-start gốc (491). Đường dẫn tương đối tính từ thư mục
- * `frontend/` để giữ thói quen chạy cũ.
+ * Mặc định mở nguồn chuẩn `backend/data/places.json` (512 địa điểm).
+ * Đường dẫn tương đối tính từ thư mục `frontend/` để giữ thói quen chạy cũ.
  *
  * `--state <file>` tương ứng: quyết định của mỗi dataset phải nằm ở overlay
  * riêng, nếu không hai bộ sẽ ghi đè phán quyết lên nhau theo id trùng.
@@ -45,13 +41,14 @@ function argValue(flag) {
 }
 
 const dataArg = argValue("--data")
-const placesFile = dataArg ? resolve(root, dataArg) : join(dataDir, "places.json")
+const placesFile = dataArg
+  ? resolve(root, dataArg)
+  : resolve(root, "../backend/data/places.json")
 
 function resolveStateFile() {
   const explicitState = argValue("--state")
   if (explicitState) return resolve(root, explicitState)
-  if (dataArg) return `${placesFile}.review-state.json`
-  return join(dataDir, "review-state.json")
+  return `${placesFile}.review-state.json`
 }
 const stateFile = resolveStateFile()
 

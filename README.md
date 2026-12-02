@@ -16,7 +16,7 @@
 | Thư mục | Vai trò |
 | --- | --- |
 | `frontend/` | SPA React 19 + Vite 8 + TypeScript strict + Tailwind CSS 4 + shadcn (`@base-ui/react`). Mặc định nối backend thật qua `/api/v1`, hoặc chạy mock bằng `bun run dev:mock`. 50 file unit test (230 test cases), 21 spec E2E Playwright. |
-| `backend/` | API Hono 4 + Bun + Prisma 7 + Kysely + PostgreSQL 17 (`pgvector`, `pg_stat_statements`) + Redis 7 + Better Auth + `pg-boss` (5 hàng đợi nền). 18 nhóm route, 52 file test (`test-all.sh`), 30 migration, 43 model, seed 360 địa điểm Đà Nẵng. |
+| `backend/` | API Hono 4 + Bun + Prisma 7 + Kysely + PostgreSQL 17 (`pgvector`, `pg_stat_statements`) + Redis 7 + Better Auth + `pg-boss` (5 hàng đợi nền). 18 nhóm route, 52 file test (`test-all.sh`), 30 migration, 43 model; seed từ nguồn dữ liệu chuẩn duy nhất `backend/data/places.json` (512 địa điểm). |
 | `packages/schema/` | Zod schema và parser dùng chung frontend ↔ backend (`@rendez/schema`). 3 file test (20 test cases). |
 | `deploy/` | Cấu hình Docker production (`compose.prod.yml`), Caddy reverse proxy và script backup DB (`backup-db.sh`). |
 | `docs/` | Tài liệu kỹ thuật: kiến trúc, stack, API, vận hành, quy ước code, quyết định kiến trúc và báo cáo đồ án. |

@@ -31,6 +31,7 @@ enum PlaceCategory {
   bakery
   dessert
   bar
+  entertainment
 
   @@map("place_category")
 }

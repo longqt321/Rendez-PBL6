@@ -6,7 +6,7 @@
 # Không sửa dữ liệu, chỉ đọc.
 set -euo pipefail
 
-FILE="${1:-backend/data/places-expanded.json}"
+FILE="${1:-backend/data/places.json}"
 
 if [ ! -f "$FILE" ]; then
   echo "Không tìm thấy $FILE" >&2

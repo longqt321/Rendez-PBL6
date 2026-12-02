@@ -1,7 +1,7 @@
 /**
  * Script chuẩn hoá, lọc sạch dữ liệu phi ẩm thực, sửa lệch nhãn Title ↔ Category,
- * hợp nhất ảnh địa điểm thật và kiểm định toạ độ bằng `@turf/boolean-point-in-polygon`
- * cho cả `backend/data/places-expanded.json` và `frontend/data/cold-start/places.json`.
+ * cho nguồn chuẩn duy nhất `backend/data/places.json`; dữ liệu frontend cũ
+ * chỉ là kho lưu trữ/nguồn bổ sung curated, không còn được ghi lại.
  *
  * Chạy: cd backend && bun run scripts/clean-and-validate-corpus.ts
  */
@@ -11,9 +11,21 @@ import { point, polygon } from "@turf/helpers"
 
 type DistrictPolygon = ReturnType<typeof polygon<{ name: CanonicalDistrict }>>
 
-type CanonicalCategory = "cafe" | "restaurant" | "street-food" | "bakery" | "dessert" | "bar"
+type CanonicalCategory =
+  "cafe" | "restaurant" | "street-food" | "bakery" | "dessert" | "bar" | "entertainment"
 type CanonicalDistrict =
-  "Hải Châu" | "Thanh Khê" | "Sơn Trà" | "Ngũ Hành Sơn" | "Liên Chiểu" | "Cẩm Lệ"
+  | "Hải Châu"
+  | "Hòa Cường"
+  | "Thanh Khê"
+  | "An Khê"
+  | "An Hải"
+  | "Sơn Trà"
+  | "Ngũ Hành Sơn"
+  | "Hòa Khánh"
+  | "Liên Chiểu"
+  | "Hải Vân"
+  | "Cẩm Lệ"
+  | "Hòa Xuân"
 
 interface RawPlace {
   id: string
@@ -51,7 +63,7 @@ interface Dataset {
 }
 
 const ROOT_DIR = join(import.meta.dir, "../..")
-const EXPANDED_PATH = join(ROOT_DIR, "backend/data/places-expanded.json")
+const PLACES_PATH = join(ROOT_DIR, "backend/data/places.json")
 const COLD_START_PATH = join(ROOT_DIR, "frontend/data/cold-start/places.json")
 const GEOJSON_PATH = join(ROOT_DIR, "backend/data/danang-districts.geojson")
 
@@ -66,26 +78,26 @@ for (const feature of geojson.features) {
 }
 
 /**
- * Chuẩn hoá đơn vị hành chính về đúng 6 quận chuẩn khớp `DANANG_DISTRICTS`.
+ * Chuẩn hoá đơn vị hành chính về đúng 12 phường mới (sau sáp nhập 2025, phạm vi Đà Nẵng cũ) khớp `DANANG_DISTRICTS_CANONICAL`.
  */
 const DISTRICT_ALIAS: Record<string, CanonicalDistrict> = {
   "Hải Châu": "Hải Châu",
-  "Hòa Cường": "Hải Châu",
+  "Hòa Cường": "Hòa Cường",
   "Thanh Khê": "Thanh Khê",
-  "An Khê": "Thanh Khê",
+  "An Khê": "An Khê",
+  "An Hải": "An Hải",
   "Sơn Trà": "Sơn Trà",
-  "An Hải": "Sơn Trà",
   "Ngũ Hành Sơn": "Ngũ Hành Sơn",
+  "Hòa Khánh": "Hòa Khánh",
   "Liên Chiểu": "Liên Chiểu",
-  "Hòa Khánh": "Liên Chiểu",
-  "Hải Vân": "Liên Chiểu",
+  "Hải Vân": "Hải Vân",
   "Cẩm Lệ": "Cẩm Lệ",
-  "Hòa Xuân": "Cẩm Lệ",
+  "Hòa Xuân": "Hòa Xuân",
 }
 
 function normalizeDistrictName(raw: string | null | undefined): CanonicalDistrict | null {
   if (!raw) return null
-  const cleaned = raw.replace(/^(Quận|Huyện)\s+/u, "").trim()
+  const cleaned = raw.replace(/^(Phường|Quận|Huyện|Xã)\s+/u, "").trim()
   return DISTRICT_ALIAS[cleaned] ?? null
 }
 
@@ -472,10 +484,10 @@ function destackCoordinates(places: RawPlace[]): number {
   return offsetCount
 }
 
-const expandedDataset = (await Bun.file(EXPANDED_PATH).json()) as Dataset
+const expandedDataset = (await Bun.file(PLACES_PATH).json()) as Dataset
 const coldStartDataset = (await Bun.file(COLD_START_PATH).json()) as Dataset
 
-// 1. Chuẩn hoá & lọc cold-start places.json trước để dùng ảnh thật ghép vào places-expanded.json
+// 1. Chuẩn hoá & lọc cold-start places.json trước để dùng ảnh thật ghép vào places.json
 const coldStats = { dropped: 0, coordFixed: 0, districtFixed: 0 }
 const cleanColdStartPlaces: RawPlace[] = []
 for (const place of coldStartDataset.places) {
@@ -490,9 +502,9 @@ for (const place of coldStartDataset.places) {
     category: fixedCategory,
   })
 }
-const coldDestacked = destackCoordinates(cleanColdStartPlaces)
+destackCoordinates(cleanColdStartPlaces)
 
-// Map địa điểm có ảnh thật theo tên chuẩn hoá để nạp vào places-expanded.json
+// Map địa điểm có ảnh thật theo tên chuẩn hoá để nạp vào places.json
 const curatedWithImages = cleanColdStartPlaces.filter(
   (p) => Boolean(p.image) || (p.images?.length ?? 0) > 0,
 )
@@ -505,7 +517,7 @@ function normalizeMatchKey(name: string): string {
     .trim()
 }
 
-// 2. Chuẩn hoá & lọc places-expanded.json
+// 2. Chuẩn hoá & lọc places.json
 const expStats = {
   dropped: 0,
   coordFixed: 0,
@@ -612,7 +624,7 @@ for (const place of expandedDataset.places) {
 }
 
 // Bổ sung các quán curated có ảnh thật, unpublished test anchor, và quán F&B chất lượng cao
-// từ dataset cold-start chưa có mặt trong places-expanded.json để giữ corpus > 350 điểm chuẩn
+// từ dataset cold-start chưa có mặt trong places.json để giữ corpus > 350 điểm chuẩn
 const anchorIdsToEnsure = new Set([
   ...curatedWithImages.map((p) => p.id),
   "ram-cuon-cai-di-hoa-6152681085",
@@ -679,7 +691,6 @@ function summarize(list: RawPlace[]) {
 }
 
 const expSummary = summarize(cleanExpandedPlaces)
-const coldSummary = summarize(cleanColdStartPlaces)
 
 expandedDataset.meta = {
   ...expandedDataset.meta,
@@ -700,19 +711,12 @@ coldStartDataset.meta = {
 }
 coldStartDataset.places = cleanColdStartPlaces
 
-await Bun.write(EXPANDED_PATH, `${JSON.stringify(expandedDataset, null, 2)}\n`)
-await Bun.write(COLD_START_PATH, `${JSON.stringify(coldStartDataset, null, 2)}\n`)
+await Bun.write(PLACES_PATH, `${JSON.stringify(expandedDataset, null, 2)}\n`)
 
-console.info("[clean-corpus] backend/data/places-expanded.json:", {
+console.info("[clean-corpus] backend/data/places.json:", {
   kept: cleanExpandedPlaces.length,
   ...expStats,
   destacked: expDestacked,
   byCategory: expSummary.byCategory,
   byDistrict: expSummary.byDistrict,
-})
-console.info("[clean-corpus] frontend/data/cold-start/places.json:", {
-  kept: cleanColdStartPlaces.length,
-  ...coldStats,
-  destacked: coldDestacked,
-  districts: Object.keys(coldSummary.byDistrict),
 })

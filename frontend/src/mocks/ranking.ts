@@ -36,6 +36,18 @@ const CATEGORY_KEYWORDS: Record<PlaceCategory, string[]> = {
   bakery: ["tiem banh", "banh ngot", "banh my", "bakery"],
   dessert: ["che", "kem", "flan", "trang mieng"],
   bar: ["bar", "bia", "cocktail", "rooftop", "pub"],
+  entertainment: [
+    "karaoke",
+    "music box",
+    "bida",
+    "billiards",
+    "bowling",
+    "rap chieu phim",
+    "cinema",
+    "vui choi",
+    "giai tri",
+    "workshop",
+  ],
 }
 
 const CATEGORY_LABEL: Record<PlaceCategory, string> = {
@@ -45,6 +57,7 @@ const CATEGORY_LABEL: Record<PlaceCategory, string> = {
   bakery: "Tiệm bánh",
   dessert: "Tráng miệng",
   bar: "Quán bar",
+  entertainment: "Vui chơi",
 }
 
 function hasNormalizedPhrase(haystack: string, phrase: string): boolean {

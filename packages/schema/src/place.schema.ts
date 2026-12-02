@@ -32,6 +32,7 @@ export const PLACE_CATEGORIES = [
   "bakery",
   "dessert",
   "bar",
+  "entertainment",
 ] as const satisfies readonly PlaceCategory[]
 
 export const placeCategorySchema = z.enum(PLACE_CATEGORIES) satisfies z.ZodType<PlaceCategory>

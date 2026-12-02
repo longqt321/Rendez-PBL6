@@ -485,6 +485,7 @@ export const VALID_ROOM_CATEGORIES: ReadonlySet<PlaceCategory> = new Set([
   "bakery",
   "dessert",
   "bar",
+  "entertainment",
 ])
 
 /** Chuẩn hoá giá trị đề xuất theo field — `null` = không hợp lệ (400). */

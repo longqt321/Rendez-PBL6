@@ -5,6 +5,7 @@ import {
   CoffeeIcon,
   CookieIcon,
   CroissantIcon,
+  Gamepad2Icon,
   IceCreamBowlIcon,
   LayoutGridIcon,
   MapIcon,
@@ -48,6 +49,7 @@ const CATEGORY_ICON_MAP: Record<PlaceCategory | "all", LucideIcon> = {
   bakery: CroissantIcon,
   dessert: IceCreamBowlIcon,
   bar: WineIcon,
+  entertainment: Gamepad2Icon,
 }
 
 const CATEGORY_TABS: { value: PlaceCategory | "all"; label: string }[] = [
