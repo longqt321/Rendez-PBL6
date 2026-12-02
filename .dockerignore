@@ -18,5 +18,14 @@ deploy/.env*
 backend/data/yelp
 backend/data/raw
 backend/data/archive
+backend/data/tile-cache
+backend/data/uploads
+backend/data/osm*
+backend/generated
+backend/test
+docs
+coverage
+*.log
+.agents
 backup
 
