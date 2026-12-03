@@ -1,8 +1,12 @@
 #!/bin/sh
 set -e
 
-# Xác định số lượng tiến trình cần khởi chạy dựa trên số CPU được cấp hoặc mặc định 2
-NUM_CORES=$(nproc 2>/dev/null || echo 2)
+# Xác định số lượng tiến trình cần khởi chạy dựa trên API_WORKERS, số CPU hoặc mặc định 2
+if [ -n "${API_WORKERS:-}" ]; then
+  NUM_CORES="$API_WORKERS"
+else
+  NUM_CORES=$(nproc 2>/dev/null || echo 2)
+fi
 if [ "$NUM_CORES" -lt 1 ]; then
   NUM_CORES=2
 fi

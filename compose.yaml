@@ -1,6 +1,19 @@
 # Dev local: chỉ Postgres. API chạy bằng `bun run dev:api` (không container hoá khi dev).
 # Chạy full-stack prod-like: `docker compose up -d --build` (postgres + migrate + api + web).
 # Mật khẩu dưới đây là mặc định DEV, override bằng biến môi trường nếu cần.
+#
+# Tailscale Funnel:
+# - Mặc định host `tailscaled` đang giữ route persistent tới `127.0.0.1:5173`,
+#   nên mỗi lần `docker compose up -d --build` website tự động phục vụ qua Funnel.
+# - Nếu muốn chạy Tailscale sidecar cô lập hoàn toàn trong Docker, đặt TS_AUTHKEY
+#   vào `.env` và chạy: `docker compose --profile funnel up -d --build`.
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg17
@@ -28,17 +41,24 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rendez_dev}
       POSTGRES_DB: ${POSTGRES_DB:-rendez}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata2:/var/lib/postgresql/data
-    deploy:
-      resources:
-        limits:
-          cpus: '3.5'
-          memory: 1536M
-        reservations:
-          cpus: '0.5'
-          memory: 384M
+    cpus: 1.0
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rendez} -d ${POSTGRES_DB:-rendez}"]
       interval: 5s
@@ -59,15 +79,24 @@ services:
       - --appendonly
       - "no"
     ports:
-      - "${REDIS_PORT:-6379}:6379"
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 256M
-        reservations:
-          cpus: '0.1'
-          memory: 64M
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    read_only: true
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev,size=16m
+    cpus: 0.2
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    logging: *default-logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -84,6 +113,20 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       SEED_MODE: ${SEED_MODE:-dev}
+    volumes:
+      - ./deploy/runtime/model-cache:/home/bun/.cache:rw
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m
+    cpus: 2.0
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -114,7 +157,7 @@ services:
       # Origin FE được phép gọi — cần cho CORS và cho better-auth kiểm `redirectTo`
       # của link reset mật khẩu (thiếu → 403 khi FE gọi từ origin khác).
       # 5199 là cổng dev server E2E (playwright webServer).
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,https://localhost:5173,http://localhost:5199}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,https://localhost:5173,http://localhost:5199,https://hoangngan.tailc69000.ts.net}
       # Origin FE công khai — dùng để dựng og:url/og:image tuyệt đối cho HTML bot.
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:5173}
       # Trong compose, API luôn đứng sau reverse proxy (service `web`/Caddy) trên
@@ -123,16 +166,25 @@ services:
       # 172.16.0.0/12 là dải mạng bridge mặc định của Docker.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
       REDIS_URL: redis://redis:6379
+      API_WORKERS: ${API_WORKERS:-2}
     ports:
-      - "${API_PORT:-8000}:8000"
-    deploy:
-      resources:
-        limits:
-          cpus: '5.0'
-          memory: 2944M
-        reservations:
-          cpus: '0.5'
-          memory: 512M
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - ./deploy/runtime/api-data:/app/backend/data:rw
+      - ./deploy/runtime/model-cache:/home/bun/.cache:rw
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m
+    cpus: 1.5
+    mem_limit: 1280m
+    memswap_limit: 1280m
+    pids_limit: 256
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -153,16 +205,63 @@ services:
         VITE_APP_ORIGIN: ${APP_ORIGIN:-}
     container_name: rendez-web
     ports:
-      - "${WEB_PORT:-5173}:443"
+      - "127.0.0.1:${WEB_PORT:-5173}:443"
     volumes:
       - ./deploy/certs:/etc/nginx/certs:ro
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 256M
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,size=64m
+      - /var/run:rw,noexec,nosuid,nodev,size=4m
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    cpus: 0.35
+    mem_limit: 64m
+    memswap_limit: 64m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    logging: *default-logging
     depends_on:
       api:
+        condition: service_healthy
+
+  # Tailscale Funnel sidecar tùy chọn (cô lập hoàn toàn trong Docker):
+  #   docker compose --profile funnel up -d --build
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: rendez-tailscale
+    profiles: ["funnel"]
+    hostname: rendez
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/tailscale-serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ./deploy/runtime/tailscale:/var/lib/tailscale
+      - ./deploy/tailscale-serve.json:/config/tailscale-serve.json:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+      - /var/run/tailscale:rw,noexec,nosuid,nodev,size=4m
+    cpus: 0.5
+    mem_limit: 128m
+    memswap_limit: 128m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
+    depends_on:
+      web:
         condition: service_healthy
 
   # Postgres bench — DB riêng cho benchmark dataset chuẩn (Yelp Open Dataset),
@@ -178,17 +277,24 @@ services:
       POSTGRES_PASSWORD: rendez
       POSTGRES_DB: rendez
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - pgdata-bench:/var/lib/postgresql/data
-    deploy:
-      resources:
-        limits:
-          cpus: '4.0'
-          memory: 2048M
-        reservations:
-          cpus: '0.5'
-          memory: 512M
+    cpus: 4.0
+    mem_limit: 2048m
+    memswap_limit: 2048m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    logging: *default-logging
 
 volumes:
   # `pgdata` là volume cũ (postgres:17-alpine) — giữ tên để rollback thủ công,
