@@ -10,6 +10,16 @@ export type PlaceCursor =
   | { kind: "rating"; rating: number; reviewCount: number; createdAt: Date; id: string }
   | { kind: "distance"; distance: number | null; id: string }
 
+type EncodableCursor = { createdAt: Date | string; id: string }
+type EncodablePlaceCursor =
+  | { kind: "newest"; createdAt: Date | string; id: string }
+  | { kind: "rating"; rating: number; reviewCount: number; createdAt: Date | string; id: string }
+  | { kind: "distance"; distance: number | null; id: string }
+
+function toIsoTimestamp(value: Date | string): string {
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
+}
+
 export type PlaceSort = PlaceCursor["kind"]
 
 export const SLUG_ID_RE = /^[A-Za-z0-9_-]{1,120}$/
@@ -27,8 +37,10 @@ function parseFiniteNumber(raw: string): number | null {
   return Number.isFinite(value) ? value : null
 }
 
-export function encodeCursor(cursor: Cursor): string {
-  return Buffer.from(`${cursor.createdAt.toISOString()}|${cursor.id}`, "utf8").toString("base64url")
+export function encodeCursor(cursor: EncodableCursor): string {
+  return Buffer.from(`${toIsoTimestamp(cursor.createdAt)}|${cursor.id}`, "utf8").toString(
+    "base64url",
+  )
 }
 
 export function decodeCursor(raw: string, idPattern: RegExp = SLUG_ID_RE): Cursor | null {
@@ -49,14 +61,14 @@ export function decodeCursor(raw: string, idPattern: RegExp = SLUG_ID_RE): Curso
   return { createdAt, id }
 }
 
-export function encodePlaceCursor(cursor: PlaceCursor): string {
+export function encodePlaceCursor(cursor: EncodablePlaceCursor): string {
   let payload: string
   switch (cursor.kind) {
     case "newest":
-      payload = `newest|${cursor.createdAt.toISOString()}|${cursor.id}`
+      payload = `newest|${toIsoTimestamp(cursor.createdAt)}|${cursor.id}`
       break
     case "rating":
-      payload = `rating|${cursor.rating}|${cursor.reviewCount}|${cursor.createdAt.toISOString()}|${cursor.id}`
+      payload = `rating|${cursor.rating}|${cursor.reviewCount}|${toIsoTimestamp(cursor.createdAt)}|${cursor.id}`
       break
     case "distance":
       // Khoảng cách rỗng = dòng cuối trang thiếu toạ độ (NULL) — giữ nguyên
