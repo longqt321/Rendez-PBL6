@@ -4,7 +4,27 @@ import { SkinContext, type Skin } from "./skin-context"
 
 const STORAGE_KEY = "skin"
 
+function migrateLegacySkinStorage(): void {
+  if (typeof window === "undefined") return
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (raw === null) return
+    try {
+      JSON.parse(raw)
+    } catch {
+      if (raw === "retro" || raw === "default") {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(raw))
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY)
+      }
+    }
+  } catch {
+    // Bỏ qua trong môi trường private/restricted storage
+  }
+}
+
 export function SkinProvider({ children }: Readonly<{ children: ReactNode }>) {
+  migrateLegacySkinStorage()
   const [rawSkin, setRawSkin] = useLocalStorage<Skin>(STORAGE_KEY, "default")
   const skin: Skin = rawSkin === "retro" ? "retro" : "default"
 
