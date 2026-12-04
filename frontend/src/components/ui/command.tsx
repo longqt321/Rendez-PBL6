@@ -12,10 +12,27 @@ import {
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group"
 import { SearchIcon, CheckIcon } from "lucide-react"
 
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+function foldVietnamese(text: string): string {
+  return text
+    .normalize("NFD")
+    .replaceAll(/[\u0300-\u036f]/g, "")
+    .replaceAll("đ", "d")
+    .replaceAll("Đ", "D")
+    .toLowerCase()
+}
+
+function accentFoldFilter(value: string, search: string, keywords?: string[]): number {
+  const query = foldVietnamese(search.trim())
+  if (!query) return 1
+  const haystack = foldVietnamese([value, ...(keywords ?? [])].join(" "))
+  return haystack.includes(query) ? 1 : 0
+}
+
+function Command({ className, filter, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       data-slot="command"
+      filter={filter ?? accentFoldFilter}
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
         className,

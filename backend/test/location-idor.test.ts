@@ -79,7 +79,7 @@ describe("Location Anchors & Synced Location — IDOR & Boundary Cases", () => {
   })
 
   test("BVA: /me/location PUT/GET/DELETE cô lập hoàn toàn giữa User A và User B, chặn tọa độ & accuracy ngoài biên", async () => {
-    // Tọa độ ngoài biên và accuracy ngoài biên (0, 1001) -> 400
+    // Tọa độ ngoài biên và accuracy ngoài biên (0, 5001) -> 400
     expect(
       (
         await req(
@@ -93,7 +93,7 @@ describe("Location Anchors & Synced Location — IDOR & Boundary Cases", () => {
       (
         await req(
           "/api/v1/me/location",
-          { method: "PUT", body: JSON.stringify({ lat: 16.06, lng: 108.22, accuracy: 1001 }) },
+          { method: "PUT", body: JSON.stringify({ lat: 16.06, lng: 108.22, accuracy: 5001 }) },
           userA.cookie,
         )
       ).status,

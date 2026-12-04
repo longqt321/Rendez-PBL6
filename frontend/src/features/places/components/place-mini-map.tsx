@@ -97,7 +97,7 @@ export function PlaceMiniMap({ place }: PlaceMiniMapProps) {
         <Button
           size="sm"
           variant="secondary"
-          className="absolute right-3 bottom-3 z-1000 shadow-md backdrop-blur"
+          className="absolute right-3 bottom-8 z-1000 shadow-md backdrop-blur"
           render={<a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" />}
         >
           <ExternalLinkIcon className="mr-1 size-3.5" />
@@ -105,7 +105,7 @@ export function PlaceMiniMap({ place }: PlaceMiniMapProps) {
         </Button>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           Tọa độ: {formatCoordinate(place.lat)}, {formatCoordinate(place.lng)}
         </span>

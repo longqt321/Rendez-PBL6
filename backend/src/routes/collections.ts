@@ -69,7 +69,7 @@ export function createCollectionsRouter() {
       },
       include: {
         owner: { select: { id: true, name: true, handle: true } },
-        _count: { select: { places: true, likes: true } },
+        _count: { select: { items: true, likes: true } },
       },
       orderBy: { createdAt: "desc" },
     })
@@ -85,7 +85,7 @@ export function createCollectionsRouter() {
         handle: col.owner.handle,
         initials: formatInitials(col.owner.name),
       },
-      placeCount: col._count.places,
+      placeCount: col._count.items,
       likeCount: col._count.likes,
       isMine: col.ownerId === userId,
       likedByMe: true,

@@ -66,9 +66,20 @@ export const QUERY_STOPWORDS = new Set([
   "tot",
 ])
 
-export function likeCondition(haystack: Prisma.Sql, keyword: string): Prisma.Sql {
-  const pattern = Prisma.sql`'%' || immutable_search_normalize(${keyword}) || '%'`
-  return Prisma.sql`${haystack} LIKE ${pattern}`
+export function escapeLikeSql(keyword: string): Prisma.Sql {
+  return Prisma.sql`replace(replace(replace(immutable_search_normalize(${keyword}), '!', '!!'), '%', '!%'), '_', '!_')`
+}
+
+export function likeCondition(
+  haystack: Prisma.Sql,
+  keyword: string,
+  mode: "contains" | "prefix" = "contains",
+): Prisma.Sql {
+  if (!normalizeSearchText(keyword)) return Prisma.sql`FALSE`
+  const escaped = escapeLikeSql(keyword)
+  const pattern =
+    mode === "prefix" ? Prisma.sql`${escaped} || '%'` : Prisma.sql`'%' || ${escaped} || '%'`
+  return Prisma.sql`${haystack} LIKE ${pattern} ESCAPE '!'`
 }
 
 export function keywordCondition(keyword: string): Prisma.Sql {
@@ -95,7 +106,7 @@ export function searchTokenCondition(token: string): Prisma.Sql {
 export function searchCondition(query: string): Prisma.Sql {
   const normalized = normalizeSearchText(query)
   const allTokens = normalized.split(" ").filter((token) => token.length > 0)
-  if (allTokens.length === 0) return Prisma.sql`TRUE`
+  if (allTokens.length === 0) return Prisma.sql`FALSE`
   const meaningful = allTokens.filter((token) => !QUERY_STOPWORDS.has(token))
   const tokens = meaningful.length > 0 ? meaningful : allTokens
   const tokenConds = tokens.map(searchTokenCondition)

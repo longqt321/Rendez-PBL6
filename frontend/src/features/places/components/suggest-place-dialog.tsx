@@ -95,7 +95,7 @@ export function SuggestPlaceDialog({ children }: SuggestPlaceDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-3.5">
+        <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-2.5">
           <Field data-invalid={Boolean(form.formState.errors.name)}>
             <FieldLabel htmlFor="suggest-name">Tên địa điểm *</FieldLabel>
             <Input
@@ -255,7 +255,7 @@ export function SuggestPlaceDialog({ children }: SuggestPlaceDialogProps) {
             <Textarea
               id="suggest-desc"
               placeholder="Điểm đặc sắc, món nên thử hoặc lưu ý gửi xe..."
-              rows={3}
+              rows={2}
               {...form.register("description")}
             />
           </Field>

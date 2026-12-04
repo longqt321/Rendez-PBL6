@@ -5,9 +5,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SafeImage } from "@/components/shared/safe-image"
+import { useMe } from "@/features/profile/hooks/use-me"
 import { formatRelativeTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Post } from "../types/post"
+import { PostOwnerMenu } from "./post-owner-menu"
 
 interface PostPreviewProps {
   post: Post
@@ -15,6 +17,8 @@ interface PostPreviewProps {
 }
 
 export function PostPreview({ post, footer }: PostPreviewProps) {
+  const { data: me } = useMe()
+  const isMine = Boolean(me && me.id === post.author.id)
   const place = post.place
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
@@ -39,6 +43,7 @@ export function PostPreview({ post, footer }: PostPreviewProps) {
               @{post.author.handle} · {formatRelativeTime(post.createdAt)}
             </p>
           </div>
+          {isMine ? <PostOwnerMenu post={post} /> : null}
         </div>
 
         <p className="text-base leading-relaxed break-words whitespace-pre-line">{post.caption}</p>

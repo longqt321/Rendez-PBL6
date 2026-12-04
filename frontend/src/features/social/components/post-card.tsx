@@ -6,25 +6,13 @@ import {
   HeartIcon,
   MapPinIcon,
   MessageCircleIcon,
-  MoreHorizontalIcon,
-  PencilIcon,
   PinIcon,
-  PinOffIcon,
-  Trash2Icon,
 } from "lucide-react"
-import { toast } from "sonner"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Toggle } from "@/components/ui/toggle"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SafeImage } from "@/components/shared/safe-image"
@@ -34,13 +22,11 @@ import { formatCount, formatRelativeTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useSetPostLiked } from "../hooks/use-set-post-liked"
 import { useSetPostSaved } from "../hooks/use-set-post-saved"
-import { useUpdatePost } from "../hooks/use-update-post"
 import type { Post } from "../types/post"
 import { CommentThread } from "./comment-thread"
 import { AttachPostPlaceDialog } from "./attach-post-place-dialog"
-import { EditPostDialog } from "./edit-post-dialog"
 import { PostCommentsInline } from "./post-comments-inline"
-import { PostDeleteDialog } from "./post-delete-dialog"
+import { PostOwnerMenu } from "./post-owner-menu"
 
 interface PostCardProps {
   post: Post
@@ -49,10 +35,7 @@ interface PostCardProps {
 export function PostCard({ post }: PostCardProps) {
   const setLiked = useSetPostLiked()
   const setSaved = useSetPostSaved()
-  const updatePost = useUpdatePost()
   const [commentsOpen, setCommentsOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const [editOpen, setEditOpen] = useState(false)
   const [attachPlaceOpen, setAttachPlaceOpen] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const { data: me } = useMe()
@@ -126,48 +109,7 @@ export function PostCard({ post }: PostCardProps) {
             ) : null}
           </p>
         </div>
-        {isMine ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon-xs" aria-label="Tuỳ chọn bài đăng">
-                  <MoreHorizontalIcon />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setEditOpen(true)}>
-                <PencilIcon />
-                Chỉnh sửa bài
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={updatePost.isPending}
-                onClick={() => {
-                  const nextPinned = !post.pinnedAt
-                  updatePost.mutate(
-                    { postId: post.id, input: { pinned: nextPinned } },
-                    {
-                      onSuccess: () =>
-                        toast.success(nextPinned ? "Đã ghim lên hồ sơ" : "Đã bỏ ghim bài viết"),
-                      onError: () => toast.error("Không cập nhật được trạng thái ghim"),
-                    },
-                  )
-                }}
-              >
-                {post.pinnedAt ? <PinOffIcon /> : <PinIcon />}
-                {post.pinnedAt ? "Bỏ ghim khỏi hồ sơ" : "Ghim lên hồ sơ"}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setAttachPlaceOpen(true)}>
-                <MapPinIcon />
-                {place ? "Đổi địa điểm" : "Gắn địa điểm"}
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
-                Xoá bài
-                <Trash2Icon />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
+        {isMine ? <PostOwnerMenu post={post} /> : null}
       </header>
 
       <div className="flex flex-col gap-3 p-4 pt-2">
@@ -225,9 +167,9 @@ export function PostCard({ post }: PostCardProps) {
             />
           </Link>
         ) : (
-          <Alert className="flex items-center gap-2 border-dashed">
+          <div className="flex items-center gap-2 rounded-control border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             <MapPinIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <AlertDescription className="flex-1">Bài viết chưa gắn địa điểm.</AlertDescription>
+            <span className="flex-1">Bài viết chưa gắn địa điểm.</span>
             {isMine ? (
               <Button
                 type="button"
@@ -240,7 +182,7 @@ export function PostCard({ post }: PostCardProps) {
                 Gắn địa điểm
               </Button>
             ) : null}
-          </Alert>
+          </div>
         )}
 
         <footer className="flex items-center gap-1.5 pt-0.5">
@@ -285,18 +227,13 @@ export function PostCard({ post }: PostCardProps) {
 
       <CommentThread post={post} open={commentsOpen} onOpenChange={setCommentsOpen} />
 
-      <PostDeleteDialog postId={post.id} open={deleteOpen} onClose={() => setDeleteOpen(false)} />
-
-      {isMine ? (
-        <>
-          <EditPostDialog post={post} open={editOpen} onOpenChange={setEditOpen} />
-          <AttachPostPlaceDialog
-            postId={post.id}
-            currentPlaceId={place?.id ?? null}
-            open={attachPlaceOpen}
-            onOpenChange={setAttachPlaceOpen}
-          />
-        </>
+      {isMine && !place ? (
+        <AttachPostPlaceDialog
+          postId={post.id}
+          currentPlaceId={null}
+          open={attachPlaceOpen}
+          onOpenChange={setAttachPlaceOpen}
+        />
       ) : null}
 
       <ImageLightbox

@@ -264,7 +264,12 @@ export function PlaceDetailPage() {
                             className="size-3.5 shrink-0 text-primary"
                             aria-hidden="true"
                           />
-                          <span>{place.openingHours}</span>
+                          <span>
+                            {place.openingHours
+                              .replace(/\bMo-Su\b/g, "T2–CN")
+                              .replace(/\bMo-Fr\b/g, "T2–T6")
+                              .replace(/\bSa-Su\b/g, "T7–CN")}
+                          </span>
                           <ChevronDownIcon className="size-3 opacity-70" aria-hidden="true" />
                         </Button>
                       }

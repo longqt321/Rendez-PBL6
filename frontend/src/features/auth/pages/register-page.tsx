@@ -197,7 +197,7 @@ export function RegisterPage() {
         </span>
       }
     >
-      <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+      <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
         <FieldGroup>
           <Field data-invalid={!!form.formState.errors.name}>
             <FieldLabel htmlFor="register-name">Tên hiển thị</FieldLabel>
@@ -372,7 +372,7 @@ export function RegisterPage() {
             )}
           </Button>
 
-          {providersData?.providers.includes("google") ? (
+          {providersData?.providers?.includes("google") ? (
             <>
               <FieldSeparator />
               <Button

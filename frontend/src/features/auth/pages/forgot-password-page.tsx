@@ -55,7 +55,7 @@ export function ForgotPasswordPage() {
           </AlertDescription>
         </Alert>
       ) : (
-        <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+        <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="forgot-email">Email</FieldLabel>

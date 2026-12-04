@@ -130,7 +130,7 @@ export function EditCollectionDialog({ collection, children }: EditCollectionDia
           <Field orientation="horizontal">
             <FieldLabel htmlFor="collection-private" className="flex-1">
               <LockIcon className="size-3.5" aria-hidden="true" />
-              Riêng tư
+              {isPrivate ? "Riêng tư" : "Công khai"}
             </FieldLabel>
             {/* base-ui Switch không nhận ref/onChange → bắt buộc đi qua Controller. */}
             <Controller

@@ -45,7 +45,7 @@ export function useDirectMessageEvents() {
   useEffect(() => {
     let es: EventSource | null = null
     try {
-      es = new EventSource("/api/messages/events", { withCredentials: true })
+      es = new EventSource("/api/v1/messages/events", { withCredentials: true })
       es.addEventListener("message", () => {
         void queryClient.invalidateQueries({ queryKey: conversationsQueryKey })
         void queryClient.invalidateQueries({ queryKey: ["messages", "thread"] })

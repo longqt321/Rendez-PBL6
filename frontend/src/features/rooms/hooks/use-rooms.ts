@@ -271,6 +271,10 @@ export function useRoomsState(): UseRoomsResult {
     async (code: string) => {
       const me = rooms[code]?.members.find((member) => member.isMe)
       if (!me) throw new ApiError("Bạn cần tham gia phòng trước khi rời", 403)
+      // Xoá activeCode trước khi gọi DELETE để EventSource đóng sạch, tránh net::ERR_ABORTED khi chuyển trạng thái.
+      if (activeCode === code) {
+        setActiveCode("")
+      }
       await api.delete<Room>(`/rooms/${code}/members/${me.id}`)
       setRooms((prev) => {
         const next = { ...prev }
@@ -278,9 +282,8 @@ export function useRoomsState(): UseRoomsResult {
         return next
       })
       fetchedRef.current.delete(code)
-      setActiveCode("")
     },
-    [rooms, setActiveCode],
+    [activeCode, rooms, setActiveCode],
   )
 
   const updateMyLocation = useCallback(

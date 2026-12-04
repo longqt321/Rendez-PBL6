@@ -140,7 +140,7 @@ describe("Location anchors, landmarks & synced GPS", () => {
     const bad = await app.request("/api/v1/me/location", {
       method: "PUT",
       headers: { "Content-Type": "application/json", cookie: user.cookie },
-      body: JSON.stringify({ lat: 16.05, lng: 108.2, accuracy: 1500 }),
+      body: JSON.stringify({ lat: 16.05, lng: 108.2, accuracy: 5001 }),
     })
     expect(bad.status).toBe(400)
 

@@ -53,29 +53,35 @@ export function UserSuggestionsSection({ variant = "grid" }: UserSuggestionsSect
           <li key={suggestion.user.id}>
             <Item
               variant="outline"
-              className="rounded-surface bg-card transition-colors hover:bg-muted"
-              render={<Link to={`/u/${suggestion.user.handle}`} />}
+              className="flex items-center gap-3 rounded-surface bg-card transition-colors hover:bg-muted"
             >
-              <ItemMedia>
-                <Avatar size="lg">
-                  {suggestion.user.avatarUrl && (
-                    <AvatarImage
-                      src={suggestion.user.avatarUrl}
-                      alt={`Ảnh đại diện của ${suggestion.user.name}`}
-                    />
-                  )}
-                  <AvatarFallback className="bg-accent text-sm font-bold text-accent-foreground">
-                    {suggestion.user.initials}
-                  </AvatarFallback>
-                </Avatar>
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle className="text-sm font-semibold">{suggestion.user.name}</ItemTitle>
-                <ItemDescription className="text-xs">
-                  @{suggestion.user.handle} · {suggestion.reason}
-                </ItemDescription>
-              </ItemContent>
-              <ItemActions>
+              <Link
+                to={`/u/${suggestion.user.handle}`}
+                className="flex min-w-0 flex-1 items-center gap-3 outline-none"
+              >
+                <ItemMedia>
+                  <Avatar size="lg">
+                    {suggestion.user.avatarUrl && (
+                      <AvatarImage
+                        src={suggestion.user.avatarUrl}
+                        alt={`Ảnh đại diện của ${suggestion.user.name}`}
+                      />
+                    )}
+                    <AvatarFallback className="bg-accent text-sm font-bold text-accent-foreground">
+                      {suggestion.user.initials}
+                    </AvatarFallback>
+                  </Avatar>
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="truncate text-sm font-semibold">
+                    {suggestion.user.name}
+                  </ItemTitle>
+                  <ItemDescription className="truncate text-xs">
+                    @{suggestion.user.handle} · {suggestion.reason}
+                  </ItemDescription>
+                </ItemContent>
+              </Link>
+              <ItemActions className="shrink-0">
                 <FollowButton user={suggestion.user} />
               </ItemActions>
             </Item>

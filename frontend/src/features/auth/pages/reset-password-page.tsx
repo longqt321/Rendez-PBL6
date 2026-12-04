@@ -81,7 +81,7 @@ export function ResetPasswordPage() {
           </AlertDescription>
         </Alert>
       ) : (
-        <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+        <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="reset-password">Mật khẩu mới</FieldLabel>

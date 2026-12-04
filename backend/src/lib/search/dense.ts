@@ -5,7 +5,10 @@ import { Prisma } from "../../../generated/prisma/client"
 
 export interface DenseCandidate {
   id: string
+  distance: number
 }
+
+const MAX_COSINE_DISTANCE = 0.62
 
 export async function denseCandidates(
   query: string,
@@ -24,15 +27,16 @@ export async function denseCandidates(
           Prisma.sql`p.deleted_at IS NULL`,
         ]
   try {
-    const rows = await prisma.$queryRaw<{ place_id: string }[]>(Prisma.sql`
-      SELECT pe.place_id
+    const rows = await prisma.$queryRaw<{ place_id: string; distance: number }[]>(Prisma.sql`
+      SELECT pe.place_id, (pe.embedding <=> ${vecLiteral}::vector)::float8 AS distance
       FROM place_embeddings pe
       JOIN places p ON p.id = pe.place_id
       WHERE ${Prisma.join(conditions, " AND ")}
-      ORDER BY pe.embedding <=> ${vecLiteral}::vector
+        AND (pe.embedding <=> ${vecLiteral}::vector) <= ${MAX_COSINE_DISTANCE}
+      ORDER BY distance ASC
       LIMIT ${limit}
     `)
-    return rows.map((row) => ({ id: row.place_id }))
+    return rows.map((row) => ({ id: row.place_id, distance: Number(row.distance) }))
   } catch (err) {
     logger.warn({ err }, "dense search thất bại, fallback lexical")
     return null

@@ -88,7 +88,7 @@ export function LoginPage() {
         </span>
       }
     >
-      <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+      <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
         <FieldGroup>
           <Field data-invalid={!!form.formState.errors.email}>
             <FieldLabel htmlFor="login-email">Email</FieldLabel>
@@ -164,7 +164,7 @@ export function LoginPage() {
             )}
           </Button>
 
-          {providersData?.providers.includes("google") ? (
+          {providersData?.providers?.includes("google") ? (
             <>
               <FieldSeparator />
               <Button

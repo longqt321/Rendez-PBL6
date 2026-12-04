@@ -37,7 +37,7 @@ export function RecentlyViewedSection() {
               key={place.id}
               className="basis-[85%] pl-3 sm:basis-1/2 sm:pl-4 lg:basis-[42%]"
             >
-              <PlaceCard place={place} variant="horizontal" />
+              <PlaceCard place={place} variant="horizontal" className="h-full" />
             </CarouselItem>
           ))}
         </CarouselContent>

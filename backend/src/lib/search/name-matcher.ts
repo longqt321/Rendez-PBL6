@@ -1,5 +1,6 @@
 import { Prisma } from "../../../generated/prisma/client"
 import { prisma } from "../prisma"
+import { likeCondition } from "./lexical"
 
 export const NAME_HAYSTACK = Prisma.sql`immutable_search_normalize(p.name)`
 
@@ -9,9 +10,7 @@ export async function nameCandidates(
   poolLimit: number,
 ): Promise<{ exact: string[]; prefix: string[]; tokens: string[] }> {
   const queryTokens = normalizedQuery.split(/\s+/).filter((t) => t.length > 0)
-  const tokenConditions = queryTokens.map(
-    (t) => Prisma.sql`${NAME_HAYSTACK} LIKE '%' || immutable_search_normalize(${t}) || '%'`,
-  )
+  const tokenConditions = queryTokens.map((t) => likeCondition(NAME_HAYSTACK, t, "contains"))
 
   const [exactRows, prefixRows, tokenRows] = await Promise.all([
     prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
@@ -25,7 +24,7 @@ export async function nameCandidates(
       SELECT p.id
       FROM places p
       WHERE ${Prisma.join(attrConditions, " AND ")}
-        AND ${NAME_HAYSTACK} LIKE immutable_search_normalize(${normalizedQuery}) || '%'
+        AND ${likeCondition(NAME_HAYSTACK, normalizedQuery, "prefix")}
         AND ${NAME_HAYSTACK} <> immutable_search_normalize(${normalizedQuery})
       ORDER BY length(${NAME_HAYSTACK}) ASC
       LIMIT ${poolLimit}

@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { CoverImage } from "@/components/shared/cover-image"
 import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
-import { formatCount, formatDistance } from "@/lib/format"
+import { formatDistance } from "@/lib/format"
 import { emitPlaceClick } from "@/lib/events"
 import { cn } from "@/lib/utils"
 import { isOpenNow } from "../lib/opening-hours"
@@ -32,6 +32,7 @@ interface PlaceCardProps {
   readonly variant?: "default" | "horizontal" | "featured"
   readonly rankBadge?: string
   readonly subtitleNote?: string
+  readonly className?: string
 }
 
 interface PlaceCardBadgesProps {
@@ -96,7 +97,7 @@ function PlaceCardBadges({ place, isNew, openState, rankBadge }: PlaceCardBadges
               event.preventDefault()
               event.stopPropagation()
             }}
-            className="size-6 border-border/70 bg-background/85 text-muted-foreground backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
+            className="size-6 border-border bg-background/95 text-foreground/85 shadow-xs backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
           >
             <BookmarkIcon className="size-3.5" aria-hidden="true" />
           </Button>
@@ -181,13 +182,19 @@ export function PlaceCard({
   variant = "default",
   rankBadge,
   subtitleNote,
+  className,
 }: PlaceCardProps) {
   const openState = isOpenNow(place.openingHours ?? null)
   const isNew = isRecentlyPublished(place.publishedAt)
 
   if (variant === "horizontal") {
     return (
-      <Card className="group relative flex-row items-stretch gap-0 overflow-hidden border-border/80 p-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20">
+      <Card
+        className={cn(
+          "group relative flex-row items-stretch gap-0 overflow-hidden border-border/80 p-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20",
+          className,
+        )}
+      >
         <CoverImage
           src={place.imageUrl}
           placeholder={place.category}
@@ -295,7 +302,7 @@ export function PlaceCard({
         <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-2 tabular-nums">
             {place.reviewCount > 0 ? (
-              <span>{formatCount(place.reviewCount)} đánh giá</span>
+              <span>{place.district || categoryLabel(place.category)}</span>
             ) : (
               <span>Chưa có đánh giá</span>
             )}

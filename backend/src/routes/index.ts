@@ -68,15 +68,16 @@ export function createApiRouter() {
   /** Liveness của API — không chạm DB (G4). */
   api.get("/healthz", (c) => c.json({ status: "ok" }))
 
+  // Hồ sơ + phiên (Phase 1) — `/me`, `/session`, `/register`, `/auth/providers`.
+  // Đặt trước wildcard `/auth/*` của better-auth để `/auth/providers` không bị nuốt thành 404.
+  api.route("/", createAuthRouter())
+
   /**
    * better-auth tự quản toàn bộ `/auth/*` (đăng ký, đăng nhập, phiên, cookie).
    * Handler nhận `Request` thô — trả thẳng response của nó, không qua
    * `c.json` để giữ nguyên Set-Cookie. `all` để bắt cả OPTIONS (CORS).
    */
   api.all("/auth/*", (c) => auth.handler(c.req.raw))
-
-  // Hồ sơ + phiên (Phase 1) — `/me`, `/session`, `/register`.
-  api.route("/", createAuthRouter())
 
   // Địa điểm (Phase 2) — `/places`, `/places/map`, `/places/:id`.
   api.route("/", createPlacesRouter())

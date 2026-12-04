@@ -141,7 +141,7 @@ export function ReviewForm({
                 if (selected) setTier(selected)
               }}
               variant="outline"
-              className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4"
+              className="grid w-full grid-cols-2 gap-2 lg:grid-cols-4"
             >
               {TIER_ORDER.map((item) => {
                 const meta = REVIEW_TIER_META[item]

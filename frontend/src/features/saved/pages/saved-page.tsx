@@ -182,7 +182,8 @@ function SavedCollectionsContent({
   collections,
   onRetry,
   onCreateClick,
-}: SavedCollectionsContentProps) {
+  isLikedTab = false,
+}: SavedCollectionsContentProps & { readonly isLikedTab?: boolean }) {
   if (collectionsPending) {
     return (
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,6 +197,22 @@ function SavedCollectionsContent({
     return <ErrorState variant="plain" title="Không tải được bộ sưu tập" onRetry={onRetry} />
   }
   if (!collections || collections.length === 0) {
+    if (isLikedTab) {
+      return (
+        <Empty className="mt-2 border border-dashed border-border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FolderPlusIcon />
+            </EmptyMedia>
+            <EmptyTitle>Chưa thích bộ sưu tập nào</EmptyTitle>
+            <EmptyDescription>
+              Khám phá bộ sưu tập của người khác trên cộng đồng hoặc hồ sơ cá nhân để thả tim lưu
+              lại.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )
+    }
     return (
       <Empty className="mt-2 border border-dashed border-border">
         <EmptyHeader>
@@ -322,6 +339,7 @@ export function SavedPage() {
 
         <TabsContent value="liked" className="mt-5">
           <SavedCollectionsContent
+            isLikedTab
             collectionsPending={likedPending}
             collectionsError={likedError}
             collections={likedCollections}

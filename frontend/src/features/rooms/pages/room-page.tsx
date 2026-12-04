@@ -129,12 +129,15 @@ export function RoomPage() {
   }
 
   function handleCopyCode(roomCode: string) {
-    void copyToClipboard(roomCode).then(() => {
+    try {
+      void copyToClipboard(roomCode)
       setCopiedCode(true)
       toast.success(`Đã sao chép mã phòng ${roomCode}`)
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopiedCode(false), 2000)
-    })
+    } catch {
+      toast.error("Không sao chép được mã phòng")
+    }
   }
 
   if (status === "loading") {

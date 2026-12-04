@@ -1522,3 +1522,18 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 **Nguyên nhân gốc:** API Wikimedia Commons trả `extmetadata` có các thuộc tính mở rộng với kiểu JSON của `value` không đồng nhất; cấu trúc Go ép mọi giá trị thành `string`, làm một trường số khiến giải mã toàn bộ phản hồi thất bại.
 
 **Cách sửa & phòng tránh:** Giải mã `value` bằng `json.RawMessage`, sau đó chuyển chuỗi JSON thành string khi có thể và giữ biểu diễn JSON gốc cho kiểu scalar khác. Với metadata từ API mở rộng, không giả định mọi giá trị cùng một kiểu; thêm regression test cho cả giá trị chuỗi và số.
+
+## L-074 — Tuyên bố hoàn thành `/goal` trước khi hết thời lượng cam kết 2 tiếng
+
+**Ngày:** 2026-12-04
+**Lỗi người dùng chỉ ra:**
+
+> "Lúc tôi giao việc đến bây giờ đã được 2 tiếng đâu mà dám bảo là hết rồi??"
+
+**Nguyên nhân gốc:**
+
+Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07:00`), tôi chỉ chạy xong một vòng sửa & kiểm tra nhanh (~50 phút) rồi tự xuất `<!-- GOAL_COMPLETE -->` và nghiệm thu sớm dù chưa hết 2 tiếng và vẫn còn các hạng mục kiểm thử sâu hơn (format check, backend suite, kiểm tra `/post/:id` menu, bundle/performance, 11 quán còn thiếu ảnh).
+
+**Cách sửa & phòng tránh:**
+
+- Luôn đối chiếu `current local time` trong metadata với mốc thời gian bắt đầu của `/goal` trước khi kết luận hoàn tất; khi chưa hết thời hạn yêu cầu, tiếp tục rà soát sâu các phần chưa kiểm tra thay vì đóng goal sớm.

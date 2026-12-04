@@ -127,7 +127,7 @@ export function PlacesMap({
         zoomControl={false}
         className={cn("z-0 h-full w-full", isDark && "map-tiles-dark")}
       >
-        {isDesktop ? <ZoomControl position="bottomright" /> : null}
+        {isDesktop ? <ZoomControl position="bottomleft" /> : null}
         <ResilientTileLayer />
         <MapBoundsUpdater
           places={validPlaces}
@@ -167,7 +167,7 @@ export function PlacesMap({
 
       <MapCategoryLegend activeCategory={activeCategory} onCategorySelect={onCategorySelect} />
 
-      {selectedPlace ? (
+      {!isDesktop && selectedPlace ? (
         <div className="absolute right-3 bottom-14 left-3 z-1000 mx-auto max-w-sm rounded-surface border border-border/80 bg-background/95 p-3 shadow-(--shadow-floating) backdrop-blur-md sm:right-auto sm:bottom-14 sm:left-3 sm:w-88">
           <div className="flex items-start gap-3">
             <CoverImage
@@ -224,7 +224,7 @@ export function PlacesMap({
         </div>
       ) : null}
 
-      <div className="absolute bottom-3 left-3 z-1000 flex items-center gap-2 rounded-control border border-border/80 bg-background/92 px-2.5 py-1 text-xs font-medium shadow-(--shadow-soft) backdrop-blur-md md:px-3 md:py-1.5">
+      <div className="absolute bottom-3 left-3 z-1000 flex items-center gap-2 rounded-control border border-border/80 bg-background/92 px-2.5 py-1 text-xs font-medium shadow-(--shadow-soft) backdrop-blur-md md:px-3 md:py-1.5 lg:left-14">
         <PlacesSummaryText
           isLoading={isPlacesLoading}
           validCount={validPlaces.length}

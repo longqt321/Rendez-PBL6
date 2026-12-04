@@ -9,7 +9,8 @@
     "geoLicense": "© OpenStreetMap contributors, ODbL 1.0",
     "units": "6 quận chuẩn Đà Nẵng (kiểm định qua Polygon GeoJSON)",
     "curatedV2Count": 52,
-    "cleanedAt": "2026-11-21"
+    "cleanedAt": "2026-11-21",
+    "withImage": 102
   },
   "stats": {
     "byDistrict": {
@@ -87,15 +88,23 @@
         "tourism.danang.vn",
         "canvashotel.com.vn"
       ],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/banh-xeo-ba-duong.jpg",
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bánh xèo Bà Dưỡng (K280/23 Hoàng Diệu).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20B%C3%A0%20D%C6%B0%E1%BB%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/banh-xeo-ba-duong.jpg"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20B%C3%A0%20D%C6%B0%E1%BB%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
+      "imageCredit": "nextcontinenttours.com",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.3,
+      "ratingCount": 11
     },
     {
       "id": "mi-quang-1a",
@@ -126,7 +135,10 @@
         "images/venues/mi-quang-1a-gm-1.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/M%C3%AC%20Qu%E1%BA%A3ng%201A%201A%20H%E1%BA%A3i%20Ph%C3%B2ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "mi-quang-ech-bep-trang",
@@ -139,7 +151,7 @@
       "geoPrecision": "poi",
       "geoSource": "osm",
       "osmId": "node (Mì Quảng Ếch)",
-      "phone": null,
+      "phone": "84968086529",
       "openingHours": null,
       "description": "Mì Quảng ếch.",
       "sources": [
@@ -159,7 +171,10 @@
         "images/venues/mi-quang-ech-bep-trang-gm-2.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/M%C3%AC%20Qu%E1%BA%A3ng%20%E1%BA%BEch%20B%E1%BA%BFp%20Trang%20441%20%C3%94ng%20%C3%8Dch%20Khi%C3%AAm%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "dac-san-tran",
@@ -190,7 +205,10 @@
         "images/venues/dac-san-tran-gm-1.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/Qu%C3%A1n%20%C4%90%E1%BA%B7c%20s%E1%BA%A3n%20Tr%E1%BA%A7n%204%20L%C3%AA%20Du%E1%BA%A9n%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "quan-mau",
@@ -254,7 +272,10 @@
         "images/venues/bun-mam-van-gm-4.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%BAn%20m%E1%BA%AFm%20n%C3%AAm%20V%C3%A2n%20K23%2F14%20Tr%E1%BA%A7n%20K%E1%BA%BF%20X%C6%B0%C6%A1ng%20(OSM)%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "bun-cha-ca-ba-lu",
@@ -370,7 +391,10 @@
         "images/venues/hai-san-nam-ranh-gm-1.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/H%E1%BA%A3i%20s%E1%BA%A3n%20N%C4%83m%20R%E1%BA%A3nh%2001%20Ch%C6%B0%C6%A1ng%20D%C6%B0%C6%A1ng%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "hai-san-moc-quan",
@@ -570,15 +594,25 @@
       "sources": [
         "zalopay.vn"
       ],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/bun-cha-ca-ong-ta.jpg",
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bún chả cá Ông Tạ (113A Nguyễn Chí Thanh).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/place/B%C3%BAn+Ch%E1%BA%A3+c%C3%A1+%C3%94ng+T%E1%BA%A1/@16.0741357,108.2209089,17z/data=!3m1!4b1!4m6!3m5!1s0x314218312790debb:0xf0d34db7493bbb50!8m2!3d16.0741357!4d108.2209089!16s%2Fg%2F11g8p88vdl?authuser=0&hl=vi&entry=ttu&g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/bun-cha-ca-ong-ta.jpg"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/place/B%C3%BAn+Ch%E1%BA%A3+c%C3%A1+%C3%94ng+T%E1%BA%A1/@16.0741357,108.2209089,17z/data=!3m1!4b1!4m6!3m5!1s0x314218312790debb:0xf0d34db7493bbb50!8m2!3d16.0741357!4d108.2209089!16s%2Fg%2F11g8p88vdl?authuser=0&hl=vi&entry=ttu&g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4,
+      "ratingCount": 919,
+      "priceLevel": "1-100.000 ₫",
+      "website": "https://www.foody.vn/da-nang/bun-cha-ca-ong-ta-nguyen-chi-thanh"
     },
     {
       "id": "goi-ca-nam-o-tan",
@@ -635,7 +669,10 @@
         "images/venues/com-ga-a-hai-gm-1.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/C%C6%A1m%20g%C3%A0%20A%20H%E1%BA%A3i%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "banh-xeo-nam-hien",
@@ -654,15 +691,25 @@
       "sources": [
         "canvashotel.com.vn"
       ],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/banh-xeo-nam-hien.jpg",
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bánh xèo tôm nhảy Năm Hiền (46 Phan Châu Trinh).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20t%C3%B4m%20nh%E1%BA%A3y%20N%C4%83m%20Hi%E1%BB%81n%2046%20Phan%20Ch%C3%A2u%20Trinh%20%C4%90%C3%A0%20N%E1%BA%B5ng"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/banh-xeo-nam-hien.jpg"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20x%C3%A8o%20t%C3%B4m%20nh%E1%BA%A3y%20N%C4%83m%20Hi%E1%BB%81n%2046%20Phan%20Ch%C3%A2u%20Trinh%20%C4%90%C3%A0%20N%E1%BA%B5ng",
+      "imageCredit": "Khamphadanang",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4,
+      "ratingCount": 1,
+      "priceLevel": "1-100.000 ₫",
+      "website": "http://facebook.com/bxtomnhaynamhien"
     },
     {
       "id": "hai-san-ba-tam",
@@ -692,7 +739,10 @@
         "images/venues/hai-san-ba-tam-gm-1.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/H%E1%BA%A3i%20s%E1%BA%A3n%20B%C3%A0%20T%C3%A1m%20596%2F14%20Ho%C3%A0ng%20Di%E1%BB%87u%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "com-ga-ba-buoi",
@@ -711,15 +761,23 @@
       "sources": [
         "canvashotel.com.vn"
       ],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/com-ga-ba-buoi.jpg",
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cơm gà Bà Buội (26 Ngô Gia Tự).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/C%C6%A1m%20g%C3%A0%20B%C3%A0%20Bu%E1%BB%99i%2026%20Ng%C3%B4%20Gia%20T%E1%BB%B1%20%C4%90%C3%A0%20N%E1%BA%B5ng"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/com-ga-ba-buoi.jpg"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/search/C%C6%A1m%20g%C3%A0%20B%C3%A0%20Bu%E1%BB%99i%2026%20Ng%C3%B4%20Gia%20T%E1%BB%B1%20%C4%90%C3%A0%20N%E1%BA%B5ng",
+      "imageCredit": "DiaDiemHoiAn.Vn",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 3.9,
+      "ratingCount": 777
     },
     {
       "id": "banh-mi-ba-dao",
@@ -732,21 +790,29 @@
       "geoPrecision": "street",
       "geoSource": "nominatim",
       "osmId": null,
-      "phone": null,
+      "phone": "0905 082 093",
       "openingHours": null,
       "description": "Bánh mì khu phố Tây An Thượng.",
       "sources": [
         "sunworld.vn"
       ],
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/banh-mi-ba-dao.jpg",
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bánh mì Bà Đào (59 An Thượng 2).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20B%C3%A0%20%C4%90%C3%A0o%2059%20An%20Th%C6%B0%E1%BB%A3ng%202%20%C4%90%C3%A0%20N%E1%BA%B5ng"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/banh-mi-ba-dao.jpg"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20B%C3%A0%20%C4%90%C3%A0o%2059%20An%20Th%C6%B0%E1%BB%A3ng%202%20%C4%90%C3%A0%20N%E1%BA%B5ng",
+      "imageCredit": "Best Bánh Mì Vietnam",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.3,
+      "ratingCount": 676
     },
     {
       "id": "p-coffee",
@@ -968,22 +1034,28 @@
       "geoPrecision": "street",
       "geoSource": "nominatim",
       "osmId": null,
-      "phone": null,
+      "phone": "0236 3897 647",
       "openingHours": null,
       "description": "Bánh mì thịt nướng, gan rim.",
       "sources": [
         "bahungbakery.com.vn"
       ],
       "notes": "OSM có POI 'Cô Hường' gần toạ độ — tên quán chưa xác minh chắc chắn.",
-      "image": null,
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "image": "images/venues/banh-mi-co-huong.webp",
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bánh mì Cô Hương (1 Lê Thánh Tôn).",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated",
       "status": "unknown",
-      "imageKind": null,
-      "images": [],
-      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20C%C3%B4%20H%C6%B0%C6%A1ng%201%20L%C3%AA%20Th%C3%A1nh%20T%C3%B4n%20%C4%90%C3%A0%20N%E1%BA%B5ng"
+      "imageKind": "venue",
+      "images": [
+        "images/venues/banh-mi-co-huong.webp"
+      ],
+      "venuePageUrl": "https://www.google.com/maps/search/B%C3%A1nh%20m%C3%AC%20C%C3%B4%20H%C6%B0%C6%A1ng%201%20L%C3%AA%20Th%C3%A1nh%20T%C3%B4n%20%C4%90%C3%A0%20N%E1%BA%B5ng",
+      "imageCredit": "Foody",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "goi-ca-thanh-huong",
@@ -1043,7 +1115,10 @@
         "images/venues/bun-mam-ba-hang-gm-5.jpg"
       ],
       "venuePageUrl": "https://www.google.com/maps/search/B%C3%BAn%20m%E1%BA%AFm%20n%C3%AAm%20B%C3%A0%20H%E1%BA%B1ng%20K227%2F57%20Tr%E1%BA%A7n%20Ph%C3%BA%20%C4%90%C3%A0%20N%E1%BA%B5ng",
-      "imageCredit": "Google Maps"
+      "imageCredit": "Google Maps",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "ibasho-coffee",
@@ -1122,12 +1197,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/huong-cau-2988980334.png",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/huong-cau-2988980334.png"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Hương Cau (Số thửa 3-A5.6 2 Thang 9).",
+      "imageCredit": "Nhà Hàng Hương Cau",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "nha-hang-hancook-4464451389",
@@ -1473,12 +1554,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bep-cua-ma-com-nieu-va-mon-hue-11758839350.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bep-cua-ma-com-nieu-va-mon-hue-11758839350.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bếp Của Mạ - Cơm niêu và món Huế (346 Hai Tháng Chín).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "guming-11951761272",
@@ -2580,12 +2667,17 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/markets-6378039485.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/markets-6378039485.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Markets (29 Đường Lưu Quang Thuận).",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "bikini-bottom-express-6984061285",
@@ -2769,12 +2861,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bodhicitta-7271270243.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bodhicitta-7271270243.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bodhicitta (23b K18 Nguyen Van Thoai).",
+      "imageCredit": "Will Fly for Food",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "ca-sau-nuong-da-thanh-2-8624261430",
@@ -2796,12 +2894,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/ca-sau-nuong-da-thanh-2-8624261430.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/ca-sau-nuong-da-thanh-2-8624261430.jpg"
+      ],
+      "imageNote": "Ảnh món ăn ghi tên Cá sấu nướng Đà Thành.",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "kurumi-healthy-vegan-food-desserts-10310109109",
@@ -2823,12 +2927,19 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/kurumi-healthy-vegan-food-desserts-10310109109.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/kurumi-healthy-vegan-food-desserts-10310109109.jpg"
+      ],
+      "imageNote": "Biển hiệu mặt tiền KURUMI.",
+      "imageCredit": "Gurutto Việt Nam",
+      "vibes": [
+        "Ngoài trời",
+        "Chay"
+      ]
     },
     {
       "id": "roots-plant-based-cafe-10749874405",
@@ -2904,12 +3015,17 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bo-de-tam-bodhicitta-10768346405.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bo-de-tam-bodhicitta-10768346405.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bo De Tam;Bodhicitta (117 Đường Ung Văn Khiêm).",
+      "vibes": [
+        "Chay"
+      ]
     },
     {
       "id": "dimsum-ba-thim-10775822705",
@@ -3012,12 +3128,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/de-nhat-sui-cao-hoan-my-hoan-my-dumplings-king-10779745505.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/de-nhat-sui-cao-hoan-my-hoan-my-dumplings-king-10779745505.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền De Nhat Sui Cao Hoàn My - Hoàn My Dumplings King (172 Đường Châu Thị Vĩnh Tế).",
+      "imageCredit": "Khamphadanang",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "kem-bo-be-hue-10787239705",
@@ -3633,12 +3755,17 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/le-comptoir-13009347078.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/le-comptoir-13009347078.webp"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Le Comptoir (16 Chế Lan Viên).",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "banh-canh-ca-loc-be-hue-13022818102",
@@ -3687,12 +3814,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bo-ne-3-ngon-13040636501.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bo-ne-3-ngon-13040636501.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bo Ne 3 Ngon (15 Đường Trần Văn Thành).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "vietnom-local-eatery-13165190395",
@@ -3732,7 +3865,7 @@
       "geoPrecision": "poi",
       "geoSource": "osm",
       "osmId": "node/13165204025",
-      "phone": "1,432 Google reviews",
+      "phone": "0777963327",
       "openingHours": "Mo-Su 11:30-23:00",
       "description": null,
       "sources": [
@@ -3741,12 +3874,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/missteak-13165204025.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/missteak-13165204025.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Missteak (99 Mai Thuc Lan).",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "Ngoài trời"
+      ]
     },
     {
       "id": "rainbowl-poke-13165207773",
@@ -4173,12 +4312,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/madam-thao-vegan-restaurant-14057537001.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/madam-thao-vegan-restaurant-14057537001.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Madam Thao Vegan Restaurant (55-57 Đường An Thượng 29).",
+      "imageCredit": "HappyCow",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "chay-hanh-phuc-vegan-food-14062977601",
@@ -4200,12 +4345,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/chay-hanh-phuc-vegan-food-14062977601.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/chay-hanh-phuc-vegan-food-14062977601.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Chay Hạnh Phúc Vegan Food (04 Đường An Thượng 11).",
+      "imageCredit": "HappyCow",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "kem-bo-14064309338",
@@ -4254,12 +4405,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/m-kitchen-14105254901.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/m-kitchen-14105254901.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền M Kitchen (44 Đường Phan Tôn).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "ngon-da-nang-14106869301",
@@ -5604,12 +5761,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/goom-vegan-5793917955.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/goom-vegan-5793917955.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Goom Vegan (144 Nguyễn Chí Thanh).",
+      "imageCredit": "Foody",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "nha-hang-chay-5796473953",
@@ -6063,12 +6226,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/com-ba-thoi-6594176685.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/com-ba-thoi-6594176685.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cơm Bà Thôi (100 Đường Lê Đình Dương).",
+      "imageCredit": "Ohdidi",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "mr-banh-mi-6681015018",
@@ -6252,12 +6421,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/chao-ech-singapore-ng-8552881467.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/chao-ech-singapore-ng-8552881467.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cháo ếch Singapore NG (137 Đường Huỳnh Thúc Kháng).",
+      "imageCredit": "Vinpearl",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "indochine-box-ca-phe-8616536518",
@@ -6441,12 +6616,19 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/carol-lounge-10537046604.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/carol-lounge-10537046604.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Carol Lounge (28d Đường Đống Đa).",
+      "imageCredit": "9LIFE",
+      "vibes": [
+        "Nhậu nhẹt",
+        "Chay"
+      ]
     },
     {
       "id": "an-thoi-10711527705",
@@ -6711,12 +6893,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/luk-lak-12433230010.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/luk-lak-12433230010.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Luk Lak (28 Bạch Đằng).",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "phinn-cafe-12600686584",
@@ -7170,12 +7358,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/ken-sushi-12811815201.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/ken-sushi-12811815201.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Ken Sushi (52 Đường Hoàng Văn Thụ).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "nha-hang-chay-ngoc-chi-13288511161",
@@ -8034,12 +8228,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/doi-gio-5293335937.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/doi-gio-5293335937.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Đổi gió (258 Nguyễn Văn Linh).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "Mang đi"
+      ]
     },
     {
       "id": "the-pizza-company-5699718559",
@@ -8142,12 +8342,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bun-bo-ba-dieu-6147088185.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bun-bo-ba-dieu-6147088185.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bún Bò Bà Diệu (17 Trần Tống).",
+      "imageCredit": "Vietnam Travel Guide",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "oc-buou-tron-co-ha-6152603585",
@@ -8201,7 +8407,13 @@
       "verified": false,
       "collectedAt": "2026-11-09",
       "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.6,
+      "ratingCount": 50,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "highlands-coffee-6520986631",
@@ -8304,12 +8516,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/com-trua-lau-nuong-rammus-7370362779.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/com-trua-lau-nuong-rammus-7370362779.jpg"
+      ],
+      "imageNote": "Banner và ảnh quán Rammus.",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "an-sang-15k-chi-ut-cuc-8474743517",
@@ -8520,12 +8738,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/banh-beo-nong-12603314868.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/banh-beo-nong-12603314868.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bánh Bèo Nóng (90 Đinh Tiên Hoàng).",
+      "imageCredit": "G8 Open Tour",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "2am-coffee-12615300356",
@@ -8817,12 +9041,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/my-casa-4778581323.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/my-casa-4778581323.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu My Casa (53 Đường Morrison).",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "san-giao-dich-bat-dong-san-dat-lanh-4854309123",
@@ -9060,12 +9290,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/a-nang-com-chay-2-5804107053.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/a-nang-com-chay-2-5804107053.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Ða Năng Com Chay 2 (329 Dương Đình Nghệ).",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "me-coffee-5921911585",
@@ -9114,12 +9350,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bao-an-macrobiotic-5947469393.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bao-an-macrobiotic-5947469393.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bao An Macrobiotic (56 Đường Hoàng Bích Sơn).",
+      "imageCredit": "Tripadvisor",
+      "vibes": [
+        "Chay"
+      ]
     },
     {
       "id": "teddy-garden-burgers-6079848286",
@@ -9573,12 +9815,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/arowana-88-10783641305.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/arowana-88-10783641305.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu AROWANA 88 (88 Đường Lê Hữu Trác).",
+      "imageCredit": "fr.planetofhotels.com",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "haomi-tiem-mi-tron-10796872105",
@@ -9627,12 +9875,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/lang-toi-banh-khoai-ca-kinh-hue-10798682806.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/lang-toi-banh-khoai-ca-kinh-hue-10798682806.webp"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Làng Tôi - Bánh Khoái Cá Kình Huế (85 Kiệt 227 Đường Nguyễn Văn Thoại).",
+      "imageCredit": "Món Ăn Đà Nẵng",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "phuong-nguyen-10813726005",
@@ -9681,12 +9935,19 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/la-cabana-house-of-bbq-1.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/la-cabana-house-of-bbq-1.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền biển hiệu LA CABAÑA - House of BBQ kèm địa chỉ 505 Tran Hung Dao.",
+      "imageCredit": "La Cabana (OSM)",
+      "vibes": [
+        "Ngoài trời",
+        "Mang đi"
+      ]
     },
     {
       "id": "ngoi-cafe-11361153194",
@@ -9843,12 +10104,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bababa-japanese-restaurant-11906566069.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bababa-japanese-restaurant-11906566069.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền BaBaBa Japanese Restaurant (333 Đường Hồ Nghinh).",
+      "imageCredit": "OneDay",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "olivia-pizza-11906566169",
@@ -10032,12 +10299,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/my-quang-co-sau-12337003901.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/my-quang-co-sau-12337003901.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Mỳ Quảng Cô Sáu (389 Đường Trần Hưng Đạo).",
+      "imageCredit": "Cotrang.org",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "danasol-eatery-cafe-workspace-12357498701",
@@ -11306,7 +11579,10 @@
       "verified": false,
       "collectedAt": "2026-11-09",
       "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "simpur-5360440323",
@@ -11355,12 +11631,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/a-tri-5911447385.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/a-tri-5911447385.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền A tri (145 Nguyễn Đăng Giai).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "nam-danh-7141021585",
@@ -11679,12 +11961,18 @@
       "notes": null,
       "tier": "osm",
       "status": "unknown",
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/buffet-hai-san-da-nang-mr-moc-1050234335.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/buffet-hai-san-da-nang-mr-moc-1050234335.jpg"
+      ],
+      "imageNote": "Mặt tiền Buffet Lẩu & Nướng có biển hiệu Mr. Mộc.",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "bitcoffee-1518794391",
@@ -11918,14 +12206,23 @@
       "sources": [
         "https://www.facebook.com/groups/356567999022887/posts/1499216164758059/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/havana-442.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/havana-442.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Havana (422 Thăng Long).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "thư giãn"
+      ],
+      "rating": 4.4,
+      "ratingCount": 105,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "shugardencoffee-443",
@@ -11937,20 +12234,26 @@
       "lng": 108.1932967,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0905053937",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/shugardencoffe/?locale=vi_VN"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/shugardencoffee-443.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/shugardencoffee-443.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Shu Garden Coffee (45 Trần Ngọc Sương, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Món Ăn Đà Nẵng",
+      "vibes": [
+        "sân vườn"
+      ]
     },
     {
       "id": "grandtcoffee-444",
@@ -11962,20 +12265,26 @@
       "lng": 108.2085932,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0763 673 630",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/groups/caphetaidanang/posts/1213338079608241/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/grandtcoffee-444.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/grandtcoffee-444.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Grand T Coffee (109 Thành Thái, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "gia đình"
+      ]
     },
     {
       "id": "kaycoffee-445",
@@ -11987,20 +12296,26 @@
       "lng": 108.2269449,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0908646958",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/Reviewdanang24h/posts/cafe-r%E1%BB%ABng-nhi%E1%BB%87t-%C4%91%E1%BB%9Bi-k%E1%BA%BFt-h%E1%BB%A3p-v%C6%B0%E1%BB%9Dn-th%C3%BAr%E1%BB%99ng-g%E1%BA%A7n-2000m2-ngay-khu-ho%C3%A0-xu%C3%A2n-kh%C3%B4ng-n%C3%AAn-/981742273979709/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/kaycoffee-445.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/kaycoffee-445.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Kay Coffee (238 Nguyễn Phước Lan, Hoà Xuân, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "thư giãn"
+      ]
     },
     {
       "id": "quananmen-446",
@@ -12012,20 +12327,26 @@
       "lng": 108.1934901,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "02363673485",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/groups/1831300883808197/posts/4448037662134493/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quananmen-446.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quananmen-446.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Quán ăn Mến (495 Cách Mạng Tháng 8, Hoà Thọ Đông, Cẩm Lệ).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân"
+      ]
     },
     {
       "id": "quanbanhxeonemnuongathanh-447",
@@ -12050,7 +12371,10 @@
       "tier": "curated-v2",
       "status": "unknown",
       "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "xoibachanh-448",
@@ -12062,20 +12386,26 @@
       "lng": 108.1969546,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0905545121",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.foody.vn/da-nang/khu-vuc-cho-cam-le"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/xoibachanh-448.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/xoibachanh-448.jpg"
+      ],
+      "imageNote": "Menu Xôi Bà Chanh.",
+      "imageCredit": "Foody",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "chaolonghong-449",
@@ -12093,14 +12423,22 @@
       "sources": [
         "https://www.facebook.com/groups/localfood.travel/posts/657781601648548/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/chaolonghong-449.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/chaolonghong-449.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cháo lòng Hồng (669 Trường Chinh, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Toplist Nghệ An",
+      "vibes": [
+        "bình dân"
+      ],
+      "rating": 4.2,
+      "ratingCount": 29
     },
     {
       "id": "ikigaigardencafe-450",
@@ -12143,14 +12481,22 @@
       "sources": [
         "https://www.facebook.com/Shipanvathoakhanh/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quanghienseoul-452.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quanghienseoul-452.jpg"
+      ],
+      "imageNote": "Không gian quán Ghiền Seoul (160 Nguyễn Chánh).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ],
+      "rating": 4.4,
+      "ratingCount": 12
     },
     {
       "id": "haiman-453",
@@ -12168,14 +12514,21 @@
       "sources": [
         "https://top10danang.com/top-15-quan-nhau-ngon-o-hoa-khanh-da-nang-noi-tieng-gia-binh-dan/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/haiman-453.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/haiman-453.webp"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Hai Mận (214 Âu Cơ, Liên Chiểu).",
+      "imageCredit": "Món Ăn Đà Nẵng",
+      "vibes": [
+        "bình dân",
+        "nhậu"
+      ]
     },
     {
       "id": "tiemcom75s-454",
@@ -12187,20 +12540,26 @@
       "lng": 108.1463534,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0932533941",
       "openingHours": "10:00–14:00, 17:00–20:00",
       "description": null,
       "sources": [
         "https://www.tripadvisor.com.vn/Restaurant_Review-g298085-d17515183-Reviews-Tiem_Com_75S-Da_Nang.html"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tiemcom75s-454.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tiemcom75s-454.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Tiệm Cơm 75S (63 Nguyễn Lương Bằng, Liên Chiểu).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân"
+      ]
     },
     {
       "id": "papapizza-455",
@@ -12243,14 +12602,21 @@
       "sources": [
         "https://www.facebook.com/tram247.lythaitong/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tram247cnlythaitong-456.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tram247cnlythaitong-456.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Trạm 247 - CN Lý Thái Tông (187 Lý Thái Tông, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "yên tĩnh",
+        "mở khuya"
+      ]
     },
     {
       "id": "tram247cnxovietnghetinh-457",
@@ -12268,14 +12634,21 @@
       "sources": [
         "https://www.facebook.com/tram247danang/photos/team-%C4%91ang-ch%E1%BA%A1y-n%C6%B0%E1%BB%9Bc-r%C3%BAt-%C4%91i%E1%BB%83m-danh-m%E1%BB%9F-c%E1%BB%ADa-247-%C4%91%E1%BB%8Ba-ch%E1%BB%8929-x%C3%B4-vi%E1%BA%BFt-ngh%E1%BB%87-t%C4%A9nh-%C4%91%C3%A0-n%E1%BA%B5ng/122251663526172751/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tram247cnxovietnghetinh-457.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tram247cnxovietnghetinh-457.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Trạm 247 - CN Xô Viết Nghệ Tĩnh (29 Xô Viết Nghệ Tĩnh, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "yên tĩnh",
+        "mở khuya"
+      ]
     },
     {
       "id": "tram247cnninhton-458",
@@ -12293,14 +12666,21 @@
       "sources": [
         "https://www.facebook.com/tram247.ninhton/posts/cu%E1%BB%91i-tu%E1%BA%A7n-ai-v%E1%BA%ABn-c%C3%B2n-b%C3%A0i-v%E1%BB%9F-c%C3%B4ng-vi%E1%BB%87c-ch%C6%B0a-xong-th%C3%AC-ra-tr%E1%BA%A1m-ng%E1%BB%93i-chung-n%C3%A8-tr%E1%BA%A1m-m/122144788773108124/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tram247cnninhton-458.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tram247cnninhton-458.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Trạm 247 - CN Ninh Tốn (46 Ninh Tốn, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "yên tĩnh",
+        "mở khuya"
+      ]
     },
     {
       "id": "tram247station1nguhanhson-459",
@@ -12318,14 +12698,23 @@
       "sources": [
         "https://www.facebook.com/tram247danang.xvnt/posts/-tr%E1%BA%A1m-247-%C4%91ang-t%C3%ACm-th%C3%AAm-%C4%91%E1%BB%93ng-%C4%91%E1%BB%99i-n%C3%A8-chi-nh%C3%A1nh-29-x%C3%B4-vi%E1%BA%BFt-ngh%E1%BB%87-t%C4%A9nh-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91ang-/122259876344172751/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tram247station1nguhanhson-459.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tram247station1nguhanhson-459.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Trạm 247 - Station 1 Ngũ Hành Sơn (85 Ngũ Hành Sơn, Tp. Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "thư giãn"
+      ],
+      "rating": 4.6,
+      "ratingCount": 449,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "tram247station2lethanhnghi-460",
@@ -12337,20 +12726,26 @@
       "lng": 108.2175454,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0817968247",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/tram247danang.xvnt/posts/-tr%E1%BA%A1m-247-%C4%91ang-t%C3%ACm-th%C3%AAm-%C4%91%E1%BB%93ng-%C4%91%E1%BB%99i-n%C3%A8-chi-nh%C3%A1nh-29-x%C3%B4-vi%E1%BA%BFt-ngh%E1%BB%87-t%C4%A9nh-%C4%91%C3%A0-n%E1%BA%B5ng-%C4%91ang-/122259876344172751/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/tram247station2lethanhnghi-460.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/tram247station2lethanhnghi-460.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Trạm 247 - Station 2 Lê Thanh Nghị (206 Lê Thanh Nghị, Tp. Đà Nẵng).",
+      "imageCredit": "TikTok",
+      "vibes": [
+        "mở khuya"
+      ]
     },
     {
       "id": "icoffee121anduongvuong-461",
@@ -12368,14 +12763,23 @@
       "sources": [
         "https://www.facebook.com/icoffee191hoangdieu/posts/%C4%91%C3%A2y-kh%C3%B4ng-ph%E1%BA%A3i-l%C3%A0-th%C6%B0-vi%E1%BB%87n%C4%91%C3%A2y-l%C3%A0-icoffee-%EF%B8%8Ft%E1%BB%A5i-m%C3%ACnh-m%E1%BB%9F-2424h-%E1%BB%9F-%C4%91%C3%A0-n%E1%BA%B5ng-n%C6%A1i-m%E1%BB%97i-ng/860700376826440/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/icoffee121anduongvuong-461.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/icoffee121anduongvuong-461.jpg"
+      ],
+      "imageNote": "Logo iCOFFEE và địa chỉ 121 An Dương Vương.",
+      "imageCredit": "Instagram",
+      "vibes": [
+        "thư giãn"
+      ],
+      "rating": 5,
+      "ratingCount": 73,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "ikafe357nguyentatthanh-462",
@@ -12387,20 +12791,26 @@
       "lng": 108.132495,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0332317571",
       "openingHours": "6h30 - 22h30",
       "description": null,
       "sources": [
         "https://www.facebook.com/icoffee191hoangdieu/posts/qu%C3%A1n-cafe-m%E1%BB%9F-c%E1%BB%ADa-xuy%C3%AAn-%C4%91%C3%AAm-cho-sinh-vi%C3%AAn-hay-b%E1%BB%8B-deadline-d%C3%AD-kh%C3%B4ng-gian-y%C3%AAn-t%C4%A9nh-/274673242095826/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/ikafe357nguyentatthanh-462.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/ikafe357nguyentatthanh-462.webp"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền iKafé - 357 Nguyễn Tất Thành (357 Nguyễn Tất Thành, Đà Nẵng).",
+      "imageCredit": "The Cups Coffee",
+      "vibes": [
+        "view biển"
+      ]
     },
     {
       "id": "zonesix214luongnhuhoc-463",
@@ -12412,20 +12822,26 @@
       "lng": 108.2114135,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0985648421",
       "openingHours": "24/24",
       "description": null,
       "sources": [
         "https://www.facebook.com/zone6milktea/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/zonesix214luongnhuhoc-463.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/zonesix214luongnhuhoc-463.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Zone Six - 214 Lương Nhữ Hộc (214 Lương Nhữ Hộc, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "mở khuya"
+      ]
     },
     {
       "id": "trinhcaphe334uong29-467",
@@ -12437,20 +12853,27 @@
       "lng": 108.2223552,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0847359841",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/tuidicaphedn/posts/trinhcaphe-khu-v%C6%B0%E1%BB%9Dn-c%C3%A0-ph%C3%AA-m%E1%BB%9Bi-nh%C3%A0-tr%C3%ACnh334-%C4%91%C6%B0%E1%BB%9Dng-29-ho%C3%A0-c%C6%B0%E1%BB%9Dng-%C4%91%C3%A0-n%E1%BA%B5ng-tuidicaph/122149360527133203/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/trinhcaphe334uong29-467.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/trinhcaphe334uong29-467.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Trình Cà Phê - 334 Đường 2/9 (334 Đường 2/9, Hoà Cường, Đà Nẵng).",
+      "imageCredit": "Instagram",
+      "vibes": [
+        "sân vườn",
+        "gia đình"
+      ]
     },
     {
       "id": "trinhcaphe111nguyenhuutho-468",
@@ -12462,20 +12885,27 @@
       "lng": 108.2115565,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0975125392",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://danangfantasticity.com/trinh-ca-phe-111-nguyen-huu-tho"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/trinhcaphe111nguyenhuutho-468.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/trinhcaphe111nguyenhuutho-468.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Trình Cà Phê - 111 Nguyễn Hữu Thọ (111 Nguyễn Hữu Thọ, Đà Nẵng).",
+      "imageCredit": "Danang Fantasticity",
+      "vibes": [
+        "sân vườn",
+        "mở khuya"
+      ]
     },
     {
       "id": "omgarden-469",
@@ -12487,20 +12917,29 @@
       "lng": 108.2583669,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0905 360 850",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/zone6milktea/posts/g%C3%B3c-%C4%91%E1%BB%93-%C4%91%E1%BB%83-qu%C3%AAn-t%E1%BA%A1i-zone-six-10-nguy%E1%BB%85n-tri-ph%C6%B0%C6%A1ngkh%C3%A1ch-y%C3%AAu-c%E1%BB%A7a-qu%C3%A1n-c%C3%B3-%C4%91%E1%BB%83-qu%C3%AAn-%C4%91%E1%BB%93/1225435365439871/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/omgarden-469.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/omgarden-469.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Om Garden (113 Thích Thiện Chiếu, Đà Nẵng).",
+      "imageCredit": "MIA.vn",
+      "vibes": [
+        "sân vườn"
+      ],
+      "rating": 4.9,
+      "ratingCount": 327,
+      "website": "https://www.facebook.com/trathaomocdanang"
     },
     {
       "id": "yolobuffet-470",
@@ -12512,20 +12951,26 @@
       "lng": 108.2108075,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0368126707",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/zone6milktea/posts/g%C3%B3c-%C4%91%E1%BB%93-%C4%91%E1%BB%83-qu%C3%AAn-t%E1%BA%A1i-zone-six-10-nguy%E1%BB%85n-tri-ph%C6%B0%C6%A1ngkh%C3%A1ch-y%C3%AAu-c%E1%BB%A7a-qu%C3%A1n-c%C3%B3-%C4%91%E1%BB%83-qu%C3%AAn-%C4%91%E1%BB%93/1225435365439871/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/yolobuffet-470.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/yolobuffet-470.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Yolo Buffet (140 Xô Viết Nghệ Tĩnh, Đà Nẵng).",
+      "imageCredit": "OneDay",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "caphenhan-472",
@@ -12543,14 +12988,23 @@
       "sources": [
         "https://localleads.io.vn/danh-sach/cafe/da-nang/an-khe"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/caphenhan-472.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/caphenhan-472.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cà Phê Nhàn (84 Đoàn Hữu Trưng, An Khê, Đà Nẵng).",
+      "imageCredit": "Món Ăn Đà Nẵng",
+      "vibes": [
+        "thư giãn"
+      ],
+      "rating": 4.9,
+      "ratingCount": 43,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "cherrycoffee-473",
@@ -12562,20 +13016,26 @@
       "lng": 108.1802693,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0376552271",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/groups/979182732517152/posts/2661234307645311/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/cherrycoffee-473.webp",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/cherrycoffee-473.webp"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cherry Coffee (211 Lê Trọng Tấn, An Khê, Đà Nẵng).",
+      "imageCredit": "Vietblend",
+      "vibes": [
+        "thư giãn"
+      ]
     },
     {
       "id": "cafe2424thanhkhe-474",
@@ -12593,14 +13053,22 @@
       "sources": [
         "https://www.danangcafes.com/cafe/cafe-2424-ml964fpaaeq"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/cafe2424thanhkhe-474.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/cafe2424thanhkhe-474.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Cafe 24/24 Thanh Khê (366 Nguyễn Đình Tựu, An Khê, Thanh Khê, Đà Nẵng).",
+      "vibes": [
+        "mở khuya"
+      ],
+      "rating": 4.1,
+      "ratingCount": 1,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "laubooty-475",
@@ -12612,20 +13080,26 @@
       "lng": 108.2234325,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0829778888",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/groups/homestaydanangoffical/posts/2276943069712479/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/laubooty-475.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/laubooty-475.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Lẩu Bò O Ty (290 Đường 2 Tháng 9, Đà Nẵng).",
+      "imageCredit": "Hello Đà Nẵng - Hello Đà Nẵng",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "leevinsstudycoffee-477",
@@ -12662,20 +13136,26 @@
       "lng": 108.2564904,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0913515351",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/haisan258/videos/h%E1%BA%A3i-s%E1%BA%A3n-258-%C4%91%E1%BB%8Ba-ch%E1%BB%89-12-l%C3%AA-%C4%91%E1%BB%A9c-th%E1%BB%8D-s%C6%A1n-tr%C3%A0-%C4%91%C3%A0-n%E1%BA%B5ng/1169168354104896/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/haisan258-478.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/haisan258-478.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Hải Sản 258 (12 Lê Đức Thọ, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "quansontra-479",
@@ -12693,14 +13173,21 @@
       "sources": [
         "https://www.facebook.com/Reviewdanang24h/videos/ae-s%C6%A1n-tr%C3%A0-mu%E1%BB%91n-nh%E1%BA%ADu-chill-g%E1%BA%A7n-bi%E1%BB%83n-m%E1%BB%93i-ngon-l%E1%BA%A1i-c%C3%B3-kh%C3%B4ng-gian-lung-linh-m%C3%A1t-m%E1%BA%BB-/1064036119693873/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quansontra-479.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quansontra-479.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Quán Sơn Trà (27 Dương Thạc, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "Crystal Bay",
+      "vibes": [
+        "bình dân",
+        "nhậu"
+      ]
     },
     {
       "id": "bunxuongmaham-474",
@@ -12718,14 +13205,22 @@
       "sources": [
         "https://www.tiktok.com/@quocvietdng72/video/7567622373135027464"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bunxuongmaham-474.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bunxuongmaham-474.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bún Xương Má Hàm (02 Trần Phước Thành, phường Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "TikTok",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 5,
+      "ratingCount": 4
     },
     {
       "id": "quannhauxuanlan-475",
@@ -12743,14 +13238,22 @@
       "sources": [
         "https://www.facebook.com/groups/522846599070843/posts/1480550079967152/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quannhauxuanlan-475.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quannhauxuanlan-475.jpg"
+      ],
+      "imageNote": "Menu Quán Lẩu Gà Ớt Hiểm Xuân Lan.",
+      "imageCredit": "www.facebook.com",
+      "vibes": [
+        "nhậu"
+      ],
+      "rating": 4.7,
+      "ratingCount": 3
     },
     {
       "id": "miquangtiengquoi-476",
@@ -12775,7 +13278,13 @@
       "tier": "curated-v2",
       "status": "unknown",
       "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.3,
+      "ratingCount": 235,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "banhcanhcohoa-477",
@@ -12793,14 +13302,24 @@
       "sources": [
         "https://www.facebook.com/TrungBuiii/posts/h%C3%A0ng-b%C3%A1nh-canh-tu%E1%BB%95i-th%C6%A1-c%E1%BB%A7a-bao-ng%C6%B0%E1%BB%9Di-con-c%E1%BA%A9m-l%E1%BB%87-nay-%C4%91%C3%A3-c%C3%B3-cs2-r%E1%BB%99ng-r%C3%A3i-tho%C3%A1ng-m/1232526102212325/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/banhcanhcohoa-477.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/banhcanhcohoa-477.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Bánh canh cô Hoà (52/8 Ông Ích Đường, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân"
+      ],
+      "rating": 3.4,
+      "ratingCount": 27,
+      "priceLevel": "1-100.000 ₫",
+      "website": "https://www.foody.vn/da-nang/co-hoa-banh-canh-mi-quang-ong-ich-duong"
     },
     {
       "id": "sashibbqbeer-478",
@@ -12818,14 +13337,20 @@
       "sources": [
         "https://www.facebook.com/Reviewdanang24h/posts/khu-v%C6%B0%E1%BB%9Dn-l%E1%BA%A9u-n%C6%B0%E1%BB%9Bng-chill-qu%C3%A1-tr%E1%BB%9Di-%C4%91%E1%BA%A5t-ngay-v%C6%B0%C6%A1ng-qu%E1%BB%91c-c%E1%BA%A9m-l%E1%BB%87sashi-bbq-beer336-th/966907995463137/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/sashibbqbeer-478.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/sashibbqbeer-478.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền SASHI BBQ & BEER (336 Thăng Long, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "quanchaytaman-479",
@@ -12837,20 +13362,26 @@
       "lng": 108.2122055,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0901168709",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/p/Qu%C3%A1n-Chay-T%C3%A2m-An-105-Ph%E1%BA%A1m-Th%E1%BA%BF-Hi%E1%BB%83n-Khu%C3%AA-Trung-C%E1%BA%A9m-L%E1%BB%87-%C4%90%C3%A0-N%E1%BA%B5ng-100063583925028/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quanchaytaman-479.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quanchaytaman-479.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Quán Chay Tâm An (105 Phạm Thế Hiển, Khuê Trung, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "haisantudoii-480",
@@ -12862,20 +13393,26 @@
       "lng": 108.2322986,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0905173173",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/p/H%E1%BA%A3i-S%E1%BA%A3n-T%E1%BB%B1-Do-II-333-Nguy%E1%BB%85n-Ph%C6%B0%E1%BB%9Bc-Lan-100086425043992/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/haisantudoii-480.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/haisantudoii-480.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Hải Sản Tự Do II (333 Nguyễn Phước Lan, Quận Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Danang43.vn",
+      "vibes": [
+        "nhậu"
+      ]
     },
     {
       "id": "bepmena-481",
@@ -12887,20 +13424,26 @@
       "lng": 108.1735367,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0906036005",
       "openingHours": "12:00-01:00",
       "description": null,
       "sources": [
         "https://www.facebook.com/groups/DaNangRevieww/posts/2323528151339050/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bepmena-481.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bepmena-481.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bếp Mẹ Na (119 Nguyễn Đình Tứ, Cẩm Lệ, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "gia đình"
+      ]
     },
     {
       "id": "buncangoclien-482",
@@ -13012,20 +13555,27 @@
       "lng": 108.1597193,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0906466357",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://vinwonders.com/vi/wonderpedia/news/23-quan-nhau-da-nang-moi-ben-gia-phai-chang/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/quannhaunhungnguoiban-486.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/quannhaunhungnguoiban-486.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Quán nhậu Những Người Bạn (10 Hồ Tùng Mậu, phường Hòa Khánh, Liên Chiểu).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân",
+        "nhậu"
+      ]
     },
     {
       "id": "bunbohue106vanon-487",
@@ -13043,14 +13593,24 @@
       "sources": [
         "https://www.facebook.com/groups/754626124592788/posts/28984906807804675/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bunbohue106vanon-487.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bunbohue106vanon-487.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bún bò Huế 106 Vân Đồn (106 Vân Đồn, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.7,
+      "ratingCount": 1,
+      "priceLevel": "1-100.000 ₫",
+      "website": "https://bunbohuena.vn/"
     },
     {
       "id": "bunchacahien-488",
@@ -13068,14 +13628,23 @@
       "sources": [
         "https://www.facebook.com/groups/305840616490740/posts/2290172108057571/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bunchacahien-488.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bunchacahien-488.jpg"
+      ],
+      "imageNote": "Biển hiệu Quán Hiền Bún Chả Cá, Nguyễn Thế Lộc.",
+      "imageCredit": "www.facebook.com",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.3,
+      "ratingCount": 421,
+      "priceLevel": "1-100.000 ₫"
     },
     {
       "id": "bunbolocui-489",
@@ -13093,14 +13662,24 @@
       "sources": [
         "https://www.tiktok.com/@reviewdanang4343/video/7558477565661351186"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/bunbolocui-489.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/bunbolocui-489.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Bún Bò Lò Củi (32 Phan Huy Chú, An Hải, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân"
+      ],
+      "rating": 4.2,
+      "ratingCount": 253,
+      "priceLevel": "1-100.000 ₫",
+      "website": "https://www.facebook.com/profile.php?id=100093979133123"
     },
     {
       "id": "comnhanamco12thang-490",
@@ -13118,14 +13697,20 @@
       "sources": [
         "https://www.facebook.com/namco12thangkitchen/?locale=vi_VN"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/comnhanamco12thang-490.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/comnhanamco12thang-490.jpg"
+      ],
+      "imageNote": "Ảnh biển hiệu/mặt tiền Cơm nhà Năm Có 12 Tháng (158 Chính Hữu, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "Facebook",
+      "vibes": [
+        "bình dân"
+      ]
     },
     {
       "id": "miquangcosau-491",
@@ -13137,20 +13722,26 @@
       "lng": 108.2361347,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0963982634",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.facebook.com/nguyenthi.loen/posts/2868475943486423/"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/miquangcosau-491.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/miquangcosau-491.jpg"
+      ],
+      "imageNote": "Ảnh mặt tiền/biển hiệu Mì Quảng Cô Sáu (37-39 Phạm Quang Ảnh, Sơn Trà, Đà Nẵng).",
+      "imageCredit": "www.tripadvisor.com",
+      "vibes": [
+        "ẩm thực"
+      ]
     },
     {
       "id": "myquangsonle-492",
@@ -13162,20 +13753,28 @@
       "lng": 108.2295193,
       "geoPrecision": "address",
       "geoSource": "nominatim",
-      "phone": null,
+      "phone": "0905291031",
       "openingHours": null,
       "description": null,
       "sources": [
         "https://www.youtube.com/watch?v=dMuZl8XRkQs"
       ],
-      "image": null,
-      "imageKind": null,
+      "image": "images/venues/myquangsonle-492.jpg",
+      "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
       "tier": "curated-v2",
       "status": "unknown",
-      "images": [],
-      "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
+      "images": [
+        "images/venues/myquangsonle-492.jpg"
+      ],
+      "imageNote": "Mặt tiền bảng hiệu Sơn Lé.",
+      "imageCredit": "www.tiktok.com",
+      "vibes": [
+        "ẩm thực"
+      ],
+      "rating": 4.4,
+      "ratingCount": 25
     },
     {
       "id": "mirkocoffeechillbeer-493",

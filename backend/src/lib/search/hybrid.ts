@@ -133,11 +133,26 @@ async function runHybridPass(params: {
     }
   }
 
+  const hasAnyLexicalOrStructured =
+    lexicalRows.length > 0 || hasExact || hasPrefix || hasTokens || structuredRows.length > 0
+  // Khi không có bất kỳ tín hiệu từ khóa/cấu trúc nào: nếu chỉ là 1 token đơn lẻ vô nghĩa
+  // thì trả rỗng thay vì fallback toàn bộ sang dense vector; nếu là cụm nhiều từ tự nhiên
+  // thì vẫn cho phép dense match gần (distance <= 0.42).
+  const filteredDense = dense
+    ? hasAnyLexicalOrStructured
+      ? dense
+      : normalizedQuery.includes(" ")
+        ? dense.filter((candidate) => candidate.distance <= 0.42)
+        : []
+    : null
+
   const egrfK = calculateEgrfK(corpusSize)
   const scored = fuseRrfScored(
     [
       { ids: lexicalRows.map((row) => row.id), weight: lexicalWeight },
-      ...(dense ? [{ ids: dense.map((candidate) => candidate.id), weight: denseWeight }] : []),
+      ...(filteredDense
+        ? [{ ids: filteredDense.map((candidate) => candidate.id), weight: denseWeight }]
+        : []),
       { ids: names.exact, weight: exactWeight },
       { ids: names.prefix, weight: prefixWeight },
       { ids: names.tokens, weight: tokenWeight },

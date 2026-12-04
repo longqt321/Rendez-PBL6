@@ -424,8 +424,23 @@ describe("đăng ký trùng email — gửi mail hướng dẫn (V1-02)", () => 
 
   test("đã xác thực → mail 'tài khoản đã tồn tại'", async () => {
     const { notifyExistingUserSignUp } = await import("../src/lib/auth")
-    const user = await prisma.user.findUnique({ where: { email: EMAIL } })
-    expect(user?.emailVerified).toBe(true)
-    expect(await notifyExistingUserSignUp(user!)).toBe("account-exists-mail")
+    const verifiedEmail = `trung-da-verify-${suffix}@rendez.test`
+    const reg = await call("/api/v1/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name: "Trùng Đã Xác Thực",
+        email: verifiedEmail,
+        password: "password123",
+        handle: `trung_dv_${suffix}`,
+        acceptTerms: true,
+      }),
+    })
+    expect(reg.status).toBe(201)
+    const user = await prisma.user.update({
+      where: { email: verifiedEmail },
+      data: { emailVerified: true },
+    })
+    expect(user.emailVerified).toBe(true)
+    expect(await notifyExistingUserSignUp(user)).toBe("account-exists-mail")
   })
 })

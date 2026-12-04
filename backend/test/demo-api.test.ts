@@ -182,9 +182,9 @@ describe("tìm kiếm nâng cao", () => {
       const body = await getJson<ListJson<SearchPlaceJson>>(
         "/api/v1/places?q=" + encodeURIComponent(q),
       )
-      // Chuẩn hoá xong rỗng → không có điều kiện từ khoá, trả danh sách bình thường.
+      // Chuẩn hoá xong rỗng → không crash Prisma.join và trả rỗng thay vì khớp toàn bảng.
       expect(Array.isArray(body.items)).toBe(true)
-      expect(body.meta?.totalResults).toBeGreaterThan(0)
+      expect(body.items.length).toBe(0)
     }
   })
 

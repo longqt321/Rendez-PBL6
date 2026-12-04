@@ -119,10 +119,9 @@ export function createMessagesRouter() {
     const peerIdExpr = sql<string>`CASE WHEN dm.sender_id = ${userId}::uuid THEN dm.recipient_id ELSE dm.sender_id END`
 
     let baseQuery = db
-      .with("latest", (qb) =>
+      .with("normalized", (qb) =>
         qb
           .selectFrom("direct_messages as dm")
-          .distinctOn(peerIdExpr)
           .where((eb) =>
             eb.or([eb("dm.sender_id", "=", userId), eb("dm.recipient_id", "=", userId)]),
           )
@@ -135,10 +134,16 @@ export function createMessagesRouter() {
             "dm.read_at",
             "dm.created_at",
             peerIdExpr.as("peer_id"),
-          ])
-          .orderBy(peerIdExpr)
-          .orderBy("dm.created_at", "desc")
-          .orderBy("dm.id", "desc"),
+          ]),
+      )
+      .with("latest", (qb) =>
+        qb
+          .selectFrom("normalized as n")
+          .distinctOn("n.peer_id")
+          .selectAll()
+          .orderBy("n.peer_id")
+          .orderBy("n.created_at", "desc")
+          .orderBy("n.id", "desc"),
       )
       .with("unread", (qb) =>
         qb
