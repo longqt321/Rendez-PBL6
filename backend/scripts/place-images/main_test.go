@@ -63,6 +63,17 @@ func TestWikimediaURLAndPlaceIDValidation(t *testing.T) {
 		}
 	}
 
+	if !allowedURLForProvider("serpapi", "https://example.com/photo.jpg") || !allowedURLForProvider("serper", "https://example.com/photo.jpg") || !allowedURLForProvider("serply", "https://example.com/photo.jpg") {
+		t.Error("expected public HTTPS URL to be allowed for serpapi/serper/serply")
+	}
+	chain := buildProviderChain("serper", map[string]string{"serper": "k1", "serply": "k2"})
+	if len(chain) != 3 || chain[0] != "serper" || chain[1] != "serply" || chain[2] != "commons" {
+		t.Fatalf("unexpected fallback chain: %#v", chain)
+	}
+	if allowedURLForProvider("serpapi", "http://localhost/photo.jpg") || allowedURLForProvider("serpapi", "https://localhost/photo.jpg") {
+		t.Error("expected localhost URL to be rejected for serpapi")
+	}
+
 	for _, id := range []string{"place-123", "under_score"} {
 		if !validPlaceID(id) {
 			t.Errorf("expected valid place ID: %s", id)

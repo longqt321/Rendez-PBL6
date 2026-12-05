@@ -22,6 +22,7 @@ Tham số:
 
 - `-dataset`: catalog nguồn; mặc định `../../data/places.json`.
 - `-out`: thư mục staging; mặc định `../../data/place-image-candidates`.
+- `-provider`: nguồn tìm ảnh (`serper`, `serply`, `serpapi` hoặc `commons`; tự chọn theo `SERPER_API_KEY`, `SERPLY_API_KEY`, `SERPAPI_API_KEY` và tự động fallback nếu lỗi).
 - `-limit`: số place chưa có ảnh mỗi lượt; mặc định `10`, `0` để tìm tất cả.
 - `-max-candidates`: ảnh tối đa mỗi place; mặc định `3`, tối đa `10`.
 
