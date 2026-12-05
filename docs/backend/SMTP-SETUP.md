@@ -1,7 +1,10 @@
-# Cấu hình SMTP gửi mail (quên mật khẩu)
+# Cấu hình SMTP gửi mail (xác thực email & đặt lại mật khẩu)
 
-> Dùng để bật tính năng **Quên mật khẩu** — khi chưa có SMTP, link reset chỉ được
-> ghi vào log (dev). Hướng dẫn dưới theo **Resend** và giao diện tài liệu chính
+> Dùng để bật hai luồng email giao dịch: **xác thực email sau khi đăng ký**
+> (`POST /api/v1/auth/send-verification-email`) và **đặt lại mật khẩu**
+> (`POST /api/v1/auth/request-password-reset`). Khi chưa có SMTP, link được ghi
+> vào log (dev). Đặt `DEMO_AUTO_VERIFY_EMAIL=true` để bỏ qua bước xác thực email
+> ở môi trường demo. Hướng dẫn dưới theo **Resend** và giao diện tài liệu chính
 > thức của Resend tại thời điểm **11/2026**. Nếu tên mục khác đi, tìm theo từ
 > khoá trong ngoặc.
 
@@ -14,7 +17,7 @@
 | Gmail SMTP | 500 email/ngày | Cần App Password, dễ rơi vào spam, không chuyên nghiệp (from là gmail) |
 | Amazon SES | $0.10/1000 email | Rẻ nhất nhưng phải xin thoát sandbox, cấu hình phức tạp |
 
-Resend phù hợp nhất với quy mô của dự án (mật khẩu reset — tần suất thấp) và
+Resend phù hợp nhất với quy mô của dự án (email xác thực + đặt lại mật khẩu — tần suất thấp) và
 không bắt buộc domain ngay từ đầu (test được bằng địa chỉ dùng chung của Resend).
 
 Backend dùng **SMTP chuẩn qua nodemailer** nên sau này đổi nhà cung cấp chỉ cần
@@ -87,19 +90,24 @@ Tham khảo SMTP chính thức của Resend (docs/send-with-smtp):
 1. Khởi động lại API (`docker compose up -d api` hoặc `bun run dev`).
 2. Mở app → **Đăng nhập** → **Quên mật khẩu** → nhập email của bạn.
 3. Hộp thư nhận được mail "Đặt lại mật khẩu Rendez" với nút **Đặt mật khẩu mới**.
-4. Vào dashboard Resend → **Emails** (hoặc **Logs**) thấy email vừa gửi với
+4. Đăng ký một tài khoản mới → hộp thư nhận mail "Xác thực email Rendez".
+5. Vào dashboard Resend → **Emails** (hoặc **Logs**) thấy các email vừa gửi với
    trạng thái Delivered.
 
-Nếu chưa cấu hình SMTP, API vẫn chạy bình thường — dev/test sẽ thấy link reset
-trong log backend (`DEV ONLY — link đặt lại mật khẩu`).
+Nếu chưa cấu hình SMTP, API vẫn chạy bình thường — dev/test sẽ thấy link trong log backend
+(`DEV ONLY — link đặt lại mật khẩu` / `DEV ONLY — link xác thực email`). Với môi trường demo
+không cần bước xác thực, đặt `DEMO_AUTO_VERIFY_EMAIL=true` để tài khoản đăng ký được đánh dấu
+đã xác thực ngay.
 
 ## 7. Ghi chú vận hành
 
-- **Giới hạn Free:** 100 email/ngày, 3.000/tháng — đủ cho mật khẩu reset. Nếu
-  vượt, Resend trả lỗi SMTP và backend log `Gửi email đặt lại mật khẩu thất bại`.
+- **Giới hạn Free:** 100 email/ngày, 3.000/tháng — đủ cho xác thực email và mật khẩu reset. Nếu
+  vượt, Resend trả lỗi SMTP và backend log `Gửi email đặt lại mật khẩu thất bại` hoặc (circuit breaker `mailerBreaker`
+  của `cockatiel` sẽ tạm ngắt các lần gửi tiếp theo).
 - **Không log token ở production:** khi `NODE_ENV=production`, token reset không
   bao giờ được ghi log kể cả khi gửi mail thất bại (chống đọc log lấy token).
 - **Bảo mật key:** API key chỉ nằm trong `.env` (đã gitignore). Nếu nghi lộ key,
   vào **API Keys** → **More options** → **Remove API key** và tạo key mới.
-- **Rate limit:** endpoint `POST /auth/forgot-password` đã có rate limit riêng —
-  SMTP free tier không bị spam cạn quota từ một người dùng.
+- **Rate limit:** hai endpoint `POST /api/v1/auth/request-password-reset` và
+  `POST /api/v1/auth/send-verification-email` đã có rate limit riêng — SMTP free tier không bị spam
+  cạn quota từ một người dùng.

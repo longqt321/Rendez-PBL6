@@ -3,6 +3,11 @@
 > Dùng khi cần bật tính năng ảnh (avatar, ảnh bìa, ảnh bài đăng). Giao diện
 > Cloudflare đổi khá thường xuyên — các bước dưới đây theo giao diện tháng 11/2026.
 > Nếu tên mục khác đi, tìm theo từ khoá trong ngoặc.
+>
+> **Không bắt buộc để chạy thử:** API có sẵn kho cục bộ `backend/data/uploads`
+> (`MEDIA_LOCAL_FALLBACK`, mặc định bật ngoài `NODE_ENV=test`). Thiếu cấu hình R2
+> thì `POST /api/v1/media` tự trả URL upload nội bộ thay vì lỗi — chỉ khi đặt
+> `MEDIA_LOCAL_FALLBACK=false` **và** thiếu `R2_*` endpoint mới trả `503`.
 
 ## 1. Tạo bucket
 
@@ -84,17 +89,28 @@ Kiểm nhanh (cần cookie phiên đăng nhập):
 # 1. Đăng nhập lấy cookie
 xh POST :8000/api/v1/session email=you@example.com password='...' --session=rendez
 
-# 2. Xin URL upload — kỳ vọng 201, không còn 503
+# 2. Xin URL upload — kỳ vọng 201
 xh POST :8000/api/v1/media folder=avatars contentType=image/png --session=rendez
 ```
 
-Kỳ vọng: `201 {uploadUrl, publicUrl, key, expiresAt, headers}`. Sau đó upload thử một ảnh
+Kỳ vọng: `201 {uploadUrl, publicUrl, key, expiresAt, headers}` (có R2 + fallback bật thì kèm
+`fallbackUploadUrl`, `fallbackPublicUrl`). `folder` chỉ nhận `posts`, `places`, `avatars`, `covers`;
+`contentType` thuộc JPEG/PNG/WebP/AVIF; kích thước tối đa 5 MB; rate limit 60 URL/giờ/người dùng.
+Ba endpoint liên quan:
+
+| Endpoint | Vai trò |
+|---|---|
+| `POST /api/v1/media` | Cấp URL upload (presigned R2, hoặc URL nội bộ có chữ ký HMAC-SHA256) |
+| `PUT /api/v1/media/upload/:folder/:userId/:filename` | Nhận tệp khi dùng kho cục bộ (chữ ký `expires` + `sig`, TTL 600 giây) |
+| `GET /api/v1/media/files/:folder/:userId/:filename` | Phục vụ ảnh cục bộ với `Cache-Control: public, max-age=31536000, immutable` |
+
+Sau đó upload thử một ảnh
 trong trang **Cài đặt → Ảnh hồ sơ**; nếu vẫn lỗi, mở DevTools → Network xem request `PUT`
 tới `*.r2.cloudflarestorage.com`:
 
 | Triệu chứng | Nguyên nhân | Xử lý |
 |---|---|---|
-| `503 Tính năng upload ảnh chưa được cấu hình` | thiếu 1 trong 4 biến `R2_*` | điền đủ, khởi động lại API |
+| `503 Tính năng upload ảnh chưa được cấu hình` | thiếu 1 trong 4 biến `R2_*` **và** đã tắt kho cục bộ | điền đủ `R2_*`, hoặc bỏ `MEDIA_LOCAL_FALLBACK=false`, rồi khởi động lại API |
 | `PUT` báo lỗi CORS trong console | chưa có CORS Policy | làm mục 3 |
 | `PUT` trả `403 SignatureDoesNotMatch` | sai secret hoặc token không có quyền ghi bucket | tạo lại token, kiểm `R2_BUCKET` |
 | Upload xong nhưng ảnh không hiện | chưa bật Public Development URL, hoặc `R2_PUBLIC_BASE_URL` sai | làm mục 2, kiểm URL mở được bằng trình duyệt |

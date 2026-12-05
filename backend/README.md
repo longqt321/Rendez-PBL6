@@ -8,9 +8,9 @@ Hono 4 + Bun 1.3 + Prisma 7 + Kysely + PostgreSQL 17 (`pgvector`, `pg_trgm`, `un
 
 ## Hiện trạng hệ thống
 
-- **Cơ sở dữ liệu:** **30 migration**, **43 model Prisma** và **15 enum** (`prisma/schema.prisma`, chuẩn hóa 3NF cho `tags`/`place_tags` và `sources`/`place_sources`); nguồn dữ liệu chuẩn duy nhất cho seed và frontend mock là **512 địa điểm** trong `data/places.json`.
+- **Cơ sở dữ liệu:** **31 migration**, **43 model Prisma** và **15 enum** (`prisma/schema.prisma`, chuẩn hóa 3NF cho `tags`/`place_tags` và `sources`/`place_sources`); nguồn dữ liệu chuẩn duy nhất cho seed và frontend mock là **512 địa điểm** (7 hạng mục, 12 địa bàn Đà Nẵng 2025) trong `data/places.json` — 511 công khai ở `SEED_MODE=dev`/`test` và mock giao diện (1 quán giữ chưa duyệt), 512 ở `SEED_MODE=prod`.
 - **Tầng truy vấn lai:** Prisma 7 cho CRUD chuẩn kết hợp Kysely (`src/lib/kysely.ts`, sinh kiểu tự động qua `prisma-kysely`) cho các truy vấn ghép bảng phức tạp, CTE và `distinctOn`.
-- **Route & Kiểm thử:** **18 nhóm route** (`src/routes/index.ts`), **52 file test** trong `test/` (`bun run test` chạy tuần tự từng file qua `scripts/test-all.sh` cùng Testcontainers Postgres).
+- **Route & Kiểm thử:** **19 nhóm route handler** (`src/routes/index.ts`: 17 router module + `/healthz` + better-auth `/auth/*`), **53 file test / 421 ca** trong `test/` (`bun run test` chạy tuần tự từng file qua `scripts/test-all.sh` cùng Testcontainers Postgres) — đo thực tế **421/421 ca đạt trên 53/53 tệp (8.235 assertions)**.
 - **Xác thực (`better-auth`):** Hỗ trợ email/mật khẩu (bắt buộc xác thực email), đăng nhập Google OAuth có điều kiện và cron `auth-cleanup` dọn token hết hạn lúc `04:15` giờ VN.
 - **Tính năng & Hạ tầng:**
   - **Tìm kiếm & Gợi ý:** Hybrid search (`pg_trgm` + `pgvector` HNSW + suy luận thuộc tính + EGRF), **Gợi ý hôm nay** (`00:05` giờ VN), gợi ý cá nhân hóa + DES cold-start (`GET /places/recommended`), thu thập hành vi bulk `unnest` (`POST /events`).
@@ -34,7 +34,7 @@ bun run dev:api            # http://localhost:8000/healthz
 ```bash
 bun run typecheck                    # tsc --noEmit
 bun test test/observability.test.ts  # unit test nhanh không cần Docker
-bun run test                         # toàn bộ 52 file test (Testcontainers Postgres)
+bun run test                         # toàn bộ 53 file test / 421 ca (421/421 đạt — Testcontainers Postgres)
 bun run build                        # bundle backend/dist/server.js
 ```
 

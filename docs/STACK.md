@@ -29,10 +29,27 @@ Phiên bản đã cài thực tế (đọc từ `node_modules/*/package.json`), 
 | @uidotdev/usehooks                             | 2.4.1          | `useGeolocation`, `useIntersectionObserver`, `useDebounce`, `useSessionStorage`, `useMediaQuery` — thay hook tự viết (D-025) |
 | leaflet / react-leaflet                        | 1.9.4 / 5.0.0  | Bản đồ tương tác và mini-map trang quán                                                                                     |
 | supercluster                                   | 9.1.0          | Gom cụm pin bản đồ theo viewport/zoom                                                                                       |
+| @tanstack/react-table                          | 9.3.1          | Bảng dữ liệu phân trang/sắp xếp (Cổng quản trị `/admin`)                                                                    |
+| nuqs                                           | 2.10.3         | Đồng bộ bộ lọc & tab với URL (search params có kiểu)                                                                        |
+| recharts                                       | 3.8.0          | Biểu đồ RED/USE, Web Vitals và truy vấn chậm trên `/admin`                                                                  |
+| motion                                         | 14.14.0        | Animation/transition khai báo (`motion/react`)                                                                              |
+| @dnd-kit/core / sortable / utilities            | 6.3.1 / 10.0.0 / 3.2.2 | Kéo-thả sắp xếp thứ tự địa điểm trong bộ sưu tập                                                                   |
+| react-dropzone                                 | 20.2.1         | Chọn ảnh kéo-thả khi soạn bài/đánh giá                                                                                      |
+| embla-carousel-react                           | 8.6.0          | Carousel ảnh (thư viện ảnh địa điểm)                                                                                        |
+| yet-another-react-lightbox                     | 3.33.1         | Xem ảnh toàn màn hình                                                                                                       |
+| cmdk                                           | 1.1.1          | Command palette / combobox tìm kiếm                                                                                         |
+| es-toolkit                                     | 1.53.2         | Tiện ích functional (debounce, groupBy…) thay helper tự viết                                                                |
+| date-fns                                       | 4.4.0          | Định dạng và tính toán thời gian                                                                                            |
+| @turf/distance / @turf/helpers                 | 7.4.0          | Tính khoảng cách địa lý (haversine) phía client                                                                             |
+| leaflet.tilelayer.fallback                     | 1.0.4          | Fallback nhiều nhà cung cấp tile OSM khi một nguồn lỗi                                                                       |
+| escape-html                                    | 1.0.3          | Thoát ký tự khi dựng thẻ chia sẻ/OG phía client                                                                              |
+| web-vitals                                     | 6.2.3          | Thu thập Core Web Vitals (`LCP`, `INP`, `CLS`) gửi `POST /telemetry`                                                        |
+| vite-plugin-pwa / vite-plugin-compression2      | 2.0.0 / 2.5.4  | Service worker (chỉ production) và nén Brotli/Gzip asset                                                                    |
+| fast-check                                     | 4.11.0         | Property-based testing cho bất biến dữ liệu và chống ReDoS                                                                  |
 
 ## Runtime
 
-- Node `v26.13.0`, Bun `1.3.14`
+- Node `v24.11.0` (chỉ dùng cho vài script `.mjs` trong `frontend/scripts/`), Bun `1.3.14` (runtime chính: dev, build, test, Redis client)
 - Package manager: **Bun** (`bun.lock`, `packageManager: bun@1.3.14`)
 
 ## Lệnh
@@ -79,33 +96,50 @@ src/
 ├── components/             # chỉ component dùng ở NHIỀU nơi
 │   ├── ui/                 # shadcn sinh ra, không sửa tay
 │   ├── layout/             # app-shell, nav, theme/skin toggle
-│   └── shared/             # component dùng chung (seed-image…)
+│   ├── shared/             # cover-image, safe-image, image-lightbox, place-placeholder…
+│   └── dev/                # api-debug-overlay (chỉ dev)
 │
-├── features/               # mỗi feature tự quản api/components/hooks/types/pages
-│   ├── places/             # /discover + chi tiết địa điểm (api, components, hooks, lib, pages, types)
-│   ├── social/             # /social: api, components, hooks, pages, types (+ bình luận)
-│   ├── profile/            # /profile + /u/:handle: api, components, hooks, pages, types
-│   ├── search/             # /search: pages (+ hooks/use-search-query-sync cho topbar)
-│   ├── settings/           # /settings: pages (RHF + zod)
-│   └── notification/       # /notification: api, components, hooks, pages, types
+├── features/               # 15 feature, mỗi feature tự quản api/components/hooks/lib/pages/types
+│   ├── admin/              # /admin: 7 phân hệ quản trị
+│   ├── auth/               # login, register, forgot/reset-password, verify-email
+│   ├── collections/        # /collections/:id
+│   ├── location/           # điểm neo, địa danh, đồng bộ GPS
+│   ├── messages/           # /messages, /messages/:handle (SSE)
+│   ├── not-found/          # trang 404
+│   ├── notification/       # /notification (SSE)
+│   ├── places/             # /discover, /map, /discover/:id
+│   ├── profile/            # /profile, /u/:handle
+│   ├── rooms/              # /rooms, /rooms/:code (SSE)
+│   ├── saved/              # /saved
+│   ├── search/             # /search
+│   ├── settings/           # /settings (RHF + zod)
+│   ├── social/             # /social, /post/:id
+│   └── static/             # /terms, /privacy
 │
-├── hooks/                  # hook dùng chung: use-infinite-scroll, use-debounced-value,
-│                           #   use-user-location (+ geolocation-watcher.tsx)
+├── hooks/                  # use-infinite-scroll, use-breakpoint, use-user-location (+ geolocation-watcher.tsx)
 ├── lib/                    # tiện ích & cấu hình thư viện dùng chung
-│   ├── axios.ts            # axios instance + adapter mock (TODO: bỏ khi có backend)
-│   ├── constants.ts        # giới hạn ký tự + toạ độ Đà Nẵng (client & mock server dùng chung)
+│   ├── axios.ts            # axios instance (interceptor auth, trace id)
+│   ├── api-contracts.ts    # kiểu request/response bám `@rendez/schema`
+│   ├── env.ts              # đọc & kiểm tra `import.meta.env`
+│   ├── events.ts           # gửi `POST /events` (batch)
+│   ├── idempotency.ts      # sinh `Idempotency-Key`
+│   ├── media-upload.ts     # xin presigned URL, PUT R2, fallback local
+│   ├── telemetry.ts        # Web Vitals + client error → `/telemetry`
+│   ├── constants.ts        # giới hạn ký tự + toạ độ Đà Nẵng
 │   ├── format.ts           # formatCount/Number/Rating/Date/RelativeTime/Distance/Coordinate
 │   ├── share.ts            # Web Share API + fallback clipboard
 │   └── utils.ts            # cn()
 │
-├── mocks/                  # SERVER GIẢ LẬP — xoá khi có backend thật
-│   ├── server.ts           # axios adapter: route, lọc, phân trang, nghiệp vụ
-│   ├── ranking.ts          # xếp hạng đề xuất (logic server, KHÔNG dùng ở client)
+├── mocks/                  # mock in-memory — CHỈ nạp khi `VITE_ENABLE_MOCKS=true` (test, `dev:mock`, E2E)
+│   ├── server.ts           # axios adapter định tuyến sang `mocks/server/*`
+│   ├── server/             # routes-places, routes-social-auth, routes-rooms, routes-admin, db-core…
+│   ├── scenarios.ts        # kịch bản ok/slow/empty/server-error/unauthorized/offline
+│   ├── ranking.ts          # xếp hạng mô phỏng server
 │   ├── text.ts             # chuẩn hoá tiếng Việt phía server
-│   ├── types.ts            # type bản ghi nội bộ của server
-│   └── fixtures/           # dữ liệu "database": places, posts, notifications
+│   ├── types.ts            # type bản ghi nội bộ
+│   └── fixtures/           # places (đọc chung `backend/data/places.json`), posts, users, reviews, comments, collections, notifications
 │
-├── types/                  # type dùng chung toàn app (Page<T>…)
+├── types/                  # kiểu dùng chung toàn app (Page<T>…)
 ├── index.css
 ├── main.tsx
 └── vite-env.d.ts           # khai báo type cho import.meta.env
@@ -128,7 +162,8 @@ src/
 | `/search`            | `features/search`             | Đọc `?q=` từ URL, tab Địa điểm / Bài đăng / Người; `q` rỗng → `/discover` |
 | `/saved`             | `features/saved`              | Bài viết, địa điểm và bộ sưu tập đã lưu (kèm nút Đề xuất địa điểm)     |
 | `/collections/:id`   | `features/collections`        | Chi tiết bộ sưu tập, sắp xếp thứ tự và ghi chú từng địa điểm            |
-| `/messages`          | `features/messages`           | Nhắn tin trực tiếp SSE (Hộp thư chính / Tin nhắn chờ), đính kèm thẻ      |
+| `/messages`          | `features/messages`           | Hộp thư Chính / Tin nhắn chờ, đẩy tin qua SSE                             |
+| `/messages/:handle`  | `features/messages`           | Hội thoại trực tiếp với một người dùng                                    |
 | `/rooms`             | `features/rooms`              | Sảnh tạo hoặc nhập mã tham gia phòng nhóm                                 |
 | `/rooms/:code`       | `features/rooms`              | Phòng nhóm cộng tác: bản đồ pin thành viên, đề xuất quán & tiêu chí (SSE) |
 | `/settings`          | `features/settings`           | Cài đặt hồ sơ, tùy chọn thông báo và xóa tài khoản an toàn              |
@@ -161,32 +196,35 @@ src/
 8. Server **nhúng** dữ liệu liên quan vào response (`Post.place`, `PlaceSummary.isPublished`,
    `PlaceSuggestionNotification.postPlaceId`). Client không tra cứu id để tránh nguồn sự thật thứ hai.
 
-### Server giả lập (`src/mocks/`)
+### Mock (`src/mocks/`)
 
-Chưa có backend. `src/mocks/server.ts` là **axios custom adapter** implement đúng hợp đồng API, gắn
-vào instance qua `adapter` trong `lib/axios.ts`.
+Backend Hono đã có và là nguồn sự thật duy nhất; `src/mocks/` chỉ còn là **server giả lập**
+phục vụ unit/component test, `bun run dev:mock` và Playwright E2E — không nạp ở dev/prod thường.
+`src/mocks/server.ts` là axios custom adapter implement cùng hợp đồng API, gắn vào instance qua
+`adapter` trong `lib/axios.ts` khi `VITE_ENABLE_MOCKS=true`.
 
 ```
 Component → hook → features/*/api/*.ts → lib/axios → mocks/server.ts (adapter) → "server"
 ```
 
-| File               | Vai trò                                                             |
-| ------------------ | ------------------------------------------------------------------- |
-| `mocks/server.ts`  | Route, lọc, phân trang, nghiệp vụ, sinh thông báo, publish địa điểm |
-| `mocks/ranking.ts` | Xếp hạng đề xuất — **logic server**, frontend không import          |
-| `mocks/text.ts`    | Chuẩn hoá tiếng Việt phía server                                    |
-| `mocks/types.ts`   | `MockPost` — bản ghi nội bộ (chưa nhúng `place`)                    |
-| `mocks/fixtures/`  | "Database": `places.ts`, `posts.ts`, `notifications.ts`             |
+| File / thư mục          | Vai trò                                                                 |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `mocks/server.ts`       | Adapter định tuyến request sang các module `mocks/server/*`              |
+| `mocks/server/*.ts`     | `routes-places`, `routes-social-auth`, `routes-rooms`, `routes-admin`, `db-core`, `http-utils` |
+| `mocks/scenarios.ts`    | Kịch bản `ok` / `slow` / `empty` / `server-error` / `unauthorized` / `offline` (`VITE_MOCK_SCENARIO`) |
+| `mocks/ranking.ts`      | Xếp hạng đề xuất mô phỏng — **logic server**, frontend không import      |
+| `mocks/text.ts`         | Chuẩn hoá tiếng Việt phía server                                        |
+| `mocks/fixtures/`       | Dữ liệu mẫu: `posts`, `users`, `reviews`, `comments`, `collections`, `notifications` |
+| `mocks/fixtures/cold-start-places.ts` | Đọc trực tiếp `backend/data/places.json` (512 địa điểm) — dùng chung với seed backend |
 
-> [!IMPORTANT]
-> Khi backend sẵn sàng: xoá `src/mocks/` và bỏ dòng `adapter` trong `lib/axios.ts`. Không phải sửa
-> feature api, hook hay component — đó chính là mục đích của cách làm này.
+> [!NOTE]
+> Đặt `VITE_ENABLE_MOCKS` rỗng/`false` để luôn gọi backend thật ở dev, staging và production.
+> Test và Playwright tự bật biến này trong script tương ứng.
 
 ### Chưa tạo (theo hướng dẫn: không tạo thư mục trống)
 
 - `services/` — chỉ thêm khi có tích hợp ngoài (upload, maps) dùng ở nhiều feature.
-- `stores/` — chỉ thêm khi có client state toàn cục thật sự (hiện chưa có).
-- Các feature cụ thể — mở rộng dần khi làm tính năng.
+- `stores/` — chỉ thêm khi có client state toàn cục thật sự (hiện chưa có; URL + TanStack Query đã đủ).
 
 ## Hệ thống skin (giao diện)
 
@@ -240,12 +278,24 @@ không méo). Không dùng `WONK 1` cho văn bản (L-006).
 | Bun | `1.3.14` | Runtime JS/TS, bundler (`bun build`), Redis client (`Bun.RedisClient`), test runner |
 | `hono` | `4.13.17` | HTTP router, middleware, Zod validation |
 | `prisma` + `@prisma/client` + `@prisma/adapter-pg` + `kysely` | `7.10.1` / `0.29.9` | ORM + Driver Adapter (`pg` pool `max: 20`, `statement_timeout=15000`) + Type-safe SQL builder (`prisma-kysely`) |
-| PostgreSQL + `pgvector` + `pg_stat_statements` | `pgvector:0.8.7-pg17` | CSDL chính (43 model, 15 enum, 30 migration, chuẩn 3NF, HNSW vector index, partition `interaction_events`) |
+| PostgreSQL + `pgvector` + `pg_trgm` + `unaccent` + `pg_stat_statements` | `pgvector:0.8.7-pg17` | CSDL chính (43 model, 15 enum, 31 migration, chuẩn 3NF, HNSW vector index, partition `interaction_events`) |
 | Redis (`redis:7-alpine`) | `0.5` CPU / `192MB` RAM (`--maxmemory 128mb`) | Rate limit, cache, dedupe `/events`, ring buffer `obs:events` (kèm fallback in-memory) |
 | `better-auth` | `1.7.19` | Xác thực email/session (cookie HttpOnly) |
-| `pg-boss` | `12.38.1` | Hàng đợi & cron nền (`daily-picks`, `place-detect`, `event-retention`, `refresh-affinity`, `auth-cleanup`) |
+| `pg-boss` | `12.38.1` | Hàng đợi & cron nền — 5 hàng đợi (`place-detect` `*/5 * * * *`, `daily-picks` `5 0 * * *`, `refresh-affinity` `30 3 * * *`, `event-retention` `0 4 * * *`, `auth-cleanup` `15 4 * * *`) + 5 DLQ, múi giờ `Asia/Ho_Chi_Minh` |
 | `pino` | `10.4.0` | Structured JSON logger + `redact` PII + `mixin` gắn `request_id`/`trace_id` |
-| `cockatiel` | `^4.0.0` | Timeout & circuit breaker cho ONNX embeddings |
+| `cockatiel` | `^4.0.0` | Timeout & circuit breaker cho 4 phụ thuộc ngoài: embeddings (`encodeBreaker`), SMTP (`mailerBreaker`), tile OSM (`osmBreaker`) và Carto (`cartoBreaker`) |
 | `@huggingface/transformers` + `onnxruntime-node` | `4.3.2` / `1.31.1` | Embedding `Xenova/multilingual-e5-small` (384 chiều) |
 | `web-vitals` (Frontend RUM) | `6.2.3` | Thu thập Core Web Vitals (`LCP`, `INP`, `CLS`) gửi về `POST /api/v1/telemetry` |
+| `unstorage` (`fs-lite` driver) | `^2.0.0-beta.0` | Kho ảnh cục bộ `backend/data/uploads` làm fallback khi chưa cấu hình R2 (`MEDIA_LOCAL_FALLBACK`) |
+| `aws4fetch` | `^1.0.20` | Ký AWS SigV4 cho presigned PUT lên Cloudflare R2 (TTL 600 giây, `backend/src/lib/r2.ts`) |
+| `nodemailer` | `^10.5.0` | Gửi email xác thực đăng ký và đặt lại mật khẩu qua SMTP |
+| `@turf/boolean-point-in-polygon` / `@turf/helpers` | `7.4.0` | Kiểm định toạ độ nằm trong đa giác 12 địa bàn Đà Nẵng khi làm sạch corpus |
+
+### SSE đa tiến trình
+
+Sự kiện phòng nhóm, thông báo và tin nhắn trực tiếp được phát qua **PostgreSQL `LISTEN/NOTIFY`**
+(`backend/src/lib/pubsub.ts`), không dùng broker rời. Container `api` chạy nhiều tiến trình Bun
+bind cùng cổng (`reusePort: true`); tiến trình đầu chạy worker `pg-boss` + cửa sổ nhúng nội bộ
+(`EMBEDDING_INTERNAL_PORT`), các tiến trình còn lại đặt `WORKER_DISABLED=true` và gọi
+`EMBEDDING_SERVICE_URL` (`backend/scripts/start-cluster.sh`).
 

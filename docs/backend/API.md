@@ -2,21 +2,26 @@
 
 > Trạng thái: Phase 0–8 đã cài đặt và có integration test trên Postgres thật.
 > Mọi route mount dưới `/api/v1` (quyết định K1). Lỗi luôn có shape `{ "message": string }`
-> (D6). Ngày cập nhật: 2026-11-13.
+> (D6). Ngày cập nhật: 2026-12-05.
+>
+> Backend mount **17 router module** trong `backend/src/routes/index.ts` (`auth`, `places`, `users`,
+> `posts`, `notifications`, `reviews`, `collections`, `rooms`, `media`, `tiles`, `og`, `events`,
+> `telemetry`, `admin`, `location`, `messages`, `submissions`) cùng `/healthz` và wildcard
+> `/auth/*` của better-auth.
 
 ## 1. Quy ước chung
 
 | Hạng mục | Quy ước |
 |---|---|
 | Base URL (dev) | `http://localhost:8000/api/v1` |
-| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/register`, `/session`) |
+| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/session` hoặc `/auth/verify-email`; `/register` không tạo phiên trừ khi `DEMO_AUTO_VERIFY_EMAIL=true`) |
 | Định dạng | JSON UTF-8; request có body phải gửi `Content-Type: application/json` |
 | Lỗi | `{ "message": "..." }` + status 400/401/403/404/409/413/429/500 |
 | Request id | Mọi response có header `X-Request-Id` (UUID), log server dùng cùng id |
 | Phân trang | `{ "items": [...], "next": string \| null, "meta"?: PageMeta }`; `next` là cursor opaque base64 (D2) |
-| Giới hạn body | 1 MB (JSON). Ảnh đi thẳng lên R2 qua presigned URL, không qua API |
+| Giới hạn body | 1 MB (JSON). Ảnh đi thẳng lên kho đối tượng (R2 presigned URL) hoặc kho cục bộ (`/media/upload/...`), không qua API JSON |
 | Rate limit | Vượt ngưỡng → `429` + `Retry-After` (giây) |
-| Idempotency | POST tạo tài nguyên nhận header tùy chọn `Idempotency-Key` (mục 1.3) |
+| Idempotency | POST tạo tài nguyên nhận header tùy chọn `Idempotency-Key` (mục 1.2) |
 | Enum loại hình | API và DB đều dùng gạch nối: `street-food` (Prisma `@map`); bộ lọc nhận cả `street_food` |
 
 ### 1.1. Cursor (D2)
@@ -34,9 +39,11 @@ consumer cũ):
 {
   "items": [],
   "next": null,
-  "meta": { "tookMs": 12, "cacheHit": false, "totalResults": 343 }
+  "meta": { "tookMs": 12, "cacheHit": false, "totalResults": 511 }
 }
 ```
+
+> `totalResults` = 511 ở `SEED_MODE=dev`/`test` và bản mock giao diện (1 địa điểm `ram-cuon-cai-di-hoa-6152681085` giữ chưa công bố để kiểm thử luồng chờ duyệt); ở `SEED_MODE=prod` giá trị này là 512.
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -50,8 +57,8 @@ consumer cũ):
 
 ### 1.2. Idempotency (`Idempotency-Key`)
 
-Áp dụng cho `POST /posts`, `POST /places/:id/reviews`, `POST /collections` — header
-tùy chọn, theo semantics của bản nháp IETF `Idempotency-Key`:
+Áp dụng cho **4 route** ghi nhận tài nguyên: `POST /posts`, `POST /places/:id/reviews`,
+`POST /collections`, `POST /places/:id/images` — header tùy chọn, theo semantics của bản nháp IETF `Idempotency-Key`:
 
 - Khoá là `(key, user_id)` — user khác dùng lại cùng key không xung đột.
 - Request đang xử lý mà nhận thêm request cùng key → `409`; hoàn tất rồi → trả lại đúng
@@ -80,14 +87,14 @@ tùy chọn, theo semantics của bản nháp IETF `Idempotency-Key`:
 
 | Method | Path | Auth | Body | Response |
 |---|---|---|---|---|
-| POST | `/register` | — | `{name, email, password, handle}` | `201 {"requiresVerification":true}` — KHÔNG có phiên, đã gửi mail xác thực |
+| POST | `/register` | — | `{name, email, password, handle, acceptTerms: true}` | `201 {"requiresVerification":true}` — KHÔNG có phiên, đã gửi mail xác thực |
 | POST | `/session` | — | `{email, password}` | `200 UserProfile` + `Set-Cookie`; `403` khi email chưa xác thực |
 | DELETE | `/session` | ✔ | — | `200 {"loggedOut":true}` |
 | GET | `/me` | ✔ | — | `200 UserProfile` |
 | `PATCH` | `/me` | ✔ | `{name?, bio?, location?, privateProfile?, avatarUrl?, coverUrl?}` — `avatarUrl`/`coverUrl` `null` = xoá ảnh, bỏ trống = giữ nguyên | `200 UserProfile` |
 | `DELETE` | `/me` | ✔ | — | `200 {"deleted":true}` — xoá mềm, ẩn danh hoá handle/email + thu hồi mọi phiên |
-| `GET` | `/me/notification-prefs` | ✔ | — | `200` cấu hình nhận thông báo (`dm`, `room`, `social`, `placeSuggestion`) |
-| `PATCH` | `/me/notification-prefs` | ✔ | `{dm?, room?, social?, placeSuggestion?}` | `200` cấu hình đã cập nhật |
+| `GET` | `/me/notification-prefs` | ✔ | — | `200` JSON tuỳ ý đã lưu trong `users.notification_prefs` |
+| `PATCH` | `/me/notification-prefs` | ✔ | JSON tuỳ ý (backend không áp schema cứng) | `200` JSON đã cập nhật |
 | `GET` | `/auth/providers` | — | — | `200 {"providers": ["google"?]}` — danh sách SSO khả dụng |
 | POST | `/auth/request-password-reset` | — | `{email, redirectTo?}` | `200 {"status":true}` (luôn thành công) |
 | POST | `/auth/reset-password` | — | `{token, newPassword}` | `200 {"status":true}` / `400` token sai |
@@ -98,7 +105,8 @@ tùy chọn, theo semantics của bản nháp IETF `Idempotency-Key`:
 Ràng buộc đầu vào:
 
 - `name`: 2–40 ký tự (sau trim); `handle`: 3–30, chỉ `[a-z0-9_]`; `password`: 8–128;
-  `email`: chuẩn hoá lowercase.
+  `email`: chuẩn hoá lowercase; `acceptTerms` phải đúng `true` (zod `z.literal(true)`) — thiếu hoặc
+  `false` → `400`.
 - Trùng email → `201 {"requiresVerification":true}` (better-auth "generic duplicate" — không lộ
   email đã tồn tại, cùng response với đăng ký mới). Hook `onExistingUserSignUp` gửi mail thật
   cho chủ tài khoản: **chưa xác thực** → gửi lại link xác thực; **đã xác thực** → mail "tài
@@ -116,6 +124,11 @@ Ràng buộc đầu vào:
 - Quên mật khẩu / xác thực email: đủ `SMTP_*` + `MAIL_FROM` thì gửi mail thật; thiếu thì dev
   **log link** (`DEV ONLY — link đặt lại mật khẩu` / `DEV ONLY — link xác thực email`),
   production chỉ ghi nhận (không log token). Xem `docs/backend/SMTP-SETUP.md`.
+
+> **Ghi chú đồng bộ (đang lệch):** `notification_prefs` được lưu dạng JSON tự do nên FE hiện
+> gửi `{ dmNotifications, roomActivity, emailDigest }` trong khi backend lọc theo khoá
+> `NotificationType` (`direct-message`, `room-event`, `system`, …) trong `isNotificationEnabled`.
+> Hai bên cần thống nhất bộ khoá trước khi tính năng tắt thông báo có hiệu lực đầy đủ.
 
 `UserProfile` (khớp `userProfileSchema` của `@rendez/schema`):
 
@@ -140,6 +153,9 @@ Ràng buộc đầu vào:
 | GET | `/places/saved` | ✔ | `Page<Place>` gộp mọi bộ sưu tập của chính mình, loại trùng |
 | GET | `/places/:id` | — | `Place`; 404 nếu chưa publish/đã xoá |
 | GET | `/places/:id/posts` | — | `Page<Post>` chỉ bài gắn địa điểm, cursor keyset; 404 nếu place chưa publish |
+| GET | `/places/:id/media` | — | `{items: PlaceMediaItem[], next: null}` — thư viện ảnh phân loại (`venue`, `dish_real`, `menu_price`) |
+| GET | `/places/:id/similar` | — | `{items: Place[]}` tối đa 6 quán cùng hạng mục, ưu tiên cùng địa bàn rồi theo tỷ lệ tích cực |
+| POST | `/places/:id/images` | ✔ | `{images: [{url, kind}]}` (1–3 ảnh) → `201 {items}`; cần `Idempotency-Key`; URL phải thuộc `places/<userId>/` |
 | GET | `/places/:id/reviews` | — | `{items: Review[], next: null}` mới nhất trước |
 | POST | `/places/:id/reviews` | ✔ | upsert 1 user 1 review (A7.4) → `201 Review` |
 | DELETE | `/places/:id/reviews` | ✔ | Xoá mềm đánh giá của chính mình tại địa điểm → `204 No Content` |
@@ -158,7 +174,7 @@ Ràng buộc đầu vào:
 | `includeKeyword` | CSV | Phải có ĐỦ mọi từ khoá (AND) |
 | `excludeKeyword` | CSV | Có bất kỳ từ khoá nào là loại (OR) |
 | `bbox` | `minLng,minLat,maxLng,maxLat` | Chỉ áp dụng khi đủ 4 số hữu hạn |
-| `sort` | `newest` \| `rating` \| `distance` | Kiểu sắp xếp kết quả; giá trị lạ/thiếu → `newest`. **Chỉ áp dụng cho `/places`** — `/places/map` bỏ qua (`sort` không đổi thứ tự pin) |
+| `sort` | `newest` \| `rating` \| `distance` | Kiểu sắp xếp kết quả; giá trị lạ/thiếu → `newest` (**giá trị API là `rating`** — giữ tên cũ để không phá client, nhưng sắp theo `positive_ratio`). **Chỉ áp dụng cho `/places`** — `/places/map` bỏ qua (`sort` không đổi thứ tự pin) |
 | `lat`, `lng` | số thực (−90..90 / −180..180) | Toạ độ người dùng cho `sort=distance`; thiếu/không hữu hạn → `sort=distance` **rơi về `newest`** (không lỗi) |
 | `cursor` | string | Cursor trang kế |
 
@@ -167,7 +183,7 @@ Ràng buộc đầu vào:
 | `sort` | ORDER BY | Cursor |
 |---|---|---|
 | `newest` (mặc định) | `created_at DESC, id DESC` | `{kind:"newest", createdAt, id}` |
-| `rating` | `COALESCE(rating,0) DESC, review_count DESC, created_at DESC, id DESC` | `{kind:"rating", rating, reviewCount, createdAt, id}` |
+| `rating` | `COALESCE(r.positive_ratio,0) DESC, r.review_count DESC, created_at DESC, id DESC` | `{kind:"rating", rating, reviewCount, createdAt, id}` |
 | `distance` | Haversine tới `lat/lng` ASC, `id ASC`; quán thiếu toạ độ xếp cuối (`NULLS LAST`) | `{kind:"distance", distance, id}` (`distance: null` = dòng cuối thiếu toạ độ) |
 
 - Cursor **cũ** (không tag, dạng `created_at|id`) vẫn đọc được và hiểu là `newest`.
@@ -176,20 +192,30 @@ Ràng buộc đầu vào:
 
 ### 4.1b. Tìm kiếm nâng cao (`q`)
 
-Truy vấn được chuẩn hoá không dấu (bỏ dấu, `đ`→`d`, dấu câu → khoảng trắng) rồi
-xử lý theo 3 tầng, mỗi tầng chỉ chạy khi tầng trước không đủ:
+Truy vấn được chuẩn hoá không dấu (bỏ dấu, `đ`→`d`, dấu câu → khoảng trắng). Trước hết
+`promotePlaceFilters` gọi `parseNaturalFilterQuery` (`@rendez/schema`) để tách ràng buộc cấu
+trúc khỏi câu tự nhiên: `category`, `district`, `priceMax`, `exclude*`, `tags`, `alwaysOpen`,
+`landmarkQuery`. Nếu toàn bộ câu phân rã gọn thành điều kiện SQL cứng (`isPureSqlFastPath`)
+thì bỏ qua tìm kiếm lai.
 
-1. **Token AND**: `q` tách thành các token; một place khớp khi haystack
-   (name + address + city + district + tags, đã chuẩn hoá) chứa ĐỦ mọi token —
-   `?q=caphe trung` khớp "Cà phê Trung".
-2. **Chuỗi dính chữ**: mỗi token còn được so trên haystack ĐÃ BỎ khoảng trắng —
-   `?q=caphe` khớp "Ca Phe Trung" (→ `caphetrung`).
-3. **Từ đồng nghĩa** (`backend/src/lib/search-synonyms.ts`, map tiếng Việt không
-   dấu, có test): cụm nguyên bản có trong map thì OR thêm các biến thể —
-   `quan ngon` → `quan an`/`nha hang`/`quan nhau`; `an dem` → `quan nhau`/`nuong`/`lau`;
-   `ca phe` → `cafe`/`coffee`; `an sang` → `pho`/`banh mi`/`bun`/`chao`;
-   `hai san` → `hai san`/`seafood`; `chay` → `chay`/`vegetarian`. Từ khoá gốc
-   luôn được giữ (chỉ mở rộng, không thay thế).
+Ngược lại, `backend/src/lib/search/hybrid.ts` chạy **bốn nhánh song song**, mỗi nhánh lấy pool
+50 ứng viên, rồi hợp nhất bằng RRF có trọng số theo bằng chứng định danh (`fuseRrfScored`,
+`calculateEgrfK`) — tối đa 30 kết quả:
+
+1. **Khớp tên** (`nameCandidates`): ba mức exact / prefix / token trên
+   `immutable_unaccent(name)` có chỉ mục GIN trigram.
+2. **Lexical có trọng số trường** (`fieldBoostedLexicalRank`): trigram trên cả haystack
+   (name + address + district + tags) cộng mở rộng từ đồng nghĩa
+   (`backend/src/lib/search-synonyms.ts`) — `quan ngon` → `quan an`/`nha hang`;
+   `an dem` → `quan nhau`/`nuong`/`lau`; `ca phe` → `cafe`/`coffee`;
+   `chay` → `chay`/`vegetarian`. Từ khoá gốc luôn được giữ.
+3. **Thuộc tính cấu trúc** (`structuredCandidates`): `detectIntentAttributes` nhận diện
+   loại hình, món, khung giờ, tiện ích từ lexicon ý định (`backend/src/lib/intent-lexicon.ts`).
+4. **Ngữ nghĩa dày** (`denseCandidates`): vector 384 chiều `Xenova/multilingual-e5-small`
+   truy vấn lân cận cosine trên chỉ mục HNSW `pgvector`; dịch vụ nhúng lỗi → nhánh này rỗng
+   và ba nhánh còn lại vẫn chạy bình thường.
+
+`HYBRID_POOL = 50`, `HYBRID_MAX_RESULTS = 30` (`backend/src/lib/search/hybrid.ts`).
 
 **Sai chính tả nhẹ**: khi 0 kết quả và `q` dài ≥ 3, server dùng `similarity()`
 của `pg_trgm` trên tên đã chuẩn hoá (ngưỡng ≥ 0.45, tên ≥ 5 ký tự, loại ứng viên trùng đúng
@@ -202,8 +228,11 @@ query — tránh "gợi ý lại chính từ người dùng vừa gõ"; lấy �
 {
   "id": "mirkocoffeechillbeer-493", "name": "Mirko Coffee", "address": "12 Nguyễn Chí Thanh",
   "city": "Đà Nẵng", "district": "Hải Châu", "category": "cafe",
-  "tags": ["cà phê", "yên tĩnh"], "rating": 4.5, "reviewCount": 21, "priceLevel": 2,
-  "imageUrl": "https://…", "imageHeight": 320, "lat": 16.06, "lng": 108.22, "status": "open"
+  "tags": ["cà phê", "yên tĩnh"], "positiveRatio": 86, "mustTryCount": 14, "reviewCount": 21,
+  "tierSummary": { "mustTryCount": 14, "goodCount": 4, "okCount": 2, "totalReviews": 21, "positiveRatio": 86 },
+  "priceLevel": 2, "imageUrl": "https://…", "imageHeight": 320,
+  "lat": 16.06, "lng": 108.22, "status": "open",
+  "publishedAt": "2026-11-09T00:00:00.000Z", "note": null
 }
 ```
 
@@ -238,10 +267,16 @@ Mỗi item của `/places/daily-picks` kèm `why` — server tính từ chính b
 
 ### 4.4. Đánh giá (A7.4) và báo cáo (A7.5)
 
-- `rating`: số nguyên 1–5; `content`: 1–1000 ký tự sau trim. Gửi lại = ghi đè, không tạo
-  bản ghi mới. `rating`/`reviewCount` của place **không lưu cột** — tính bằng aggregate
-  khi đọc nên không bao giờ lệch.
-- Báo cáo: `reason` ∈ `closed | wrong-info | duplicate | other`; `detail` ≤ 300 ký tự và
+- **Đánh giá 4 mức** (`ReviewTier`): `tier` ∈ `must_try` (Phải thử) | `good` (Rất ngon) |
+  `ok` (Ổn) | `not_for_me` (Cần cải thiện); `content` ≤ 1000 ký tự sau trim;
+  `recommendedDishes` (tối đa 3 món) và `quickTags` (tối đa 3 nhãn) tuỳ chọn;
+  `imageUrls` tối đa 3 ảnh thuộc `places/<userId>/`. Gửi lại = ghi đè (1 user 1 đánh giá/địa điểm).
+- Place **không lưu cột điểm trung bình**: `positiveRatio` (0–100 = % phiếu `must_try` + `good`),
+  `mustTryCount`, `tierSummary`, `topRecommendedDishes` và `reviewCount` đều
+  tính bằng aggregate khi đọc nên không bao giờ lệch.
+- **Bình chọn hữu ích:** `POST /reviews/:id/helpful` bật/tắt phiếu trong `review_helpful_votes`.
+- **Báo cáo:** `reason` ∈ `closed | wrong-info | duplicate | outdated_menu | wrong_image | other`
+  (đủ **6 lý do**, `PLACE_REPORT_REASONS` trong `@rendez/schema`); `detail` ≤ 300 ký tự và
   **bắt buộc** khi `reason = "other"`. Trùng (place, reason, người báo) → `400`.
 
 ## 5. Bài đăng, bình luận
@@ -251,6 +286,8 @@ Mỗi item của `/places/daily-picks` kèm `why` — server tính từ chính b
 | GET | `/posts?filter=&q=&cursor=` | — | `filter` ∈ `all\|unplaced\|mine\|saved\|following`; `mine`/`saved`/`following` cần đăng nhập (401); 5 item/trang; `q` khớp caption không dấu |
 | POST | `/posts` | ✔ | `{caption, placeId?, images?}` → `201 Post`; tối đa 4 URL ảnh thuộc `posts/<userId>/`; bài chưa gắn địa điểm được đẩy job phát hiện |
 | GET | `/posts/:id` | — | `Post`; 404 nếu đã xoá |
+| PATCH | `/posts/:id` | ✔ | `{caption?, pinned?}` — chỉ tác giả (403); sửa nội dung hoặc ghim/bỏ ghim lên trang cá nhân |
+| DELETE | `/posts/:id` | ✔ | Chỉ tác giả (403) → xoá bài + thông báo liên quan, trả `204` |
 | PATCH | `/posts/:id/like` | ✔ | `{liked?: boolean}` (mặc định đảo trạng thái), idempotent |
 | PATCH | `/posts/:id/save` | ✔ | `{saved?: boolean}`, idempotent |
 | PATCH | `/posts/:id/place` | ✔ | `{placeId}` — chỉ tác giả bài (403); thiếu `placeId` → 404; side effects A7.3 trong 1 transaction |
@@ -265,11 +302,12 @@ Rate limit (theo tài khoản, `byUser`): `POST /posts` 30/giờ; like bài/bìn
 `caption`: 3–500 ký tự. Gắn địa điểm (A7.3): gán `placeId`, publish place nếu chưa, đánh
 dấu đã đọc mọi thông báo `place-suggestion` của bài.
 
-`images` (tuỳ chọn, G5b): tối đa **4** URL tuyệt đối `http(s)`, không trùng nhau. Khi R2 đã
-cấu hình, mỗi URL phải nằm dưới `${R2_PUBLIC_BASE_URL}/posts/<userId>/` — chỉ gắn được ảnh do
-chính mình tải lên (sai prefix/user khác → `400 "Ảnh không hợp lệ hoặc không thuộc tài khoản
-của bạn"`). R2 chưa cấu hình mà client gửi `images` → `400 "Tính năng ảnh chưa được cấu hình"`;
-request không có `images` vẫn chạy bình thường. Bài + ảnh được ghi trong một transaction.
+`images` (tuỳ chọn, G5b): tối đa **4** URL tuyệt đối `http(s)`, không trùng nhau. Mỗi URL phải
+nằm dưới `${R2_PUBLIC_BASE_URL}/posts/<userId>/` **hoặc** dưới `/api/v1/media/files/posts/<userId>/`
+khi `MEDIA_LOCAL_FALLBACK` bật — chỉ gắn được ảnh do chính mình tải lên (sai prefix/user khác →
+`400 "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn"`). Chỉ khi thiếu cả R2 **và** kho cục
+bộ bị tắt thì gửi `images` mới bị `400 "Tính năng ảnh chưa được cấu hình"`; request không có
+`images` luôn chạy bình thường. Bài + ảnh ghi trong một transaction.
 
 `Post`:
 
@@ -304,10 +342,14 @@ không bao giờ nhận HTML này (nginx chỉ chuyển bot: `facebookexternalhi
 | PATCH | `/notifications/:id` | ✔ | Đánh dấu 1 thông báo → `200 AppNotification`; 404 nếu không phải của mình |
 | GET | `/notifications/events` | ✔ | SSE: `event: notification-created` + `{"version":n}` (payload trung tính — client refetch), `event: ping` mỗi 15s |
 
-Ba nhánh `kind`: `place-suggestion` (kèm `postId`, `postCaption`, `postPlaceId`,
-`suggestions[]`), `like|comment|follow` (kèm `actorName`, `actorInitials`, `postId?`,
-`excerpt?`), `system` (`title`, `body`). Like/comment/follow của chính mình **không** sinh
-thông báo.
+Enum `NotificationType` có **7 giá trị**: `place-suggestion` (kèm `postId`, `postCaption`,
+`postPlaceId`, `suggestions[]`), `like`, `comment`, `follow` (kèm `actorName`, `actorInitials`,
+`postId?`, `excerpt?`), `system` (`title`, `body`), `direct-message` (tin nhắn mới) và
+`room-event` (sự kiện phòng nhóm). Like/comment/follow của chính mình **không** sinh thông báo.
+
+> **Ghi chú đồng bộ:** `users.notification_prefs` là JSON tự do; backend kiểm tra bật/tắt theo
+> khoá `NotificationType` trong `isNotificationEnabled`, còn `createActorNotification`
+> (like/comment/follow) hiện chưa gọi hàm lọc này.
 
 ## 7. Bộ sưu tập
 
@@ -325,6 +367,10 @@ thông báo.
 | GET / POST / DELETE | `/collections/:id/collaborators` (`/:targetUserId`) | ✔ | Quản lý cộng tác viên chỉnh sửa bộ sưu tập |
 | POST | `/collections/:id/like` | ✔ | Idempotent; tự like → `400` |
 | DELETE | `/collections/:id/like` | ✔ | Idempotent |
+
+> **Ghi chú:** `GET /collections/:id/collaborators` hiện chưa kiểm tra `isPrivate`/`deletedAt`
+> của bộ sưu tập; `requireOwnedCollection` chỉ cho **chủ sở hữu** ghi (cộng tác viên `editor`
+> chưa được mở quyền sửa).
 
 `name`: 1–80 ký tự; `description` ≤ 400. `Collection.placeIds` giữ đúng thứ tự thêm
 (`collection_places.position`).
@@ -361,9 +407,14 @@ HMAC-SHA256(token, BETTER_AUTH_SECRET). Mọi mutation xác thực actor từ ph
 | POST / DELETE | `/rooms/:code/proposals` (`/:proposalId`) | — | Gửi hoặc xóa đề xuất tiêu chí cá nhân (`category`, `district`, `priceMax`, `keyword`) |
 | POST | `/rooms/:code/proposals/:id/apply` | — | `{room, summary}`; CAS theo phiên bản phòng; tranh chấp → `409` |
 | POST | `/rooms/:code/proposals/:id/dismiss` | — | Đánh dấu bỏ qua tiêu chí |
-| POST | `/rooms/:code/voting/start`, `/votes`, `/voting/finalize` | ✔ / Thành viên | Khởi động bỏ phiếu, ghi phiếu bầu (`FOR UPDATE`) và chốt kết quả |
+| POST | `/rooms/:code/filter` | — | `{categories?, districts?, maxPrice?, includeKeywords?}` — cập nhật bộ lọc chung của phòng và tính lại bảng xếp hạng ứng viên |
+| POST | `/rooms/:code/voting/start`, `/votes`, `/voting/finalize` | ✔ / Thành viên | Khởi động bỏ phiếu, ghi phiếu bầu (`FOR UPDATE`) và chốt kết quả. `RoomVotingMode` gồm 3 chế độ: `swipe_match`, `ranked_choice` (IRV) và `random_wheel` |
 | DELETE | `/rooms/:code/members/:memberId` | — | Rời phòng hoặc chủ phòng xóa thành viên khác (tự rời → xóa cookie token) |
 | GET | `/rooms/:code/events` | — | SSE trung tính: `event: room-updated` + `{"version":n}`, `event: ping` mỗi 15s |
+
+> **Ghi chú:** `POST /rooms/:code/voting/finalize` hiện phát SSE với `eventType: "voting_started"`
+> thay vì một sự kiện `room_finalized` riêng — client đọc `version` và refetch nên vẫn đồng bộ,
+> nhưng tên sự kiện chưa phản ánh đúng ngữ nghĩa.
 
 ## 9b. Tin nhắn trực tiếp (`messages.ts`)
 
@@ -388,14 +439,18 @@ HMAC-SHA256(token, BETTER_AUTH_SECRET). Mọi mutation xác thực actor từ ph
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
-| POST | `/media` | ✔ | `{folder: "posts"\|"places"\|"avatars"\|"covers", contentType}` → `201 {uploadUrl, publicUrl, key, expiresAt, headers}` |
+| POST | `/media` | ✔ | `{folder: "posts"\|"places"\|"avatars"\|"covers", contentType, contentLength?}` → `201 {uploadUrl, publicUrl, key, expiresAt, headers}` (kèm `fallbackUploadUrl`/`fallbackPublicUrl` khi fallback bật) |
+| PUT | `/media/upload/:folder/:userId/:filename` | — | Nhận tệp vào **kho cục bộ** `backend/data/uploads`; xác thực bằng chữ ký HMAC-SHA256 (`?expires=&contentType=&sig=`) sinh từ `BETTER_AUTH_SECRET` |
+| GET | `/media/files/:folder/:userId/:filename` | — | Phục vụ ảnh cục bộ với `Cache-Control: public, max-age=31536000, immutable` + `Cross-Origin-Resource-Policy: cross-origin` |
 
-- Chỉ nhận `image/jpeg|png|webp|avif`; khoá object do server sinh
+- Chỉ nhận `image/jpeg|png|webp|avif`, tối đa **5 MB**; khoá object do server sinh
   (`<folder>/<userId>/<uuid>.<ext>`), không dùng tên client gửi.
-- Presigned PUT sống 600 giây, ký SigV4 (region `auto`). Rate limit 10 request/giờ/tài khoản (`byUser`).
-- Chưa cấu hình R2 (thiếu `R2_ACCOUNT_ID`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`/
-  `R2_BUCKET`) → `503 {"message":"Tính năng upload ảnh chưa được cấu hình"}`.
-- **Chưa xác minh với bucket thật** (không có credentials trong phiên này).
+- URL upload sống 600 giây: presigned SigV4 (region `auto`) khi đã cấu hình R2, hoặc chữ ký
+  HMAC nội bộ khi dùng kho cục bộ. Rate limit **60 URL/giờ/tài khoản** (`byUser`).
+- **Kho cục bộ bật mặc định** (`isLocalMediaFallbackEnabled`: `true` khi `NODE_ENV !== "test"`
+  và `MEDIA_LOCAL_FALLBACK !== "false"`). Thiếu cấu hình R2 → `POST /media` tự trả URL nội bộ
+  (trong suốt với client). Chỉ trả `503 {"message":"Tính năng upload ảnh chưa được cấu hình"}`
+  khi thiếu R2 **và** `MEDIA_LOCAL_FALLBACK=false` (hoặc `NODE_ENV=test` mà không bật fallback).
 
 ### Luồng đăng ảnh bài viết (G5b)
 
@@ -414,17 +469,56 @@ client bỏ qua bước PUT, dùng thẳng `publicUrl`.
 3. `PATCH /me {name, bio, location, privateProfile, avatarUrl|coverUrl}` — server kiểm prefix
    `avatars/<userId>/` hoặc `covers/<userId>/` (cùng quy tắc ảnh bài đăng) rồi lưu vào
    `users.avatar_url`/`users.cover_url`. `null` = xoá ảnh.
-4. R2 chưa cấu hình mà gửi URL ảnh → `400 {"message":"Tính năng ảnh chưa được cấu hình"}`
-   (gửi `null`/bỏ trống vẫn hợp lệ để xoá/giữ nguyên).
+4. Thiếu cả R2 **và** kho cục bộ bị tắt (`MEDIA_LOCAL_FALLBACK=false`) mà gửi URL ảnh →
+   `400 {"message":"Tính năng ảnh chưa được cấu hình"}` (gửi `null`/bỏ trống vẫn hợp lệ để
+   xoá/giữ nguyên).
 
-## 10c. Sự kiện tương tác (`/events`) & Client Telemetry (`/telemetry`)
+## 10a. Định vị, địa danh & điểm neo (`location.ts`)
+
+| Method | Path | Auth | Ghi chú |
+|---|---|---|---|
+| GET | `/geocode?q=` | ✔ | Gợi ý địa chỉ qua Nominatim OSM (giới hạn viewbox Đà Nẵng, `limit` 6); cache trong tiến trình 300s; `q` < 2 hoặc > 120 ký tự → `{items: []}` |
+| GET | `/landmarks?q=` | — | `{items: CityLandmark[]}` địa danh nổi tiếng Đà Nẵng (cache `public, max-age=300`) |
+| GET | `/me/anchors` | ✔ | Danh sách điểm neo cá nhân (tối đa 10 mốc/người), `no-store` |
+| POST | `/me/anchors` | ✔ | `{label, kind, lat, lng, address?, isDefault?}` → `201 UserLocationAnchor` |
+| PATCH / DELETE | `/me/anchors/:id` | ✔ | Sửa hoặc xoá điểm neo; kiểm quyền sở hữu (IDOR → `404`) |
+| GET | `/me/location` | ✔ | Vị trí GPS đã đồng bộ (giải mã AES-256-GCM, AAD theo `userId`) |
+| PUT | `/me/location` | ✔ | `{lat, lng}` — mã hoá AES-256-GCM rồi lưu Redis (fallback memory); có rate limit riêng |
+| DELETE | `/me/location` | ✔ | Xoá vị trí đã đồng bộ |
+
+## 10b. Proxy tile bản đồ (`tiles.ts`)
+
+| Method | Path | Auth | Ghi chú |
+|---|---|---|---|
+| GET | `/tiles/:z/:x/:file` | — | `:file` dạng `<y>.png`. Ba tầng cache: LRU trong bộ nhớ → cache đĩa → tải từ OSM (fallback Carto). `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`; zoom/khung toạ độ sai → `400` |
+
+Hai nguồn tile được bảo vệ bằng `osmBreaker` và `cartoBreaker` (`cockatiel`) để tránh treo request
+khi nhà cung cấp bản đồ gặp sự cố.
+
+## 10c. Cổng quản trị (`/admin/*`)
+
+| Method | Path | Auth | Ghi chú |
+|---|---|---|---|
+| GET | `/admin/overview` | `admin` / `moderator` | Thẻ tổng quan: đếm địa điểm/bài/người dùng, hàng chờ duyệt, cờ môi trường |
+| GET / PATCH | `/admin/reports` (`/:id`) | `admin` / `moderator` | Danh sách báo cáo vi phạm và xử lý (`reviewed` / `dismissed`) |
+| GET / PATCH | `/admin/submissions` (`/:id`) | `admin` / `moderator` | Hàng chờ đề xuất quán; phê duyệt tự sinh bản ghi `places` mới |
+| GET / POST / PATCH | `/admin/places` (`/:id`) | `admin` / `moderator` | Danh sách, tạo và sửa địa điểm |
+| GET / PATCH | `/admin/users` (`/:id`) | `admin` | Danh sách người dùng, đổi vai trò / khoá tài khoản |
+| GET | `/admin/observability` | `admin` | Xem mục 10e bên dưới |
+| GET | `/admin/audit-logs` | `admin` / `moderator` | Nhật ký thao tác quản trị (`audit_logs`) |
+
+> **Giới hạn đã biết:** tạo/sửa địa điểm ở `/admin/places` và phê duyệt `/admin/submissions`
+> hiện **chưa** ghi mảng `tags` vào `place_tags`, chưa xoá cache đọc và chưa tự tính lại vector
+> nhúng — cần chạy `backend/scripts/embed-places.ts` sau khi thêm/sửa quán.
+
+## 10d. Sự kiện tương tác (`/events`) & Client Telemetry (`/telemetry`)
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
 | POST | `/events` | — | Nhận batch `{ events: [{ eventId?, eventType, placeId?, postId?, query?, context?, sessionId?, anonId? }] }` (1–20 event); rate limit 120 req/phút/IP; kiểm `placeId` tồn tại (400 nếu không tồn tại); dedupe 5 phút qua Redis `SET NX EX 300` (fallback in-memory); bulk `INSERT` 1 query (`unnest`); trả `202 { accepted, recorded }` |
 | POST | `/telemetry` | — | Nhận batch `{ items: [{ kind: "error" \| "web-vital", ... }] }` (1–15 item); rate limit 60 req/phút/IP; ghi `client_error` & `web_vital` (`LCP`, `INP`, `CLS`) ra Pino JSON stdout + ring buffer `obs:events`; trả `202 { accepted }` |
 
-## 10d. Giám sát Admin (`/admin/observability`)
+## 10e. Giám sát Admin (`/admin/observability`)
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
@@ -445,7 +539,7 @@ client bỏ qua bước PUT, dùng thẳng `publicUrl`.
 | 422 | `Idempotency-Key` tái sử dụng với payload khác |
 | 429 | Vượt rate limit (kèm `Retry-After`) |
 | 500 | Lỗi không lường trước — không trả stack/SQL ra ngoài |
-| 503 | `/readyz` khi DB chết; `/media` khi chưa cấu hình R2 |
+| 503 | `/readyz` khi DB chết; `/media` khi thiếu R2 **và** `MEDIA_LOCAL_FALLBACK=false` |
 
 ## Cache (G2)
 
