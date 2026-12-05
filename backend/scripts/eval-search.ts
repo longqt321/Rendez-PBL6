@@ -22,6 +22,7 @@ import { join } from "node:path"
 import { Prisma } from "../generated/prisma/client"
 import { prisma } from "../src/lib/prisma"
 import { denseCandidates, fuseRrf, listPlaces, parsePlaceFilters } from "../src/lib/places"
+import { HAYSTACK } from "../src/lib/search/lexical"
 import { normalizeSearchText } from "../src/lib/search-synonyms"
 import {
   holmCorrect,
@@ -57,7 +58,7 @@ const LABELS_FILE = join(EVAL_DIR, `${BASE}-labels.json`)
 const CHECKSUM_FILE = join(EVAL_DIR, `${BASE}.sha256`)
 const RESULT_FILE = join(EVAL_DIR, `${BASE}-baseline.json`)
 
-interface Constraints {
+export interface Constraints {
   category?: string[]
   tagsAll?: string[]
   tagsAny?: string[]
@@ -96,8 +97,6 @@ interface Labels {
   grades: Record<string, Record<string, number>>
 }
 
-const HAYSTACK = Prisma.sql`immutable_search_normalize(p.name || ' ' || p.address || ' ' || p.city || ' ' || coalesce(p.district, '') || ' ' || immutable_array_to_string(p.tags, ' '))`
-
 function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex")
 }
@@ -108,7 +107,7 @@ function loadQueries(): EvalQuery[] {
 }
 
 /** Điều kiện SQL cho một ràng buộc — dùng chung cho lúc freeze nhãn. */
-function constraintSql(c: Constraints): Prisma.Sql {
+export function constraintSql(c: Constraints): Prisma.Sql {
   const parts: Prisma.Sql[] = [
     Prisma.sql`p.published_at IS NOT NULL`,
     Prisma.sql`p.deleted_at IS NULL`,
@@ -117,11 +116,18 @@ function constraintSql(c: Constraints): Prisma.Sql {
   if (c.category?.length) {
     parts.push(Prisma.sql`p.category::text IN (${Prisma.join(c.category)})`)
   }
+  // `places.tags` đã bị tách sang 3NF (`place_tags` + `tags`) ở migration
+  // 20261121190000 — đối chiếu qua bảng nối, không dùng lại cột mảng đã xoá.
   if (c.tagsAll?.length) {
-    parts.push(Prisma.sql`p.tags @> ARRAY[${Prisma.join(c.tagsAll)}]::text[]`)
+    const allTags = [...new Set(c.tagsAll)]
+    parts.push(
+      Prisma.sql`(SELECT count(*) FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id AND t.name = ANY(ARRAY[${Prisma.join(allTags)}]::text[])) = ${allTags.length}`,
+    )
   }
   if (c.tagsAny?.length) {
-    parts.push(Prisma.sql`p.tags && ARRAY[${Prisma.join(c.tagsAny)}]::text[]`)
+    parts.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id AND t.name = ANY(ARRAY[${Prisma.join(c.tagsAny)}]::text[]))`,
+    )
   }
   if (c.district?.length) {
     parts.push(Prisma.sql`p.district IN (${Prisma.join(c.district)})`)
@@ -398,8 +404,12 @@ async function evaluate(): Promise<void> {
   process.exit(0)
 }
 
-if (process.argv.includes("--freeze")) {
-  await freeze()
-} else {
-  await evaluate()
+// Chỉ chạy khi gọi trực tiếp: `constraintSql`/`HAYSTACK` được import từ test nên
+// không được kích hoạt freeze/evaluate ngoài ý muốn.
+if (import.meta.main) {
+  if (process.argv.includes("--freeze")) {
+    await freeze()
+  } else {
+    await evaluate()
+  }
 }

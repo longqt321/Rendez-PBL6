@@ -64,20 +64,32 @@ test("đổi sort 2 lần không nhân đôi card", async ({ page, context }) =>
   await context.grantPermissions(["geolocation"])
   await context.setGeolocation({ latitude: 16.06, longitude: 108.22 })
 
+  // Chỉ đếm card của LƯỚI KẾT QUẢ. Dải "Gợi ý hôm nay" cũng dùng h3 và bị ẩn khi
+  // sort != newest, nên đếm toàn trang sẽ sai lệch 3 card (không phải nhân đôi card).
+  const picks = page.getByRole("region", { name: /Gợi ý hôm nay/u })
+  const grid = page.getByRole("region", { name: /Tất cả địa điểm|Địa điểm phù hợp/u })
+  const cards = grid.getByRole("heading", { level: 3 })
+
   await page.goto("/discover")
-  const cards = page.getByRole("heading", { level: 3 })
+  await expect(picks).toBeVisible()
   await expect(cards.first()).toBeVisible()
   const initialCount = await cards.count()
+  expect(initialCount).toBeGreaterThan(0)
 
   const nearbyToggle = page.getByRole("button", { name: "Tìm quán gần tôi" })
   await nearbyToggle.click()
   await expect(page).toHaveURL(/sort=distance/u)
   await expect(page).toHaveURL(/lat=16\.06/u)
+  await expect(picks).toBeHidden()
   await expect(cards).toHaveCount(initialCount)
+  // Mạnh hơn đếm số: không có tiêu đề nào lặp lại.
+  expect(new Set(await cards.allTextContents()).size).toBe(initialCount)
 
   await nearbyToggle.click({ force: true })
   await expect(page).not.toHaveURL(/sort=distance/u)
+  await expect(picks).toBeVisible()
   await expect(cards).toHaveCount(initialCount)
+  expect(new Set(await cards.allTextContents()).size).toBe(initialCount)
 })
 
 test("?priceMax=2 ghi lên URL và lọc đúng (dữ liệu toàn mức 1 nên vẫn có kết quả)", async ({

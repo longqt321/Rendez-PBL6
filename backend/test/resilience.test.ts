@@ -47,9 +47,35 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
     expect(resolveSeedMode({})).toBe("dev")
   })
 
+  test("parsePriceLevel đọc đúng chuỗi giá VNĐ của dataset và priceLevelFor giữ nguyên mức Admin đặt", async () => {
+    const { parsePriceLevel, priceLevelFor } = await import("../scripts/seed")
+
+    // Dạng dải trong data/places.json: số đầu là chỉ số mức của nguồn, không phải số tiền.
+    expect(parsePriceLevel("1-100.000\u00a0₫")).toBe(1)
+    expect(parsePriceLevel("1-200.000\u00a0₫")).toBe(2)
+    expect(parsePriceLevel("1-300.000\u00a0₫")).toBe(3)
+    expect(parsePriceLevel("50k-150k")).toBe(2)
+    expect(parsePriceLevel("₫₫")).toBe(2)
+    expect(parsePriceLevel("2")).toBe(2)
+    expect(parsePriceLevel(3)).toBe(3)
+    expect(parsePriceLevel(null)).toBeNull()
+    expect(parsePriceLevel("")).toBeNull()
+    expect(parsePriceLevel("Liên hệ")).toBeNull()
+
+    // Chỉ dataset THIẾU giá mới rơi về mặc định, và chỉ ở chế độ test.
+    expect(priceLevelFor({ priceLevel: null }, "dev")).toBeNull()
+    expect(priceLevelFor({ priceLevel: null }, "prod")).toBeNull()
+    expect(priceLevelFor({ priceLevel: null }, "test")).toBe(1)
+    expect(priceLevelFor({ priceLevel: "1-300.000\u00a0₫" }, "test")).toBe(3)
+  })
+
   test("SEED_MODE=prod không xoá place tự tạo và không ghi đè chỉnh sửa của Admin", async () => {
+    // Place có giá dạng chuỗi trong dataset (`1-300.000 ₫`) nhưng DB đang trống giá:
+    // prod seed phải VÁ mức giá đã parse chứ không bỏ qua.
+    const priceBackfillId = "quan-lanh-1109-nguyen-tat-thanh-xuan-ha-thanh-khe"
+
     const existing = await prisma.place.findFirstOrThrow({
-      where: { deletedAt: null },
+      where: { deletedAt: null, id: { not: priceBackfillId } },
       select: { id: true },
     })
 
@@ -69,6 +95,13 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
         priceLevel: 2,
         publishedAt: new Date(),
       },
+    })
+
+    // Place có giá dạng chuỗi trong dataset (`1-300.000 ₫`) nhưng DB đang trống giá:
+    // prod seed phải VÁ mức giá đã parse chứ không bỏ qua.
+    await prisma.place.update({
+      where: { id: priceBackfillId },
+      data: { priceLevel: null },
     })
 
     const backendDir = join(import.meta.dir, "..")
@@ -99,6 +132,13 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
       select: { id: true, name: true },
     })
     expect(preservedCustom?.id).toBe(customId)
+
+    // Trường đang trống được vá từ dataset, nhưng tên Admin đã sửa vẫn giữ nguyên.
+    const backfilled = await prisma.place.findUnique({
+      where: { id: priceBackfillId },
+      select: { priceLevel: true },
+    })
+    expect(backfilled?.priceLevel).toBe(3)
   }, 30_000)
 })
 

@@ -31,7 +31,10 @@ export function getDbPoolStats(): DbPoolStats {
   }
 }
 
-const adapter = new PrismaPg(pgPool)
+// `pgPool` được truyền từ ngoài (dùng chung với Kysely) nên phải bật `disposeExternalPool`
+// để `prisma.$disconnect()` đóng luôn pool — mặc định adapter coi pool là của caller và
+// để nguyên, khiến mọi script CLI treo tới `idleTimeoutMillis` (30 s) trước khi thoát.
+const adapter = new PrismaPg(pgPool, { disposeExternalPool: true })
 
 export const prisma = new PrismaClient({
   adapter,

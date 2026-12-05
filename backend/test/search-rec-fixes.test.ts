@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { Prisma } from "../generated/prisma/client"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { rankPlaceSuggestions, type RankCandidate } from "../src/lib/ranking"
 
@@ -264,5 +265,39 @@ describe("Search, ranking and recommendations regression fixes", () => {
     const recAfterHide = await getRecommendedPlaces({ userId: null, anonId: singleAnon }, 6)
     expect(recAfterHide.strategy).toBe("cold-start")
     expect(recAfterHide.seedCount).toBe(0)
+  })
+
+  // `eval-search.ts` từng truy vấn `places.tags` — cột đã bị xoá ở migration
+  // 20261121190000 nên mọi benchmark search sẽ chết. Test này giữ SQL eval chạy được
+  // trên schema 3NF thật (`place_tags` + `tags`) ngay trên container của file này.
+  test("SQL eval-search chạy được trên schema 3NF place_tags", async () => {
+    const { constraintSql } = await import("../scripts/eval-search")
+    const { HAYSTACK } = await import("../src/lib/search/lexical")
+
+    const tagged = await prisma.placeTag.findFirstOrThrow({
+      select: { placeId: true, tag: { select: { name: true } } },
+    })
+
+    const exact = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT p.id FROM places p WHERE ${constraintSql({ tagsAll: [tagged.tag.name] })}`)
+    expect(exact.map((row) => row.id)).toContain(tagged.placeId)
+
+    // tagsAll phải đòi ĐỦ mọi tag: thêm một tag không tồn tại ⇒ không còn kết quả.
+    const impossible = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT p.id FROM places p WHERE ${constraintSql({
+        tagsAll: [tagged.tag.name, "__khong_ton_tai__"],
+      })}`)
+    expect(impossible).toHaveLength(0)
+
+    const any = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT p.id FROM places p WHERE ${constraintSql({ tagsAny: [tagged.tag.name] })}`)
+    expect(any.map((row) => row.id)).toContain(tagged.placeId)
+
+    const lexical = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT p.id FROM places p
+      WHERE p.published_at IS NOT NULL AND p.deleted_at IS NULL AND p.status <> 'closed'
+      ORDER BY similarity(${HAYSTACK}, immutable_search_normalize('cafe')) DESC, p.id DESC
+      LIMIT 5`)
+    expect(lexical.length).toBe(5)
   })
 })

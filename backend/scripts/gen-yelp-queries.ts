@@ -114,8 +114,19 @@ async function countExact(c: Constraints): Promise<number> {
     Prisma.sql`p.status <> 'closed'`,
   ]
   if (c.category?.length) parts.push(Prisma.sql`p.category::text IN (${Prisma.join(c.category)})`)
-  if (c.tagsAll?.length) parts.push(Prisma.sql`p.tags @> ARRAY[${Prisma.join(c.tagsAll)}]::text[]`)
-  if (c.tagsAny?.length) parts.push(Prisma.sql`p.tags && ARRAY[${Prisma.join(c.tagsAny)}]::text[]`)
+  // `places.tags` đã bị tách sang 3NF (`place_tags` + `tags`) — xem migration
+  // 20261121190000; đối chiếu qua bảng nối thay vì cột mảng đã xoá.
+  if (c.tagsAll?.length) {
+    const allTags = [...new Set(c.tagsAll)]
+    parts.push(
+      Prisma.sql`(SELECT count(*) FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id AND t.name = ANY(ARRAY[${Prisma.join(allTags)}]::text[])) = ${allTags.length}`,
+    )
+  }
+  if (c.tagsAny?.length) {
+    parts.push(
+      Prisma.sql`EXISTS (SELECT 1 FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id AND t.name = ANY(ARRAY[${Prisma.join(c.tagsAny)}]::text[]))`,
+    )
+  }
   if (c.city?.length) parts.push(Prisma.sql`p.city IN (${Prisma.join(c.city)})`)
   const rows = await prisma.$queryRaw<{ n: bigint }[]>(
     Prisma.sql`SELECT count(*)::bigint AS n FROM places p WHERE ${Prisma.join(parts, " AND ")}`,

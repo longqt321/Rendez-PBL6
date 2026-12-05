@@ -13,7 +13,10 @@
 import { join } from "node:path"
 import { hashPassword } from "better-auth/crypto"
 import type { PlaceCategory, PlaceStatus } from "@rendez/schema"
-import type { PlaceCategory as PrismaPlaceCategory } from "../generated/prisma/enums"
+import type {
+  PlaceCategory as PrismaPlaceCategory,
+  PlaceMediaKind as PrismaPlaceMediaKind,
+} from "../generated/prisma/enums"
 import { getPickDate, pickDailyPicks } from "../src/lib/daily-picks"
 import { prisma } from "../src/lib/prisma"
 
@@ -56,11 +59,46 @@ interface ColdStartPlace {
   status: string
   tags?: string[]
   vibes?: string[]
+  /**
+   * Giá trong dataset thô là CHUỖI VNĐ (`"1-100.000 ₫"`) chứ không phải số 1–3 —
+   * `parsePriceLevel()` là nơi duy nhất chuyển đổi sang hợp đồng API.
+   */
+  priceLevel?: string | number | null
 }
 
 interface ColdStartDataset {
   meta: { count: number }
   places: ColdStartPlace[]
+}
+
+/**
+ * Một dòng `places` dạng giá trị thuần (không phải input Prisma) — dùng để gom lô
+ * `createMany`/`update` mà không phải dựng lại object cho từng place.
+ */
+interface PlaceRow {
+  createdAt: Date
+  name: string
+  address: string
+  city: string
+  district: string | null
+  category: PrismaPlaceCategory
+  priceLevel: 1 | 2 | 3 | null
+  lat: number | null
+  lng: number | null
+  status: PlaceStatus
+  description: string | null
+  phone: string | null
+  openingHours: string | null
+  geoSource: string | null
+  geoPrecision: string | null
+  venuePageUrl: string | null
+  verified: boolean
+  collectedAt: Date | null
+  tier: string | null
+  osmId: string | null
+  imageKind: string | null
+  imageNote: string | null
+  publishedAt: Date | null
 }
 
 /**
@@ -168,16 +206,56 @@ function publishedAtFor(id: string): Date {
   return new Date(PUBLISHED_AT.getTime() - daysAgo * 24 * 60 * 60 * 1_000)
 }
 
-function priceLevelFor(raw: unknown, mode: SeedMode): 1 | 2 | 3 | null {
-  const price =
+/** Ngưỡng giá VNĐ → mức 1–3 (khớp cách người dùng đọc menu: <100k, <200k, cao hơn). */
+const PRICE_TIER_MAX_VND: readonly [1 | 2 | 3, number][] = [
+  [1, 100_000],
+  [2, 200_000],
+]
+
+/**
+ * chuỗi giá VNĐ của dataset thô → mức 1–3 của hợp đồng API.
+ *
+ * Dataset chứa dạng dải `"1-100.000 ₫"` (số đầu là chỉ số mức giá của nguồn, không
+ * phải số tiền) nên chỉ các số tiền ≥ 10.000 ₫ mới được coi là mốc giá. Chuỗi
+ * không có mốc giá nào đọc được → `null`, KHÔNG đoán bừa.
+ */
+export function parsePriceLevel(raw: unknown): 1 | 2 | 3 | null {
+  if (raw === 1 || raw === 2 || raw === 3) return raw
+  if (typeof raw !== "string") return null
+
+  const text = raw.replace(/\s+/gu, " ").trim()
+  if (!text) return null
+
+  if (text === "1" || text === "2" || text === "3") return Number(text) as 1 | 2 | 3
+
+  const symbols = /^[₫$]{1,3}$/u.exec(text)
+  if (symbols) return symbols[0].length as 1 | 2 | 3
+
+  const amounts: number[] = []
+  for (const match of text.matchAll(/(\d+(?:[.,]\d{3})*)\s*([kK])?/gu)) {
+    const digits = (match[1] ?? "").replace(/[.,]/gu, "")
+    if (!digits) continue
+    const amount = Number(digits) * (match[2] ? 1_000 : 1)
+    if (Number.isFinite(amount) && amount >= 10_000) amounts.push(amount)
+  }
+  if (amounts.length === 0) return null
+
+  const maxVnd = Math.max(...amounts)
+  for (const [level, ceiling] of PRICE_TIER_MAX_VND) {
+    if (maxVnd <= ceiling) return level
+  }
+  return 3
+}
+
+export function priceLevelFor(raw: unknown, mode: SeedMode): 1 | 2 | 3 | null {
+  const parsed = parsePriceLevel(
     raw && typeof raw === "object" && "priceLevel" in raw
       ? (raw as { priceLevel: unknown }).priceLevel
-      : undefined
-  if (typeof price === "number" && (price === 1 || price === 2 || price === 3)) {
-    return price
-  }
-  if (mode === "test") return 1
-  return null
+      : undefined,
+  )
+  if (parsed !== null) return parsed
+  // Test fixtures cần một mức giá để kiểm bộ lọc; dataset thật không được đoán.
+  return mode === "test" ? 1 : null
 }
 
 const SEED_BASE_AT = new Date("2026-11-09T00:00:00+07:00")
@@ -193,48 +271,90 @@ function toStatus(raw: string): PlaceStatus {
   return raw === "open" || raw === "closed" ? raw : "unknown"
 }
 
+/** Gộp `tags` + `vibes`, trim và khử trùng theo tên đã trim (khoá của bảng `tags`). */
 function mergeTags(tags: string[], vibes: string[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
-  for (const tag of [...tags, ...vibes]) {
-    if (seen.has(tag)) continue
+  for (const raw of [...tags, ...vibes]) {
+    const tag = raw.trim()
+    if (!tag || seen.has(tag)) continue
     seen.add(tag)
     out.push(tag)
   }
   return out
 }
 
-async function syncPlaceSources(placeId: string, sources: string[]): Promise<void> {
-  await prisma.placeSource.deleteMany({ where: { placeId } })
-  const unique = [...new Set(sources.map((s) => s.trim()).filter(Boolean))]
-  for (const name of unique) {
-    const source = await prisma.source.upsert({
-      where: { name },
-      create: { name },
-      update: {},
-      select: { id: true },
-    })
-    await prisma.placeSource.create({
-      data: { placeId, sourceId: source.id },
-    })
-  }
+function uniqueNames(values: readonly (string | null | undefined)[]): string[] {
+  return [...new Set(values.map((value) => value?.trim() ?? "").filter(Boolean))]
 }
 
-async function syncPlaceTags(placeId: string, tags: string[]): Promise<void> {
-  await prisma.placeTag.deleteMany({ where: { placeId } })
-  for (const [position, rawName] of tags.entries()) {
-    const name = rawName.trim()
-    if (!name) continue
-    const tag = await prisma.tag.upsert({
-      where: { name },
-      create: { name },
-      update: {},
-      select: { id: true },
-    })
-    await prisma.placeTag.create({
-      data: { placeId, tagId: tag.id, position },
-    })
+/** Chia lô để giữ câu lệnh dưới giới hạn tham số của Postgres (65.535). */
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let index = 0; index < items.length; index += size) {
+    out.push(items.slice(index, index + size))
   }
+  return out
+}
+
+const WRITE_CHUNK = 2_000
+const CONCURRENT_UPDATES = 25
+
+/**
+ * Nạp sẵn id cho mọi tag/source của dataset bằng 2 câu lệnh cho mỗi bảng thay vì
+ * `upsert` tuần tự cho từng place (~512 × N round-trip + 1 transaction mỗi lần).
+ */
+async function loadTagIds(names: readonly string[]): Promise<Map<string, string>> {
+  if (names.length === 0) return new Map()
+  await prisma.tag.createMany({
+    data: names.map((name) => ({ name })),
+    skipDuplicates: true,
+  })
+  const rows = await prisma.tag.findMany({
+    where: { name: { in: [...names] } },
+    select: { id: true, name: true },
+  })
+  return new Map(rows.map((row) => [row.name, row.id]))
+}
+
+async function loadSourceIds(names: readonly string[]): Promise<Map<string, string>> {
+  if (names.length === 0) return new Map()
+  await prisma.source.createMany({
+    data: names.map((name) => ({ name })),
+    skipDuplicates: true,
+  })
+  const rows = await prisma.source.findMany({
+    where: { name: { in: [...names] } },
+    select: { id: true, name: true },
+  })
+  return new Map(rows.map((row) => [row.name, row.id]))
+}
+
+/** So sánh `Date` theo mốc thời gian, còn lại so sánh tham chiếu — đủ để phát hiện no-op. */
+function sameValue(current: unknown, next: unknown): boolean {
+  if (current instanceof Date || next instanceof Date) {
+    return (
+      (current instanceof Date ? current.getTime() : null) ===
+      (next instanceof Date ? next.getTime() : null)
+    )
+  }
+  return current === next
+}
+
+type PlaceUpdateData = Parameters<typeof prisma.place.update>[0]["data"]
+
+function isNoopUpdate(existing: object, data: PlaceUpdateData): boolean {
+  return Object.entries(data).every(([key, value]) =>
+    sameValue((existing as Record<string, unknown>)[key], value),
+  )
+}
+
+async function runInChunks<T>(
+  items: readonly T[],
+  size: number,
+  run: (batch: T[]) => Promise<unknown>,
+): Promise<void> {
+  for (const batch of chunk(items, size)) await run(batch)
 }
 
 function toDate(value: string | null): Date | null {
@@ -511,16 +631,17 @@ async function main(): Promise<void> {
   }
 
   const places = [...dataset.places].sort((a, b) => seedRank(a) - seedRank(b))
-  let images = 0
-  let index = 0
+  const datasetIds = places.map((place) => place.id)
+  const imagesInDataset = new Set<string>()
   // Trong Production KHÔNG ẩn bất kỳ quán thật nào.
   const unpublishedIds = mode === "prod" ? new Set<string>() : pickUnpublishedIds(places)
 
-  for (const raw of places) {
+  // Dựng toàn bộ giá trị trong RAM trước, rồi ghi theo lô: 512 place × ~9 round-trip
+  // tuần tự trước đây là nguyên nhân seed mất > 30 s (timeout của `resilience.test.ts`).
+  const prepared = places.map((raw, position) => {
     const mappedCategory = CATEGORY_MAP[raw.category] ?? "restaurant"
-    const publishedAt = unpublishedIds.has(raw.id) ? null : publishedAtFor(raw.id)
-    const data = {
-      createdAt: new Date(SEED_BASE_AT.getTime() - index * 1_000),
+    const data: PlaceRow = {
+      createdAt: new Date(SEED_BASE_AT.getTime() - position * 1_000),
       name: raw.name,
       address: raw.address ?? raw.district ?? "Đà Nẵng",
       city: "Đà Nẵng",
@@ -542,16 +663,41 @@ async function main(): Promise<void> {
       osmId: raw.osmId,
       imageKind: raw.imageKind,
       imageNote: raw.imageNote,
-      publishedAt,
+      publishedAt: unpublishedIds.has(raw.id) ? null : publishedAtFor(raw.id),
     }
 
-    const mergedTags = mergeTags(raw.tags ?? [], raw.vibes ?? [])
+    const paths = (raw.images?.length ?? 0) > 0 ? raw.images : raw.image ? [raw.image] : []
+    const mediaKind: PrismaPlaceMediaKind =
+      raw.imageKind === "dish_real" || raw.imageKind === "menu_price" ? raw.imageKind : "venue"
+    const images = paths.map((path, imagePosition) => {
+      const url = `/data/cold-start/${path}`
+      const key = `${raw.id}\u0000${url}`
+      imagesInDataset.add(key)
+      return {
+        placeId: raw.id,
+        url,
+        position: imagePosition,
+        kind: mediaKind,
+        credit: raw.imageCredit ?? null,
+      }
+    })
 
-    if (mode === "prod") {
-      // Production: An toàn tuyệt đối (Non-destructive). Chỉ tạo mới hoặc vá các trường đang rỗng,
-      // không ghi đè dữ liệu do Admin biên tập trên Production.
-      const existingPlace = await prisma.place.findUnique({
-        where: { id: raw.id },
+    return {
+      raw,
+      data,
+      mergedTags: mergeTags(raw.tags ?? [], raw.vibes ?? []),
+      sources: uniqueNames(raw.sources ?? []),
+      images,
+    }
+  })
+
+  const tagIds = await loadTagIds(uniqueNames(prepared.flatMap((row) => row.mergedTags)))
+  const sourceIds = await loadSourceIds(uniqueNames(prepared.flatMap((row) => row.sources)))
+
+  const existingPlaces = new Map(
+    (
+      await prisma.place.findMany({
+        where: { id: { in: datasetIds } },
         select: {
           id: true,
           description: true,
@@ -560,86 +706,146 @@ async function main(): Promise<void> {
           lat: true,
           lng: true,
           district: true,
+          priceLevel: true,
+          geoSource: true,
+          geoPrecision: true,
+          osmId: true,
+          tier: true,
+          collectedAt: true,
+          imageKind: true,
+          imageNote: true,
           _count: { select: { placeTags: true } },
         },
       })
-      if (!existingPlace) {
-        await prisma.place.create({ data: { id: raw.id, ...data } })
-        await syncPlaceTags(raw.id, mergedTags)
-        await syncPlaceSources(raw.id, raw.sources ?? [])
-      } else {
-        await prisma.place.update({
-          where: { id: raw.id },
-          data: {
-            geoSource: data.geoSource,
-            geoPrecision: data.geoPrecision,
-            osmId: data.osmId,
-            tier: data.tier,
-            collectedAt: data.collectedAt,
-            imageKind: data.imageKind,
-            imageNote: data.imageNote,
-            description: existingPlace.description ?? data.description,
-            phone: existingPlace.phone ?? data.phone,
-            openingHours: existingPlace.openingHours ?? data.openingHours,
-            lat: existingPlace.lat ?? data.lat,
-            lng: existingPlace.lng ?? data.lng,
-            district: existingPlace.district ?? data.district,
-          },
-        })
-        await syncPlaceSources(raw.id, raw.sources ?? [])
-        if (existingPlace._count.placeTags === 0 && mergedTags.length > 0) {
-          await syncPlaceTags(raw.id, mergedTags)
-        }
-      }
-    } else {
-      await prisma.place.upsert({
-        where: { id: raw.id },
-        create: { id: raw.id, ...data } as Parameters<typeof prisma.place.upsert>[0]["create"],
-        update: data,
-      })
-      await syncPlaceTags(raw.id, mergedTags)
-      await syncPlaceSources(raw.id, raw.sources ?? [])
-    }
+    ).map((place) => [place.id, place]),
+  )
 
-    const urls = (raw.images?.length ?? 0) > 0 ? raw.images : raw.image ? [raw.image] : []
-    for (const [position, path] of urls.entries()) {
-      const url = `/data/cold-start/${path}`
-      const mediaKind =
-        raw.imageKind === "dish_real" || raw.imageKind === "menu_price" ? raw.imageKind : "venue"
-      const existing = await prisma.placeImage.findFirst({
-        where: { placeId: raw.id, url },
-        select: { id: true },
+  const existingImages = new Map(
+    (
+      await prisma.placeImage.findMany({
+        where: { placeId: { in: datasetIds } },
+        select: { id: true, placeId: true, url: true, position: true, kind: true, credit: true },
       })
-      if (existing) {
-        await prisma.placeImage.update({
-          where: { id: existing.id },
-          data: {
-            position,
-            kind: mediaKind,
-            credit: raw.imageCredit ?? null,
-          },
-        })
-      } else {
-        await prisma.placeImage.create({
-          data: {
-            placeId: raw.id,
-            url,
-            position,
-            kind: mediaKind,
-            credit: raw.imageCredit ?? null,
-          },
-        })
-        images += 1
-      }
-    }
+    ).map((image) => [`${image.placeId}\u0000${image.url}`, image]),
+  )
 
-    index += 1
+  const toCreate = prepared.filter((row) => !existingPlaces.has(row.raw.id))
+  const toUpdate = prepared.filter((row) => existingPlaces.has(row.raw.id))
+
+  if (toCreate.length > 0) {
+    await prisma.place.createMany({
+      data: toCreate.map((row) => ({ id: row.raw.id, ...row.data })),
+      skipDuplicates: true,
+    })
   }
+
+  const placeUpdates = toUpdate
+    .map((row) => {
+      const existing = existingPlaces.get(row.raw.id)!
+      if (mode !== "prod") {
+        return { id: row.raw.id, data: { ...row.data } as PlaceUpdateData, existing }
+      }
+      // Production: An toàn tuyệt đối (Non-destructive). Chỉ cập nhật metadata nguồn
+      // và vá các trường đang TRỐNG — không ghi đè dữ liệu Admin đã biên tập.
+      const data: PlaceUpdateData = {
+        geoSource: row.data.geoSource,
+        geoPrecision: row.data.geoPrecision,
+        osmId: row.data.osmId,
+        tier: row.data.tier,
+        collectedAt: row.data.collectedAt,
+        imageKind: row.data.imageKind,
+        imageNote: row.data.imageNote,
+        description: existing.description ?? row.data.description,
+        phone: existing.phone ?? row.data.phone,
+        openingHours: existing.openingHours ?? row.data.openingHours,
+        lat: existing.lat ?? row.data.lat,
+        lng: existing.lng ?? row.data.lng,
+        district: existing.district ?? row.data.district,
+        priceLevel: existing.priceLevel ?? row.data.priceLevel,
+      }
+      return { id: row.raw.id, data, existing }
+    })
+    .filter((update) => !isNoopUpdate(update.existing, update.data))
+
+  await runInChunks(placeUpdates, CONCURRENT_UPDATES, (batch) =>
+    Promise.all(
+      batch.map((update) => prisma.place.update({ where: { id: update.id }, data: update.data })),
+    ),
+  )
+
+  // place_tags: dev/test đồng bộ lại toàn bộ; prod chỉ điền khi đang rỗng (không phá tag Admin thêm).
+  const tagTargets =
+    mode === "prod"
+      ? prepared.filter(
+          (row) =>
+            !existingPlaces.has(row.raw.id) ||
+            ((existingPlaces.get(row.raw.id)!._count.placeTags ?? 0) === 0 &&
+              row.mergedTags.length > 0),
+        )
+      : prepared
+  const existingTagTargets = tagTargets.filter((row) => existingPlaces.has(row.raw.id))
+  for (const batch of chunk(
+    existingTagTargets.map((row) => row.raw.id),
+    WRITE_CHUNK,
+  )) {
+    await prisma.placeTag.deleteMany({ where: { placeId: { in: batch } } })
+  }
+  const placeTagRows = tagTargets.flatMap((row) =>
+    row.mergedTags.flatMap((name, position) => {
+      const tagId = tagIds.get(name)
+      return tagId ? [{ placeId: row.raw.id, tagId, position }] : []
+    }),
+  )
+  await runInChunks(placeTagRows, WRITE_CHUNK, (batch) =>
+    prisma.placeTag.createMany({ data: batch, skipDuplicates: true }),
+  )
+
+  const sourceTargets = prepared.filter((row) => row.sources.length > 0)
+  // Xoá cho MỌI place đã tồn tại (không chỉ place còn source) để place vừa mất hết
+  // source trong dataset không giữ lại `place_sources` cũ.
+  for (const batch of chunk([...existingPlaces.keys()], WRITE_CHUNK)) {
+    await prisma.placeSource.deleteMany({ where: { placeId: { in: batch } } })
+  }
+  const placeSourceRows = sourceTargets.flatMap((row) =>
+    row.sources.flatMap((name) => {
+      const sourceId = sourceIds.get(name)
+      return sourceId ? [{ placeId: row.raw.id, sourceId }] : []
+    }),
+  )
+  await runInChunks(placeSourceRows, WRITE_CHUNK, (batch) =>
+    prisma.placeSource.createMany({ data: batch, skipDuplicates: true }),
+  )
+
+  const imageRows = prepared.flatMap((row) => row.images)
+  const newImages = imageRows.filter(
+    (image) => !existingImages.has(`${image.placeId}\u0000${image.url}`),
+  )
+  await runInChunks(newImages, WRITE_CHUNK, (batch) =>
+    prisma.placeImage.createMany({ data: batch }),
+  )
+  const changedImages = imageRows.filter((image) => {
+    const existing = existingImages.get(`${image.placeId}\u0000${image.url}`)
+    return (
+      existing !== undefined &&
+      (existing.position !== image.position ||
+        existing.kind !== image.kind ||
+        existing.credit !== image.credit)
+    )
+  })
+  await runInChunks(changedImages, CONCURRENT_UPDATES, (batch) =>
+    Promise.all(
+      batch.map((image) =>
+        prisma.placeImage.update({
+          where: { id: existingImages.get(`${image.placeId}\u0000${image.url}`)!.id },
+          data: { position: image.position, kind: image.kind, credit: image.credit },
+        }),
+      ),
+    ),
+  )
+  const images = newImages.length
 
   // CHỈ dọn dẹp bản ghi ngoài dataset khi ở chế độ dev/test; Production tuyệt đối giữ nguyên mọi place do Admin/User tạo.
   if (mode !== "prod") {
-    const datasetIds = dataset.places.map((p) => p.id)
-
     await prisma.dailyPick.deleteMany({
       where: { placeId: { notIn: datasetIds } },
     })
@@ -660,6 +866,19 @@ async function main(): Promise<void> {
     if (stale.count > 0) {
       console.info(`[seed] Dọn ${stale.count} place cũ không còn trong dataset.`)
     }
+  }
+
+  // Ảnh không còn trong dataset phải dọn để seed vẫn idempotent khi đổi/ bỏ ảnh.
+  // Chỉ dev/test: Production giữ nguyên ảnh Admin đã tải lên.
+  if (mode !== "prod") {
+    const staleImages = [...existingImages.values()].filter(
+      (image) => !imagesInDataset.has(`${image.placeId}\u0000${image.url}`),
+    )
+    await runInChunks(
+      staleImages.map((image) => image.id),
+      WRITE_CHUNK,
+      (batch) => prisma.placeImage.deleteMany({ where: { id: { in: batch } } }),
+    )
   }
 
   await seedCityLandmarks()
