@@ -97,21 +97,49 @@ export const routes: RouteObject[] = [
    * Trang xác thực đứng NGOÀI `AppShell`: người dùng chưa đăng nhập không cần
    * thanh điều hướng, và layout riêng giữ form gọn trên một cột.
    */
-  { path: "/login", element: <LoginPage />, errorElement: <RouteErrorPage /> },
-  { path: "/register", element: <RegisterPage />, errorElement: <RouteErrorPage /> },
+  {
+    path: "/login",
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <LoginPage />
+      </Suspense>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: "/register",
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <RegisterPage />
+      </Suspense>
+    ),
+    errorElement: <RouteErrorPage />,
+  },
   {
     path: "/forgot-password",
-    element: <ForgotPasswordPage />,
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <ForgotPasswordPage />
+      </Suspense>
+    ),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/reset-password",
-    element: <ResetPasswordPage />,
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <ResetPasswordPage />
+      </Suspense>
+    ),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/verify-email",
-    element: <VerifyEmailPage />,
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <VerifyEmailPage />
+      </Suspense>
+    ),
     errorElement: <RouteErrorPage />,
   },
   /*

@@ -71,6 +71,7 @@ export function DailyPicksSection() {
                 variant="featured"
                 rankBadge="01"
                 subtitleNote={featuredPick.reason}
+                priority
               />
             </BentoCell>
           ) : null}

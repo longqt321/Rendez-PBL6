@@ -64,7 +64,8 @@ export function CoverImage({
   priority = false,
   children,
 }: Readonly<CoverImageProps>) {
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = src !== undefined && failedSrc === src
   const showImage = src !== undefined && !failed
   const responsive =
     src !== undefined && sizes !== undefined ? coldStartSrcSet(src, sizes) : undefined
@@ -80,7 +81,7 @@ export function CoverImage({
         {...(priority ? { fetchPriority: "high" as const } : {})}
         decoding="async"
         className={cn("size-full object-cover", imgClassName)}
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src ?? null)}
       />
     )
   } else if (placeholder !== undefined) {

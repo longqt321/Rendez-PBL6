@@ -71,8 +71,8 @@ export default defineConfig(({ mode }) => {
         ? []
         : [
             compression({
-              algorithms: ["gzip"],
-              include: /\.(js|css|html|svg|json|woff2)$/i,
+              algorithms: ["gzip", "brotliCompress"],
+              include: /\.(js|css|html|svg|json)$/i,
               threshold: 1024,
             }),
             VitePWA({

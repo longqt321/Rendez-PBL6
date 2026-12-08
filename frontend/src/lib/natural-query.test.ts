@@ -39,12 +39,18 @@ describe("parseNaturalFilterQuery", () => {
     expect(cheLanVien.residualQuery).toBe("Chế Lan Viên")
   })
 
-  it("bóc cụm 'gần tôi' và '24/7' chính xác", () => {
-    const parsed = parseNaturalFilterQuery("cà phê gần tôi mở khuya")
-    expect(parsed.categories).toEqual(["cafe"])
-    expect(parsed.nearMe).toBe(true)
-    expect(parsed.alwaysOpen).toBe(true)
-    expect(parsed.residualQuery).toBe("")
+  it("bóc cụm 'gần tôi', 'mở khuya' và '24/7' chính xác", () => {
+    const late = parseNaturalFilterQuery("cà phê gần tôi mở khuya")
+    expect(late.categories).toEqual(["cafe"])
+    expect(late.nearMe).toBe(true)
+    expect(late.openLate).toBe(true)
+    expect(late.residualQuery).toBe("")
+
+    const allDay = parseNaturalFilterQuery("cà phê gần tôi 24/7")
+    expect(allDay.categories).toEqual(["cafe"])
+    expect(allDay.nearMe).toBe(true)
+    expect(allDay.alwaysOpen).toBe(true)
+    expect(allDay.residualQuery).toBe("")
   })
 
   it("removeChipFromQuery xoá đúng cụm thuộc tính và giới từ đệm đi kèm", () => {

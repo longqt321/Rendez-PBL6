@@ -12,7 +12,8 @@ interface SafeImageProps {
 }
 
 export function SafeImage({ src, alt, className, imgClassName }: Readonly<SafeImageProps>) {
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = failedSrc === src
 
   if (failed) {
     return (
@@ -33,7 +34,7 @@ export function SafeImage({ src, alt, className, imgClassName }: Readonly<SafeIm
       loading="lazy"
       decoding="async"
       className={cn("object-cover", imgClassName, className)}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
     />
   )
 }

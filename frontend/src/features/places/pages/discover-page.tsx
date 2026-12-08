@@ -106,9 +106,9 @@ function DiscoverContent({ view, sentinelRef, heading, isFiltering }: DiscoverCo
       <SectionHeading id="discover-grid-heading">{heading}</SectionHeading>
 
       <StaggerList className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {view.placesWithDistance.map(({ place, distanceKm }) => (
+        {view.placesWithDistance.map(({ place, distanceKm }, index) => (
           <StaggerItem key={place.id} className="cv-card h-full">
-            <PlaceCard place={place} distanceKm={distanceKm} />
+            <PlaceCard place={place} distanceKm={distanceKm} priority={index < 3} />
           </StaggerItem>
         ))}
       </StaggerList>
