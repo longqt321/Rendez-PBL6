@@ -228,20 +228,33 @@ export function createPlacesRouter() {
     const rawLimit = Number(c.req.query("limit") ?? 6)
     const limit = Number.isFinite(rawLimit) ? Math.min(20, Math.max(1, Math.trunc(rawLimit))) : 6
     const anonId = viewer ? null : (c.req.query("anonId") ?? null)
+    const latRaw = Number(c.req.query("lat"))
+    const lngRaw = Number(c.req.query("lng"))
+    const hasCoords =
+      c.req.query("lat") !== undefined &&
+      c.req.query("lng") !== undefined &&
+      Number.isFinite(latRaw) &&
+      Number.isFinite(lngRaw) &&
+      latRaw >= -90 &&
+      latRaw <= 90 &&
+      lngRaw >= -180 &&
+      lngRaw <= 180
+    const coords = hasCoords ? { lat: latRaw, lng: lngRaw } : {}
 
     const startedAt = performance.now()
     let result: Awaited<ReturnType<typeof getRecommendedPlaces>>
     let cacheHit = false
     if (!viewer) {
+      const coordKey = hasCoords ? `:${latRaw.toFixed(2)},${lngRaw.toFixed(2)}` : ""
       const cached = await recommendedPlacesCache.getWithStatus(
-        `${anonId ?? "guest"}:${limit}`,
-        () => getRecommendedPlaces({ userId: null, anonId }, limit),
+        `${anonId ?? "guest"}:${limit}${coordKey}`,
+        () => getRecommendedPlaces({ userId: null, anonId, ...coords }, limit),
       )
       result = cached.value
       cacheHit = cached.hit
       c.set("cacheHit", cacheHit)
     } else {
-      result = await getRecommendedPlaces({ userId: viewer.id, anonId: null }, limit)
+      result = await getRecommendedPlaces({ userId: viewer.id, anonId: null, ...coords }, limit)
     }
     const tookMs = Math.round(performance.now() - startedAt)
 
@@ -457,19 +470,57 @@ export function createPlacesRouter() {
     const place = await findPublicPlace(id)
     if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
-    const rows = await selectPlacesQuery()
-      .where("p.id", "!=", id)
-      .where("p.published_at", "is not", null)
-      .where("p.status", "!=", "closed")
-      .where("p.deleted_at", "is", null)
-      .where(sql<string>`p.category::text`, "=", place.category)
-      .orderBy(sql`CASE WHEN p.district = ${place.district ?? null} THEN 0 ELSE 1 END`, "asc")
-      .orderBy("r.positive_ratio", "desc")
-      .orderBy("r.review_count", "desc")
-      .limit(6)
-      .execute()
+    // Hybrid HNSW cosine trên place_embeddings + boost category/district/price + affinity_cache
+    const vectorRanked = await prisma.$queryRaw<{ id: string }[]>`
+      WITH src AS (
+        SELECT pe.embedding, p.category, p.district, p.price_level
+        FROM places p
+        LEFT JOIN place_embeddings pe ON pe.place_id = p.id
+        WHERE p.id = ${id}
+      ),
+      aff AS (
+        SELECT (elem->>'id') AS related_id, (elem->>'score')::float8 AS aff_score
+        FROM affinity_cache ac,
+             LATERAL jsonb_array_elements(ac.related) AS elem
+        WHERE ac.place_id = ${id}
+      )
+      SELECT p.id
+      FROM places p
+      CROSS JOIN src
+      LEFT JOIN place_embeddings pe ON pe.place_id = p.id
+      LEFT JOIN aff ON aff.related_id = p.id
+      WHERE p.id <> ${id}
+        AND p.published_at IS NOT NULL
+        AND p.status <> 'closed'
+        AND p.deleted_at IS NULL
+      ORDER BY (
+        0.55 * CASE WHEN src.embedding IS NOT NULL AND pe.embedding IS NOT NULL
+          THEN GREATEST(0.0, 1.0 - (pe.embedding <=> src.embedding))
+          ELSE 0.0 END +
+        0.20 * CASE WHEN p.category = src.category THEN 1.0 ELSE 0.0 END +
+        0.10 * CASE WHEN p.district IS NOT NULL AND p.district = src.district THEN 1.0 ELSE 0.0 END +
+        0.05 * CASE WHEN p.price_level IS NOT NULL AND src.price_level IS NOT NULL AND p.price_level = src.price_level THEN 1.0 ELSE 0.0 END +
+        0.10 * LEAST(1.0, COALESCE(aff.aff_score, 0.0))
+      ) DESC, p.created_at DESC
+      LIMIT 6
+    `
 
-    const items = rows.map((r) => toPlaceDto(r as PlaceRow))
+    const rankedIds = vectorRanked.map((r) => r.id)
+    const rows =
+      rankedIds.length > 0
+        ? await selectPlacesQuery()
+            .where("p.id", "in", rankedIds)
+            .where("p.published_at", "is not", null)
+            .where("p.status", "!=", "closed")
+            .where("p.deleted_at", "is", null)
+            .execute()
+        : []
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    const ordered = rankedIds
+      .map((rid) => byId.get(rid))
+      .filter((r): r is NonNullable<typeof r> => r !== undefined)
+
+    const items = ordered.map((r) => toPlaceDto(r as PlaceRow))
     return jsonWithCache(c, { items }, { maxAge: 60 })
   })
 

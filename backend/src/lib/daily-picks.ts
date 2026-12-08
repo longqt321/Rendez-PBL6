@@ -401,6 +401,7 @@ export async function getDailyPicks(pickDate: string): Promise<{
            p.price_level, p.lat, p.lng,
            p.status::text AS status, p.opening_hours, p.created_at, p.published_at,
            COALESCE(r.positive_ratio, 0)::int AS positive_ratio,
+           COALESCE(r.avg_tier_rating, 0.0)::float8 AS avg_tier_rating,
            COALESCE(r.must_try_count, 0)::int AS must_try_count,
            COALESCE(r.review_count, 0)::int AS review_count,
            COALESCE(img.image_count, 0)::int AS image_count,
@@ -421,6 +422,10 @@ export async function getDailyPicks(pickDate: string): Promise<{
                )::int,
                0
              ) AS positive_ratio,
+             COALESCE(
+               AVG(CASE rv.tier WHEN 'must_try' THEN 5.0 WHEN 'good' THEN 4.0 WHEN 'ok' THEN 3.0 ELSE 0.0 END)::float8,
+               0.0
+             ) AS avg_tier_rating,
              COUNT(*) FILTER (WHERE rv.tier = 'must_try')::int AS must_try_count,
              COUNT(*) AS review_count
       FROM reviews rv
@@ -443,7 +448,7 @@ export async function getDailyPicks(pickDate: string): Promise<{
     items: rows.map((row) => {
       const input = {
         reviewCount: Number(row.review_count),
-        rating: Number(row.positive_ratio) / 20,
+        rating: Number((row as typeof row & { avg_tier_rating?: number }).avg_tier_rating ?? 0),
         imageCount: Number(row.image_count),
         createdAt: row.created_at,
       }
