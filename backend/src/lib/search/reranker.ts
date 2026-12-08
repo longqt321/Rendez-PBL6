@@ -1,4 +1,4 @@
-import { AutoModelForSequenceClassification, AutoTokenizer, env } from "@huggingface/transformers"
+import type { AutoModelForSequenceClassification, AutoTokenizer } from "@huggingface/transformers"
 import {
   ConsecutiveBreaker,
   TimeoutStrategy,
@@ -55,11 +55,16 @@ async function getReranker(): Promise<RerankerInstance | null> {
   if (instance) return instance
   initPromise ??= (async () => {
     try {
+      const {
+        AutoModelForSequenceClassification: ModelCls,
+        AutoTokenizer: TokenizerCls,
+        env,
+      } = await import("@huggingface/transformers")
       env.cacheDir =
         process.env.TRANSFORMERS_CACHE_DIR ?? join(tmpdir(), "rendez-transformers-cache")
       const [tokenizer, model] = await Promise.all([
-        AutoTokenizer.from_pretrained(RERANKER_MODEL_ID),
-        AutoModelForSequenceClassification.from_pretrained(RERANKER_MODEL_ID, { dtype: "q8" }),
+        TokenizerCls.from_pretrained(RERANKER_MODEL_ID),
+        ModelCls.from_pretrained(RERANKER_MODEL_ID, { dtype: "q8" }),
       ])
       instance = { tokenizer, model }
       return instance
@@ -176,7 +181,9 @@ export async function rerankDocuments(
 
   memCache.set(key, scores)
   if (redis) {
-    void redis.set(key, JSON.stringify(scores), "EX", REDIS_RERANK_TTL_SECONDS).catch(() => {})
+    void redis.set(key, JSON.stringify(scores), "EX", REDIS_RERANK_TTL_SECONDS).catch((err) => {
+      logger.debug({ err }, "reranker: ghi cache Redis thất bại")
+    })
   }
   return new Map(ids.map((id, i) => [id, scores[i]!]))
 }

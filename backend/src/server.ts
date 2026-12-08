@@ -1,6 +1,6 @@
 import { createApp } from "./app"
 import { env } from "./env"
-import { encode as encodeEmbeddings } from "./lib/embeddings"
+import { encode as encodeEmbeddings, warmEmbeddings } from "./lib/embeddings"
 import { scorePairsLocal } from "./lib/search/reranker"
 import { logger } from "./lib/logger"
 import { prisma } from "./lib/prisma"
@@ -13,11 +13,12 @@ const app = createApp()
 // Khởi tạo Postgres PubSub (LISTEN/NOTIFY) cho giao tiếp đa tiến trình SSE
 await pubsub.init().catch((err) => logger.error({ err }, "Lỗi khởi tạo PubSub"))
 
-// Chỉ instance đầu tiên (hoặc nếu không có biến WORKER_DISABLED) mới chạy pg-boss cron
+// Chỉ instance đầu tiên (hoặc nếu không có biến WORKER_DISABLED) mới chạy pg-boss cron & warm-up ONNX
 const isWorkerDisabled =
   process.env.WORKER_DISABLED === "true" || process.env.WORKER_DISABLED === "1"
 if (!isWorkerDisabled) {
   await startQueue()
+  void warmEmbeddings()
 }
 
 const embeddingPort = Number(process.env.EMBEDDING_INTERNAL_PORT ?? 0)

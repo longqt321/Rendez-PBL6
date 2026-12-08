@@ -54,17 +54,20 @@ async function getExtractor(): Promise<FeatureExtractionPipeline | null> {
   return initPromise
 }
 
-// Chỉ warm-up ONNX ở tiến trình giữ model; worker HTTP dùng EMBEDDING_SERVICE_URL không nạp ONNX.
-if (!EMBEDDING_SERVICE_URL) {
-  void (async () => {
-    const pipe = await getExtractor()
-    if (!pipe) return
-    try {
-      await embedQuery("warmup")
-    } catch {
-      /* đã bắt trong embedQuery */
-    }
-  })()
+/**
+ * Warm-up tường minh model ONNX — chỉ gọi ở tiến trình API chính (`server.ts`),
+ * tuyệt đối không chạy side-effect lúc import để CLI (`seed.ts`, `migrate`) và
+ * các bài test không nạp 1.6 GB model vào RAM.
+ */
+export async function warmEmbeddings(): Promise<void> {
+  if (EMBEDDING_SERVICE_URL) return
+  const pipe = await getExtractor()
+  if (!pipe) return
+  try {
+    await embedQuery("warmup")
+  } catch {
+    /* đã bắt trong embedQuery */
+  }
 }
 
 async function encodeRemote(texts: string[]): Promise<Float32Array[] | null> {
@@ -174,7 +177,9 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
       if (redis) {
         void redis
           .set(rKey, JSON.stringify(Array.from(vec)), "EX", REDIS_QUERY_EMBED_TTL_SECONDS)
-          .catch(() => {})
+          .catch((err) => {
+            logger.debug({ err }, "embeddings: ghi cache Redis thất bại")
+          })
       }
     }
     return vec ?? null

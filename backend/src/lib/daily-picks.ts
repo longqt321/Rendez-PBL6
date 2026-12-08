@@ -1,7 +1,7 @@
 import { addDays, parseISO } from "date-fns"
 import { Prisma } from "../../generated/prisma/client"
 import { prisma } from "./prisma"
-import { toPlaceDto } from "./places"
+import { toPlaceDto } from "./places/types"
 import { isOpenNow } from "./opening-hours"
 import { mulberry32 } from "./eval-metrics"
 
