@@ -166,7 +166,29 @@ export function createMediaRouter() {
       throw new ApiError(400, "Kích thước ảnh phải từ 1 byte đến 5MB")
     }
 
-    await saveLocalMedia(key, new Uint8Array(buf))
+    // Kiểm tra magic bytes & re-encode qua sharp (gỡ EXIF/payload ẩn) cho nhánh local upload
+    const rawBytes = new Uint8Array(buf)
+    let sanitized: Uint8Array
+    try {
+      const sharpMod = await import("sharp")
+      const sharp = sharpMod.default
+      const img = sharp(rawBytes, { failOn: "error" }).rotate()
+      const meta = await img.metadata()
+      if (!meta.format || !["jpeg", "png", "webp", "avif", "gif"].includes(meta.format)) {
+        throw new Error("Unsupported image signature")
+      }
+      if (headerType === "image/png") {
+        sanitized = new Uint8Array(await img.png().toBuffer())
+      } else if (headerType === "image/webp") {
+        sanitized = new Uint8Array(await img.webp({ quality: 88 }).toBuffer())
+      } else {
+        sanitized = new Uint8Array(await img.jpeg({ quality: 88 }).toBuffer())
+      }
+    } catch {
+      throw new ApiError(400, "Nội dung tệp không phải ảnh hợp lệ")
+    }
+
+    await saveLocalMedia(key, sanitized)
     return c.json({ ok: true, key }, 200)
   })
 

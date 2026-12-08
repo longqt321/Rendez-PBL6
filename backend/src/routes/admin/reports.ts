@@ -14,6 +14,7 @@ import { requireRole } from "../../lib/session"
 import { invalidateSuggestionCache } from "../../lib/suggestions"
 import { invalidatePlacesReadCaches } from "../places"
 import { createSystemNotification } from "../../lib/notifications"
+import { logger } from "../../lib/logger"
 import {
   ADMIN_CONSTANTS,
   REPORT_STATUS_FILTERS,
@@ -182,7 +183,7 @@ export function registerAdminReportRoutes(router: Hono<AppEnv>): void {
         userId: updatedReport.reporterId,
         title: "Báo cáo địa điểm đã được xử lý",
         body: `Cảm ơn bạn! Báo cáo về quán “${updatedReport.placeName}” đã được ban quản trị xem xét và cập nhật thông tin.`,
-      }).catch(() => {})
+      }).catch((err) => logger.warn({ err, reportId: id }, "Tạo thông báo xử lý báo cáo thất bại"))
     }
 
     return c.json(updatedReport.dto)

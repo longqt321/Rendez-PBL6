@@ -96,6 +96,13 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true
   logger.info({ signal, pid: process.pid }, "Nhận tín hiệu tắt — đóng server")
 
+  // Force-exit guard: nếu kết nối SSE dài hạn không tự đóng sau 10s, ép thoát sạch để không treo deploy.
+  const forceTimer = setTimeout(() => {
+    logger.warn({ signal, pid: process.pid }, "Graceful shutdown quá 10s — ép thoát tiến trình")
+    process.exit(1)
+  }, 10_000)
+  forceTimer.unref?.()
+
   await server.stop()
   await embeddingServer?.stop()
   await pubsub.cleanup().catch((error) => logger.error({ err: error }, "Đóng PubSub lỗi"))
@@ -104,6 +111,7 @@ async function shutdown(signal: string): Promise<void> {
   }
   await prisma.$disconnect().catch((error) => logger.error({ err: error }, "Đóng Prisma lỗi"))
   await closeRedis()
+  clearTimeout(forceTimer)
   process.exit(0)
 }
 

@@ -16,6 +16,7 @@ import { formatInitials } from "../lib/profile"
 import { rateLimit } from "../lib/rate-limit"
 import { requireAuth } from "../lib/session"
 import { createDirectMessageNotification } from "../lib/notifications"
+import { logger } from "../lib/logger"
 import { publishDirectMessage, subscribeDirectMessages } from "../lib/message-events"
 
 const MESSAGE_RATE_LIMIT = rateLimit({
@@ -331,7 +332,7 @@ export function createMessagesRouter() {
           avatarUrl: sender.avatarUrl,
         },
         messageExcerpt: parsed.data.body.slice(0, 100),
-      }).catch(() => {})
+      }).catch((err) => logger.warn({ err, peerId: peer.id }, "Tạo thông báo tin nhắn thất bại"))
     }
 
     return c.json(dto, 201)

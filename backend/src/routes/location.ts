@@ -97,7 +97,7 @@ function toAnchorDto(row: {
 async function readSyncedLocation(userId: string): Promise<SyncedLocation | null> {
   const key = getSyncedLocationKey(userId)
   const redis = getRedis()
-  let sealed: string | null = null
+  let sealed: string | null
 
   if (redis) {
     try {

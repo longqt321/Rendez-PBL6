@@ -15,6 +15,7 @@ import {
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
 import { ApiError } from "../lib/errors"
+import { logger } from "../lib/logger"
 import { prisma } from "../lib/prisma"
 import { toApiProposalField } from "../lib/enums"
 import { publishRoom, roomVersion, subscribeRoom } from "../lib/room-events"
@@ -420,7 +421,9 @@ export function createRoomsRouter() {
         roomCode: updated.code,
         roomName: updated.name,
         eventType: "voting_started",
-      }).catch(() => {})
+      }).catch((err) =>
+        logger.warn({ err, roomCode: updated.code, memberUserId }, "Tạo thông báo phòng thất bại"),
+      )
     }
     const viewer = await getViewer(c)
     const actor = await tryResolveRoomActor(c, updated, viewer)
@@ -464,7 +467,9 @@ export function createRoomsRouter() {
         roomCode: updated.code,
         roomName: updated.name,
         eventType: "voting_started",
-      }).catch(() => {})
+      }).catch((err) =>
+        logger.warn({ err, roomCode: updated.code, memberUserId }, "Tạo thông báo phòng thất bại"),
+      )
     }
     const viewer = await getViewer(c)
     const actor = await tryResolveRoomActor(c, updated, viewer)

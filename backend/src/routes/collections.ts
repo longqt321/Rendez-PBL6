@@ -181,9 +181,19 @@ export function createCollectionsRouter() {
     return c.json({ ok: true, note })
   })
 
+  const collaboratorInputSchema = z.object({
+    userId: z.string().uuid("Mã người dùng cộng tác viên không hợp lệ"),
+  })
+
   router.get("/collections/:id/collaborators", async (c) => {
     const id = c.req.param("id")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
+
+    const collection = await prisma.collection.findUnique({
+      where: { id },
+      select: { id: true, ownerId: true, isPrivate: true },
+    })
+    if (!collection) throw new ApiError(404, "Không tìm thấy bộ sưu tập")
 
     const rows = await prisma.collectionCollaborator.findMany({
       where: { collectionId: id },
@@ -191,6 +201,14 @@ export function createCollectionsRouter() {
         user: { select: { id: true, name: true, handle: true } },
       },
     })
+
+    if (collection.isPrivate) {
+      const viewer = await getViewer(c)
+      const isAllowed =
+        viewer !== null &&
+        (viewer.id === collection.ownerId || rows.some((r) => r.userId === viewer.id))
+      if (!isAllowed) throw new ApiError(404, "Không tìm thấy bộ sưu tập")
+    }
 
     const items = rows.map((r) => ({
       userId: r.userId,
@@ -210,8 +228,18 @@ export function createCollectionsRouter() {
     await requireOwnedCollection(id, userId)
 
     const raw = await c.req.json().catch(() => null)
-    const targetUserId = raw?.userId
-    if (!targetUserId) throw new ApiError(400, "Thiếu userId cộng tác viên")
+    const parsed = collaboratorInputSchema.safeParse(raw)
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Thiếu userId cộng tác viên")
+    }
+    const targetUserId = parsed.data.userId
+    const targetUser = await prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: { id: true, deletedAt: true },
+    })
+    if (!targetUser || targetUser.deletedAt) {
+      throw new ApiError(404, "Không tìm thấy người dùng cộng tác viên")
+    }
 
     await prisma.collectionCollaborator.upsert({
       where: { collectionId_userId: { collectionId: id, userId: targetUserId } },
@@ -226,6 +254,7 @@ export function createCollectionsRouter() {
     const id = c.req.param("id")
     const targetUserId = c.req.param("targetUserId")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
+    requireUuid(targetUserId, "Mã người dùng cộng tác viên không hợp lệ")
     const userId = c.get("userId")!
     await requireOwnedCollection(id, userId)
 

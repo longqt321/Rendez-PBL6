@@ -103,7 +103,7 @@ export const auth = betterAuth({
         // Lỗi SMTP không được lộ ra API (chống dò email) — chỉ log cho người vận hành.
         logger.error({ err: error, userId: user.id }, "Gửi email xác thực thất bại")
       }
-      if (!sent && process.env.DEMO_AUTO_VERIFY_EMAIL === "true") {
+      if (!sent && env.NODE_ENV !== "production" && process.env.DEMO_AUTO_VERIFY_EMAIL === "true") {
         await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } })
         logger.warn(
           { userId: user.id },
@@ -149,7 +149,7 @@ export const auth = betterAuth({
   },
 
   advanced: {
-    trustedProxyHeaders: true,
+    trustedProxyHeaders: Boolean(process.env.TRUSTED_PROXIES?.trim()),
     database: {
       generateId: false,
     },
