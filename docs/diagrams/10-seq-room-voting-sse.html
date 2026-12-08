@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần tự Bình chọn Phòng nhóm &amp; SSE Đa tiến trình</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #1e2433;
+      --color-muted:  #2d3748;
+      --color-accent: #a63412;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Tuần tự · Bình chọn Nhóm, Khóa hàng &amp; SSE Đa tiến trình</p>
+    <h1>Tuần tự Bình chọn Phòng nhóm &amp; SSE Đa tiến trình</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="seq-room-title seq-room-desc">
+        <title id="seq-room-title">Tuần tự Bình chọn Phòng nhóm và SSE Đa tiến trình</title>
+        <desc id="seq-room-desc">Biểu đồ tuần tự ghi nhận phiếu bầu hoặc chốt kết quả IRV/Random Wheel trong transaction khoá hàng PostgreSQL và phát sự kiện SSE qua LISTEN/NOTIFY tới mọi Bun worker.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#2d3748" stroke-width="1.8"/></marker>
+          <marker id="arrow-open-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#a63412" stroke-width="2.1"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- COMBINED FRAGMENT: ALT -->
+        <rect x="444" y="284" width="432" height="172" rx="4" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
+        <rect x="444" y="284" width="48" height="18" rx="2" fill="#ffffff" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
+        <text x="468" y="297" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">ALT</text>
+        <text x="520" y="298" fill="#2d3748" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">[ranked_choice / swipe_match]</text>
+        <line x1="452" y1="376" x2="868" y2="376" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <text x="520" y="394" fill="#2d3748" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">[random_wheel — chủ phòng chốt]</text>
+
+        <!-- LIFELINES -->
+        <line x1="184" y1="112" x2="184" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="504" y1="112" x2="504" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="816" y1="112" x2="816" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="1112" y1="112" x2="1112" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+
+        <!-- ACTIVATION BARS -->
+        <rect x="500" y="156" width="8" height="396" fill="rgba(30,36,51,0.06)" stroke="#2d3748" stroke-width="1.3"/>
+        <rect x="812" y="204" width="8" height="320" fill="rgba(30,36,51,0.06)" stroke="#2d3748" stroke-width="1.3"/>
+        <rect x="1108" y="544" width="8" height="52" fill="rgba(184,68,30,0.12)" stroke="#a63412" stroke-width="1.3"/>
+
+        <!-- MESSAGES -->
+        <line x1="184" y1="164" x2="500" y2="164" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <rect x="242" y="142" width="200" height="14" rx="2" fill="#ffffff"/>
+        <text x="342" y="153" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /ROOMS/:CODE/VOTES</text>
+
+        <line x1="508" y1="212" x2="812" y2="212" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="560" y="190" width="200" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="201" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TX: SELECT FOR UPDATE</text>
+
+        <line x1="812" y1="256" x2="508" y2="256" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="580" y="234" width="160" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="245" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BẢN GHI PHÒNG + VER</text>
+
+        <line x1="508" y1="344" x2="812" y2="344" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="556" y="322" width="208" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="333" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LƯU PHIẾU / TÍNH IRV</text>
+
+        <line x1="508" y1="432" x2="812" y2="432" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="556" y="410" width="208" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="421" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CAS CHỐT PHASE=LOCKED</text>
+
+        <line x1="812" y1="484" x2="508" y2="484" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="608" y="462" width="104" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="473" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COMMIT OK</text>
+
+        <line x1="508" y1="516" x2="812" y2="516" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
+        <rect x="564" y="494" width="192" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="505" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PG_NOTIFY(ROOM_CODE)</text>
+
+        <line x1="500" y1="544" x2="184" y2="544" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="268" y="522" width="148" height="14" rx="2" fill="#ffffff"/>
+        <text x="342" y="533" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">200 OK (ROOMDTO)</text>
+
+        <line x1="816" y1="572" x2="1108" y2="572" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
+        <rect x="866" y="550" width="196" height="14" rx="2" fill="#ffffff"/>
+        <text x="964" y="561" fill="#a63412" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LISTEN → ĐẨY SSE PHÒNG</text>
+
+        <!-- ACTORS -->
+        <rect x="68" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="184" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Member / Guest</text>
+        <text x="184" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Cookie / Token HMAC</text>
+
+        <rect x="388" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <text x="504" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bun API Worker</text>
+        <text x="504" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">room-voting.ts · votes</text>
+
+        <rect x="700" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <text x="816" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL 17</text>
+        <text x="816" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Giao dịch + LISTEN/NOTIFY</text>
+
+        <rect x="996" y="44" width="232" height="68" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <text x="1112" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Room Clients (SSE)</text>
+        <text x="1112" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">GET /rooms/:code/events</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <line x1="148" y1="672" x2="182" y2="672" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="192" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Gọi đồng bộ</text>
+        <line x1="296" y1="672" x2="330" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <text x="340" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Phản hồi</text>
+        <line x1="432" y1="672" x2="466" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
+        <text x="476" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Pub/Sub bất đồng bộ</text>
+        <line x1="636" y1="672" x2="670" y2="672" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
+        <text x="680" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Phát SSE thời gian thực đa tiến trình</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

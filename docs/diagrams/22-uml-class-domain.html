@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biểu đồ Lớp Miền Nghiệp vụ (UML Class Diagram)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #0f172a;
+      --color-muted:  #334155;
+      --color-accent: #b8441e;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">UML Class Diagram · Mô hình Lớp Miền Nghiệp vụ Cốt lõi</p>
+    <h1>Biểu đồ Lớp Miền Nghiệp vụ (UML Class Diagram)</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uml-class-title uml-class-desc">
+        <title id="uml-class-title">Biểu đồ Lớp Miền Nghiệp vụ Rendez</title>
+        <desc id="uml-class-desc">Biểu đồ lớp UML gồm 6 lớp nghiệp vụ cốt lõi (User, Place, Review, Post, Collection, Room) với thuộc tính, phương thức hành vi và đầy đủ ký hiệu quan hệ UML.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e293b"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8441e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+          <!-- UML Markers -->
+          <marker id="uml-open" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polyline points="0 0, 8 3.5, 0 7" fill="none" stroke="#1e293b" stroke-width="1.5"/></marker>
+          <marker id="uml-inherit" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><polygon points="0 0, 11 5, 0 10" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/></marker>
+          <marker id="uml-comp" markerWidth="14" markerHeight="8" refX="1" refY="4" orient="auto"><polygon points="0 4, 7 0, 14 4, 7 8" fill="#0f172a"/></marker>
+          <marker id="uml-aggr" markerWidth="14" markerHeight="8" refX="1" refY="4" orient="auto"><polygon points="0 4, 7 0, 14 4, 7 8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- RELATIONSHIPS (drawn before class boxes) -->
+        <!-- 1. User (right x=364, y=124) --Association--> Post (left x=476, y=124) -->
+        <line x1="364" y1="124" x2="476" y2="124" stroke="#1e293b" stroke-width="1.7" marker-end="url(#uml-open)"/>
+        <rect x="372" y="102" width="18" height="14" rx="2" fill="#ffffff"/>
+        <text x="381" y="113" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+        <rect x="444" y="102" width="24" height="14" rx="2" fill="#ffffff"/>
+        <text x="456" y="113" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0..*</text>
+
+        <!-- 2. User (bottom x=204, y=268) --Composition--> Collection (top x=204, y=384) -->
+        <line x1="204" y1="268" x2="204" y2="384" stroke="#0f172a" stroke-width="1.7" marker-start="url(#uml-comp)"/>
+        <text x="216" y="294" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">1</text>
+        <text x="216" y="372" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">0..*</text>
+
+        <!-- 3. Post (right x=804, y=124) --Dependency--> Place (left x=916, y=124) -->
+        <line x1="804" y1="124" x2="916" y2="124" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#uml-open)"/>
+        <rect x="816" y="102" width="84" height="14" rx="2" fill="#ffffff"/>
+        <text x="858" y="113" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">«mentions»</text>
+
+        <!-- 4. Place (bottom x=1076, y=296) --Composition--> Review (top x=1076, y=384) -->
+        <line x1="1076" y1="296" x2="1076" y2="384" stroke="#b8441e" stroke-width="1.9" marker-start="url(#uml-comp)"/>
+        <text x="1088" y="320" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">1</text>
+        <text x="1088" y="372" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">0..*</text>
+
+        <!-- 5. Collection (right x=364, y=496) --Aggregation--> Room? No: Collection aggregates Place? Route Room (center bottom) -> Place! -->
+        <!-- Room (right x=804, y=476) --Aggregation--> Place (left x=916, y=236) via clean elbow at x=860 -->
+        <path d="M 804,476 H 852 Q 860,476 860,468 V 244 Q 860,236 868,236 H 916" fill="none" stroke="#0f172a" stroke-width="1.7" marker-start="url(#uml-aggr)"/>
+        <rect x="820" y="344" width="80" height="14" rx="2" fill="#ffffff"/>
+        <text x="860" y="355" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0..15 QUÁN</text>
+
+        <!-- 6. User (right x=364, y=224) --Association--> Room (left x=476, y=476) via open corridor x=416 -->
+        <path d="M 364,224 H 408 Q 416,224 416,232 V 468 Q 416,476 424,476 H 476" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#uml-open)"/>
+        <rect x="378" y="344" width="76" height="14" rx="2" fill="#ffffff"/>
+        <text x="416" y="355" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OWNS 0..*</text>
+
+        <!-- CLASS BOXES (6 classes, 3 compartments each) -->
+        <!-- 1. User (x=44, y=48, w=320, h=220) -->
+        <rect x="44" y="48" width="320" height="220" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <line x1="44" y1="88" x2="364" y2="88" stroke="#64748b" stroke-width="1.1"/>
+        <line x1="44" y1="184" x2="364" y2="184" stroke="#64748b" stroke-width="1.1"/>
+        <text x="204" y="74" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">User</text>
+        <text x="58" y="110" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ id: UUID · handle: string</text>
+        <text x="58" y="130" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ role: user | moderator | admin</text>
+        <text x="58" y="150" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">- bannedAt: Date? · private: bool</text>
+        <text x="58" y="170" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">- locationAnchors: Encrypted[]</text>
+        <text x="58" y="206" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ follow(targetId): void</text>
+        <text x="58" y="226" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ blockUser(targetId): void</text>
+        <text x="58" y="246" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ syncLocation(coords): void</text>
+
+        <!-- 2. Post (x=476, y=48, w=328, h=204) -->
+        <rect x="476" y="48" width="328" height="204" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <line x1="476" y1="88" x2="804" y2="88" stroke="#64748b" stroke-width="1.1"/>
+        <line x1="476" y1="168" x2="804" y2="168" stroke="#64748b" stroke-width="1.1"/>
+        <text x="640" y="74" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Post</text>
+        <text x="490" y="110" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ id: UUID · caption: string</text>
+        <text x="490" y="130" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ placeId: string? · pinnedAt?</text>
+        <text x="490" y="150" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ images: PostImage[]</text>
+        <text x="490" y="190" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ toggleLike(userId): bool</text>
+        <text x="490" y="210" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ addComment(body, parentId?): Comment</text>
+        <text x="490" y="230" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ enqueuePlaceDetect(): void</text>
+
+        <!-- 3. Place (FOCAL ACCENT) (x=916, y=48, w=320, h=248) -->
+        <rect x="916" y="48" width="320" height="248" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.0"/>
+        <line x1="916" y1="88" x2="1236" y2="88" stroke="#b8441e" stroke-width="1.1"/>
+        <line x1="916" y1="192" x2="1236" y2="192" stroke="#b8441e" stroke-width="1.1"/>
+        <text x="1076" y="74" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Place</text>
+        <text x="930" y="110" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ id: slug · name · address</text>
+        <text x="930" y="130" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ category: PlaceCategory</text>
+        <text x="930" y="150" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ coords: (lat, lng) · priceLevel</text>
+        <text x="930" y="170" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">- embedding: vector(384) · version</text>
+        <text x="930" y="214" fill="#0f172a" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ hybridSearch(q, filters): PlaceDto[]</text>
+        <text x="930" y="234" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ isOpenAt(date): bool</text>
+        <text x="930" y="254" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ bayesianQuality(): number</text>
+        <text x="930" y="274" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ moderate(status, modId): void</text>
+
+        <!-- 4. Collection (x=44, y=384, w=320, h=196) -->
+        <rect x="44" y="384" width="320" height="196" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <line x1="44" y1="424" x2="364" y2="424" stroke="#64748b" stroke-width="1.1"/>
+        <line x1="44" y1="500" x2="364" y2="500" stroke="#64748b" stroke-width="1.1"/>
+        <text x="204" y="410" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Collection</text>
+        <text x="58" y="446" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ id: UUID · name · isPrivate</text>
+        <text x="58" y="466" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ ownerId: UUID · version: int</text>
+        <text x="58" y="486" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ items: CollectionPlace[]</text>
+        <text x="58" y="522" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ addPlace(placeId, note?): void</text>
+        <text x="58" y="542" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ reorderItems(order[]): void</text>
+        <text x="58" y="562" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ inviteCollaborator(uid): void</text>
+
+        <!-- 5. Room (x=476, y=364, w=328, h=220) -->
+        <rect x="476" y="364" width="328" height="220" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <line x1="476" y1="404" x2="804" y2="404" stroke="#64748b" stroke-width="1.1"/>
+        <line x1="476" y1="496" x2="804" y2="496" stroke="#64748b" stroke-width="1.1"/>
+        <text x="640" y="390" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Room</text>
+        <text x="490" y="426" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ code: string(6) · phase: RoomPhase</text>
+        <text x="490" y="446" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ votingMode: swipe | ranked | wheel</text>
+        <text x="490" y="466" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ filter: RoomFilter · version: int</text>
+        <text x="490" y="486" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ winnerPlaceId: string?</text>
+        <text x="490" y="518" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ applyProposalCAS(propId): void</text>
+        <text x="490" y="538" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ startVoting(mode, deadline?): void</text>
+        <text x="490" y="558" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ computeIRVWinner(): PlaceId</text>
+
+        <!-- 6. Review (x=916, y=384, w=320, h=196) -->
+        <rect x="916" y="384" width="320" height="196" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <line x1="916" y1="424" x2="1236" y2="424" stroke="#64748b" stroke-width="1.1"/>
+        <line x1="916" y1="504" x2="1236" y2="504" stroke="#64748b" stroke-width="1.1"/>
+        <text x="1076" y="410" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Review</text>
+        <text x="930" y="446" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ id: UUID · tier: ReviewTier</text>
+        <text x="930" y="466" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ content: string · dishes: string[]</text>
+        <text x="930" y="486" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ quickTags: string[]</text>
+        <text x="930" y="526" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ upsertByAuthor(placeId): Review</text>
+        <text x="930" y="546" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">+ toggleHelpfulVote(uid): void</text>
+
+        <!-- COMPLETE 6-RELATIONSHIP UML LEGEND -->
+        <line x1="40" y1="636" x2="1240" y2="636" stroke="#64748b" stroke-width="1.2"/>
+        <text x="40" y="666" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH UML</text>
+
+        <line x1="168" y1="662" x2="206" y2="662" stroke="#0f172a" stroke-width="1.6" marker-end="url(#uml-inherit)"/>
+        <text x="214" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Inheritance</text>
+
+        <line x1="308" y1="662" x2="346" y2="662" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-inherit)"/>
+        <text x="354" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Realization</text>
+
+        <line x1="448" y1="662" x2="486" y2="662" stroke="#0f172a" stroke-width="1.6" marker-start="url(#uml-comp)"/>
+        <text x="494" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Composition</text>
+
+        <line x1="596" y1="662" x2="634" y2="662" stroke="#0f172a" stroke-width="1.6" marker-start="url(#uml-aggr)"/>
+        <text x="642" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Aggregation</text>
+
+        <line x1="744" y1="662" x2="782" y2="662" stroke="#1e293b" stroke-width="1.6" marker-end="url(#uml-open)"/>
+        <text x="790" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Association</text>
+
+        <line x1="888" y1="662" x2="926" y2="662" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#uml-open)"/>
+        <text x="934" y="666" fill="#0f172a" font-size="13.5" font-family="'Geist', system-ui, sans-serif" font-weight="500">Dependency</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

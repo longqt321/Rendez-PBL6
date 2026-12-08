@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần tự Phát hiện Địa điểm Bất đồng bộ (pg-boss)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #1e2433;
+      --color-muted:  #2d3748;
+      --color-accent: #a63412;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Tuần tự · Phát hiện Địa điểm Bất đồng bộ &amp; Chống trùng (pg-boss)</p>
+    <h1>Tuần tự Phát hiện Địa điểm Bất đồng bộ (pg-boss)</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="seq-detect-title seq-detect-desc">
+        <title id="seq-detect-title">Tuần tự Phát hiện Địa điểm Bất đồng bộ</title>
+        <desc id="seq-detect-desc">Luồng đăng bài không gắn quán đẩy job place-detect sang pg-boss, chấm điểm địa điểm tiềm năng, ghi notification kèm khoá chống trùng post_id trong một transaction và phát SSE.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#2d3748" stroke-width="1.8"/></marker>
+          <marker id="arrow-open-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#a63412" stroke-width="2.1"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- OPT FRAGMENT -->
+        <rect x="748" y="308" width="432" height="216" rx="4" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
+        <rect x="748" y="308" width="48" height="18" rx="2" fill="#ffffff" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
+        <text x="772" y="321" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">OPT</text>
+        <text x="832" y="322" fill="#2d3748" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">[tìm thấy quán · retry 5 + DLQ]</text>
+
+        <!-- LIFELINES -->
+        <line x1="184" y1="112" x2="184" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="504" y1="112" x2="504" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="816" y1="112" x2="816" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+        <line x1="1112" y1="112" x2="1112" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
+
+        <!-- ACTIVATION BARS -->
+        <rect x="500" y="156" width="8" height="136" fill="rgba(30,36,51,0.06)" stroke="#2d3748" stroke-width="1.3"/>
+        <rect x="812" y="236" width="8" height="332" fill="rgba(30,36,51,0.06)" stroke="#2d3748" stroke-width="1.3"/>
+        <rect x="1108" y="360" width="8" height="148" fill="rgba(30,36,51,0.06)" stroke="#2d3748" stroke-width="1.3"/>
+
+        <!-- MESSAGES -->
+        <line x1="184" y1="164" x2="500" y2="164" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <rect x="234" y="142" width="216" height="14" rx="2" fill="#ffffff"/>
+        <text x="342" y="153" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /POSTS (CHƯA GẮN QUÁN)</text>
+
+        <line x1="508" y1="204" x2="1108" y2="204" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="596" y="182" width="128" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="193" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LƯU BẢNG POSTS</text>
+
+        <line x1="508" y1="244" x2="812" y2="244" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
+        <rect x="556" y="222" width="208" height="14" rx="2" fill="#ffffff"/>
+        <text x="660" y="233" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐẨY JOB PLACE-DETECT</text>
+
+        <line x1="500" y1="284" x2="184" y2="284" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="284" y="262" width="116" height="14" rx="2" fill="#ffffff"/>
+        <text x="342" y="273" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">201 CREATED</text>
+
+        <line x1="820" y1="368" x2="1108" y2="368" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="860" y="346" width="208" height="14" rx="2" fill="#ffffff"/>
+        <text x="964" y="357" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">QUÉT QUÁN CHƯA DUYỆT</text>
+
+        <line x1="820" y1="428" x2="1108" y2="428" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="852" y="406" width="224" height="14" rx="2" fill="#ffffff"/>
+        <text x="964" y="417" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TX: NOTIF + PSN(POST_ID PK)</text>
+
+        <line x1="1108" y1="488" x2="820" y2="488" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="872" y="466" width="184" height="14" rx="2" fill="#ffffff"/>
+        <text x="964" y="477" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COMMIT / BỎ QUA P2002</text>
+
+        <line x1="812" y1="560" x2="184" y2="560" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
+        <rect x="234" y="538" width="216" height="14" rx="2" fill="#ffffff"/>
+        <text x="342" y="549" fill="#a63412" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SSE: GỢI Ý 3 ĐỊA ĐIỂM</text>
+
+        <!-- ACTORS -->
+        <rect x="68" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="184" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Author (Client)</text>
+        <text x="184" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Đăng bài + Nhận SSE</text>
+
+        <rect x="388" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <text x="504" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bun API (Hono)</text>
+        <text x="504" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">routes/posts.ts</text>
+
+        <rect x="700" y="44" width="232" height="68" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <text x="816" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">pg-boss Worker</text>
+        <text x="816" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">suggestions-job.ts · */5p</text>
+
+        <rect x="996" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <text x="1112" y="72" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL 17</text>
+        <text x="1112" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">posts · notifications · psn</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <line x1="148" y1="672" x2="182" y2="672" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="192" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Truy vấn CSDL đồng bộ</text>
+        <line x1="364" y1="672" x2="398" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
+        <text x="408" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Đẩy tác vụ nền</text>
+        <line x1="532" y1="672" x2="566" y2="672" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
+        <text x="576" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Thông báo SSE sau commit (chống trùng qua khóa chính psn)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

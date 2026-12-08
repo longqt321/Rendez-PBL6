@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá gợi ý địa điểm trên tập Yelp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #ffffff; color: #0f172a; padding: 1.5rem; }
+    .frame { max-width: 800px; width: 100%; margin: 0 auto; }
+    svg { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="c3-title c3-desc">
+      <title id="c3-title">So sánh R@10 và nDCG@10 của năm phương pháp gợi ý trên tập địa điểm Yelp</title>
+      <desc id="c3-desc">Biểu đồ cột nhóm so sánh R@10 và nDCG@10 trên 1.709 người dùng và 10.354 địa điểm Yelp; DES kết hợp đạt R@10 = 0,044 (+26,7% so với lọc cộng tác).</desc>
+      <rect width="100%" height="100%" fill="#ffffff"/>
+
+      <!-- Gridlines (0.00 .. 0.05) -->
+      <line x1="84" y1="56" x2="772" y2="56" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="84" y1="130" x2="772" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="84" y1="203" x2="772" y2="203" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="84" y1="277" x2="772" y2="277" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="84" y1="350" x2="772" y2="350" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="84" y1="424" x2="772" y2="424" stroke="#334155" stroke-width="1.6"/>
+      <line x1="84" y1="56" x2="84" y2="424" stroke="#334155" stroke-width="1.6"/>
+
+      <!-- Y Axis ticks -->
+      <text x="74" y="428" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,00</text>
+      <text x="74" y="354" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,01</text>
+      <text x="74" y="281" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,02</text>
+      <text x="74" y="207" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,03</text>
+      <text x="74" y="134" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,04</text>
+      <text x="74" y="60" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,05</text>
+      <text x="20" y="240" fill="#0f172a" font-size="13.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" transform="rotate(-90 20 240)">Độ triệu hồi &amp; Xếp hạng</text>
+
+      <!-- Callout badge -->
+      <rect x="546" y="22" width="222" height="24" rx="4" fill="rgba(184,68,30,0.10)" stroke="#b8441e" stroke-width="1.3"/>
+      <text x="657" y="38" fill="#b8441e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+26,7% R@10 vs CF (p &lt; 0,001)</text>
+
+      <!-- Group 1: Ngẫu nhiên (center 152) -->
+      <rect x="109" y="422" width="40" height="2" fill="#b8441e"/>
+      <rect x="155" y="422" width="40" height="2" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1"/>
+      <text x="129" y="414" fill="#475569" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,000</text>
+      <text x="175" y="414" fill="#475569" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,000</text>
+      <text x="152" y="452" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ngẫu nhiên</text>
+
+      <!-- Group 2: Phổ biến (center 288) -->
+      <rect x="245" y="243" width="40" height="181" fill="#b8441e" rx="2"/>
+      <rect x="291" y="331" width="40" height="93" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1.5" rx="2"/>
+      <text x="265" y="235" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,025</text>
+      <text x="311" y="323" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,013</text>
+      <text x="288" y="452" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phổ biến</text>
+
+      <!-- Group 3: DES thuần (center 424) -->
+      <rect x="381" y="256" width="40" height="168" fill="#b8441e" rx="2"/>
+      <rect x="427" y="343" width="40" height="81" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1.5" rx="2"/>
+      <text x="401" y="248" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,023</text>
+      <text x="447" y="335" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,011</text>
+      <text x="424" y="452" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">DES thuần</text>
+
+      <!-- Group 4: Lọc cộng tác (center 560) -->
+      <rect x="517" y="166" width="40" height="258" fill="#b8441e" rx="2"/>
+      <rect x="563" y="301" width="40" height="123" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1.5" rx="2"/>
+      <text x="537" y="158" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,035</text>
+      <text x="583" y="293" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,017</text>
+      <text x="560" y="452" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lọc cộng tác</text>
+
+      <!-- Group 5: DES kết hợp (center 696) -->
+      <rect x="653" y="97" width="40" height="327" fill="#b8441e" rx="2"/>
+      <rect x="699" y="267" width="40" height="157" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1.5" rx="2"/>
+      <text x="673" y="89" fill="#b8441e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,044</text>
+      <text x="719" y="259" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0,021</text>
+      <text x="696" y="452" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">DES kết hợp</text>
+
+      <!-- LEGEND -->
+      <line x1="20" y1="504" x2="780" y2="504" stroke="#64748b" stroke-width="1.2"/>
+      <text x="20" y="534" fill="#1e293b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">CHÚ THÍCH</text>
+      <rect x="130" y="523" width="16" height="12" rx="2" fill="#b8441e"/>
+      <text x="154" y="534" fill="#0f172a" font-size="13" font-family="'Geist', system-ui, sans-serif">R@10 (trọng tâm)</text>
+      <rect x="292" y="523" width="16" height="12" rx="2" fill="rgba(29,78,216,0.22)" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="316" y="534" fill="#0f172a" font-size="13" font-family="'Geist', system-ui, sans-serif">nDCG@10</text>
+      <text x="780" y="534" fill="#475569" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Yelp (1.709 users · 10.354 places)</text>
+    </svg>
+  </div>
+</body>
+</html>

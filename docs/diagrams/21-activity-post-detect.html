@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lưu đồ Thuật toán Phát hiện Địa điểm từ Bài đăng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #0f172a;
+      --color-muted:  #334155;
+      --color-accent: #b8441e;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Lưu đồ · Thuật toán detectPlaceSuggestions (suggestions-job.ts)</p>
+    <h1>Lưu đồ Thuật toán Phát hiện Địa điểm từ Bài đăng</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="act-detect-title act-detect-desc">
+        <title id="act-detect-title">Lưu đồ Thuật toán Phát hiện Địa điểm từ Bài đăng</title>
+        <desc id="act-detect-desc">Lưu đồ quét bài đăng chưa gắn địa điểm, chuẩn hóa caption, chấm điểm ứng viên chưa publish, ghi transaction chống trùng bằng khóa chính post_id và phát SSE.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e293b"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8441e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- ARROWS -->
+        <line x1="212" y1="108" x2="212" y2="160" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <line x1="212" y1="256" x2="212" y2="316" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="212" y1="412" x2="212" y2="472" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- Normalize & Rank -> Decision 1: ranked.length > 0? (right x=364, y=520 -> left x=520, y=520) -->
+        <line x1="364" y1="520" x2="520" y2="520" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="386" y="496" width="112" height="16" rx="2" fill="#ffffff"/>
+        <text x="442" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TOP 3 ỨNG VIÊN</text>
+
+        <!-- Decision 1 (top x=632, y=460) -> TX Insert Notif + PSN (bottom x=632, y=380) [YES] -->
+        <line x1="632" y1="460" x2="632" y2="380" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
+        <rect x="644" y="412" width="76" height="16" rx="2" fill="#ffffff"/>
+        <text x="682" y="424" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CÓ (&gt;0)</text>
+
+        <!-- Decision 1 (right x=744, y=520) -> End Skip (left x=924, y=520) [NO] -->
+        <line x1="744" y1="520" x2="924" y2="520" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="780" y="496" width="108" height="16" rx="2" fill="#ffffff"/>
+        <text x="834" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG KHỚP</text>
+
+        <!-- TX Insert (top x=632, y=268) -> Decision 2: P2002 Unique? (bottom x=632, y=208) -->
+        <line x1="632" y1="268" x2="632" y2="208" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- Decision 2 (right x=744, y=148) -> Publish SSE (left x=904, y=148) [COMMIT OK] -->
+        <line x1="744" y1="148" x2="904" y2="148" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
+        <rect x="770" y="124" width="108" height="16" rx="2" fill="#ffffff"/>
+        <text x="824" y="136" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COMMIT OK</text>
+
+        <!-- Decision 2 (left? No, top x=632, y=88? Route cleanly down-right from Decision 2? No, Decision 2 has top=88, bottom=208, right=744, left=520!
+             Incoming = bottom (632,208). Exit COMMIT OK = right (744,148). Exit P2002 = top (632,88) -> route right at y=56 -> down to x=1064, y=492? No, that crosses Publish SSE!
+             Even cleaner: Exit P2002 = right-down from Decision 2? No, put End Skip at (904, 336) and Publish SSE at (904, 148)!
+             Wait: Decision 2 P2002 goes DOWN-RIGHT? No, Decision 1 is at y=520, End Skip at y=336 -> Decision 2 (left x=520, y=148) -> elbow down? No, TX is below!
+             Let's place:
+             - Publish SSE at (904, 100..196)
+             - End Skip (Idempotent / No Match) at (924, 492..548)
+             - Decision 2 P2002 exits TOP (632,88) -> H 1220 -> V 520 -> H 1200 (right side of End Skip)! Zero crossings! -->
+        <path d="M 632,88 V 56 Q 632,48 640,48 H 1228 Q 1236,48 1236,56 V 512 Q 1236,520 1228,520 H 1204" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="852" y="28" width="196" height="16" rx="2" fill="#ffffff"/>
+        <text x="950" y="40" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">P2002 TRÙNG POST_ID (SKIP)</text>
+
+        <!-- Publish SSE (bottom x=1064, y=200) -> End Done (top x=1064, y=292) -->
+        <line x1="1064" y1="200" x2="1064" y2="292" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
+
+        <!-- NODES -->
+        <rect x="68" y="56" width="288" height="52" rx="26" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="212" y="87" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Trigger Job / Cron */5p</text>
+
+        <rect x="60" y="160" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <text x="212" y="196" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Quét bài viết chưa gắn quán</text>
+        <text x="212" y="218" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">place_id IS NULL · psn IS NULL</text>
+        <text x="212" y="236" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Batch tối đa 50 bài / lượt</text>
+
+        <rect x="60" y="316" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <text x="212" y="352" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chuẩn hóa Caption &amp; Tải Ứng viên</text>
+        <text x="212" y="374" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">normalizeCaption(post.caption)</text>
+        <text x="212" y="392" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">fetchRankCandidates(published=false)</text>
+
+        <rect x="60" y="472" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <text x="212" y="508" fill="#0f172a" font-size="17.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chấm điểm rankPlaceSuggestions</text>
+        <text x="212" y="530" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khớp tên quán, đường, từ khóa</text>
+        <text x="212" y="548" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chọn tối đa 3 quán + lý do</text>
+
+        <!-- Decision 1: ranked.length > 0? (center 632,520, rx=112, ry=60) -->
+        <polygon points="632,460 744,520 632,580 520,520" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <text x="632" y="516" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Có gợi ý &gt; 0?</text>
+        <text x="632" y="536" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">ranked.length</text>
+
+        <!-- TX Insert (FOCAL #1) (x=472, y=268, w=320, h=112) -->
+        <rect x="472" y="268" width="320" height="112" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.0"/>
+        <rect x="484" y="278" width="76" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
+        <text x="522" y="289" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ATOMIC TX</text>
+        <text x="632" y="320" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ghi Notification + Dấu Idempotent</text>
+        <text x="632" y="342" fill="#1e293b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">1. INSERT notifications (place-suggestion)</text>
+        <text x="632" y="360" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">2. INSERT psn (PK = post_id)</text>
+
+        <!-- Decision 2: Commit vs P2002 (center 632,148, rx=112, ry=60) -->
+        <polygon points="632,88 744,148 632,208 520,148" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <text x="632" y="144" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Commit thành công?</text>
+        <text x="632" y="164" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">kiểm tra P2002</text>
+
+        <!-- Publish SSE (x=904, y=96, w=300, h=104) -->
+        <rect x="904" y="96" width="300" height="104" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.9"/>
+        <text x="1054" y="136" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phát SSE publishNotification</text>
+        <text x="1054" y="160" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chỉ phát SAU khi TX commit</text>
+        <text x="1054" y="178" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">pg_notify → Author Client</text>
+
+        <!-- End Done (x=924, y=292, w=280, h=52) -->
+        <rect x="924" y="292" width="280" height="52" rx="26" fill="#ffffff" stroke="#b8441e" stroke-width="1.8"/>
+        <text x="1064" y="323" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hoàn tất (created += 1)</text>
+
+        <!-- End Skip (x=924, y=492, w=280, h=56) -->
+        <rect x="924" y="492" width="280" height="56" rx="28" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <text x="1064" y="525" fill="#1e293b" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bỏ qua an toàn (Idempotent)</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="#64748b" stroke-width="1.2"/>
+        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH</text>
+        <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.5"/>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Giao dịch nguyên tử chống tạo thông báo trùng giữa nhiều worker</text>
+        <line x1="600" y1="672" x2="634" y2="672" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="644" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Nhánh bỏ qua khi không khớp hoặc đã xử lý (P2002)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

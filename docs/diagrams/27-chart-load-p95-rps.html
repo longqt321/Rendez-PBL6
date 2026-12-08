@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Độ trễ p95 và Thông lượng RPS theo mức tải (512 địa điểm)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #ffffff; color: #0f172a; padding: 1.5rem; }
+    .frame { max-width: 800px; width: 100%; margin: 0 auto; }
+    svg { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="c1-title c1-desc">
+      <title id="c1-title">Thời gian phản hồi phân vị 95 (p95) và Thông lượng (RPS) trên tập 512 địa điểm</title>
+      <desc id="c1-desc">Biểu đồ đường 2 trục biểu diễn độ trễ p95 (1,38 đến 2,19 ms) và thông lượng (196,5 đến 2.021,9 req/s) qua 5 mốc tải từ 500 đến 5.000 người dùng đồng thời trên tập 512 địa điểm.</desc>
+      <rect width="100%" height="100%" fill="#ffffff"/>
+
+      <!-- Horizontal gridlines (0, 1.0, 2.0, 3.0 ms <-> 0, 800, 1600, 2400 RPS) -->
+      <line x1="88" y1="48" x2="712" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="88" y1="173" x2="712" y2="173" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="88" y1="299" x2="712" y2="299" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="88" y1="424" x2="712" y2="424" stroke="#334155" stroke-width="1.6"/>
+
+      <!-- Status badge: 0% 5xx errors across all 5 tiers -->
+      <rect x="108" y="58" width="236" height="24" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+      <text x="226" y="74" fill="#15803d" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0% lỗi 5xx · 0% phản hồi &gt; 1s</text>
+
+      <!-- Left & Right Y Axes -->
+      <line x1="88" y1="48" x2="88" y2="424" stroke="#334155" stroke-width="1.6"/>
+      <line x1="712" y1="48" x2="712" y2="424" stroke="#1d4ed8" stroke-width="1.6"/>
+
+      <!-- Left Y tick labels (p95 ms) -->
+      <text x="78" y="428" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0,0</text>
+      <text x="78" y="303" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1,0</text>
+      <text x="78" y="177" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">2,0</text>
+      <text x="78" y="52" fill="#0f172a" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">3,0</text>
+      <text x="22" y="236" fill="#b8441e" font-size="13.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" transform="rotate(-90 22 236)">Độ trễ p95 (ms)</text>
+
+      <!-- Right Y tick labels (RPS) -->
+      <text x="722" y="428" fill="#1d4ed8" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace">0</text>
+      <text x="722" y="303" fill="#1d4ed8" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace">800</text>
+      <text x="722" y="177" fill="#1d4ed8" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace">1.600</text>
+      <text x="722" y="52" fill="#1d4ed8" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace">2.400</text>
+      <text x="782" y="236" fill="#1d4ed8" font-size="13.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle" transform="rotate(90 782 236)">Thông lượng (req/s)</text>
+
+      <!-- X Axis tick labels -->
+      <text x="116" y="448" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">500</text>
+      <text x="260" y="448" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1.000</text>
+      <text x="404" y="448" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2.000</text>
+      <text x="548" y="448" fill="#0f172a" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3.000</text>
+      <text x="692" y="448" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5.000</text>
+      <text x="404" y="474" fill="#334155" font-size="13.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Số người dùng đồng thời (VUs · tập 512 địa điểm)</text>
+
+      <!-- Area fill under p95 -->
+      <polygon points="116,424 116,242 260,251 404,233 548,203 692,150 692,424" fill="rgba(184,68,30,0.08)"/>
+
+      <!-- Series 2: Throughput RPS (blue dashed) -->
+      <polyline points="116,393 260,362 404,301 548,239 692,107" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-dasharray="7,4" stroke-linejoin="round"/>
+      <circle cx="116" cy="393" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="260" cy="362" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="404" cy="301" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="548" cy="239" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="692" cy="107" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+
+      <!-- RPS labels -->
+      <text x="116" y="413" fill="#1d4ed8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">196,5</text>
+      <text x="260" y="382" fill="#1d4ed8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">394,3</text>
+      <text x="412" y="320" fill="#1d4ed8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">783,6</text>
+      <text x="556" y="254" fill="#1d4ed8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">1.180,1</text>
+      <text x="684" y="96" fill="#1d4ed8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">2.021,9</text>
+
+      <!-- Series 1: p95 Latency (focal terracotta solid) -->
+      <polyline points="116,242 260,251 404,233 548,203 692,150" fill="none" stroke="#b8441e" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="116" cy="242" r="5" fill="#b8441e" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="260" cy="251" r="5" fill="#b8441e" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="404" cy="233" r="5" fill="#b8441e" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="548" cy="203" r="5" fill="#b8441e" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="692" cy="150" r="5.5" fill="#b8441e" stroke="#ffffff" stroke-width="1.5"/>
+
+      <!-- p95 data labels -->
+      <text x="116" y="228" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1,45 ms</text>
+      <text x="260" y="237" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1,38 ms</text>
+      <text x="404" y="219" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1,52 ms</text>
+      <text x="540" y="191" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1,76 ms</text>
+      <text x="684" y="168" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">2,19 ms</text>
+
+      <!-- LEGEND -->
+      <line x1="20" y1="504" x2="780" y2="504" stroke="#64748b" stroke-width="1.2"/>
+      <text x="20" y="534" fill="#1e293b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">CHÚ THÍCH</text>
+      <line x1="126" y1="530" x2="158" y2="530" stroke="#b8441e" stroke-width="3"/>
+      <circle cx="142" cy="530" r="4" fill="#b8441e"/>
+      <text x="168" y="534" fill="#0f172a" font-size="13" font-family="'Geist', system-ui, sans-serif">Độ trễ p95 (trục trái, ms)</text>
+      <line x1="364" y1="530" x2="396" y2="530" stroke="#1d4ed8" stroke-width="2.4" stroke-dasharray="6,3"/>
+      <circle cx="380" cy="530" r="3.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="406" y="534" fill="#0f172a" font-size="13" font-family="'Geist', system-ui, sans-serif">Thông lượng RPS (trục phải, req/s)</text>
+    </svg>
+  </div>
+</body>
+</html>

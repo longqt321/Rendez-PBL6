@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Máy trạng thái Vòng đời Phòng nhóm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #1e2433;
+      --color-muted:  #2d3748;
+      --color-accent: #a63412;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Máy trạng thái · Vòng đời Pha Phòng nhóm (rooms.ts)</p>
+    <h1>Máy trạng thái Vòng đời Phòng nhóm</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="state-room-title state-room-desc">
+        <title id="state-room-title">Máy trạng thái Vòng đời Phòng nhóm</title>
+        <desc id="state-room-desc">Chuyển đổi trạng thái của phòng lọc nhóm giữa filtering, voting (swipe_match hoặc ranked_choice IRV) và locked (chốt quán thắng hoặc random_wheel), kèm cơ chế chủ phòng mở lại.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- TRANSITIONS -->
+        <line x1="96" y1="324" x2="160" y2="324" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="78" y="302" width="76" height="14" rx="2" fill="#ffffff"/>
+        <text x="116" y="313" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẠO MỚI</text>
+
+        <path d="M 240,260 V 204 Q 240,196 248,196 H 312 Q 320,196 320,204 V 260" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="153" y="170" width="254" height="16" rx="2" fill="#ffffff"/>
+        <text x="280" y="182" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">THÊM/XÓA ỨNG VIÊN [≤15] · LỌC</text>
+
+        <line x1="400" y1="324" x2="520" y2="324" stroke="#1d4ed8" stroke-width="2.1" marker-end="url(#arrow-link)"/>
+        <rect x="404" y="302" width="117" height="14" rx="2" fill="#ffffff"/>
+        <text x="462" y="313" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BẮT ĐẦU [≥2]</text>
+
+        <path d="M 600,260 V 204 Q 600,196 608,196 H 672 Q 680,196 680,204 V 260" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="517" y="170" width="246" height="16" rx="2" fill="#ffffff"/>
+        <text x="640" y="182" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BỎ PHIẾU [SWIPE | HẠNG 1..3]</text>
+
+        <line x1="760" y1="324" x2="880" y2="324" stroke="#a63412" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
+        <rect x="764" y="302" width="117" height="14" rx="2" fill="#ffffff"/>
+        <text x="822" y="313" fill="#a63412" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CHỐT KẾT QUẢ</text>
+
+        <path d="M 360,260 V 128 Q 360,120 368,120 H 952 Q 960,120 960,128 V 260" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <rect x="464" y="98" width="392" height="16" rx="2" fill="#ffffff"/>
+        <text x="660" y="110" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">RANDOM_WHEEL [CHỦ PHÒNG, ≥1] / CHỌN NGẪU NHIÊN</text>
+
+        <path d="M 1000,388 V 480 Q 1000,488 992,488 H 288 Q 280,488 280,480 V 388" fill="none" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="468" y="466" width="344" height="16" rx="2" fill="#ffffff"/>
+        <text x="640" y="478" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">MỞ LẠI PHÒNG / THÊM QUÁN [CHỈ CHỦ PHÒNG]</text>
+
+        <line x1="1120" y1="324" x2="1182" y2="324" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- START & END -->
+        <circle cx="88" cy="324" r="7" fill="#0f172a"/>
+        <circle cx="1196" cy="324" r="9" fill="#ffffff" stroke="#1e2433" stroke-width="2.1"/>
+        <circle cx="1196" cy="324" r="5" fill="#0f172a"/>
+
+        <!-- STATES -->
+        <rect x="160" y="256" width="240" height="136" rx="8" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="172" y="266" width="56" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="200" y="277" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PHA 1</text>
+        <text x="280" y="316" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">filtering (Đang lọc)</text>
+        <text x="280" y="340" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Sửa bộ lọc · Gửi đề xuất</text>
+        <text x="280" y="358" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Đề cử tối đa 15 quán</text>
+
+        <rect x="520" y="256" width="240" height="136" rx="8" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="532" y="266" width="56" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="560" y="277" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PHA 2</text>
+        <text x="640" y="316" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">voting (Bình chọn)</text>
+        <text x="640" y="340" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">swipe_match | ranked_choice</text>
+        <text x="640" y="358" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khóa danh sách (409 nếu sửa)</text>
+
+        <rect x="880" y="256" width="240" height="136" rx="8" fill="#ffffff"/>
+        <rect x="880" y="256" width="240" height="136" rx="8" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <rect x="892" y="266" width="56" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="920" y="277" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PHA 3</text>
+        <text x="1000" y="316" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">locked (Đã chốt)</text>
+        <text x="1000" y="340" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">winner_place_id + locked_at</text>
+        <text x="1000" y="358" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">CAS version++ · Phát SSE</text>
+
+        <text x="640" y="564" fill="#2d3748" font-size="19" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="middle">Mọi chuyển pha đều dùng SELECT ... FOR UPDATE hoặc CAS theo cột version để tránh tranh chấp đồng thời.</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <circle cx="156" cy="672" r="5" fill="#0f172a"/>
+        <text x="172" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Trạng thái khởi tạo</text>
+        <rect x="316" y="666" width="18" height="12" rx="3" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="1.8"/>
+        <text x="342" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Trạng thái đã chốt địa điểm</text>
+        <line x1="544" y1="672" x2="578" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <text x="588" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Mở lại phòng (chỉ Owner)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

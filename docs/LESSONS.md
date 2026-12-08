@@ -1537,3 +1537,16 @@ Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07
 **Cách sửa & phòng tránh:**
 
 - Luôn đối chiếu `current local time` trong metadata với mốc thời gian bắt đầu của `/goal` trước khi kết luận hoàn tất; khi chưa hết thời hạn yêu cầu, tiếp tục rà soát sâu các phần chưa kiểm tra thay vì đóng goal sớm.
+
+## L-075 — 2026-12-06: Dán đè lên đoạn bắt đầu bằng Tiêu đề 3 trong Google Docs làm kế thừa style Tiêu đề 3
+
+- **Lỗi**: Khi dùng `Ctrl+Shift+v` dán nội dung mới đè lên vùng chọn bắt đầu từ một heading (`2.1.1.` có style `Tiêu đề 3`), toàn bộ đoạn mới dán kế thừa style `Tiêu đề 3` (in đậm + nghiêng).
+- **Nguyên nhân**: Google Docs áp dụng style của đoạn đầu tiên trong vùng chọn cho văn bản dán đè; không chụp ảnh kiểm tra lại style trên thanh công cụ sau khi dán.
+- **Quy tắc phòng ngừa**: Sau khi dán đè lên vùng có heading, luôn chọn lại khối vừa dán và nhấn `Ctrl+Alt+0` (Văn bản thường), đồng thời **luôn chụp ảnh kiểm tra** trước khi báo hoàn tất.
+
+
+## L-076 — 2026-12-06: Kiểm toán bảng Google Docs chỉ kiểm tra độ rộng tối thiểu từng cột, bỏ sót tổng bề rộng bảng vượt khổ giấy (`sum(widths) > 455pt`)
+
+- **Lỗi:** `Bảng 4.2` có tổng độ rộng `750pt` (`[101, 134, 342, 93, 80]`) làm 2 cột cuối (`Phản hồi > 1 giây`, `p95 (ms)`) tràn mất khỏi lề phải trang A4 và hàng tiêu đề bị tách ở cuối trang.
+- **Nguyên nhân gốc:** Script kiểm toán bảng trước đó chỉ so sánh độ rộng từ dài nhất với bề rộng từng cột (`need > w`), không kiểm tra tổng `sum(tableColumnProperties.width) > 455pt` và không kiểm tra tách hàng tiêu đề bảng cuối trang.
+- **Quy tắc phòng tránh:** Mọi đợt kiểm toán bảng Google Docs bắt buộc phải có bước kiểm tra `sum(widths) <= 455pt` cho 100% bảng trong tài liệu và kết xuất ảnh kiểm tra các bảng có nguy cơ tràn/tách tiêu đề trước khi báo hoàn tất.

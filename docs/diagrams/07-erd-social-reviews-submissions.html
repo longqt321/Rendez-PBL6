@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERD Mạng xã hội, Đánh giá, Bộ sưu tập &amp; Đề xuất</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #1e2433;
+      --color-muted:  #2d3748;
+      --color-accent: #a63412;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Mô hình Dữ liệu (ERD) · Cộng đồng, Đánh giá, Bộ sưu tập &amp; Kiểm duyệt</p>
+    <h1>ERD Mạng xã hội, Đánh giá, Bộ sưu tập &amp; Đề xuất</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="erd-social-title erd-social-desc">
+        <title id="erd-social-title">ERD Mạng xã hội, Đánh giá, Bộ sưu tập và Đề xuất</title>
+        <desc id="erd-social-desc">Mô hình thực thể quan hệ miền cộng đồng gồm posts, post_images, comments, reviews, collections, direct_messages, notifications, place_reports và place_submissions.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <!-- ZONES -->
+        <rect x="40" y="32" width="1200" height="180" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.45)" stroke-width="1.3"/>
+        <rect x="52" y="36" width="212" height="16" rx="2" fill="#ffffff"/>
+        <text x="158" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">BÀI ĐĂNG &amp; THẢO LUẬN</text>
+
+        <rect x="40" y="232" width="1200" height="180" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.45)" stroke-width="1.3"/>
+        <rect x="52" y="236" width="212" height="16" rx="2" fill="#ffffff"/>
+        <text x="158" y="248" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">ĐÁNH GIÁ &amp; BỘ SƯU TẬP</text>
+
+        <rect x="40" y="432" width="1200" height="180" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.45)" stroke-width="1.3"/>
+        <rect x="52" y="436" width="248" height="16" rx="2" fill="#ffffff"/>
+        <text x="176" y="448" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">NHẮN TIN, THÔNG BÁO &amp; DUYỆT</text>
+
+        <!-- RELATIONSHIPS -->
+        <line x1="400" y1="132" x2="476" y2="132" stroke="#2d3748" stroke-width="1.8"/>
+        <text x="412" y="122" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">N</text>
+        <text x="464" y="122" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1</text>
+
+        <line x1="804" y1="132" x2="888" y2="132" stroke="#2d3748" stroke-width="1.8"/>
+        <text x="816" y="122" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">1</text>
+        <text x="876" y="122" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">N</text>
+
+        <line x1="400" y1="332" x2="476" y2="332" stroke="#2d3748" stroke-width="1.8"/>
+        <text x="412" y="322" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">1</text>
+        <text x="464" y="322" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">N</text>
+
+        <line x1="400" y1="532" x2="476" y2="532" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4"/>
+        <text x="438" y="520" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">NOTIF DM</text>
+
+        <line x1="888" y1="532" x2="804" y2="532" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4"/>
+        <text x="846" y="520" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">NOTIF SYS</text>
+
+        <!-- ROW 1 -->
+        <rect x="60" y="64" width="340" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="60" y1="112" x2="400" y2="112" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="72" y="74" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="102" y="85" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">BẢNG CON</text>
+        <text x="230" y="102" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">post_images · likes · saves</text>
+        <text x="74" y="134" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">post_images: # id · → post_id · url</text>
+        <text x="74" y="154" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">post_likes: # → post_id, user_id</text>
+        <text x="74" y="174" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">post_saves: # → post_id, user_id</text>
+
+        <rect x="476" y="64" width="328" height="132" rx="6" fill="#ffffff"/>
+        <rect x="476" y="64" width="328" height="132" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <line x1="476" y1="112" x2="804" y2="112" stroke="rgba(166,52,18,0.55)" stroke-width="1.3"/>
+        <rect x="488" y="74" width="60" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="518" y="85" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THỰC THỂ</text>
+        <text x="640" y="102" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">posts (Bài đăng)</text>
+        <text x="490" y="134" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id (uuid) · → author_id</text>
+        <text x="490" y="154" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">→ place_id? (SetNull) · caption</text>
+        <text x="490" y="174" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">pinned_at? · deleted_at</text>
+
+        <rect x="888" y="64" width="332" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="888" y1="112" x2="1220" y2="112" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="900" y="74" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="930" y="85" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THỰC THỂ</text>
+        <text x="1054" y="102" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">comments &amp; comment_likes</text>
+        <text x="902" y="134" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id · → post_id · → author_id</text>
+        <text x="902" y="154" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">→ parent_id? (trả lời tối đa 1 cấp)</text>
+        <text x="902" y="174" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">comment_likes: # (comment, user)</text>
+
+        <!-- ROW 2 -->
+        <rect x="60" y="264" width="340" height="132" rx="6" fill="#ffffff"/>
+        <rect x="60" y="264" width="340" height="132" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <line x1="60" y1="312" x2="400" y2="312" stroke="rgba(166,52,18,0.55)" stroke-width="1.3"/>
+        <rect x="72" y="274" width="60" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="102" y="285" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THỰC THỂ</text>
+        <text x="230" y="302" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">reviews (Đánh giá)</text>
+        <text x="74" y="334" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id · → place_id · → author (uniq)</text>
+        <text x="74" y="354" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">tier (not_for_me|ok|good|must_try)</text>
+        <text x="74" y="374" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">content · dishes[] · quick_tags[]</text>
+
+        <rect x="476" y="264" width="328" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="476" y1="312" x2="804" y2="312" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="488" y="274" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="518" y="285" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">BẢNG CON</text>
+        <text x="640" y="302" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">review_images &amp; helpful_votes</text>
+        <text x="490" y="334" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">review_images: # id · → review_id</text>
+        <text x="490" y="354" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">url · position</text>
+        <text x="490" y="374" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">helpful_votes: # (review, user)</text>
+
+        <rect x="888" y="264" width="332" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="888" y1="312" x2="1220" y2="312" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="900" y="274" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="930" y="285" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THỰC THỂ</text>
+        <text x="1054" y="302" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">collections &amp; cộng tác viên</text>
+        <text x="902" y="334" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id · → owner_id · is_private</text>
+        <text x="902" y="354" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">collection_places: # (col, place)</text>
+        <text x="902" y="374" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">collection_likes · collaborators</text>
+
+        <!-- ROW 3 -->
+        <rect x="60" y="464" width="340" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="60" y1="512" x2="400" y2="512" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="72" y="474" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="102" y="485" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">NHẮN TIN</text>
+        <text x="230" y="502" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">direct_messages</text>
+        <text x="74" y="534" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id · → sender_id · → recipient</text>
+        <text x="74" y="554" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">body (1000 ký tự) · attachment?</text>
+        <text x="74" y="574" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">read_at? · created_at (luồng SSE)</text>
+
+        <rect x="476" y="464" width="328" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="476" y1="512" x2="804" y2="512" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="488" y="474" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="522" y="485" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THÔNG BÁO</text>
+        <text x="640" y="502" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">notifications &amp; psn_dedup</text>
+        <text x="490" y="534" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># id · → user_id · type · read_at</text>
+        <text x="490" y="554" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">payload (jsonb theo loại thông báo)</text>
+        <text x="490" y="574" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">psn: # → post_id · → notif_id</text>
+
+        <rect x="888" y="464" width="332" height="132" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <line x1="888" y1="512" x2="1220" y2="512" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="900" y="474" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="934" y="485" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">KIỂM DUYỆT</text>
+        <text x="1054" y="502" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">submissions &amp; place_reports</text>
+        <text x="902" y="534" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">submissions: # id · status · note</text>
+        <text x="902" y="554" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">→ reviewer_id · → created_place?</text>
+        <text x="902" y="574" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">reports: (place, reason, reporter)</text>
+
+        <!-- LEGEND -->
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="1.8"/>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Nội dung cộng đồng gốc (posts, reviews)</text>
+        <line x1="444" y1="672" x2="478" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4"/>
+        <text x="488" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Kích hoạt thông báo tầng ứng dụng</text>
+        <text x="748" y="676" fill="#0f172a" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500"># PK   → FK (ẩn users/places)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
