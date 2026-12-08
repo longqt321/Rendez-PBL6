@@ -1,3 +1,4 @@
+import { isOpenNow } from "@rendez/schema"
 import { Prisma } from "../../../generated/prisma/client"
 import { prisma } from "../prisma"
 import { selectPlaces } from "./select"
@@ -20,6 +21,20 @@ async function runMapSql(
   buildConditionsFn: (f: PlaceFilters) => Prisma.Sql[],
 ): Promise<{ items: PlaceDto[]; total: number }> {
   const conditions = buildConditionsFn(filters)
+
+  if (filters.openNow) {
+    const rows = await prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
+      ${selectPlaces()}
+      WHERE ${Prisma.join([...conditions, Prisma.sql`p.opening_hours IS NOT NULL`], " AND ")}
+      ORDER BY p.created_at DESC, p.id DESC
+    `)
+    const openRows = rows.filter((row) => isOpenNow(row.opening_hours) === true)
+    return {
+      items: openRows.slice(0, limit).map(toPlaceDto),
+      total: openRows.length,
+    }
+  }
+
   const [rows, countRows] = await Promise.all([
     prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
       ${selectPlaces()}
@@ -68,9 +83,12 @@ export async function listPlacesInMap(
       Math.max(HYBRID_POOL, limit),
     )
     if (hybrid) {
+      const matched = filters.openNow
+        ? hybrid.items.filter((item) => isOpenNow(item.openingHours ?? null) === true)
+        : hybrid.items
       return {
-        items: hybrid.items.slice(0, limit),
-        total: hybrid.total,
+        items: matched.slice(0, limit),
+        total: matched.length,
         ...(hybrid.relaxedFilters ? { relaxedFilters: true } : {}),
       }
     }

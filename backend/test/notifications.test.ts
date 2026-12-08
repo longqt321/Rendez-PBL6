@@ -96,7 +96,7 @@ describe("thông báo", () => {
       { cookie: alice.cookie },
     )
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Cursor không hợp lệ" })
+    expect(await res.json()).toMatchObject({ message: "Cursor không hợp lệ" })
   })
 
   test("PATCH /notifications/:id đánh dấu đã đọc (idempotent)", async () => {

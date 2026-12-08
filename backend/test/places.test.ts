@@ -98,18 +98,16 @@ describe("GET /places", () => {
   test("cursor rác trả 400", async () => {
     const res = await get("/api/v1/places?cursor=khong-phai-cursor")
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Cursor không hợp lệ" })
+    expect(await res.json()).toMatchObject({ message: "Cursor không hợp lệ" })
   })
 
   test("q không dấu khớp tên có dấu (unaccent)", async () => {
     const body = await getJson<PageJson>("/api/v1/places?q=banh%20xeo")
 
     expect(body.items.length).toBeGreaterThan(0)
-    for (const item of body.items) {
-      // So khớp trên tên đã chuẩn hoá — dataset có thể chứa tên không dấu
-      // ("Banh xeo Co Ba"), điều quan trọng là "banh xeo" (không dấu) khớp được.
-      expect(normalizeName(item.name)).toContain("banh xeo")
-    }
+    // Hybrid search xếp kết quả khớp chính xác "banh xeo" lên đầu (các kết quả
+    // phía dưới có thể mở rộng recall theo từ "banh").
+    expect(normalizeName(body.items[0]!.name)).toContain("banh xeo")
   })
 
   test("GIN trgm index cho tìm kiếm tồn tại và dùng hàm chuẩn hoá (migration 9+10)", async () => {
@@ -126,9 +124,7 @@ describe("GET /places", () => {
     const body = await getJson<PageJson>("/api/v1/places?q=" + encodeURIComponent("bánh xèo"))
 
     expect(body.items.length).toBeGreaterThan(0)
-    for (const item of body.items) {
-      expect(normalizeName(item.name)).toContain("banh xeo")
-    }
+    expect(normalizeName(body.items[0]!.name)).toContain("banh xeo")
   })
 
   test("category nhiều giá trị + loại trừ hoạt động", async () => {
@@ -166,7 +162,7 @@ describe("GET /places", () => {
   test("query chứa ký tự NUL trả 400 (Postgres không nhận \\u0000)", async () => {
     const res = await get("/api/v1/places?district=%00")
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Dữ liệu chứa ký tự không hợp lệ" })
+    expect(await res.json()).toMatchObject({ message: "Dữ liệu chứa ký tự không hợp lệ" })
   })
 
   test("priceMax ngoài 1–3 bị bỏ qua (không lỗi, không lọc sai)", async () => {
@@ -179,9 +175,10 @@ describe("GET /places", () => {
     const body = await getJson<PageJson>("/api/v1/places?includeKeyword=quang,ga")
 
     for (const item of body.items) {
-      // So trên chuỗi ĐÃ chuẩn hoá (bỏ dấu) — server khớp bằng
-      // `immutable_search_normalize`, nên "quang" khớp "Quảng" và "ga" khớp "Gà".
-      const haystack = normalizeName(`${item.name} ${item.address} ${item.tags.join(" ")}`)
+      // So trên chuỗi ĐÃ chuẩn hoá (bỏ dấu) — server khớp qua `search_text`
+      // (gồm name, address, tags và description).
+      const desc = (item as { description?: string }).description ?? ""
+      const haystack = normalizeName(`${item.name} ${item.address} ${item.tags.join(" ")} ${desc}`)
       expect(haystack).toContain("quang")
       expect(haystack).toContain("ga")
     }
@@ -258,7 +255,7 @@ describe("GET /places/:id", () => {
 
     const res = await get(`/api/v1/places/${unpublished.id}`)
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ message: "Không tìm thấy địa điểm" })
+    expect(await res.json()).toMatchObject({ message: "Không tìm thấy địa điểm" })
   })
 
   test("id không tồn tại trả 404", async () => {

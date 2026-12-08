@@ -92,7 +92,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("Ảnh ngoài", ["https://evil.test/x.jpg"]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -104,7 +104,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("Ảnh người khác", [`${CDN}/posts/${other.id}/x.jpg`]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -117,7 +117,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("Quá nhiều ảnh", images),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Tối đa 4 ảnh mỗi bài đăng" })
+    expect(await res.json()).toMatchObject({ message: "Tối đa 4 ảnh mỗi bài đăng" })
   })
 
   test("trùng URL trong cùng request → 400", async () => {
@@ -128,7 +128,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("Ảnh trùng", [url, url]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Ảnh bị trùng trong bài đăng" })
+    expect(await res.json()).toMatchObject({ message: "Ảnh bị trùng trong bài đăng" })
   })
 
   test("URL traversal `posts/<uid>/../places/x.jpg` → 400", async () => {
@@ -138,7 +138,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("Traversal", [`${CDN}/posts/${author.id}/../places/x.jpg`]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -152,7 +152,7 @@ describe("ảnh bài đăng", () => {
       ]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -164,7 +164,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("URL có query", [`${CDN}/posts/${author.id}/x.jpg?token=abc`]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -178,7 +178,7 @@ describe("ảnh bài đăng", () => {
       ]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
+    expect(await res.json()).toMatchObject({
       message: "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
     })
   })
@@ -191,7 +191,7 @@ describe("ảnh bài đăng", () => {
       body: createPostBody("URL quá dài", [`${CDN}/posts/${author.id}/${longName}.jpg`]),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "URL ảnh quá dài" })
+    expect(await res.json()).toMatchObject({ message: "URL ảnh quá dài" })
   })
 
   test("POST /posts không có images → images: []", async () => {

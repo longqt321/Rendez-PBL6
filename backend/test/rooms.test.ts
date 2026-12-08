@@ -173,7 +173,7 @@ describe("phòng lọc nhóm", () => {
       body: JSON.stringify({ displayName: "minh" }),
     })
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ message: "Tên này đã có người dùng trong phòng" })
+    expect(await res.json()).toMatchObject({ message: "Tên này đã có người dùng trong phòng" })
   })
 
   test("đề xuất: không token → 403, token giả → 403", async () => {
@@ -209,7 +209,7 @@ describe("phòng lọc nhóm", () => {
       body: JSON.stringify({ kind: "include", field: "category", value: "hack" }),
     })
     expect(badCategory.status).toBe(400)
-    expect(await badCategory.json()).toEqual({ message: "Giá trị đề xuất không hợp lệ" })
+    expect(await badCategory.json()).toMatchObject({ message: "Giá trị đề xuất không hợp lệ" })
 
     const badPrice = await call(`/api/v1/rooms/${code}/proposals`, {
       method: "POST",

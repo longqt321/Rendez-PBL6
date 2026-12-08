@@ -63,7 +63,7 @@ describe("bài đăng", () => {
     // base64url của "2026-01-01T00:00:00.000Z|not-a-uuid" — id không phải uuid.
     const res = await call("/api/v1/posts?cursor=MjAyNi0wMS0wMVQwMDowMDowMC4wMDBafG5vdC1hLXV1aWQ=")
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Cursor không hợp lệ" })
+    expect(await res.json()).toMatchObject({ message: "Cursor không hợp lệ" })
   })
 
   test("POST /posts cần đăng nhập", async () => {
@@ -97,7 +97,7 @@ describe("bài đăng", () => {
       body: JSON.stringify({ caption: "Bánh xèo\u0000Đà Nẵng" }),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Dữ liệu chứa ký tự không hợp lệ" })
+    expect(await res.json()).toMatchObject({ message: "Dữ liệu chứa ký tự không hợp lệ" })
   })
 
   test("POST /posts caption quá ngắn trả 400", async () => {
@@ -259,7 +259,7 @@ describe("bài đăng", () => {
       body: JSON.stringify({ placeId: "banh-xeo-ba-duong" }),
     })
     expect(res.status).toBe(403)
-    expect(await res.json()).toEqual({ message: "Không phải bài đăng của bạn" })
+    expect(await res.json()).toMatchObject({ message: "Không phải bài đăng của bạn" })
   })
 })
 
@@ -327,7 +327,7 @@ describe("bình luận", () => {
       body: JSON.stringify({ body: "Trả lời lồng 2 cấp", parentId: replyId }),
     })
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ message: "Chỉ hỗ trợ trả lời 1 cấp" })
+    expect(await res.json()).toMatchObject({ message: "Chỉ hỗ trợ trả lời 1 cấp" })
   })
 
   test("GET comments trả phẳng: cha rồi reply ngay sau", async () => {

@@ -1,3 +1,4 @@
+import { isOpenNow } from "@rendez/schema"
 import { Prisma } from "../../../generated/prisma/client"
 import { prisma } from "../prisma"
 import { selectPlaces } from "./select"
@@ -98,6 +99,34 @@ async function runSqlPaginated(
   const filterConditions = buildConditionsFn(filters)
   const conditions = keyset ? [...filterConditions, keyset] : filterConditions
 
+  if (filters.openNow) {
+    const withHours = [...conditions, Prisma.sql`p.opening_hours IS NOT NULL`]
+    const [rows, totalRows] = await Promise.all([
+      prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
+        ${selectPlaces(extraSelect)}
+        WHERE ${Prisma.join(withHours, " AND ")}
+        ORDER BY ${orderBy}
+      `),
+      keyset
+        ? prisma.$queryRaw<{ opening_hours: string | null }[]>(Prisma.sql`
+            SELECT p.opening_hours
+            FROM places p
+            WHERE ${Prisma.join([...filterConditions, Prisma.sql`p.opening_hours IS NOT NULL`], " AND ")}
+          `)
+        : Promise.resolve(null),
+    ])
+
+    const openRows = rows.filter((row) => isOpenNow(row.opening_hours) === true)
+    const page = openRows.slice(0, pageSize)
+    const last = page.at(-1)
+    const next = openRows.length > pageSize && last ? cursorForSort(filters.sort, last) : null
+    const total = totalRows
+      ? totalRows.filter((row) => isOpenNow(row.opening_hours) === true).length
+      : openRows.length
+
+    return { items: page.map(toPlaceDto), next, total }
+  }
+
   const [rows, countRows] = await Promise.all([
     prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
       ${selectPlaces(extraSelect)}
@@ -167,7 +196,10 @@ export async function listPlacesPaginated(
         buildConditionsFn,
       )
       if (fallback && fallback.items.length > 0) {
-        const items = fallback.items.slice(0, HYBRID_MAX_RESULTS)
+        const matched = filters.openNow
+          ? fallback.items.filter((item) => isOpenNow(item.openingHours ?? null) === true)
+          : fallback.items
+        const items = matched.slice(0, HYBRID_MAX_RESULTS)
         return { items, next: null, total: items.length, relaxedFilters: true }
       }
       return fastPage
@@ -179,7 +211,10 @@ export async function listPlacesPaginated(
   if (filters.q && !cursor && (filters.sort === "newest" || filters.sort === "distance")) {
     const hybrid = await hybridSearch(filters as PlaceFilters & { q: string }, buildConditionsFn)
     if (hybrid) {
-      const items = hybrid.items.slice(0, HYBRID_MAX_RESULTS)
+      const matched = filters.openNow
+        ? hybrid.items.filter((item) => isOpenNow(item.openingHours ?? null) === true)
+        : hybrid.items
+      const items = matched.slice(0, HYBRID_MAX_RESULTS)
       return {
         items,
         next: null,

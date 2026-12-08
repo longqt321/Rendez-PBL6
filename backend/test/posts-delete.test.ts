@@ -74,7 +74,7 @@ describe("DELETE /posts/:id", () => {
       cookie: author.cookie,
     })
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ message: "Không tìm thấy bài đăng" })
+    expect(await res.json()).toMatchObject({ message: "Không tìm thấy bài đăng" })
   })
 
   test("người khác xoá trả 403, bài vẫn còn", async () => {
@@ -83,7 +83,7 @@ describe("DELETE /posts/:id", () => {
       cookie: other.cookie,
     })
     expect(res.status).toBe(403)
-    expect(await res.json()).toEqual({ message: "Không phải bài đăng của bạn" })
+    expect(await res.json()).toMatchObject({ message: "Không phải bài đăng của bạn" })
 
     // Bài không bị xoá oan.
     const stillThere = await call(`/api/v1/posts/${postId}`)

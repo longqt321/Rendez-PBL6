@@ -21,6 +21,7 @@ export interface PlaceFilters {
   lng?: number
   tags?: string[]
   softTags?: string[]
+  openNow?: boolean
   alwaysOpen?: boolean
   openLate?: boolean
   landmarkQuery?: string

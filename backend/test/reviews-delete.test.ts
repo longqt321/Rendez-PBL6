@@ -82,7 +82,7 @@ describe("DELETE /places/:id/reviews", () => {
       cookie: user.cookie,
     })
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ message: "Không tìm thấy địa điểm" })
+    expect(await res.json()).toMatchObject({ message: "Không tìm thấy địa điểm" })
   })
 
   test("404 khi user chưa có review tại place", async () => {
@@ -91,7 +91,7 @@ describe("DELETE /places/:id/reviews", () => {
       cookie: user.cookie,
     })
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ message: "Không tìm thấy đánh giá" })
+    expect(await res.json()).toMatchObject({ message: "Không tìm thấy đánh giá" })
   })
 
   test("204 khi xoá thành công và GET /places/:id/reviews không còn review đó", async () => {

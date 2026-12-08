@@ -62,6 +62,7 @@ export function parsePlaceFilters(query: Record<string, string | undefined>): Pl
 
   const rawQ = query.q?.trim()
   const q = rawQ && rawQ.length > 0 ? rawQ.slice(0, 100) : undefined
+  const openNow = query.openNow === "true" || query.openNow === "1" ? true : undefined
 
   return {
     q,
@@ -69,6 +70,7 @@ export function parsePlaceFilters(query: Record<string, string | undefined>): Pl
     categoriesMatchNothing: category.unmatchedOnly,
     districts: splitList(query.district),
     priceMax,
+    ...(openNow ? { openNow: true } : {}),
     excludeCategories: parseCategoryList(query.excludeCategory).categories,
     excludeDistricts: splitList(query.excludeDistrict),
     includeKeywords: splitList(query.includeKeyword),

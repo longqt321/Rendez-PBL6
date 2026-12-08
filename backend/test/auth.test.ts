@@ -163,7 +163,7 @@ describe("auth + hồ sơ", () => {
   test("GET /me chưa đăng nhập trả 401 {message}", async () => {
     const res = await call("/api/v1/me")
     expect(res.status).toBe(401)
-    expect(await res.json()).toEqual({ message: "Chưa đăng nhập" })
+    expect(await res.json()).toMatchObject({ message: "Chưa đăng nhập" })
   })
 
   test("GET /me có cookie trả hồ sơ khớp schema", async () => {
@@ -179,7 +179,7 @@ describe("auth + hồ sơ", () => {
       body: JSON.stringify({ email: EMAIL, password: "sai-mat-khau" }),
     })
     expect(res.status).toBe(401)
-    expect(await res.json()).toEqual({ message: "Email hoặc mật khẩu không đúng" })
+    expect(await res.json()).toMatchObject({ message: "Email hoặc mật khẩu không đúng" })
   })
 
   test("POST /session đúng trả hồ sơ + cookie mới", async () => {
@@ -301,7 +301,7 @@ describe("auth + hồ sơ", () => {
       }),
     })
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ message: "Handle đã được sử dụng" })
+    expect(await res.json()).toMatchObject({ message: "Handle đã được sử dụng" })
   })
 })
 

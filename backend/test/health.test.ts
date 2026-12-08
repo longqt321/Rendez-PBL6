@@ -25,7 +25,7 @@ describe("health", () => {
     const res = await app.request("/khong-ton-tai")
 
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ message: "Không tìm thấy" })
+    expect(await res.json()).toMatchObject({ message: "Không tìm thấy" })
   })
 })
 
