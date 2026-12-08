@@ -6,7 +6,7 @@ export const BREAKPOINTS = {
 } as const
 
 export function useIsDesktop() {
-  return useMediaQuery(BREAKPOINTS.md)
+  return useMediaQuery(BREAKPOINTS.lg)
 }
 
 export function useIsMobile() {

@@ -5,15 +5,10 @@ import { Link, useParams } from "react-router"
 import { getOpeningHoursDetail, type ReviewTier } from "@rendez/schema"
 import {
   CameraIcon,
-  ChevronDownIcon,
-  ClockIcon,
-  ExpandIcon,
   FlagIcon,
   FolderPlusIcon,
   MapPinIcon,
   MessageCircleIcon,
-  NavigationIcon,
-  PhoneIcon,
   UsersIcon,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -24,14 +19,11 @@ import {
   StickyAside,
   SurfaceCard,
 } from "@/components/layout/page-primitives"
-import { CoverImage } from "@/components/shared/cover-image"
 import { ErrorState } from "@/components/shared/error-state"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
-import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { ShareButton } from "@/components/shared/share-button"
 import { SendToFriendDialog } from "@/features/messages/components/send-to-friend-dialog"
-import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,7 +33,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   Carousel,
   CarouselContent,
@@ -56,12 +47,11 @@ import { useMe } from "@/features/profile/hooks/use-me"
 import { useRooms } from "@/features/rooms/hooks/use-rooms"
 import type { Room } from "@/features/rooms/types/room"
 import { api, isNotFoundError } from "@/lib/axios"
-import { formatCount } from "@/lib/format"
 import { CheckInDialog } from "../components/check-in-dialog"
 import { PlaceCard } from "../components/place-card"
+import { PlaceDetailHero } from "../components/place-detail-hero"
 import { PlaceMiniMap } from "../components/place-mini-map"
 import {
-  OpenStatusBadge,
   PostsTabContent,
   ReviewTrigger,
   ReviewsListContent,
@@ -72,12 +62,10 @@ import { PlaceMediaTabs } from "../components/place-media-tabs"
 import { PlaceTierSummary } from "../components/place-tier-summary"
 import { useSimilarPlaces } from "../hooks/use-similar-places"
 import { usePlace } from "../hooks/use-place"
+import { usePlaceMedia } from "../hooks/use-place-media"
 import { usePlacePosts } from "../hooks/use-place-posts"
 import { usePlaceReviews } from "../hooks/use-place-reviews"
-import { categoryLabel } from "../lib/category-meta"
-import { formatLocation } from "../lib/format-location"
 import { isOpenNow } from "../lib/opening-hours"
-import { priceLevelAriaLabel, priceLevelLabel } from "../lib/price-level"
 import { GUEST_SCOPE, recordPlaceView } from "../lib/recently-viewed"
 
 export function PlaceDetailPage() {
@@ -129,7 +117,8 @@ export function PlaceDetailPage() {
   const [selectedTier, setSelectedTier] = useState<ReviewTier | null>(null)
   const [deletingReview, setDeletingReview] = useState<Review | null>(null)
   const [shareFriendOpen, setShareFriendOpen] = useState(false)
-  const [heroLightboxOpen, setHeroLightboxOpen] = useState(false)
+  const [heroLightboxIndex, setHeroLightboxIndex] = useState<number | null>(null)
+  const { data: placeMedia = [] } = usePlaceMedia(placeId)
   const myReview = reviews?.find((review) => review.isMine) ?? null
   const reviewFormVisible = showReviewForm || editingReview !== null
 
@@ -175,7 +164,11 @@ export function PlaceDetailPage() {
   }
 
   const openState = isOpenNow(place.openingHours ?? null)
-  const hasRealImage = Boolean(place.imageUrl)
+  const heroGalleryUrls = [
+    ...(place.imageUrl ? [place.imageUrl] : []),
+    ...placeMedia.map((m) => m.url).filter((url) => url !== place.imageUrl),
+  ]
+  const isInActiveRoom = Boolean(activeRoom?.candidates.some((c) => c.placeId === place.id))
 
   return (
     <PageContainer size="wide">
@@ -191,223 +184,18 @@ export function PlaceDetailPage() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      {/* Adaptive Editorial Hero */}
-      <SurfaceCard padding="none" className="overflow-hidden">
-        {hasRealImage ? (
-          <div className="relative">
-            <CoverImage
-              src={place.imageUrl}
-              placeholder={place.category}
-              name={place.name}
-              height={320}
-              className="w-full"
-              alt={placeImageAlt(place)}
-              sizes="100vw"
-              priority
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/65 via-foreground/15 to-transparent"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="absolute top-3 right-3 gap-1.5 bg-background/85 backdrop-blur-sm"
-                onClick={() => setHeroLightboxOpen(true)}
-              >
-                <ExpandIcon className="size-3.5" aria-hidden="true" />
-                Xem ảnh lớn
-              </Button>
-            </CoverImage>
-          </div>
-        ) : (
-          <CoverImage
-            placeholder={place.category}
-            name={place.name}
-            height={168}
-            className="w-full"
-            alt={placeImageAlt(place)}
-          />
-        )}
-
-        <div className="flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{categoryLabel(place.category)}</Badge>
-              {place.district ? <Badge variant="outline">{place.district}</Badge> : null}
-              {place.status === "closed" ? <Badge variant="destructive">Đã đóng cửa</Badge> : null}
-              <OpenStatusBadge openState={openState} detail={openingDetail} />
-            </div>
-
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {place.name}
-            </h1>
-
-            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-              <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{formatLocation(place.address, place.city)}</span>
-            </p>
-
-            {place.openingHours || place.phone ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                {place.openingHours ? (
-                  <Popover>
-                    <PopoverTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-auto p-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
-                        >
-                          <ClockIcon
-                            className="size-3.5 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {place.openingHours
-                              .replace(/\bMo-Su\b/g, "T2–CN")
-                              .replace(/\bMo-Fr\b/g, "T2–T6")
-                              .replace(/\bSa-Su\b/g, "T7–CN")}
-                          </span>
-                          <ChevronDownIcon className="size-3 opacity-70" aria-hidden="true" />
-                        </Button>
-                      }
-                    />
-                    <PopoverContent className="w-64 p-3 text-xs" align="start">
-                      <p className="mb-2 font-semibold">Lịch mở cửa trong tuần</p>
-                      <div className="space-y-1">
-                        {openingDetail?.weeklySchedule.map((item) => (
-                          <div
-                            key={item.dayLabel}
-                            className={`flex justify-between py-0.5 ${item.isToday ? "font-medium text-primary" : "text-muted-foreground"}`}
-                          >
-                            <span>{item.dayLabel}</span>
-                            <span>{item.hours}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                ) : null}
-                {place.phone ? (
-                  <a
-                    href={`tel:${place.phone.replace(/\s+/g, "")}`}
-                    className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
-                  >
-                    <PhoneIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{place.phone}</span>
-                  </a>
-                ) : null}
-              </div>
-            ) : null}
-
-            {place.description ? (
-              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                {place.description}
-              </p>
-            ) : null}
-
-            {/* Mobile Quick Action Bar (lg:hidden) */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 lg:hidden">
-              <CheckInDialog place={place}>
-                <Button size="sm">
-                  <CameraIcon className="size-4" />
-                  Check-in
-                </Button>
-              </CheckInDialog>
-
-              <SaveToCollectionDialog placeId={placeId} placeName={place.name}>
-                <Button size="sm" variant="outline">
-                  <FolderPlusIcon className="size-4" />
-                  Lưu
-                </Button>
-              </SaveToCollectionDialog>
-
-              {place.lat && place.lng ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  render={
-                    <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <NavigationIcon className="size-4 text-primary" />
-                      Chỉ đường
-                    </a>
-                  }
-                />
-              ) : null}
-
-              <ShareButton title={place.name} url={`/discover/${placeId}`} size="sm" />
-              <Button variant="outline" size="sm" onClick={() => setShareFriendOpen(true)}>
-                <MessageCircleIcon className="size-4" />
-                Gửi cho bạn
-              </Button>
-            </div>
-
-            {place.tags.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5 pt-1">
-                {place.tags.map((tag) => (
-                  <li key={tag}>
-                    <Badge variant="outline" className="font-normal">
-                      #{tag}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-
-          {/* Rating Medallion */}
-          <SurfaceCard
-            variant="subtle"
-            padding="sm"
-            className="flex w-full shrink-0 items-center justify-around gap-4 md:w-auto md:justify-start"
-          >
-            <div className="text-center">
-              {place.reviewCount > 0 ? (
-                place.reviewCount >= 5 ? (
-                  <>
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className="font-display text-2xl font-bold tabular-nums">
-                        {place.mustTryCount ?? 0}/{place.reviewCount}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Phải thử</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className="font-display text-2xl font-bold tabular-nums">
-                        {formatCount(place.reviewCount)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Đánh giá</p>
-                  </>
-                )
-              ) : (
-                <>
-                  <span className="font-display text-xl font-bold text-muted-foreground">-</span>
-                  <p className="text-xs text-muted-foreground">Chưa có đánh giá</p>
-                </>
-              )}
-            </div>
-            <div className="h-9 w-px bg-border" aria-hidden="true" />
-            <div className="text-center">
-              <span
-                aria-label={priceLevelAriaLabel(place.priceLevel)}
-                className="font-display text-lg font-bold"
-              >
-                {priceLevelLabel(place.priceLevel)}
-              </span>
-              <p className="text-xs text-muted-foreground">Mức giá</p>
-            </div>
-          </SurfaceCard>
-        </div>
-      </SurfaceCard>
+      <PlaceDetailHero
+        place={place}
+        heroGalleryUrls={heroGalleryUrls}
+        openState={openState}
+        openingDetail={openingDetail}
+        activeCode={activeCode}
+        isInActiveRoom={isInActiveRoom}
+        isProposingToRoom={proposeToRoomMutation.isPending}
+        onProposeToRoom={() => proposeToRoomMutation.mutate(place.id)}
+        onOpenLightbox={setHeroLightboxIndex}
+        onOpenShareFriend={() => setShareFriendOpen(true)}
+      />
 
       {/* 2-Column Editorial Split Layout */}
       <SplitLayout ratio="8-4" gap="lg" className="mt-8">
@@ -595,12 +383,12 @@ export function PlaceDetailPage() {
         }}
       />
 
-      {place.imageUrl ? (
+      {heroGalleryUrls.length > 0 ? (
         <ImageLightbox
-          images={[place.imageUrl]}
-          index={0}
-          open={heroLightboxOpen}
-          onClose={() => setHeroLightboxOpen(false)}
+          images={heroGalleryUrls}
+          index={heroLightboxIndex ?? 0}
+          open={heroLightboxIndex !== null}
+          onClose={() => setHeroLightboxIndex(null)}
           altPrefix={place.name}
         />
       ) : null}

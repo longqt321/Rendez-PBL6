@@ -1,6 +1,7 @@
+import { useState } from "react"
 import { Link } from "react-router"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
-import { CompassIcon, MapPinIcon, UsersIcon } from "lucide-react"
+import { CompassIcon, MapPinIcon, PenSquareIcon, UsersIcon, XIcon } from "lucide-react"
 import {
   PageContainer,
   SplitLayout,
@@ -109,8 +110,10 @@ export function SocialPage() {
       .withOptions({ history: "replace" }),
   )
   const { data: me, isPending: mePending } = useMe()
+  const [composerExpanded, setComposerExpanded] = useState(false)
 
-  const filter: PostFeedFilter = rawFilter === "following" && !mePending && !me ? "all" : rawFilter
+  const filter: PostFeedFilter =
+    (rawFilter === "following" || rawFilter === "mine") && !mePending && !me ? "all" : rawFilter
 
   function handleFilterChange(next: string) {
     if (!(SOCIAL_FILTER_VALUES as readonly string[]).includes(next)) return
@@ -141,7 +144,40 @@ export function SocialPage() {
 
       <SplitLayout ratio="8-4" gap="lg">
         <SplitMain span={8}>
-          <PostComposer />
+          {composerExpanded ? (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Tạo bài chia sẻ mới
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => setComposerExpanded(false)}
+                >
+                  <XIcon className="size-3.5" aria-hidden="true" />
+                  Thu gọn
+                </Button>
+              </div>
+              <PostComposer />
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setComposerExpanded(true)}
+              className="h-auto w-full justify-between gap-3 rounded-surface border-border/80 bg-card px-4 py-3 text-left text-sm font-normal text-muted-foreground shadow-(--shadow-soft) hover:border-primary/40 hover:bg-accent/30 hover:text-foreground"
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                <PenSquareIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="truncate">Bạn vừa ghé quán nào ngon ở Đà Nẵng?</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                Đăng bài
+              </span>
+            </Button>
+          )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <Tabs value={filter} onValueChange={handleFilterChange} className="w-full sm:w-auto">
@@ -149,9 +185,15 @@ export function SocialPage() {
                 <TabsTrigger value="all">Tất cả</TabsTrigger>
                 <TabsTrigger value="unplaced">Chưa gắn địa điểm</TabsTrigger>
                 {me && <TabsTrigger value="following">Đang theo dõi</TabsTrigger>}
-                <TabsTrigger value="mine">Của tôi</TabsTrigger>
+                {me && <TabsTrigger value="mine">Của tôi</TabsTrigger>}
               </TabsList>
             </Tabs>
+          </div>
+
+          <div className="mt-4 lg:hidden">
+            <SurfaceCard padding="sm">
+              <UserSuggestionsSection variant="sidebar" />
+            </SurfaceCard>
           </div>
 
           <SocialFeedContent

@@ -190,23 +190,81 @@ export function RoomCandidatesPanel({
         </Card>
       ) : null}
 
-      {/* Thanh điều khiển Bình chọn / Chốt quán gọn */}
-      {isMember && room.candidates.length >= 2 && room.phase === "filtering" && isOwner ? (
-        <Item variant="muted" size="sm">
+      {/* Stepper 3 bước rõ ràng cho Phòng nhóm (Hero Feature) */}
+      <ol
+        aria-label="Tiến trình chọn quán nhóm"
+        className="grid grid-cols-3 gap-1.5 rounded-surface border border-border/70 bg-muted/40 p-2 text-xs"
+      >
+        {[
+          {
+            step: 1,
+            label: "1. Đề xuất & Tiêu chí",
+            active: room.phase === "filtering",
+            done: room.phase !== "filtering",
+          },
+          {
+            step: 2,
+            label: "2. Bình chọn / Quay",
+            active: room.phase === "voting",
+            done: room.phase === "locked",
+          },
+          { step: 3, label: "3. Chốt & Chỉ đường", active: room.phase === "locked", done: false },
+        ].map((s) => (
+          <li
+            key={s.step}
+            className={cn(
+              "rounded-control px-2 py-1.5 text-center font-medium transition-colors",
+              s.active
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : s.done
+                  ? "bg-open/15 text-foreground"
+                  : "text-muted-foreground",
+            )}
+          >
+            {s.label}
+          </li>
+        ))}
+      </ol>
+
+      {/* Thanh điều khiển Bình chọn / Vòng quay may mắn (bật đủ 3 chế độ backend hỗ trợ) */}
+      {isMember && room.candidates.length >= 1 && room.phase === "filtering" && isOwner ? (
+        <Item variant="muted" size="sm" className="flex-wrap gap-2">
           <ItemContent>
             <ItemDescription className="text-xs">
-              Chủ phòng có thể mở bình chọn để cả nhóm chốt nhanh.
+              Chủ phòng chọn cách chốt quán cho nhóm ({room.candidates.length} ứng viên):
             </ItemDescription>
           </ItemContent>
-          <ItemActions>
+          <ItemActions className="flex flex-wrap gap-1.5">
+            {room.candidates.length >= 2 ? (
+              <>
+                <Button
+                  type="button"
+                  size="xs"
+                  disabled={pending}
+                  onClick={() => void handleStartVoting("swipe_match")}
+                >
+                  <VoteIcon className="size-3.5" aria-hidden="true" />
+                  Vuốt &amp; Khớp
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => void handleStartVoting("ranked_choice")}
+                >
+                  Xếp hạng IRV
+                </Button>
+              </>
+            ) : null}
             <Button
               type="button"
               size="xs"
+              variant="secondary"
               disabled={pending}
-              onClick={() => void handleStartVoting("swipe_match")}
+              onClick={() => void handleStartVoting("random_wheel")}
             >
-              <VoteIcon className="size-3.5" aria-hidden="true" />
-              Mở bình chọn
+              Vòng quay may mắn
             </Button>
           </ItemActions>
         </Item>

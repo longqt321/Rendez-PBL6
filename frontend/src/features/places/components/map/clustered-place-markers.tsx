@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Feature, Point } from "geojson"
 import L from "leaflet"
-import { ExternalLinkIcon, NavigationIcon, StarIcon } from "lucide-react"
+import { ExternalLinkIcon, NavigationIcon, ThumbsUpIcon } from "lucide-react"
 import { Marker, Popup, useMap, useMapEvents } from "react-leaflet"
 import { Link } from "react-router"
 import Supercluster from "supercluster"
@@ -309,13 +309,19 @@ export function ClusteredPlaceMarkers({
                   <p className="line-clamp-1 text-xs text-muted-foreground">{place.address}</p>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="flex items-center gap-1 text-xs font-semibold text-star">
-                      <StarIcon className="size-3.5 fill-current" />
-                      {formatPlaceTrustLabel(place.mustTryCount, place.reviewCount)}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        ({place.reviewCount})
+                    {place.reviewCount > 0 ? (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-foreground">
+                        <ThumbsUpIcon className="size-3.5 text-primary" aria-hidden="true" />
+                        <span className="tabular-nums">{place.positiveRatio}% tích cực</span>
+                        <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                          ({place.reviewCount})
+                        </span>
                       </span>
-                    </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        {formatPlaceTrustLabel(place.mustTryCount, place.reviewCount)}
+                      </span>
+                    )}
 
                     <div className="flex items-center gap-2">
                       {distanceKm !== undefined ? (

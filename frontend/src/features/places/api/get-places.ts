@@ -12,6 +12,8 @@ export interface DiscoverFilters {
 
   priceMax?: 1 | 2 | 3
 
+  openNow?: boolean
+
   sort?: DiscoverSort
 
   coords?: { lat: number; lng: number }
@@ -50,6 +52,7 @@ export function placesQueryParams(filters: DiscoverFilters) {
     q: room ? undefined : filters.query.trim() || undefined,
     // Phòng có priceMax thì thắng filter giá cá nhân (thứ tự ưu tiên hiện có).
     priceMax: room?.priceMax ?? filters.priceMax,
+    openNow: filters.openNow ? "true" : undefined,
     // `/places/map` bỏ qua sort phía server — gửi cũng vô hại, giữ một nguồn
     // dựng params duy nhất cho cả lưới lẫn bản đồ.
     sort: filters.sort && filters.sort !== "newest" ? filters.sort : undefined,

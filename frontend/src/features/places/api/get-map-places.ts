@@ -30,6 +30,7 @@ export async function getMapPlaces(
       district: params.district,
       q: params.q,
       priceMax: params.priceMax,
+      openNow: params.openNow,
       excludeCategory: params.excludeCategory,
       excludeDistrict: params.excludeDistrict,
       includeKeyword: params.includeKeyword,

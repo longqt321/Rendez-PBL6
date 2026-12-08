@@ -1,4 +1,3 @@
-import { StarIcon } from "lucide-react"
 import { ErrorState } from "@/components/shared/error-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -104,7 +103,6 @@ export function ReviewTrigger({
   }
   return (
     <Button className="self-start" onClick={() => setShowReviewForm(true)}>
-      <StarIcon />
       Viết đánh giá
     </Button>
   )

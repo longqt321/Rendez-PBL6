@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import {
   ArrowUpRightIcon,
   BookmarkIcon,
+  FolderPlusIcon,
   HeartIcon,
   MapPinIcon,
   MessageCircleIcon,
@@ -16,6 +17,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Toggle } from "@/components/ui/toggle"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SafeImage } from "@/components/shared/safe-image"
+import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
 import { categoryLabel } from "@/features/places/lib/category-meta"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { formatCount, formatRelativeTime } from "@/lib/format"
@@ -142,30 +144,45 @@ export function PostCard({ post }: PostCardProps) {
         ) : null}
 
         {place ? (
-          <Link
-            to={`/discover/${place.id}`}
-            className="group flex items-center gap-3 rounded-surface border border-border/80 bg-muted/50 px-3.5 py-2.5 transition-colors hover:border-primary/45 hover:bg-primary/5"
-          >
-            <span className="grid size-8 shrink-0 place-items-center rounded-control bg-primary/12 text-primary">
-              <MapPinIcon className="size-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold group-hover:text-primary">
-                {place.name}
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">{place.address}</span>
-            </span>
-            <Badge
-              variant={place.isPublished ? "secondary" : "outline"}
-              className="h-6 shrink-0 text-xs"
+          <div className="flex items-stretch gap-1.5">
+            <Link
+              to={`/discover/${place.id}`}
+              className="group flex min-w-0 flex-1 items-center gap-3 rounded-surface border border-border/80 bg-muted/50 px-3.5 py-2.5 transition-colors hover:border-primary/45 hover:bg-primary/5"
             >
-              {place.isPublished ? "Trên Khám phá" : categoryLabel(place.category)}
-            </Badge>
-            <ArrowUpRightIcon
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-              aria-hidden="true"
-            />
-          </Link>
+              <span className="grid size-8 shrink-0 place-items-center rounded-control bg-primary/12 text-primary">
+                <MapPinIcon className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold group-hover:text-primary">
+                  {place.name}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {place.address}
+                </span>
+              </span>
+              <Badge
+                variant={place.isPublished ? "secondary" : "outline"}
+                className="hidden h-6 shrink-0 text-xs sm:inline-flex"
+              >
+                {place.isPublished ? "Trên Khám phá" : categoryLabel(place.category)}
+              </Badge>
+              <ArrowUpRightIcon
+                className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </Link>
+            <SaveToCollectionDialog placeId={place.id} placeName={place.name}>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-auto w-11 shrink-0 rounded-surface"
+                aria-label={`Lưu ${place.name} vào bộ sưu tập`}
+              >
+                <FolderPlusIcon className="size-4 text-primary" aria-hidden="true" />
+              </Button>
+            </SaveToCollectionDialog>
+          </div>
         ) : (
           <div className="flex items-center gap-2 rounded-control border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             <MapPinIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

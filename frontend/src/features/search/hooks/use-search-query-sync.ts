@@ -59,24 +59,36 @@ export function useSearchQuerySync() {
       if (overrideTerm !== undefined) {
         setDraft(trimmed)
       }
+      if (isSearchPage) {
+        void setQParam(trimmed || null)
+        return
+      }
       if (isFilterPage) {
         void setQParam(trimmed || null)
         return
       }
-      void navigate(trimmed ? `/discover?q=${encodeURIComponent(trimmed)}` : "/discover")
+      void navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search")
     },
-    [draft, isFilterPage, navigate, setQParam],
+    [draft, isFilterPage, isSearchPage, navigate, setQParam],
+  )
+
+  const goToUnifiedSearch = useCallback(
+    (overrideTerm?: string) => {
+      const trimmed = (overrideTerm ?? draft).trim()
+      lastWritten.current = trimmed
+      if (overrideTerm !== undefined) setDraft(trimmed)
+      void navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search")
+    },
+    [draft, navigate],
   )
 
   const clear = useCallback(() => {
     lastWritten.current = ""
     setDraft("")
-    if (isFilterPage) {
+    if (isFilterPage || isSearchPage) {
       void setQParam(null)
-    } else if (isSearchPage) {
-      void navigate("/discover", { replace: true })
     }
-  }, [isFilterPage, isSearchPage, navigate, setQParam])
+  }, [isFilterPage, isSearchPage, setQParam])
 
-  return { draft, setDraft, submit, clear, isFilterPage }
+  return { draft, setDraft, submit, goToUnifiedSearch, clear, isFilterPage, isSearchPage }
 }

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 import {
   ArrowUpDownIcon,
+  ClockIcon,
   CoffeeIcon,
   CookieIcon,
   CroissantIcon,
@@ -59,12 +60,6 @@ const CATEGORY_TABS: { value: PlaceCategory | "all"; label: string }[] = [
     label: CATEGORY_META[key].label,
   })),
 ]
-
-const SORT_LABELS: Record<"newest" | "rating" | "distance", string> = {
-  newest: "Phù hợp / Mới nhất",
-  rating: "Đánh giá cao",
-  distance: "Gần tôi",
-}
 
 interface DiscoverToolbarProps {
   readonly view: DiscoverView
@@ -253,36 +248,33 @@ export function DiscoverToolbar({
               />
             ) : null}
 
-            {/* Icon Dropdown: Chọn Quận */}
+            {/* Toggle có nhãn: Đang mở cửa (khai thác 92.9% dữ liệu openingHours) */}
+            <Toggle
+              size="sm"
+              variant="outline"
+              pressed={filters.openNow}
+              onPressedChange={filters.setOpenNow}
+              aria-label="Chỉ hiện quán đang mở cửa"
+              className="h-8 gap-1.5 rounded-full px-3 text-xs aria-pressed:bg-open aria-pressed:text-open-foreground"
+            >
+              <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Đang mở</span>
+            </Toggle>
+
+            {/* Dropdown có nhãn: Chọn Quận */}
             <DropdownMenu>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant={filters.district !== "all" ? "secondary" : "outline"}
-                          size="icon-sm"
-                          className="relative rounded-full"
-                          aria-label={
-                            filters.district === "all"
-                              ? "Lọc theo khu vực"
-                              : `Khu vực: ${filters.district}`
-                          }
-                        />
-                      }
-                    />
-                  }
-                >
-                  <MapPinIcon className="size-4 text-primary" aria-hidden="true" />
-                  {filters.district !== "all" ? (
-                    <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                  ) : null}
-                </TooltipTrigger>
-                <TooltipContent>
-                  {filters.district === "all" ? "Lọc theo quận" : `Quận: ${filters.district}`}
-                </TooltipContent>
-              </Tooltip>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant={filters.district !== "all" ? "secondary" : "outline"}
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
+                  />
+                }
+              >
+                <MapPinIcon className="size-3.5 text-primary" aria-hidden="true" />
+                <span>{filters.district === "all" ? "Khu vực" : filters.district}</span>
+              </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuRadioGroup
                   value={filters.district}
@@ -298,38 +290,22 @@ export function DiscoverToolbar({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Icon Dropdown: Chọn Mức giá */}
+            {/* Dropdown có nhãn: Chọn Mức giá */}
             <DropdownMenu>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant={filters.priceMax !== "all" ? "secondary" : "outline"}
-                          size="icon-sm"
-                          className="relative rounded-full"
-                          aria-label={
-                            filters.priceMax === "all"
-                              ? "Lọc theo mức giá"
-                              : `Mức giá: ${priceLevelLabel(filters.priceMax)}`
-                          }
-                        />
-                      }
-                    />
-                  }
-                >
-                  <SlidersHorizontalIcon className="size-4 text-primary" aria-hidden="true" />
-                  {filters.priceMax !== "all" ? (
-                    <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                  ) : null}
-                </TooltipTrigger>
-                <TooltipContent>
-                  {filters.priceMax === "all"
-                    ? "Lọc theo mức giá"
-                    : `Tối đa ${priceLevelLabel(filters.priceMax)}`}
-                </TooltipContent>
-              </Tooltip>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant={filters.priceMax !== "all" ? "secondary" : "outline"}
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
+                  />
+                }
+              >
+                <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
+                <span>
+                  {filters.priceMax === "all" ? "Mức giá" : priceLevelLabel(filters.priceMax)}
+                </span>
+              </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuRadioGroup
                   value={String(filters.priceMax)}
@@ -345,30 +321,22 @@ export function DiscoverToolbar({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Icon Toggle: Gần tôi */}
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Toggle
-                    size="sm"
-                    variant="outline"
-                    pressed={filters.isNearbyActive}
-                    onPressedChange={handleToggleNearby}
-                    disabled={view.isLocating}
-                    aria-label="Tìm quán gần tôi"
-                    className="size-8 rounded-full p-0 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                  />
-                }
-              >
-                <NearbyButtonIcon
-                  isLocating={view.isLocating}
-                  isNearbyActive={filters.isNearbyActive}
-                />
-              </TooltipTrigger>
-              <TooltipContent>
-                {filters.isNearbyActive ? "Đang lọc gần tôi" : "Tìm quán gần tôi"}
-              </TooltipContent>
-            </Tooltip>
+            {/* Toggle có nhãn: Gần tôi */}
+            <Toggle
+              size="sm"
+              variant="outline"
+              pressed={filters.isNearbyActive}
+              onPressedChange={handleToggleNearby}
+              disabled={view.isLocating}
+              aria-label="Tìm quán gần tôi"
+              className="h-8 gap-1.5 rounded-full px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            >
+              <NearbyButtonIcon
+                isLocating={view.isLocating}
+                isNearbyActive={filters.isNearbyActive}
+              />
+              <span>Gần tôi</span>
+            </Toggle>
 
             <LocationSwitcher
               locationSource={view.locationSource}
@@ -381,30 +349,20 @@ export function DiscoverToolbar({
               }}
             />
 
-            {/* Icon Dropdown: Sắp xếp */}
+            {/* Dropdown có nhãn: Sắp xếp */}
             <DropdownMenu open={sortOpen} onOpenChange={setSortOpen}>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant={filters.sort === "rating" ? "secondary" : "outline"}
-                          size="icon-sm"
-                          className="relative rounded-full"
-                          aria-label={`Sắp xếp: ${SORT_LABELS[filters.sort]}`}
-                        />
-                      }
-                    />
-                  }
-                >
-                  <ArrowUpDownIcon className="size-4" aria-hidden="true" />
-                  {filters.sort === "rating" ? (
-                    <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                  ) : null}
-                </TooltipTrigger>
-                <TooltipContent>Sắp xếp: {SORT_LABELS[filters.sort]}</TooltipContent>
-              </Tooltip>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant={filters.sort === "rating" ? "secondary" : "outline"}
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
+                  />
+                }
+              >
+                <ArrowUpDownIcon className="size-3.5" aria-hidden="true" />
+                <span>{filters.sort === "rating" ? "Đánh giá cao" : "Sắp xếp"}</span>
+              </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuRadioGroup
                   value={filters.sort === "distance" ? "newest" : filters.sort}

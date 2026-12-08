@@ -3,7 +3,7 @@ import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router"
 import { PageLoading } from "@/components/shared/page-loading"
 import { useNotificationStream } from "@/features/notification/hooks/use-notification-stream"
 import { useMe } from "@/features/profile/hooks/use-me"
-import { BottomNav, SideNav } from "./shell-nav"
+import { BottomNav } from "./shell-nav"
 import { TopBar } from "./top-bar"
 
 const PAGE_TITLES: [RegExp, string][] = [
@@ -74,8 +74,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
       >
         Bỏ qua tới nội dung
       </a>
-      <SideNav />
-      <div className="flex min-h-dvh flex-col lg:pl-60">
+      <div className="flex min-h-dvh flex-col">
         <TopBar />
         <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">
           {children ?? (

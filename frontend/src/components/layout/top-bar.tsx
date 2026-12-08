@@ -1,25 +1,7 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLocalStorage } from "@uidotdev/usehooks"
-import {
-  BellIcon,
-  BookmarkIcon,
-  ClockIcon,
-  CompassIcon,
-  FileTextIcon,
-  LogInIcon,
-  LogOutIcon,
-  MapPinIcon,
-  PaletteIcon,
-  SearchIcon,
-  SettingsIcon,
-  UserIcon,
-  UserPlusIcon,
-  XIcon,
-} from "lucide-react"
-import { Link, useNavigate } from "react-router"
-import { toast } from "sonner"
-import { useSkin } from "@/app/providers/skin-context"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { ClockIcon, CompassIcon, MapPinIcon, SearchIcon, XIcon } from "lucide-react"
+import { Link, NavLink, useLocation, useNavigate } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,58 +14,51 @@ import {
   CommandSeparator,
 } from "@/components/ui/command"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { Spinner } from "@/components/ui/spinner"
-import { useLogout } from "@/features/auth/hooks/use-logout"
-import { useMarkAllNotificationsRead } from "@/features/notification/hooks/use-mark-all-notifications-read"
-import {
-  useNotifications,
-  useUnreadNotificationCount,
-} from "@/features/notification/hooks/use-notifications"
-import { useMe } from "@/features/profile/hooks/use-me"
+import { useRooms } from "@/features/rooms/hooks/use-rooms"
 import { useSearchQuerySync } from "@/features/search/hooks/use-search-query-sync"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { useMobileGpsAutoSync } from "@/hooks/use-user-location"
-import { isUnauthorizedError } from "@/lib/axios"
-import { formatRelativeTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { NAV_ITEMS } from "./nav-items"
+import { NAV_ITEMS, PRIMARY_TOP_NAV_ITEMS } from "./nav-items"
 import { Brand } from "./shell-nav"
+import { MessagesNavButton, NotificationBellButton, UserMenu } from "./top-bar-user-menu"
 
 const QUICK_SEARCH_SUGGESTIONS = [
+  "Gà rán Hawa",
+  "Trà sữa",
   "Mì Quảng",
+  "Cà phê yên tĩnh",
+  "Quán ăn mở khuya",
   "Bánh xèo",
-  "Bún chả cá",
-  "Cà phê Sơn Trà",
-  "Hải sản",
 ] as const
 
 export function TopBar() {
   useMobileGpsAutoSync()
   const isDesktop = useIsDesktop()
-  const { draft, setDraft, submit, clear, isFilterPage } = useSearchQuerySync()
+  const location = useLocation()
+  const { draft, setDraft, submit, goToUnifiedSearch, clear, isFilterPage } = useSearchQuerySync()
   const [recentSearches, setRecentSearches] = useLocalStorage<string[]>("recent-searches", [])
+  const { activeCode, getRoom } = useRooms()
+  const activeRoom = activeCode ? getRoom(activeCode) : undefined
   const navigate = useNavigate()
   const [commandOpen, setCommandOpen] = useState(false)
+  const [suggestOpen, setSuggestOpen] = useState(false)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSuggestOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    return () => document.removeEventListener("mousedown", onPointerDown)
+  }, [])
 
   const addRecentSearch = (term: string) => {
     const clean = term.trim()
@@ -116,17 +91,49 @@ export function TopBar() {
             <CompassIcon className="size-4" aria-hidden="true" />
           </Link>
         ) : (
-          <div className="lg:hidden">
+          <div className="shrink-0">
             <Brand />
           </div>
         )}
 
-        <div className="min-w-0 flex-1 lg:max-w-xl">
+        {/* Top Header Navigation trên Desktop */}
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
+          {PRIMARY_TOP_NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            const targetTo =
+              item.to === "/rooms" && activeRoom ? `/rooms/${activeRoom.code}` : item.to
+            return (
+              <NavLink
+                key={item.to}
+                to={targetTo}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                    isActive
+                      ? "bg-primary/12 font-semibold text-primary"
+                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                  )
+                }
+              >
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
+                {item.to === "/rooms" && activeRoom ? (
+                  <Badge variant="secondary" className="ml-0.5 px-1.5 py-0 font-mono text-xs">
+                    {activeRoom.code}
+                  </Badge>
+                ) : null}
+              </NavLink>
+            )
+          })}
+        </nav>
+
+        <div ref={searchBoxRef} className="relative min-w-0 flex-1 lg:max-w-md xl:max-w-lg">
           <form
             role="search"
             className="flex-1"
             onSubmit={(event) => {
               event.preventDefault()
+              setSuggestOpen(false)
               if (draft.trim()) {
                 addRecentSearch(draft)
                 submit()
@@ -142,11 +149,20 @@ export function TopBar() {
                 name="q"
                 value={draft}
                 className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-                onChange={(event) => setDraft(event.target.value)}
+                onFocus={() => setSuggestOpen(true)}
+                onChange={(event) => {
+                  setDraft(event.target.value)
+                  setSuggestOpen(true)
+                }}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return
+                  if (event.key === "Escape") {
+                    setSuggestOpen(false)
+                    return
+                  }
                   if (event.key === "Enter") {
                     event.preventDefault()
+                    setSuggestOpen(false)
                     if (draft.trim()) {
                       addRecentSearch(draft)
                       submit()
@@ -157,8 +173,8 @@ export function TopBar() {
                   !isDesktop
                     ? "Tìm quán…"
                     : isFilterPage
-                      ? "Tìm quán, món ăn, quận, mức giá (VD: cà phê Sơn Trà dưới 50k)…"
-                      : "Tìm riêng địa điểm, món ăn tại Đà Nẵng…"
+                      ? "Tìm quán, món ăn, quận, mức giá…"
+                      : "Tìm quán, bài đăng, người dùng…"
                 }
                 aria-label="Tìm kiếm"
               />
@@ -186,9 +202,85 @@ export function TopBar() {
               </InputGroupAddon>
             </InputGroup>
           </form>
+
+          {/* Instant Autocomplete Dropdown */}
+          {suggestOpen ? (
+            <div className="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-surface border border-border bg-popover p-2 shadow-(--shadow-floating)">
+              {draft.trim().length > 0 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    addRecentSearch(draft)
+                    setSuggestOpen(false)
+                    goToUnifiedSearch(draft)
+                  }}
+                  className="h-auto w-full justify-start gap-2 rounded-control px-2.5 py-2 text-left text-sm font-medium text-primary"
+                >
+                  <SearchIcon className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    Tìm tất cả (Địa điểm, Bài đăng, Người dùng) cho “{draft.trim()}”
+                  </span>
+                </Button>
+              ) : null}
+
+              {recentSearches && recentSearches.length > 0 ? (
+                <div className="mt-1">
+                  <p className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                    Tìm kiếm gần đây
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 px-2 pb-1.5">
+                    {recentSearches.slice(0, 5).map((term) => (
+                      <Button
+                        key={term}
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={() => {
+                          addRecentSearch(term)
+                          setSuggestOpen(false)
+                          submit(term)
+                        }}
+                        className="h-7 gap-1 rounded-full px-2.5 text-xs font-normal"
+                      >
+                        <ClockIcon className="size-3 text-muted-foreground" aria-hidden="true" />
+                        {term}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-1">
+                <p className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                  Gợi ý nhanh tại Đà Nẵng
+                </p>
+                <div className="flex flex-wrap gap-1.5 px-2 pb-1">
+                  {QUICK_SEARCH_SUGGESTIONS.map((term) => (
+                    <Button
+                      key={term}
+                      type="button"
+                      variant="secondary"
+                      size="xs"
+                      onClick={() => {
+                        addRecentSearch(term)
+                        setSuggestOpen(false)
+                        submit(term)
+                      }}
+                      className="h-7 rounded-full px-2.5 text-xs font-medium"
+                    >
+                      {term}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <MessagesNavButton />
           <NotificationBellButton />
           <UserMenu />
         </div>
@@ -284,270 +376,5 @@ export function TopBar() {
         </CommandList>
       </CommandDialog>
     </header>
-  )
-}
-
-function NotificationBellButton() {
-  const { data: me } = useMe()
-  const { data: unread = 0 } = useUnreadNotificationCount()
-  const { notifications, isPending } = useNotifications()
-  const markAllRead = useMarkAllNotificationsRead()
-  const [open, setOpen] = useState(false)
-
-  if (!me) return null
-
-  const recent = notifications.slice(0, 5)
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
-            className="relative min-h-11 min-w-11 rounded-full sm:size-10 sm:min-h-0 sm:min-w-0"
-          />
-        }
-      >
-        <BellIcon className="size-4" aria-hidden="true" />
-        {unread > 0 ? (
-          <Badge
-            variant="destructive"
-            aria-hidden="true"
-            className="absolute -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-xs font-bold tabular-nums ring-2 ring-background"
-          >
-            {unread > 99 ? "99+" : unread}
-          </Badge>
-        ) : null}
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0 sm:w-96">
-        <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="font-display text-sm font-bold">Thông báo</span>
-            {unread > 0 ? (
-              <Badge variant="secondary" className="text-xs">
-                {unread} mới
-              </Badge>
-            ) : null}
-          </div>
-          {unread > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              disabled={markAllRead.isPending}
-              onClick={() => markAllRead.mutate()}
-            >
-              Đọc tất cả
-            </Button>
-          ) : null}
-        </div>
-        <div className="max-h-80 divide-y divide-border/60 overflow-y-auto p-1">
-          {isPending ? (
-            <div className="flex items-center justify-center py-8">
-              <Spinner className="size-4" aria-label="Đang tải thông báo" />
-            </div>
-          ) : recent.length === 0 ? (
-            <p className="py-8 text-center text-xs text-muted-foreground">Chưa có thông báo nào</p>
-          ) : (
-            recent.map((n) => {
-              const href =
-                n.kind === "place-suggestion"
-                  ? "/notification"
-                  : n.kind === "direct-message"
-                    ? n.actorHandle
-                      ? `/messages/${n.actorHandle}`
-                      : "/messages"
-                    : n.kind === "room-event"
-                      ? `/rooms/${n.roomCode}`
-                      : n.kind === "follow" && n.actorHandle
-                        ? `/u/${n.actorHandle}`
-                        : "postId" in n && n.postId
-                          ? `/post/${n.postId}`
-                          : "/notification"
-
-              const text =
-                n.kind === "place-suggestion"
-                  ? `Gợi ý quán cho bài đăng của bạn: ${n.suggestions[0]?.place.name ?? ""}`
-                  : n.kind === "system"
-                    ? n.title
-                    : n.kind === "direct-message"
-                      ? `${n.actorName} đã gửi tin nhắn cho bạn`
-                      : n.kind === "room-event"
-                        ? `Phòng ${n.roomName}: ${n.eventType === "room_finalized" ? "Đã chốt quán" : "Mở bình chọn"}`
-                        : `${n.actorName} ${n.kind === "like" ? "đã thích bài đăng" : n.kind === "comment" ? "đã bình luận" : "đã theo dõi bạn"}`
-
-              return (
-                <Link
-                  key={n.id}
-                  to={href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex items-start gap-2.5 rounded-control p-2 text-xs transition-colors hover:bg-muted/60",
-                    !n.read && "bg-primary/5 font-medium",
-                  )}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-foreground">{text}</p>
-                    <p className="mt-0.5 text-muted-foreground">
-                      {formatRelativeTime(n.createdAt)}
-                    </p>
-                  </div>
-                  {!n.read ? (
-                    <span
-                      className="mt-1 size-1.5 shrink-0 rounded-full bg-primary"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </Link>
-              )
-            })
-          )}
-        </div>
-        <div className="border-t border-border p-2">
-          <Button
-            size="xs"
-            variant="outline"
-            className="w-full justify-center"
-            nativeButton={false}
-            render={<Link to="/notification" onClick={() => setOpen(false)} />}
-          >
-            Xem tất cả thông báo
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
-}
-
-function UserMenu() {
-  const { skin, setSkin } = useSkin()
-  const { data: me, isPending, error, refetch } = useMe()
-  const { mutate: logout, isPending: isLoggingOut } = useLogout()
-  const navigate = useNavigate()
-
-  const handleLogout = () => {
-    logout(undefined, {
-      onSuccess: () => {
-        toast.success("Đã đăng xuất")
-        void navigate("/")
-      },
-    })
-  }
-
-  let menuContent: React.ReactNode
-  if (isPending) {
-    menuContent = (
-      <DropdownMenuItem disabled>
-        <Spinner aria-label="Đang tải hồ sơ" />
-        Đang tải hồ sơ…
-      </DropdownMenuItem>
-    )
-  } else if (me) {
-    menuContent = (
-      <>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>
-            <span className="block text-sm font-semibold">{me.name}</span>
-            <span className="block text-xs font-normal text-muted-foreground">@{me.handle}</span>
-            <Link
-              to="/profile"
-              className="mt-1 block text-xs font-medium text-primary underline underline-offset-2"
-            >
-              Xem trang cá nhân →
-            </Link>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link to="/profile" />}>
-            <UserIcon />
-            Trang cá nhân
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/saved" />}>
-            <BookmarkIcon />
-            Địa điểm & Bộ sưu tập
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link to="/settings" />}>
-          <SettingsIcon />
-          Cài đặt
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <PaletteIcon />
-            Bảng màu
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup
-              value={skin}
-              onValueChange={(value) => setSkin(value as typeof skin)}
-            >
-              <DropdownMenuRadioItem value="default">Ấm áp (Terracotta)</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="retro">Hiện đại (Cobalt)</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuItem render={<Link to="/terms" />}>
-          <FileTextIcon />
-          Điều khoản sử dụng
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" disabled={isLoggingOut} onClick={handleLogout}>
-          <LogOutIcon />
-          {isLoggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
-        </DropdownMenuItem>
-      </>
-    )
-  } else if (isUnauthorizedError(error)) {
-    menuContent = (
-      <>
-        <DropdownMenuItem onClick={() => void navigate("/login")}>
-          <LogInIcon />
-          Đăng nhập
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => void navigate("/register")}>
-          <UserPlusIcon />
-          Đăng ký
-        </DropdownMenuItem>
-      </>
-    )
-  } else {
-    menuContent = (
-      <DropdownMenuItem onClick={() => void refetch()}>
-        <UserIcon />
-        Không tải được hồ sơ. Nhấn để thử lại
-      </DropdownMenuItem>
-    )
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Mở menu người dùng"
-            className="min-h-11 min-w-11 gap-2 rounded-full px-1.5 sm:h-10 sm:min-h-0 sm:min-w-0 md:pr-3"
-          />
-        }
-      >
-        <Avatar size="default">
-          {me?.avatarUrl ? <AvatarImage src={me.avatarUrl} alt={me.name} /> : null}
-          <AvatarFallback className="bg-accent text-xs font-bold text-accent-foreground">
-            {me?.initials ?? <UserIcon className="size-4" />}
-          </AvatarFallback>
-        </Avatar>
-        {me ? (
-          <span className="hidden max-w-28 truncate text-xs font-semibold md:inline">
-            {me.name}
-          </span>
-        ) : null}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        {menuContent}
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }

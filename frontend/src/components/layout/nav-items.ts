@@ -28,10 +28,18 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/profile", label: "Hồ sơ", icon: UserIcon },
 ]
 
+export const PRIMARY_TOP_NAV_ITEMS: NavItem[] = [
+  { to: "/discover", label: "Khám phá", icon: CompassIcon, sharesFilters: true },
+  { to: "/map", label: "Bản đồ", icon: MapIcon, sharesFilters: true },
+  { to: "/social", label: "Cộng đồng", icon: UsersIcon },
+  { to: "/rooms", label: "Phòng nhóm", icon: UsersRoundIcon },
+  { to: "/saved", label: "Đã lưu", icon: BookmarkIcon },
+]
+
 export const MOBILE_NAV_ITEMS: NavItem[] = [
   { to: "/discover", label: "Khám phá", icon: CompassIcon, sharesFilters: true },
   { to: "/map", label: "Bản đồ", icon: MapIcon, sharesFilters: true },
-  { to: "/social", label: "Bảng tin", icon: UsersIcon },
+  { to: "/social", label: "Cộng đồng", icon: UsersIcon },
   { to: "/rooms", label: "Phòng", icon: UsersRoundIcon },
   { to: "/saved", label: "Đã lưu", icon: BookmarkIcon },
 ]

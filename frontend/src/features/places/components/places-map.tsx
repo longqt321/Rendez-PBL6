@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import "leaflet/dist/leaflet.css"
-import { NavigationIcon, StarIcon, XIcon } from "lucide-react"
+import { NavigationIcon, ThumbsUpIcon, XIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { MapContainer, Marker, Popup, ZoomControl } from "react-leaflet"
 import { Link } from "react-router"
@@ -200,9 +200,11 @@ export function PlacesMap({
               </h3>
               <p className="truncate text-xs text-muted-foreground">{selectedPlace.address}</p>
               <div className="mt-1.5 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1 font-semibold text-star tabular-nums">
-                  <StarIcon className="size-3.5 fill-current" aria-hidden="true" />
-                  {formatPlaceTrustLabel(selectedPlace.mustTryCount, selectedPlace.reviewCount)}
+                <span className="flex items-center gap-1 font-semibold text-foreground tabular-nums">
+                  <ThumbsUpIcon className="size-3.5 text-primary" aria-hidden="true" />
+                  {selectedPlace.reviewCount > 0
+                    ? `${selectedPlace.positiveRatio}% tích cực`
+                    : formatPlaceTrustLabel(selectedPlace.mustTryCount, selectedPlace.reviewCount)}
                 </span>
                 {selectedDistanceKm !== undefined ? (
                   <span className="font-semibold text-primary">

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { PlusIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CameraIcon, PlusIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useMultiImageUpload } from "@/hooks/use-multi-image-upload"
 import { MAX_REVIEW_CONTENT_LENGTH } from "@/lib/constants"
 import { formatNumber } from "@/lib/format"
 import type { ReviewTier } from "@rendez/schema"
@@ -50,19 +51,23 @@ export function ReviewForm({
   const [quickTags, setQuickTags] = useState<string[]>(myReview?.quickTags ?? [])
   const [dishDraft, setDishDraft] = useState("")
   const [imageUrls, setImageUrls] = useState<string[]>(myReview?.images ?? [])
-  const [imageUrlDraft, setImageUrlDraft] = useState("")
   const upsert = useUpsertReview(placeId)
 
-  function addImageUrl() {
-    const clean = imageUrlDraft.trim()
-    if (!clean) return
-    if (imageUrls.length >= 5) {
-      toast.info("Đính kèm tối đa 5 ảnh")
-      return
-    }
-    setImageUrls((prev) => [...prev, clean])
-    setImageUrlDraft("")
-  }
+  const {
+    uploading: uploadingImages,
+    getRootProps: getImageRootProps,
+    getInputProps: getImageInputProps,
+    isDragActive: isImageDragActive,
+    open: openImagePicker,
+  } = useMultiImageUpload({
+    folder: "places",
+    maxFiles: Math.max(0, 5 - imageUrls.length),
+    disabled: imageUrls.length >= 5,
+    limitReachedMessage: "Đính kèm tối đa 5 ảnh",
+    onUploaded: (urls) => {
+      setImageUrls((prev) => [...prev, ...urls].slice(0, 5))
+    },
+  })
 
   function removeImageUrl(index: number) {
     setImageUrls((prev) => prev.filter((_, i) => i !== index))
@@ -301,27 +306,33 @@ export function ReviewForm({
                 </div>
               ) : null}
               {imageUrls.length < 5 ? (
-                <div className="flex gap-2">
-                  <Input
-                    type="url"
-                    value={imageUrlDraft}
-                    onChange={(e) => setImageUrlDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault()
-                        addImageUrl()
-                      }
-                    }}
-                    placeholder="Dán link ảnh (https://...)..."
-                  />
+                <div
+                  {...getImageRootProps()}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-control border border-dashed px-3 py-2.5 text-xs transition-colors ${
+                    isImageDragActive
+                      ? "border-primary bg-primary/5 text-primary"
+                      : "border-border bg-background/80 text-muted-foreground"
+                  }`}
+                >
+                  <input {...getImageInputProps()} />
+                  <span>
+                    {isImageDragActive
+                      ? "Thả ảnh vào đây để tải lên..."
+                      : `Kéo thả ảnh hoặc chọn từ thiết bị (${imageUrls.length}/5)`}
+                  </span>
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={addImageUrl}
-                    disabled={!imageUrlDraft.trim()}
+                    size="sm"
+                    onClick={openImagePicker}
+                    disabled={uploadingImages}
                   >
-                    <PlusIcon className="size-4" />
-                    Thêm ảnh
+                    {uploadingImages ? (
+                      <Spinner aria-label="Đang tải ảnh lên" />
+                    ) : (
+                      <CameraIcon className="size-3.5" aria-hidden="true" />
+                    )}
+                    {uploadingImages ? "Đang tải..." : "Chọn ảnh"}
                   </Button>
                 </div>
               ) : null}

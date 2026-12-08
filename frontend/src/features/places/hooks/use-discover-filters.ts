@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import {
   parseNaturalFilterQuery,
   removeChipFromQuery,
@@ -23,6 +23,7 @@ const discoverSearchParsers = {
   q: parseAsString.withDefault(""),
   sort: parseAsStringLiteral(DISCOVER_SORTS).withDefault("newest"),
   priceMax: parseAsStringLiteral(PRICE_LEVELS),
+  openNow: parseAsBoolean.withDefault(false),
   lat: parseAsString,
   lng: parseAsString,
 }
@@ -36,6 +37,8 @@ export interface DiscoverFiltersState {
   removeParsedChip: (chip: ParsedFilterChip) => void
   priceMax: PriceMaxFilter
   setPriceMax: (value: PriceMaxFilter) => void
+  openNow: boolean
+  setOpenNow: (value: boolean) => void
   sort: DiscoverSort
   setSort: (value: DiscoverSort) => void
   setCoords: (coords: { lat: number; lng: number } | null) => void
@@ -61,6 +64,7 @@ export function useDiscoverFilters(): DiscoverFiltersState {
   const priceMax: PriceMaxFilter = urlState.priceMax
     ? (Number(urlState.priceMax) as 1 | 2 | 3)
     : "all"
+  const openNow = urlState.openNow
   const isNearbyActive = sort === "distance"
 
   const commitQueryNow = useCallback(
@@ -116,9 +120,10 @@ export function useDiscoverFilters(): DiscoverFiltersState {
       (category === "all" ? 0 : 1) +
       (district === "all" ? 0 : 1) +
       (priceMax === "all" ? 0 : 1) +
+      (openNow ? 1 : 0) +
       (sort === "rating" ? 1 : 0) +
       (isNearbyActive ? 1 : 0),
-    [category, district, priceMax, sort, isNearbyActive],
+    [category, district, priceMax, openNow, sort, isNearbyActive],
   )
 
   return {
@@ -131,6 +136,8 @@ export function useDiscoverFilters(): DiscoverFiltersState {
     priceMax,
     setPriceMax: (value) =>
       void setUrlState({ priceMax: value === "all" ? null : (String(value) as "1" | "2" | "3") }),
+    openNow,
+    setOpenNow: (value) => void setUrlState({ openNow: value ? true : null }),
     sort,
     setSort,
     setCoords,
@@ -144,6 +151,7 @@ export function useDiscoverFilters(): DiscoverFiltersState {
         district: null,
         q: null,
         priceMax: null,
+        openNow: null,
         sort: null,
         lat: null,
         lng: null,

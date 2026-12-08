@@ -1,8 +1,7 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import type { PlaceMediaKind } from "@rendez/schema"
 import { countBy } from "es-toolkit"
 import { CameraIcon, ImageIcon, ReceiptTextIcon, UtensilsIcon } from "lucide-react"
-import { useDropzone } from "react-dropzone"
 import { toast } from "sonner"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SafeImage } from "@/components/shared/safe-image"
@@ -11,8 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useMultiImageUpload } from "@/hooks/use-multi-image-upload"
 import { formatRelativeTime } from "@/lib/format"
-import { requestMediaUpload, uploadMediaFile } from "@/lib/media-upload"
 import { useAddPlaceImages, usePlaceMedia } from "../hooks/use-place-media"
 
 interface PlaceMediaTabsProps {
@@ -34,7 +33,6 @@ export function PlaceMediaTabs({ placeId, placeName, canUpload }: PlaceMediaTabs
   const addImages = useAddPlaceImages(placeId)
   const [activeKind, setActiveKind] = useState<PlaceMediaKind>("dish_real")
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [uploading, setUploading] = useState(false)
 
   const filtered = items.filter((item) => item.kind === activeKind)
   const rawCounts = countBy(items, (item) => item.kind)
@@ -44,43 +42,18 @@ export function PlaceMediaTabs({ placeId, placeName, canUpload }: PlaceMediaTabs
     venue: rawCounts.venue ?? 0,
   }
 
-  const handleDrop = useCallback(
-    async (acceptedFiles: File[]) => {
-      const files = acceptedFiles.slice(0, MAX_UPLOAD_BATCH)
-      if (files.length === 0) return
-
-      setUploading(true)
-      try {
-        const uploaded: Array<{ url: string; kind: PlaceMediaKind }> = []
-        for (const file of files) {
-          const ticket = await requestMediaUpload("places", file.type || "image/jpeg")
-          const url = await uploadMediaFile(file, ticket)
-          uploaded.push({ url, kind: activeKind })
-        }
-        await addImages.mutateAsync(uploaded)
-        toast.success("Đã thêm ảnh đóng góp, cảm ơn bạn!")
-      } catch {
-        toast.error("Không tải ảnh lên được, thử lại nhé")
-      } finally {
-        setUploading(false)
-      }
-    },
-    [activeKind, addImages],
-  )
-
   const {
+    uploading,
     getRootProps,
     getInputProps,
     open: openFilePicker,
-  } = useDropzone({
-    accept: { "image/*": [] },
-    multiple: true,
+  } = useMultiImageUpload({
+    folder: "places",
     maxFiles: MAX_UPLOAD_BATCH,
-    noClick: true,
-    noKeyboard: true,
-    disabled: !canUpload || uploading,
-    onDrop: (files) => {
-      void handleDrop(files)
+    disabled: !canUpload,
+    onUploaded: async (urls) => {
+      await addImages.mutateAsync(urls.map((url) => ({ url, kind: activeKind })))
+      toast.success("Đã thêm ảnh đóng góp, cảm ơn bạn!")
     },
   })
 

@@ -7,6 +7,7 @@ import { calculateDistanceKm } from "@/features/places/lib/danang-districts"
 import type { Post } from "@/features/social/types/post"
 import type { Page } from "@/types/api"
 import {
+  isOpenNow,
   parseNaturalFilterQuery,
   type AdminPlace,
   type AdminReport,
@@ -502,6 +503,8 @@ export function listPublishedPlaces(params: {
 
   priceMax?: string
 
+  openNow?: string
+
   excludeCategory?: string
   excludeDistrict?: string
 
@@ -509,7 +512,11 @@ export function listPublishedPlaces(params: {
 
   excludeKeyword?: string
 }): Place[] {
-  const published = db.places.filter(isPubliclyVisible)
+  const openNowOnly = params.openNow === "true" || params.openNow === "1"
+  const published = db.places.filter(
+    (place) =>
+      isPubliclyVisible(place) && (!openNowOnly || isOpenNow(place.openingHours ?? null) === true),
+  )
   const rawQuery = (params.q ?? "").trim()
   const query = normalizeText(rawQuery)
   // `category`/`district` nhận một giá trị (discover) hoặc danh sách phân tách

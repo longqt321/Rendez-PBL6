@@ -79,6 +79,7 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
       district: filters.district,
       query: filters.query,
       priceMax: filters.priceMax === "all" ? undefined : filters.priceMax,
+      openNow: filters.openNow || undefined,
       sort: filters.sort,
       coords:
         (filters.sort === "distance" || committedNearMe) && coordinates
@@ -94,6 +95,7 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
       filters.district,
       filters.query,
       filters.priceMax,
+      filters.openNow,
       filters.sort,
       committedNearMe,
       coordinates,

@@ -53,6 +53,8 @@ function buildMockView(overrides?: {
       removeParsedChip: vi.fn(),
       priceMax: "all",
       setPriceMax: vi.fn(),
+      openNow: false,
+      setOpenNow: vi.fn(),
       sort,
       setSort: vi.fn(),
       setCoords: vi.fn(),

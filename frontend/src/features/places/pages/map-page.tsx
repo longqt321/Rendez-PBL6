@@ -1,14 +1,18 @@
 import { useState } from "react"
 import { useDebounce } from "@uidotdev/usehooks"
-import { SearchXIcon } from "lucide-react"
+import { ListIcon, SearchXIcon } from "lucide-react"
 import { Link } from "react-router"
 import { ErrorState } from "@/components/shared/error-state"
 import { Button } from "@/components/ui/button"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import type { Room } from "@/features/rooms/types/room"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
+import { cn } from "@/lib/utils"
 import type { MapBounds } from "../api/get-map-places"
 import { DiscoverToolbar } from "../components/discover-toolbar"
+import { PlaceCard } from "../components/place-card"
 import { PlacesMap } from "../components/places-map"
 import { useDiscoverView } from "../hooks/use-discover-view"
 import { useMapPlaces } from "../hooks/use-map-places"
@@ -152,55 +156,131 @@ export function MapPage() {
     !room && view.filters.district !== "all" ? view.filters.district : undefined
   const isEmptyViewport =
     bounds !== null && !needsRefit && !mapQuery.isFetching && mapPlaces.length === 0
+  const [snapPoint, setSnapPoint] = useState<string | number | null>("56px")
+
+  const mapElement = (
+    <MapContent
+      view={view}
+      mapQuery={mapQuery}
+      mapPlaces={mapPlaces}
+      selectedPlaceId={selectedPlaceId}
+      onSelectPlace={(place) => setSelectedPlaceId(place.id)}
+      onClearSelection={() => setSelectedPlaceId(null)}
+      setRawBounds={setRawBounds}
+      fitKey={fitKey}
+      isNearbyActive={isNearbyActive}
+      needsRefit={needsRefit}
+      isEmptyViewport={isEmptyViewport}
+      selectedDistrict={selectedDistrict}
+      onFitApplied={() => setFittedKey(fitKey)}
+      room={room}
+    />
+  )
 
   return (
-    <div className="-mb-20 flex h-[calc(100dvh-3.5625rem-3.8125rem-env(safe-area-inset-bottom))] w-full flex-col overflow-hidden md:h-[calc(100dvh-4.05rem-3.8125rem-env(safe-area-inset-bottom))] lg:relative lg:mb-0 lg:block lg:h-[calc(100dvh-4.05rem)]">
+    <div className="-mb-20 flex h-[calc(100dvh-3.5625rem-3.8125rem-env(safe-area-inset-bottom))] w-full flex-col overflow-hidden md:h-[calc(100dvh-4.05rem-3.8125rem-env(safe-area-inset-bottom))] lg:relative lg:mb-0 lg:flex lg:h-[calc(100dvh-4.05rem)] lg:flex-col">
       <h1 className="sr-only">Bản đồ địa điểm Đà Nẵng</h1>
 
+      {/* Thanh lọc đồng nhất trên đầu trang Bản đồ */}
+      <DiscoverToolbar
+        view={view}
+        mode="map"
+        className="static mx-0 shrink-0 lg:mx-0"
+        totalOverride={mapQuery.data?.total}
+        placesOverride={mapPlaces}
+        isLoadingOverride={mapQuery.isFetching}
+      />
+
       {isDesktop ? (
-        /* Desktop: thanh lọc nổi bằng kính mờ phía trên bản đồ */
-        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 mx-auto max-w-6xl">
-          <div className="pointer-events-auto">
-            <DiscoverToolbar
-              view={view}
-              mode="map"
-              floating
-              totalOverride={mapQuery.data?.total}
-              placesOverride={mapPlaces}
-              isLoadingOverride={mapQuery.isFetching}
-            />
-          </div>
+        /* Desktop Split View (42% List | 58% Map) — chuẩn Airbnb / Google Maps */
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(360px,42%)_1fr]">
+          <aside
+            aria-label="Danh sách địa điểm trong vùng bản đồ"
+            className="flex min-h-0 flex-col border-r border-border bg-background"
+          >
+            <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground tabular-nums">
+                {mapPlaces.length} địa điểm trong vùng nhìn
+              </span>
+              {selectedPlaceId ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={() => setSelectedPlaceId(null)}
+                  className="h-auto p-0 text-xs"
+                >
+                  Bỏ chọn
+                </Button>
+              ) : null}
+            </div>
+            <ScrollArea
+              aria-label="Danh sách địa điểm trong vùng bản đồ"
+              className="min-h-0 flex-1"
+            >
+              <div className="space-y-3 p-3.5">
+                {mapPlaces.length === 0 && !mapQuery.isFetching ? (
+                  <p className="py-12 text-center text-sm text-muted-foreground">
+                    Kéo hoặc thu nhỏ bản đồ để xem thêm quán trong khu vực.
+                  </p>
+                ) : (
+                  mapPlaces.map((place) => (
+                    <div
+                      key={place.id}
+                      onMouseEnter={() => setSelectedPlaceId(place.id)}
+                      className={cn(
+                        "rounded-surface transition-shadow",
+                        selectedPlaceId === place.id && "ring-2 ring-primary ring-offset-2",
+                      )}
+                    >
+                      <PlaceCard place={place} variant="horizontal" />
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          </aside>
+          <div className="relative min-h-0 flex-1">{mapElement}</div>
         </div>
       ) : (
-        /* Mobile: thanh lọc gắn liền dưới TopBar, không che khuất bản đồ */
-        <DiscoverToolbar
-          view={view}
-          mode="map"
-          className="static mx-0 shrink-0 lg:mx-0"
-          totalOverride={mapQuery.data?.total}
-          placesOverride={mapPlaces}
-          isLoadingOverride={mapQuery.isFetching}
-        />
+        /* Mobile: Bản đồ toàn màn hình + Base UI Drawer 3 nấc kéo vuốt (modal=false) */
+        <div className="relative min-h-0 flex-1">
+          {mapElement}
+          <Drawer
+            open
+            modal={false}
+            showSwipeHandle
+            snapPoints={["56px", 0.5, 0.85]}
+            snapPoint={snapPoint}
+            onSnapPointChange={setSnapPoint}
+          >
+            <DrawerContent className="bottom-[calc(3.8125rem+env(safe-area-inset-bottom))] z-[1001] bg-background shadow-(--shadow-floating)">
+              <DrawerHeader className="px-4 py-2 text-left">
+                <DrawerTitle className="flex items-center gap-2 text-xs font-semibold">
+                  <ListIcon className="size-4 text-primary" aria-hidden="true" />
+                  <span className="tabular-nums">Xem {mapPlaces.length} địa điểm trong vùng</span>
+                </DrawerTitle>
+              </DrawerHeader>
+              <ScrollArea
+                aria-label="Danh sách địa điểm trên bản đồ"
+                className="min-h-0 flex-1 border-t border-border/60"
+              >
+                <div className="space-y-2.5 p-3">
+                  {mapPlaces.length === 0 && !mapQuery.isFetching ? (
+                    <p className="py-8 text-center text-sm text-muted-foreground">
+                      Kéo hoặc thu nhỏ bản đồ để xem thêm quán trong khu vực.
+                    </p>
+                  ) : (
+                    mapPlaces.map((place) => (
+                      <PlaceCard key={place.id} place={place} variant="horizontal" />
+                    ))
+                  )}
+                </div>
+              </ScrollArea>
+            </DrawerContent>
+          </Drawer>
+        </div>
       )}
-
-      <div className="min-h-0 flex-1 lg:h-full">
-        <MapContent
-          view={view}
-          mapQuery={mapQuery}
-          mapPlaces={mapPlaces}
-          selectedPlaceId={selectedPlaceId}
-          onSelectPlace={(place) => setSelectedPlaceId(place.id)}
-          onClearSelection={() => setSelectedPlaceId(null)}
-          setRawBounds={setRawBounds}
-          fitKey={fitKey}
-          isNearbyActive={isNearbyActive}
-          needsRefit={needsRefit}
-          isEmptyViewport={isEmptyViewport}
-          selectedDistrict={selectedDistrict}
-          onFitApplied={() => setFittedKey(fitKey)}
-          room={room}
-        />
-      </div>
     </div>
   )
 }
