@@ -153,8 +153,8 @@ export async function hitRateLimitAsync(
 /** Middleware giới hạn theo IP (hoặc userId khi `byUser`) + scope; vượt trả 429 kèm `Retry-After`. */
 export function rateLimit(options: RateLimitOptions) {
   return createMiddleware<AppEnv>(async (c, next) => {
-    // Nếu có cờ BYPASS_RATE_LIMIT (dành riêng cho các bài test tải trang / crawl)
-    if (process.env.BYPASS_RATE_LIMIT === "1") {
+    // Cờ BYPASS_RATE_LIMIT chỉ hợp lệ ngoài production (tránh tắt rate-limit nhầm trên prod).
+    if (process.env.BYPASS_RATE_LIMIT === "1" && env.NODE_ENV !== "production") {
       await next()
       return
     }
@@ -166,11 +166,32 @@ export function rateLimit(options: RateLimitOptions) {
         : clientIp(c.req.raw.headers, c.env?.remoteAddress)
     const key = `${options.scope}:${identity}`
     const { count, resetAt } = await hitRateLimitAsync(key, options.windowSeconds)
+    const resetSeconds = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000))
+    const remaining = Math.max(0, options.limit - count)
+    c.header("RateLimit-Limit", String(options.limit))
+    c.header("RateLimit-Remaining", String(remaining))
+    c.header("RateLimit-Reset", String(resetSeconds))
+
     if (count > options.limit) {
-      const retryAfter = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000))
-      return c.json({ message: "Bạn thao tác quá nhanh, vui lòng thử lại sau" }, 429, {
-        "Retry-After": String(retryAfter),
-      })
+      return c.json(
+        {
+          type: "https://rendez.local/problems/rate-limit-exceeded",
+          title: "Too Many Requests",
+          status: 429,
+          detail: "Bạn thao tác quá nhanh, vui lòng thử lại sau",
+          instance: c.req.path,
+          code: "RATE_LIMIT_EXCEEDED",
+          message: "Bạn thao tác quá nhanh, vui lòng thử lại sau",
+        },
+        429,
+        {
+          "Content-Type": "application/problem+json",
+          "Retry-After": String(resetSeconds),
+          "RateLimit-Limit": String(options.limit),
+          "RateLimit-Remaining": "0",
+          "RateLimit-Reset": String(resetSeconds),
+        },
+      )
     }
 
     await next()

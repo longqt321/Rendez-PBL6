@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception"
 import { bodyLimit } from "hono/body-limit"
 import { secureHeaders } from "hono/secure-headers"
 import { env } from "./env"
-import { isNulByteError } from "./lib/errors"
+import { ApiError, buildProblemDetails, isNulByteError } from "./lib/errors"
 import { db, sql } from "./lib/kysely"
 import { logger } from "./lib/logger"
 import { pushObservabilityEvent } from "./lib/observability-store"
@@ -199,10 +199,24 @@ export function createApp() {
   // trong prefix (client/contract test) — cùng một handler, không lặp logic.
   app.route("/api/v1", createApiRouter())
 
-  app.notFound((c) => c.json({ message: "Không tìm thấy" }, 404))
+  app.notFound((c) =>
+    c.json(
+      buildProblemDetails(404, "Không tìm thấy", { code: "NOT_FOUND", instance: c.req.path }),
+      404,
+      { "Content-Type": "application/problem+json; charset=utf-8" },
+    ),
+  )
 
   app.onError((err, c) => {
     const requestId = c.get("requestId")
+
+    if (err instanceof ApiError) {
+      const problem = { ...err.problem, instance: c.req.path }
+      return c.json(problem, err.status, {
+        "Content-Type": "application/problem+json; charset=utf-8",
+        ...(requestId ? { "X-Request-Id": requestId } : {}),
+      })
+    }
 
     if (err instanceof HTTPException) {
       const response = err.getResponse()
@@ -219,7 +233,14 @@ export function createApp() {
 
     // Postgres từ chối ký tự NUL trong text — lỗi đầu vào, không phải hệ thống.
     if (isNulByteError(err)) {
-      return c.json({ message: "Dữ liệu chứa ký tự không hợp lệ" }, 400)
+      return c.json(
+        buildProblemDetails(400, "Dữ liệu chứa ký tự không hợp lệ", {
+          code: "INVALID_CHARACTER",
+          instance: c.req.path,
+        }),
+        400,
+        { "Content-Type": "application/problem+json; charset=utf-8" },
+      )
     }
 
     logger.error(
@@ -233,9 +254,15 @@ export function createApp() {
     )
     // Không trả stack/SQL ra ngoài (G1).
     return c.json(
-      { message: "Có lỗi từ máy chủ, vui lòng thử lại sau.", code: "INTERNAL" },
+      buildProblemDetails(500, "Có lỗi từ máy chủ, vui lòng thử lại sau.", {
+        code: "INTERNAL",
+        instance: c.req.path,
+      }),
       500,
-      requestId ? { "X-Request-Id": requestId } : undefined,
+      {
+        "Content-Type": "application/problem+json; charset=utf-8",
+        ...(requestId ? { "X-Request-Id": requestId } : {}),
+      },
     )
   })
 

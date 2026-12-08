@@ -13,7 +13,7 @@
     "build:api": "cd backend && bun run build",
     "build:all": "bun run build && bun run build:api",
     "typecheck": "cd frontend && bun run typecheck && cd ../backend && bun run typecheck",
-    "lint": "cd frontend && bun run lint",
+    "lint": "cd frontend && bun run lint && cd .. && ./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js backend/src packages/schema/src",
     "format": "cd frontend && bun run format",
     "format:check": "cd frontend && bun run format:check",
     "test": "cd frontend && bun run test",

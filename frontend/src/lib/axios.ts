@@ -42,8 +42,9 @@ export function toApiError(error: unknown): Error {
 
   const status = error.response?.status ?? 0
   const body = error.response?.data as
-    { message?: unknown; detail?: unknown; code?: unknown } | undefined
-  const serverMessage = [body?.message, body?.detail].find(
+    { detail?: unknown; message?: unknown; title?: unknown; code?: unknown } | undefined
+  // Hỗ trợ chuẩn RFC 9457 (`detail`/`title`) song song với `message`.
+  const serverMessage = [body?.detail, body?.message, body?.title].find(
     (value): value is string => typeof value === "string" && value.length > 0,
   )
   const message =
