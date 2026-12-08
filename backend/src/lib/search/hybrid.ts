@@ -8,11 +8,106 @@ import { toPlaceDto, type PlaceDto, type PlaceRow, type PlaceFilters } from "../
 import { denseCandidates } from "./dense"
 import { nameCandidates } from "./name-matcher"
 import { structuredCandidates } from "./intent"
-import { fieldBoostedLexicalRank, QUERY_STOPWORDS } from "./lexical"
+import {
+  buildFtsTsQuery,
+  fieldBoostedLexicalRank,
+  ftsRankSql,
+  QUERY_STOPWORDS,
+} from "./lexical"
+import { rerankDocuments } from "./reranker"
 import { fuseRrfScored, calculateEgrfK } from "./rrf"
+import { CATEGORY_LABEL, parseApiCategory } from "../enums"
 
 export const HYBRID_POOL = 50
-export const HYBRID_MAX_RESULTS = 30
+export const HYBRID_MAX_RESULTS = 100
+
+let cachedCorpusSize: { value: number; expiresAt: number } | null = null
+const CORPUS_SIZE_TTL_MS = 5 * 60 * 1_000
+
+async function getCorpusSize(): Promise<number> {
+  const now = Date.now()
+  if (cachedCorpusSize && now < cachedCorpusSize.expiresAt) {
+    return cachedCorpusSize.value
+  }
+  const rows = await prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
+    SELECT COUNT(*)::int AS count
+    FROM places p
+    WHERE p.published_at IS NOT NULL AND p.status <> 'closed' AND p.deleted_at IS NULL
+  `)
+  const value = Number(rows[0]?.count ?? 0)
+  cachedCorpusSize = { value, expiresAt: now + CORPUS_SIZE_TTL_MS }
+  return value
+}
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
+
+function buildRichPlaceDoc(row: PlaceRow): string {
+  const apiCat = parseApiCategory(row.category)
+  const catLabel = apiCat ? CATEGORY_LABEL[apiCat] : row.category
+  const parts = [
+    row.name.trim(),
+    catLabel,
+    row.district ?? "",
+    row.address,
+    (row.tags ?? []).join(", "),
+    row.description ? row.description.trim().slice(0, 220) : "",
+  ].filter((part) => part.length > 0)
+  return parts.join(" | ")
+}
+
+function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
+  let boost = 0
+
+  // 1. Soft tags preference boost (replaces hard AND filter on NL tags)
+  if (filters.softTags && filters.softTags.length > 0 && row.tags.length > 0) {
+    const placeTagsNorm = row.tags.map((t) => normalizeSearchText(t))
+    let matched = 0
+    for (const wanted of filters.softTags) {
+      const wNorm = normalizeSearchText(wanted)
+      if (wNorm && placeTagsNorm.some((pt) => pt.includes(wNorm) || wNorm.includes(pt))) {
+        matched += 1
+      }
+    }
+    if (matched > 0) {
+      boost += Math.min(0.18, matched * 0.09)
+    }
+  }
+
+  // 2. Soft price preference (NULL-safe: never eliminates the 83.3% NULL-price places)
+  if (filters.softPriceMax !== undefined && row.price_level !== null) {
+    boost += row.price_level <= filters.softPriceMax ? 0.1 : -0.06
+  }
+  if (filters.softPriceMin !== undefined && row.price_level !== null) {
+    boost += row.price_level >= filters.softPriceMin ? 0.14 : -0.06
+  }
+
+  // 3. Geo-decay proximity boost when user coordinates are available
+  if (
+    filters.lat !== undefined &&
+    filters.lng !== undefined &&
+    row.lat !== null &&
+    row.lng !== null
+  ) {
+    const distKm = haversineKm(filters.lat, filters.lng, row.lat, row.lng)
+    const decay = Math.exp(-distKm / 4.0)
+    const weight = filters.sort === "distance" ? 0.35 : 0.14
+    boost += weight * decay
+  }
+
+  // 4. Subtle image + Bayesian quality tie-breaker
+  if (row.image_url) boost += 0.02
+  boost += ((bayesianQuality(row) - 3.5) / 5.0) * 0.05
+
+  return boost
+}
 
 function findResidualEntityTokens(normalizedQuery: string, matchedPhrases: string[]): string[] {
   if (!normalizedQuery) return []
@@ -47,6 +142,7 @@ function bayesianQuality(row: PlaceRow): number {
 
 async function runHybridPass(params: {
   effectiveFilters: PlaceFilters & { q: string }
+  fullQuery: string
   attrFilters: PlaceFilters
   buildConditionsFn: (f: PlaceFilters) => Prisma.Sql[]
   precomputedNames?: { exact: string[]; prefix: string[]; tokens: string[] }
@@ -55,6 +151,7 @@ async function runHybridPass(params: {
 }): Promise<{ items: PlaceDto[]; total: number }> {
   const {
     effectiveFilters,
+    fullQuery,
     attrFilters,
     buildConditionsFn,
     precomputedNames,
@@ -69,15 +166,20 @@ async function runHybridPass(params: {
     ...synonymVariants(normalizeSearchText(effectiveFilters.q)),
   ]
   const lexicalRank = fieldBoostedLexicalRank(rankVariants)
+  const ftsTsQuery = buildFtsTsQuery(effectiveFilters.q)
 
-  const intent = detectIntentAttributes(effectiveFilters.q)
-  const matchedPhrases = extractMatchedPhrases(effectiveFilters.q)
+  const intent = detectIntentAttributes(fullQuery)
+  const matchedPhrases = extractMatchedPhrases(fullQuery)
   const normalizedQuery = normalizeSearchText(effectiveFilters.q)
-  const residualEntityTokens = findResidualEntityTokens(normalizedQuery, matchedPhrases)
+  const residualEntityTokens = findResidualEntityTokens(
+    normalizeSearchText(fullQuery),
+    matchedPhrases,
+  )
   const isPureIntentQuery = matchedPhrases.length > 0 && residualEntityTokens.length === 0
 
-  const [dense, lexicalRows, names, structuredRows] = await Promise.all([
-    denseCandidates(effectiveFilters.q, poolLimit, attrConditions),
+  const [dense, lexicalRows, ftsRows, names, structuredRows] = await Promise.all([
+    // Always embed FULL query (preserving category/dish context) rather than stripped residualText!
+    denseCandidates(fullQuery, poolLimit, attrConditions),
     prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT p.id
       FROM places p
@@ -85,6 +187,16 @@ async function runHybridPass(params: {
       ORDER BY ${lexicalRank} DESC, p.created_at DESC, p.id DESC
       LIMIT ${poolLimit}
     `),
+    ftsTsQuery
+      ? prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+          SELECT p.id
+          FROM places p
+          WHERE ${Prisma.join(attrConditions, " AND ")}
+            AND p.search_tsv @@ to_tsquery('simple', ${ftsTsQuery})
+          ORDER BY ${ftsRankSql(ftsTsQuery)} DESC, p.created_at DESC, p.id DESC
+          LIMIT ${poolLimit}
+        `)
+      : Promise.resolve([]),
     precomputedNames ?? nameCandidates(normalizedQuery, attrConditions, poolLimit),
     structuredCandidates(intent, attrConditions, poolLimit),
   ])
@@ -134,22 +246,25 @@ async function runHybridPass(params: {
   }
 
   const hasAnyLexicalOrStructured =
-    lexicalRows.length > 0 || hasExact || hasPrefix || hasTokens || structuredRows.length > 0
-  // Khi không có bất kỳ tín hiệu từ khóa/cấu trúc nào: nếu chỉ là 1 token đơn lẻ vô nghĩa
-  // thì trả rỗng thay vì fallback toàn bộ sang dense vector; nếu là cụm nhiều từ tự nhiên
-  // thì vẫn cho phép dense match gần (distance <= 0.42).
+    lexicalRows.length > 0 ||
+    ftsRows.length > 0 ||
+    hasExact ||
+    hasPrefix ||
+    hasTokens ||
+    structuredRows.length > 0
+  // Khi không có tín hiệu từ khóa/cấu trúc nào, vẫn giữ ứng viên dense gần (distance <= 0.45)
+  // thay vì xóa trắng hoàn toàn cho câu 1 từ sau promotion (vd: "cafe muối" -> residual "muối").
   const filteredDense = dense
     ? hasAnyLexicalOrStructured
       ? dense
-      : normalizedQuery.includes(" ")
-        ? dense.filter((candidate) => candidate.distance <= 0.42)
-        : []
+      : dense.filter((candidate) => candidate.distance <= 0.45)
     : null
 
   const egrfK = calculateEgrfK(corpusSize)
   const scored = fuseRrfScored(
     [
       { ids: lexicalRows.map((row) => row.id), weight: lexicalWeight },
+      ...(ftsRows.length > 0 ? [{ ids: ftsRows.map((row) => row.id), weight: 1.4 }] : []),
       ...(filteredDense
         ? [{ ids: filteredDense.map((candidate) => candidate.id), weight: denseWeight }]
         : []),
@@ -163,6 +278,7 @@ async function runHybridPass(params: {
   if (scored.length === 0) return { items: [], total: 0 }
 
   const scoreById = new Map(scored.map((entry) => [entry.id, entry.score]))
+  const maxRrf = scored[0]?.score || 1
   const rankedIds = scored.map((entry) => entry.id)
 
   const rows = await prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
@@ -171,21 +287,33 @@ async function runHybridPass(params: {
       AND ${Prisma.join(attrConditions, " AND ")}
   `)
 
-  // Quality-Aware RRF Tie-Breaking (S-6):
-  // Nhóm điểm RRF gần bằng nhau (1e-4) được phân định bằng ảnh thật & Bayesian rating thay vì ID.
+  // Pre-sort by Stage 2 RRF before sending Top-K to Stage 3 Cross-Encoder Reranker
+  rows.sort((a, b) => (scoreById.get(b.id) ?? 0) - (scoreById.get(a.id) ?? 0))
+
+  // Stage 3: Neural Cross-Encoder Reranking (skip when exact venue name matched)
+  const rerankScores =
+    hasExact && !isPureIntentQuery
+      ? null
+      : await rerankDocuments(
+          fullQuery,
+          rows.map((row) => ({ id: row.id, text: buildRichPlaceDoc(row) })),
+        )
+
+  // Stage 4: Contextual Business Ranking (Cross-Encoder + normalized RRF + soft tags/price + geo-decay)
+  const finalScoreById = new Map<string, number>()
+  for (const row of rows) {
+    const normRrf = (scoreById.get(row.id) ?? 0) / maxRrf
+    const ceScore = rerankScores?.get(row.id)
+    const relevance =
+      ceScore !== undefined ? 0.65 * ceScore + 0.35 * normRrf : normRrf * (rerankScores ? 0.35 : 1.0)
+    const contextBoost = computeContextualBoost(row, attrFilters)
+    finalScoreById.set(row.id, relevance + contextBoost)
+  }
+
   rows.sort((a, b) => {
-    const scoreA = scoreById.get(a.id) ?? 0
-    const scoreB = scoreById.get(b.id) ?? 0
-    const bucketDiff = Math.round(scoreB * 10_000) - Math.round(scoreA * 10_000)
-    if (bucketDiff !== 0) return bucketDiff
-
-    const imgDiff = (b.image_url ? 1 : 0) - (a.image_url ? 1 : 0)
-    if (imgDiff !== 0) return imgDiff
-
-    const qualDiff = bayesianQuality(b) - bayesianQuality(a)
-    if (Math.abs(qualDiff) > 1e-4) return qualDiff
-
-    if (scoreB !== scoreA) return scoreB - scoreA
+    const scoreA = finalScoreById.get(a.id) ?? 0
+    const scoreB = finalScoreById.get(b.id) ?? 0
+    if (Math.abs(scoreB - scoreA) > 1e-5) return scoreB - scoreA
     return a.id.localeCompare(b.id)
   })
 
@@ -201,24 +329,20 @@ export async function hybridSearch(
   const normalizedFullQuery = normalizeSearchText(filters.q)
   const promotion = promotePlaceFilters(filters)
 
-  const [guardNames, corpusCountRows] = await Promise.all([
+  const [guardNames, corpusSize] = await Promise.all([
     nameCandidates(normalizedFullQuery, baseAttrConditions, poolLimit),
-    prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
-      SELECT COUNT(*)::int AS count
-      FROM places p
-      WHERE p.published_at IS NOT NULL AND p.status <> 'closed' AND p.deleted_at IS NULL
-    `),
+    getCorpusSize(),
   ])
-  const corpusSize = Number(corpusCountRows[0]?.count ?? 0)
 
   // Entity Guard (S-1): nếu không khớp chính xác tên riêng 1 quán, promote bộ lọc cứng từ query
-  // và truyền phần text dư `residualQuery` vào bước chấm điểm vector/lexical (S-4).
+  // và truyền phần text dư `residualQuery` vào lexical/FTS, nhưng luôn giữ fullQuery cho dense & reranker.
   const canPromote = guardNames.exact.length === 0 && promotion.hasPromotedConstraints
 
   if (canPromote) {
     const residualText = promotion.promotedFilters.q ?? filters.q
     const promotedResult = await runHybridPass({
       effectiveFilters: { ...promotion.promotedFilters, q: residualText },
+      fullQuery: filters.q,
       attrFilters: promotion.promotedFilters,
       buildConditionsFn,
       poolLimit,
@@ -229,10 +353,10 @@ export async function hybridSearch(
       return promotedResult
     }
 
-    // Auto-Relaxation: nếu lọc cứng trả về 0 (vd tên quán chứa chữ quận nhưng nằm quận khác),
-    // tự động nới lỏng về điều kiện gốc và gắn cờ `relaxedFilters: true`.
+    // Auto-Relaxation: nếu lọc cứng trả về 0, nới lỏng về điều kiện gốc và gắn cờ `relaxedFilters: true`.
     const fallbackResult = await runHybridPass({
       effectiveFilters: filters,
+      fullQuery: filters.q,
       attrFilters: filters,
       buildConditionsFn,
       precomputedNames: guardNames,
@@ -246,6 +370,7 @@ export async function hybridSearch(
 
   return runHybridPass({
     effectiveFilters: filters,
+    fullQuery: filters.q,
     attrFilters: filters,
     buildConditionsFn,
     precomputedNames: guardNames,
