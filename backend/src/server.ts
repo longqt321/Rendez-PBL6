@@ -1,6 +1,7 @@
 import { createApp } from "./app"
 import { env } from "./env"
 import { encode as encodeEmbeddings } from "./lib/embeddings"
+import { scorePairsLocal } from "./lib/search/reranker"
 import { logger } from "./lib/logger"
 import { prisma } from "./lib/prisma"
 import { pubsub } from "./lib/pubsub"
@@ -27,22 +28,45 @@ const embeddingServer =
         port: embeddingPort,
         idleTimeout: 10,
         fetch: async (request) => {
-          if (request.method !== "POST" || new URL(request.url).pathname !== "/embed") {
+          const pathname = new URL(request.url).pathname
+          if (request.method !== "POST") {
             return new Response("Not Found", { status: 404 })
           }
-          try {
-            const body = (await request.json()) as { texts?: unknown }
-            if (!Array.isArray(body.texts) || !body.texts.every((t) => typeof t === "string")) {
-              return Response.json({ error: "Invalid texts" }, { status: 400 })
+          if (pathname === "/embed") {
+            try {
+              const body = (await request.json()) as { texts?: unknown }
+              if (!Array.isArray(body.texts) || !body.texts.every((t) => typeof t === "string")) {
+                return Response.json({ error: "Invalid texts" }, { status: 400 })
+              }
+              const vectors = await encodeEmbeddings(body.texts)
+              if (!vectors) {
+                return Response.json({ error: "Embedding unavailable" }, { status: 503 })
+              }
+              return Response.json({ vectors: vectors.map((vec) => Array.from(vec)) })
+            } catch {
+              return Response.json({ error: "Bad Request" }, { status: 400 })
             }
-            const vectors = await encodeEmbeddings(body.texts)
-            if (!vectors) {
-              return Response.json({ error: "Embedding unavailable" }, { status: 503 })
-            }
-            return Response.json({ vectors: vectors.map((vec) => Array.from(vec)) })
-          } catch {
-            return Response.json({ error: "Bad Request" }, { status: 400 })
           }
+          if (pathname === "/rerank") {
+            try {
+              const body = (await request.json()) as { query?: unknown; docs?: unknown }
+              if (
+                typeof body.query !== "string" ||
+                !Array.isArray(body.docs) ||
+                !body.docs.every((d) => typeof d === "string")
+              ) {
+                return Response.json({ error: "Invalid rerank payload" }, { status: 400 })
+              }
+              const scores = await scorePairsLocal(body.query, body.docs)
+              if (!scores) {
+                return Response.json({ error: "Reranker unavailable" }, { status: 503 })
+              }
+              return Response.json({ scores })
+            } catch {
+              return Response.json({ error: "Bad Request" }, { status: 400 })
+            }
+          }
+          return new Response("Not Found", { status: 404 })
         },
       })
     : null

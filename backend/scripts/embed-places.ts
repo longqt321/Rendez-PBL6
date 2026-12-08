@@ -15,9 +15,9 @@ import { prisma } from "../src/lib/prisma"
 import { CATEGORY_LABEL, parseApiCategory } from "../src/lib/enums"
 import { embedPassages, vectorToLiteral } from "../src/lib/embeddings"
 
-const MODEL_ID = "Xenova/multilingual-e5-small"
-const DIM = 384
-const BATCH_SIZE = 32
+const MODEL_ID = "Xenova/bge-m3"
+const DIM = 1024
+const BATCH_SIZE = 16
 
 export interface PlacePassageInput {
   id: string

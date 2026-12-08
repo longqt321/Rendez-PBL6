@@ -16,7 +16,8 @@ import { logger } from "./logger"
 import { registerCircuitBreaker } from "./metrics"
 import { recordEmbedTiming } from "./request-context"
 
-const MODEL_ID = "Xenova/multilingual-e5-small"
+const MODEL_ID = "Xenova/bge-m3"
+const MODEL_DIM = 1024
 const EMBEDDING_SERVICE_URL = process.env.EMBEDDING_SERVICE_URL?.trim() || ""
 
 const encodeBreaker = circuitBreaker(handleAll, {
@@ -101,14 +102,14 @@ export async function encode(texts: string[]): Promise<Float32Array[] | null> {
   try {
     const output = await encodePolicy.execute(() =>
       pipe(texts, {
-        pooling: "mean",
+        pooling: "cls",
         normalize: true,
       }),
     )
-    // Kết quả shape [batch, 384] — tách từng dòng.
+    // Kết quả shape [batch, 1024] — tách từng dòng.
     const dims = output.dims as number[]
     const batchSize = dims[0] ?? texts.length
-    const dim = dims[1] ?? 384
+    const dim = dims[1] ?? MODEL_DIM
     const data = output.data as Float32Array
     const result: Float32Array[] = []
     for (let i = 0; i < batchSize; i++) {
@@ -136,7 +137,7 @@ export function normalizeEmbeddingCacheKey(text: string): string {
 
 function redisEmbedKey(normalizedKey: string): string {
   const hash = createHash("sha256").update(normalizedKey).digest("hex").slice(0, 24)
-  return `rendez:emb:q:v1:${hash}`
+  return `rendez:emb:q:v2:${hash}`
 }
 
 export async function embedQuery(text: string): Promise<Float32Array | null> {
@@ -164,7 +165,7 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
     }
   }
 
-  const vecs = await encode([`query: ${key}`])
+  const vecs = await encode([key])
   if (!vecs) return null
   try {
     const vec = vecs[0]
@@ -189,7 +190,7 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
  */
 export async function embedPassages(texts: string[]): Promise<(Float32Array | null)[]> {
   if (texts.length === 0) return []
-  const vecs = await encode(texts.map((text) => `passage: ${text}`))
+  const vecs = await encode(texts)
   if (!vecs) return texts.map(() => null)
   return vecs
 }

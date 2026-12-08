@@ -883,8 +883,8 @@ model PlaceEmbedding {
   place       Place    @relation(fields: [placeId], references: [id])
   model       String
   dim         Int
-  /// vector(384) — chỉ đọc/ghi qua `$queryRaw` (đã kiểm chứng, C mục 6).
-  embedding   Unsupported("vector(384)")?
+  /// vector(1024) — chỉ đọc/ghi qua `$queryRaw` (Xenova/bge-m3).
+  embedding   Unsupported("vector(1024)")?
   contentHash String   @map("content_hash")
   embeddedAt  DateTime @default(now()) @map("embedded_at")
 

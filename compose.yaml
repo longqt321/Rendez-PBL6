@@ -45,8 +45,8 @@ services:
     volumes:
       - pgdata2:/var/lib/postgresql/data
     cpus: 1.0
-    mem_limit: 384m
-    memswap_limit: 384m
+    mem_limit: 768m
+    memswap_limit: 768m
     pids_limit: 256
     security_opt:
       - no-new-privileges:true
@@ -176,8 +176,8 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=256m
     cpus: 1.5
-    mem_limit: 1280m
-    memswap_limit: 1280m
+    mem_limit: 3072m
+    memswap_limit: 3072m
     pids_limit: 256
     restart: unless-stopped
     security_opt:
