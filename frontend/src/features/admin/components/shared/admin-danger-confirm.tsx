@@ -83,7 +83,6 @@ export function AdminDangerConfirm({
                 onChange={(event) => setTyped(event.target.value)}
                 placeholder={expected}
                 autoComplete="off"
-                autoFocus
               />
             </Field>
           </div>

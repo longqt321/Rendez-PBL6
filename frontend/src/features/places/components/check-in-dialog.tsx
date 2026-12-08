@@ -190,7 +190,6 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
             rows={4}
             placeholder="Bạn vừa ăn gì ở đây? Không khí, giá cả, điểm đáng quay lại…"
             className="min-h-24 resize-none"
-            autoFocus
           />
           <FieldDescription>
             {formatNumber(caption.trim().length)}/{formatNumber(MAX_CAPTION_LENGTH)} ký tự

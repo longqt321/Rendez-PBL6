@@ -32,6 +32,7 @@ interface PlaceCardProps {
   readonly variant?: "default" | "horizontal" | "featured"
   readonly rankBadge?: string
   readonly subtitleNote?: string
+  readonly priority?: boolean
   readonly className?: string
 }
 
@@ -45,10 +46,10 @@ interface PlaceCardBadgesProps {
 function PlaceCardBadges({ place, isNew, openState, rankBadge }: PlaceCardBadgesProps) {
   return (
     <>
-      {/* Lớp phủ mờ nhẹ chân ảnh giúp điểm đánh giá luôn sắc nét */}
+      {/* Lớp phủ tối cố định (--scrim) giúp điểm đánh giá luôn sắc nét trên cả Light & Dark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-foreground/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-scrim/60 to-transparent"
       />
 
       <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
@@ -97,9 +98,9 @@ function PlaceCardBadges({ place, isNew, openState, rankBadge }: PlaceCardBadges
               event.preventDefault()
               event.stopPropagation()
             }}
-            className="size-6 border-border bg-background/95 text-foreground/85 shadow-xs backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
+            className="size-9 border-border bg-background/95 text-foreground/85 shadow-xs backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
           >
-            <BookmarkIcon className="size-3.5" aria-hidden="true" />
+            <BookmarkIcon className="size-4" aria-hidden="true" />
           </Button>
         </SaveToCollectionDialog>
       </div>
@@ -182,6 +183,7 @@ export function PlaceCard({
   variant = "default",
   rankBadge,
   subtitleNote,
+  priority = false,
   className,
 }: PlaceCardProps) {
   const openState = isOpenNow(place.openingHours ?? null)
@@ -259,6 +261,7 @@ export function PlaceCard({
         name={place.name}
         height={imageHeight}
         alt={placeImageAlt(place)}
+        priority={priority}
         sizes={
           variant === "featured"
             ? "(min-width: 1024px) 60vw, 100vw"

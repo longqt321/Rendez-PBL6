@@ -52,6 +52,7 @@ function InputGroupAddon({
 
   return (
     <div
+      role="presentation"
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}

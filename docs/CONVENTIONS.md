@@ -63,9 +63,9 @@ Thang Tailwind (`rounded-sm/md/lg/xl/2xl/3xl/4xl`) dùng bình thường. Ngoài
 
 | Token             | px  | Dùng cho                                  |
 | ----------------- | --- | ----------------------------------------- |
-| `rounded-surface` | 4   | khối nội dung / panel phụ / khung ảnh lớn |
-| `rounded-control` | 3.2 | chip, ô nhỏ trong một hàng, logo chữ      |
-| `rounded-thumb`   | 2.4 | ảnh thu nhỏ trong danh sách               |
+| `rounded-surface` | 12  | khối nội dung / panel phụ / khung ảnh lớn |
+| `rounded-control` | 8   | chip, ô nhỏ trong một hàng, logo chữ      |
+| `rounded-thumb`   | 6   | ảnh thu nhỏ trong danh sách               |
 
 ```diff
 - className="rounded-[0.25rem] border border-border"

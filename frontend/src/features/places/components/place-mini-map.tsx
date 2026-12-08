@@ -98,7 +98,14 @@ export function PlaceMiniMap({ place }: PlaceMiniMapProps) {
           size="sm"
           variant="secondary"
           className="absolute right-3 bottom-8 z-1000 shadow-md backdrop-blur"
-          render={<a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" />}
+          render={
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Mở chỉ đường Google Maps"
+            />
+          }
         >
           <ExternalLinkIcon className="mr-1 size-3.5" />
           Mở chỉ đường Google Maps

@@ -12,8 +12,8 @@ Phiên bản đã cài thực tế (đọc từ `node_modules/*/package.json`), 
 | shadcn                                         | 4.23.0         | CLI sinh component + `shadcn/tailwind.css`                                                                                 |
 | cn                                             | 0.2.6          | Merge class Tailwind (thay `clsx` + `tailwind-merge`)                                                                      |
 | class-variance-authority                       | 0.7.1          | Variant API cho component                                                                                                  |
-| @fontsource-variable/geist                     | 5.3.0          | Font self-hosted — skin mặc định                                                                                           |
-| @fontsource-variable/fraunces                  | 5.3.0          | Font serif self-hosted — skin retro                                                                                        |
+| @fontsource-variable/geist                     | 5.3.0          | Font sans self-hosted cho nội dung toàn ứng dụng                                                                          |
+| @fontsource-variable/fraunces                  | 5.3.0          | Font serif display self-hosted (`wght.css`) cho tiêu đề `h1` & `.font-display` trên cả 2 skin                              |
 | tw-animate-css                                 | 1.4.0          | Animation utilities cho Tailwind 4                                                                                         |
 | next-themes                                    | 0.4.6          | Sáng/tối, gắn class `dark` lên `<html>`                                                                                    |
 | react-router                                   | 8.5.1          | Routing                                                                                                                    |

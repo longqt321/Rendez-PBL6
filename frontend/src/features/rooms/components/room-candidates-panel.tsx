@@ -170,6 +170,7 @@ export function RoomCandidatesPanel({
                     href={`https://www.google.com/maps/dir/?api=1&destination=${winnerCandidate.place.lat},${winnerCandidate.place.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Mở chỉ đường Google Maps"
                   />
                 }
               >
@@ -421,6 +422,7 @@ export function RoomCandidatesPanel({
                 {/* Hành động bình chọn / chốt trực tiếp khi đang voting */}
                 {room.phase === "voting" && isMember ? (
                   <div
+                    role="presentation"
                     className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2"
                     onClick={(e) => e.stopPropagation()}
                   >
