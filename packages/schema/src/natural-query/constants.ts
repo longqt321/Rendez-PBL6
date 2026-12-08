@@ -54,9 +54,11 @@ export interface ParsedNaturalQuery {
   districts: DanangDistrictName[]
   excludeDistricts: DanangDistrictName[]
   priceMax?: 1 | 2 | 3
+  priceMin?: 1 | 2 | 3
   tags: string[]
   excludeKeywords: string[]
   alwaysOpen: boolean
+  openLate?: boolean
   nearMe: boolean
   landmarkQuery?: string
   residualQuery: string

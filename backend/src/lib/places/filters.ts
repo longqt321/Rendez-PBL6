@@ -75,6 +75,6 @@ export function parsePlaceFilters(query: Record<string, string | undefined>): Pl
     excludeKeywords: splitList(query.excludeKeyword),
     bbox,
     sort,
-    ...(sort === "distance" ? { lat: latRaw, lng: lngRaw } : {}),
+    ...(hasCoords ? { lat: latRaw, lng: lngRaw } : {}),
   }
 }

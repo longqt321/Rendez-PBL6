@@ -38,6 +38,16 @@ function buildConditions(filters: PlaceFilters): Prisma.Sql[] {
   if (filters.priceMax !== undefined) {
     conditions.push(Prisma.sql`p.price_level <= ${filters.priceMax}`)
   }
+  if (filters.priceMin !== undefined) {
+    conditions.push(Prisma.sql`p.price_level >= ${filters.priceMin}`)
+  }
+  // NL-inferred price constraints: loại quán ĐÃ BIẾT vượt ngưỡng nhưng KHÔNG loại 83.3% quán price_level IS NULL.
+  if (filters.softPriceMax !== undefined) {
+    conditions.push(Prisma.sql`(p.price_level IS NULL OR p.price_level <= ${filters.softPriceMax})`)
+  }
+  if (filters.softPriceMin !== undefined) {
+    conditions.push(Prisma.sql`(p.price_level IS NULL OR p.price_level >= ${filters.softPriceMin})`)
+  }
   if (filters.excludeCategories.length > 0) {
     conditions.push(
       Prisma.sql`p.category NOT IN (${Prisma.join(
@@ -61,6 +71,16 @@ function buildConditions(filters: PlaceFilters): Prisma.Sql[] {
   if (filters.alwaysOpen) {
     conditions.push(
       Prisma.sql`(p.opening_hours ILIKE '%24/7%' OR p.opening_hours ILIKE '%24h%' OR p.opening_hours ILIKE '%24/24%')`,
+    )
+  }
+  if (filters.openLate) {
+    conditions.push(
+      Prisma.sql`(
+        p.opening_hours ILIKE '%24/7%'
+        OR p.opening_hours ILIKE '%24h%'
+        OR p.opening_hours ILIKE '%24/24%'
+        OR p.opening_hours ~ '[-–]\\s*(23|00|01|02|03|04|05):[0-9]{2}'
+      )`,
     )
   }
   if (filters.tags && filters.tags.length > 0) {

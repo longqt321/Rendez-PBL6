@@ -68,6 +68,11 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
   // `/discover` và `/map` luôn dùng bộ lọc cá nhân của người dùng để họ có thể
   // tự tìm kiếm và khám phá riêng ngay cả khi đang tham gia một phòng nhóm
   // (bộ lọc chung của phòng hoạt động độc lập bên trong `/rooms/:code`).
+  const { setSort, isNearbyActive } = filters
+  const committedNearMe = useMemo(
+    () => parseNaturalFilterQuery(filters.query).nearMe,
+    [filters.query],
+  )
   const serverFilters = useMemo(
     () => ({
       category: filters.category,
@@ -76,7 +81,7 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
       priceMax: filters.priceMax === "all" ? undefined : filters.priceMax,
       sort: filters.sort,
       coords:
-        filters.sort === "distance" && coordinates
+        (filters.sort === "distance" || committedNearMe) && coordinates
           ? {
               // Làm tròn 3 chữ số thập phân (~111m) để không lộ tọa độ chính xác trong URL/access log
               lat: Math.round(coordinates.lat * 1000) / 1000,
@@ -90,22 +95,21 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
       filters.query,
       filters.priceMax,
       filters.sort,
+      committedNearMe,
       coordinates,
     ],
   )
 
-  // Khi người dùng gõ "gần tôi" / "gần đây" vào thanh Search (sau debounce/commit), tự động bật định vị & sort distance.
-  const { setSort, isNearbyActive } = filters
-  const committedNearMe = useMemo(
-    () => parseNaturalFilterQuery(filters.query).nearMe,
-    [filters.query],
-  )
+  // Khi người dùng gõ "gần tôi" / "gần đây" kèm truy vấn text, xin định vị để backend áp dụng geo-decay
+  // trong hybrid search thay vì ép sort=distance làm mất xếp hạng ngữ nghĩa; chỉ ép sort=distance khi không có residualQuery.
   useEffect(() => {
-    if (committedNearMe && !isNearbyActive) {
+    if (!committedNearMe) return
+    requestLocation()
+    const parsed = parseNaturalFilterQuery(filters.query)
+    if (!parsed.residualQuery && !isNearbyActive) {
       setSort("distance")
-      requestLocation()
     }
-  }, [committedNearMe, isNearbyActive, setSort, requestLocation])
+  }, [committedNearMe, filters.query, isNearbyActive, setSort, requestLocation])
 
   // Toạ độ lên URL khi `sort=distance` (làm tròn 4 chữ số) để link chia sẻ tái
   // tạo đúng thứ tự khoảng cách; tắt sort distance thì dọn khỏi URL.

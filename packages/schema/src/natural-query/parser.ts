@@ -85,6 +85,7 @@ export function parseNaturalFilterQuery(rawQuery: string): ParsedNaturalQuery {
       tags: [],
       excludeKeywords: [],
       alwaysOpen: false,
+      openLate: false,
       nearMe: false,
       residualQuery: "",
       matchedPhrases: [],
@@ -104,7 +105,9 @@ export function parseNaturalFilterQuery(rawQuery: string): ParsedNaturalQuery {
   const matchedPhrases: string[] = []
   const chips: ParsedFilterChip[] = []
   let priceMax: 1 | 2 | 3 | undefined
+  let priceMin: 1 | 2 | 3 | undefined
   let alwaysOpen = false
+  let openLate = false
   let nearMe = false
   let landmarkQuery: string | undefined
 
@@ -314,6 +317,16 @@ export function parseNaturalFilterQuery(rawQuery: string): ParsedNaturalQuery {
           label: priceLabel(priceMax),
           rawPhrase,
         })
+      } else if (match.kind === "priceMin" && match.priceMin) {
+        priceMin = priceMin ? (Math.max(priceMin, match.priceMin) as 1 | 2 | 3) : match.priceMin
+        pushChip({
+          id: `include-priceMax-3`,
+          kind: "include",
+          field: "priceMax",
+          value: "3",
+          label: "Giá: ₫₫–₫₫₫ (Cao cấp)",
+          rawPhrase,
+        })
       } else if (match.kind === "nearMe") {
         nearMe = true
         pushChip({
@@ -331,7 +344,17 @@ export function parseNaturalFilterQuery(rawQuery: string): ParsedNaturalQuery {
           kind: "include",
           field: "alwaysOpen",
           value: "1",
-          label: "Mở khuya / 24h",
+          label: "Mở 24/7",
+          rawPhrase,
+        })
+      } else if (match.kind === "openLate") {
+        openLate = true
+        pushChip({
+          id: "include-alwaysOpen-1",
+          kind: "include",
+          field: "alwaysOpen",
+          value: "1",
+          label: "Mở khuya",
           rawPhrase,
         })
       } else if (match.kind === "landmark" && match.landmark) {
@@ -386,9 +409,11 @@ export function parseNaturalFilterQuery(rawQuery: string): ParsedNaturalQuery {
     districts: [...districts],
     excludeDistricts: [...excludeDistricts],
     ...(priceMax !== undefined ? { priceMax } : {}),
+    ...(priceMin !== undefined ? { priceMin } : {}),
     tags: [...tags],
     excludeKeywords: [...excludeKeywords],
     alwaysOpen,
+    ...(openLate ? { openLate: true } : {}),
     nearMe,
     ...(landmarkQuery ? { landmarkQuery } : {}),
     residualQuery,

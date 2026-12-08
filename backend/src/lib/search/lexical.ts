@@ -2,8 +2,10 @@ import { Prisma } from "../../../generated/prisma/client"
 import { normalizeSearchText, synonymVariants } from "../search-synonyms"
 import { NAME_HAYSTACK } from "./name-matcher"
 
-export const HAYSTACK = Prisma.sql`immutable_search_normalize(p.name || ' ' || p.address || ' ' || p.city || ' ' || coalesce(p.district, '') || ' ' || coalesce((SELECT string_agg(t.name, ' ' ORDER BY pt.position) FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id), ''))`
-export const COMPACT_HAYSTACK = Prisma.sql`replace(${HAYSTACK}, ' ', '')`
+// Materialized column backed by GIN index `places_search_text_trgm_idx` (migration 20261208163000)
+// Includes name, address, city, district, tags, and description.
+export const HAYSTACK = Prisma.sql`p.search_text`
+export const COMPACT_HAYSTACK = Prisma.sql`replace(p.search_text, ' ', '')`
 
 export const QUERY_STOPWORDS = new Set([
   "a",
@@ -44,6 +46,7 @@ export const QUERY_STOPWORDS = new Set([
   "dinner",
   "lunch",
   "o",
+  "co",
   "tai",
   "gan",
   "nao",
@@ -135,4 +138,32 @@ export function fieldBoostedLexicalRank(variants: string[]): Prisma.Sql {
     (v) => Prisma.sql`similarity(${HAYSTACK}, immutable_search_normalize(${v}))`,
   )
   return Prisma.sql`GREATEST(${Prisma.join([...nameScores, ...haystackScores], ", ")})`
+}
+
+/**
+ * Xây chuỗi tsquery ('simple') cho cột `p.search_tsv` (weights A: name, B: tags, C: district/addr, D: desc).
+ * Dùng OR giữa các token có nghĩa để tăng recall và để `ts_rank_cd` ưu tiên dòng khớp đủ nhiều token.
+ */
+export function buildFtsTsQuery(query: string): string | null {
+  const normalized = normalizeSearchText(query)
+  const allTokens = normalized.split(" ").filter((t) => t.length > 0)
+  if (allTokens.length === 0) return null
+  const meaningful = allTokens.filter((t) => !QUERY_STOPWORDS.has(t))
+  const tokens = meaningful.length > 0 ? meaningful : allTokens
+  const expanded = new Set<string>()
+  for (const tok of tokens) {
+    expanded.add(tok)
+    for (const v of synonymVariants(tok)) {
+      for (const vt of v.split(" ").filter((x) => x.length > 1 && !QUERY_STOPWORDS.has(x))) {
+        expanded.add(vt)
+      }
+    }
+  }
+  const safe = [...expanded].map((t) => t.replace(/[^a-z0-9]/g, "")).filter((t) => t.length > 0)
+  if (safe.length === 0) return null
+  return safe.map((t) => `${t}:*`).join(" | ")
+}
+
+export function ftsRankSql(tsQuery: string): Prisma.Sql {
+  return Prisma.sql`ts_rank_cd('{0.1, 0.25, 0.5, 1.0}', p.search_tsv, to_tsquery('simple', ${tsQuery}))`
 }

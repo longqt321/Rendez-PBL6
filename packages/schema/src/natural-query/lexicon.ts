@@ -4,10 +4,20 @@ import type { DanangDistrictName, RawToken } from "./constants"
 export interface PhraseSpec {
   phrase: string
   tokens: string[]
-  kind: "category" | "district" | "priceMax" | "nearMe" | "alwaysOpen" | "tag" | "landmark"
+  kind:
+    | "category"
+    | "district"
+    | "priceMax"
+    | "priceMin"
+    | "nearMe"
+    | "alwaysOpen"
+    | "openLate"
+    | "tag"
+    | "landmark"
   category?: PlaceCategory
   district?: DanangDistrictName
   priceMax?: 1 | 2 | 3
+  priceMin?: 1 | 2 | 3
   tags?: string[]
   landmark?: string
   /** Chỉ mask khỏi residualQuery nếu đây là thuộc tính SQL cứng (category/district/price/nearMe/alwaysOpen/landmark). */
@@ -41,11 +51,16 @@ const PHRASE_SPECS: PhraseSpec[] = [
       "coffee",
       "cafe",
       "cf",
-      "tra sua",
       "quan nuoc",
     ],
     { kind: "category", category: "cafe", maskFromResidual: true },
   ),
+  // Món đồ uống cụ thể: giữ lại trong residualQuery để lexical/dense/reranker khớp đúng quán trà sữa
+  ...spec(["tra sua"], {
+    kind: "tag",
+    tags: ["Tráng miệng", "Cà phê & Trà"],
+    maskFromResidual: false,
+  }),
   ...spec(["nha hang", "quan an"], {
     kind: "category",
     category: "restaurant",
@@ -61,20 +76,32 @@ const PHRASE_SPECS: PhraseSpec[] = [
     category: "bakery",
     maskFromResidual: true,
   }),
-  ...spec(["trang mieng", "quan che", "tiem che", "che thai", "che sau", "che buoi", "tiem kem", "gelato", "bingsu"], {
+  ...spec(["trang mieng", "quan che", "tiem che", "tiem kem"], {
     kind: "category",
     category: "dessert",
     maskFromResidual: true,
+  }),
+  // Món tráng miệng cụ thể: promote category nhưng KHÔNG mask khỏi residualQuery
+  ...spec(["che thai", "che sau", "che buoi", "gelato", "bingsu"], {
+    kind: "category",
+    category: "dessert",
+    maskFromResidual: false,
   }),
   ...spec(["quan bar", "cocktail bar", "sports bar", "wine bar", "dive bar", "quan bia", "quan nhau", "craft beer", "bar", "pub", "cocktail"], {
     kind: "category",
     category: "bar",
     maskFromResidual: true,
   }),
-  ...spec(["karaoke", "music box", "bida", "billiards", "bowling", "rap chieu phim", "cinema", "vui choi", "giai tri", "to tuong", "board game", "workshop"], {
+  ...spec(["vui choi", "giai tri"], {
     kind: "category",
     category: "entertainment",
     maskFromResidual: true,
+  }),
+  // Hoạt động giải trí cụ thể: promote entertainment nhưng KHÔNG xóa từ khóa hoạt động
+  ...spec(["karaoke", "music box", "bida", "billiards", "bowling", "rap chieu phim", "cinema", "to tuong", "board game", "workshop"], {
+    kind: "category",
+    category: "entertainment",
+    maskFromResidual: false,
   }),
 
   // --- 12 Phường Đà Nẵng (sau sáp nhập 2025, phạm vi Đà Nẵng cũ) ---
@@ -111,8 +138,8 @@ const PHRASE_SPECS: PhraseSpec[] = [
     maskFromResidual: true,
   }),
   ...spec(["cao cap", "sang trong", "fine dining"], {
-    kind: "priceMax",
-    priceMax: 3,
+    kind: "priceMin",
+    priceMin: 2,
     maskFromResidual: true,
   }),
 
@@ -122,22 +149,15 @@ const PHRASE_SPECS: PhraseSpec[] = [
     maskFromResidual: true,
   }),
 
-  // --- Giờ mở cửa 24/7 / khuya ---
-  ...spec(
-    [
-      "24 7",
-      "24h",
-      "mo cua 24",
-      "mo ca dem",
-      "an khuya",
-      "an dem",
-      "mo khuya",
-      "qua dem",
-      "xuyen dem",
-      "mo cua ca ngay",
-    ],
-    { kind: "alwaysOpen", maskFromResidual: true },
-  ),
+  // --- Giờ mở cửa 24/7 vs mở khuya (>= 23:00 / qua đêm) ---
+  ...spec(["24 7", "24h", "mo cua 24", "mo cua ca ngay"], {
+    kind: "alwaysOpen",
+    maskFromResidual: true,
+  }),
+  ...spec(["mo ca dem", "an khuya", "an dem", "mo khuya", "qua dem", "xuyen dem"], {
+    kind: "openLate",
+    maskFromResidual: true,
+  }),
 
   // --- Địa danh Đà Nẵng (Landmarks) ---
   ...spec(["gan cau rong", "quanh cau rong", "cau rong"], {
@@ -212,7 +232,7 @@ const PHRASE_SPECS: PhraseSpec[] = [
     tags: ["Wifi"],
     maskFromResidual: false,
   }),
-  ...spec(["ngoai troi", "san vuon", "view dep", "view bien", "thoang mat", "lang man"], {
+  ...spec(["ngoai troi", "san vuon", "view dep", "view bien", "thoang mat"], {
     kind: "tag",
     tags: ["Ngoài trời"],
     maskFromResidual: false,
@@ -239,7 +259,7 @@ const PHRASE_SPECS: PhraseSpec[] = [
     tags: ["Nhậu nhẹt"],
     maskFromResidual: false,
   }),
-  ...spec(["giai tri", "vui choi", "tro choi", "game"], {
+  ...spec(["tro choi", "game"], {
     kind: "tag",
     tags: ["Giải trí"],
     maskFromResidual: false,

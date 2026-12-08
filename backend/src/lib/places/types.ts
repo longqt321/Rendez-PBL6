@@ -8,6 +8,9 @@ export interface PlaceFilters {
   categoriesMatchNothing: boolean
   districts: string[]
   priceMax?: number
+  priceMin?: number
+  softPriceMax?: number
+  softPriceMin?: number
   excludeCategories: PlaceCategory[]
   excludeDistricts: string[]
   includeKeywords: string[]
@@ -17,7 +20,9 @@ export interface PlaceFilters {
   lat?: number
   lng?: number
   tags?: string[]
+  softTags?: string[]
   alwaysOpen?: boolean
+  openLate?: boolean
   landmarkQuery?: string
 }
 

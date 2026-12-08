@@ -174,7 +174,9 @@ export async function listPlacesPaginated(
     }
   }
 
-  if (filters.q && !cursor && filters.sort === "newest") {
+  // Chạy Hybrid Search cho mọi truy vấn text trang 1 (kể cả khi có lat/lng hoặc sort=distance,
+  // vì Stage 4 đã tích hợp geo-decay mà không làm mất ngữ nghĩa tìm kiếm).
+  if (filters.q && !cursor && (filters.sort === "newest" || filters.sort === "distance")) {
     const hybrid = await hybridSearch(filters as PlaceFilters & { q: string }, buildConditionsFn)
     if (hybrid) {
       const items = hybrid.items.slice(0, HYBRID_MAX_RESULTS)

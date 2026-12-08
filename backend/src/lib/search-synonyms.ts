@@ -1,16 +1,22 @@
 const SYNONYMS: Record<string, string[]> = {
-  // "quán ngon" — cách nói chung để tìm quán ăn.
   "quan ngon": ["quan an", "nha hang", "quan nhau"],
-  // "ăn đêm" — nhóm hàng quán mở khuya.
   "an dem": ["quan nhau", "nuong", "lau"],
-  // "cà phê" — tên quán trong corpus có khi viết "cafe"/"coffee".
   "ca phe": ["cafe", "coffee"],
-  // "ăn sáng" — món sáng phổ biến ở Đà Nẵng.
+  cafe: ["ca phe", "coffee"],
+  coffee: ["ca phe", "cafe"],
+  "tra sua": ["milk tea", "bubble tea", "boba"],
+  "bubble tea": ["tra sua", "milk tea"],
+  "ga ran": ["fried chicken", "chicken"],
+  "fried chicken": ["ga ran", "chicken"],
   "an sang": ["pho", "banh mi", "bun", "chao"],
-  // "hải sản" — corpus có cả nhãn tiếng Anh.
+  "banh mi": ["banh my"],
+  "banh my": ["banh mi"],
   "hai san": ["hai san", "seafood"],
-  // "chay" — quán chay/vegetarian.
+  seafood: ["hai san"],
   chay: ["chay", "vegetarian"],
+  vegetarian: ["chay", "vegan"],
+  "mi quang": ["my quang"],
+  "my quang": ["mi quang"],
 }
 
 /**

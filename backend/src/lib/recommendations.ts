@@ -1,7 +1,9 @@
 import { subDays } from "date-fns"
+import { isOpenNow } from "@rendez/schema"
 import { Prisma } from "../../generated/prisma/client"
 import { db } from "./kysely"
 import { prisma } from "./prisma"
+import { vectorToLiteral } from "./embeddings"
 import { selectPlacesQuery } from "./places/select"
 import { toPlaceDto, type PlaceRow } from "./places"
 
@@ -17,6 +19,50 @@ const CANDIDATE_MULTIPLIER = 3
 export interface RecommendationActor {
   userId: string | null
   anonId: string | null
+  lat?: number
+  lng?: number
+}
+
+const ROCCHIO_NEG_BETA = 0.5
+const MMR_LAMBDA = 0.75
+
+function parsePgVector(raw: string): Float32Array | null {
+  if (!raw || raw.length < 3) return null
+  const inner = raw.startsWith("[") && raw.endsWith("]") ? raw.slice(1, -1) : raw
+  const parts = inner.split(",")
+  const arr = new Float32Array(parts.length)
+  for (let i = 0; i < parts.length; i += 1) {
+    const val = Number(parts[i])
+    if (!Number.isFinite(val)) return null
+    arr[i] = val
+  }
+  return arr
+}
+
+function cosineSim(a: Float32Array, b: Float32Array): number {
+  const len = Math.min(a.length, b.length)
+  let dot = 0
+  let na = 0
+  let nb = 0
+  for (let i = 0; i < len; i += 1) {
+    const x = a[i]!
+    const y = b[i]!
+    dot += x * y
+    na += x * x
+    nb += y * y
+  }
+  const denom = Math.sqrt(na * nb)
+  return denom > 1e-12 ? dot / denom : 0
+}
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
 export interface RecommendedPlaces {
@@ -105,6 +151,8 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
     FROM interaction_events
     WHERE created_at >= ${since}
       AND place_id IS NOT NULL
+      AND weight != 0
+      AND event_type <> 'place_impression'
       AND ${actorCondition}
     GROUP BY place_id
     HAVING SUM(
@@ -126,74 +174,158 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
     .distinct()
     .where("created_at", ">=", since)
     .where("place_id", "is not", null)
+    .where("weight", "!=", 0)
+    .where("event_type", "!=", "place_impression")
 
-  const [cacheRows, seenRows] = await Promise.all([
+  const [cacheRows, seenRows, negSeeds] = await Promise.all([
     db
       .selectFrom("affinity_cache")
       .select(["place_id", "related"])
       .where("place_id", "in", seedIds)
       .execute() as Promise<CacheRow[]>,
-    // Loại place actor đã tương tác (mọi weight — đã ẩn/hủy thì không gợi ý lại).
+    // Loại place actor đã tương tác thực sự (bỏ qua place_impression weight = 0).
     (actor.userId
       ? seenQuery.where("user_id", "=", actor.userId)
       : seenQuery.where("anon_id", "=", actor.anonId!)
     ).execute(),
+    prisma.$queryRaw<SeedRow[]>(Prisma.sql`
+      SELECT place_id, ABS(SUM(weight))::float8 AS weight
+      FROM interaction_events
+      WHERE created_at >= ${since}
+        AND place_id IS NOT NULL
+        AND weight < 0
+        AND ${actorCondition}
+      GROUP BY place_id
+      LIMIT 20
+    `),
   ])
   const cacheByPlace = new Map(cacheRows.map((entry) => [entry.place_id, entry.related]))
   const seen = new Set(
     seenRows.map((row) => row.place_id).filter((id): id is string => id !== null),
   )
 
-  const scores = new Map<string, number>()
+  const cfScores = new Map<string, number>()
   for (const seed of seeds) {
     const share = seed.weight / totalWeight
     const related = cacheByPlace.get(seed.place_id) ?? []
     for (const item of related) {
       if (item.score <= 0 || seen.has(item.id)) continue
-      scores.set(item.id, (scores.get(item.id) ?? 0) + share * item.score)
+      cfScores.set(item.id, (cfScores.get(item.id) ?? 0) + share * item.score)
     }
   }
 
-  // R-1 (Hybrid Collaborative + Content-Vector Affinity Fallback):
-  // Khi `affinity_cache` thưa (< 15 ứng viên, VD hệ thống ít user hoặc lần click đầu của user mới),
-  // bổ sung ứng viên tương đồng qua `place_embeddings` (pgvector) + cùng loại hình/quận/tags.
-  if (scores.size < 15) {
-    const topSeedIds = seeds.slice(0, 5).map((s) => s.place_id)
-    const contentRows = await prisma.$queryRaw<{ id: string; content_score: number }[]>(Prisma.sql`
-      WITH seed_places AS (
-        SELECT p.id, p.category, p.district,
-               COALESCE(
-                 (SELECT ARRAY_AGG(pt.tag_id) FROM place_tags pt WHERE pt.place_id = p.id),
-                 ARRAY[]::uuid[]
-               ) AS tag_ids,
-               pe.embedding
-        FROM places p
-        LEFT JOIN place_embeddings pe ON pe.place_id = p.id
-        WHERE p.id IN (${Prisma.join(topSeedIds)})
-      )
-      SELECT
-        p.id,
-        MAX(
-          0.60 * GREATEST(0.0, COALESCE(1.0 - (cand_pe.embedding <=> sp.embedding), 0.0)) +
-          0.25 * (CASE WHEN p.category = sp.category THEN 1.0 ELSE 0.0 END) +
-          0.10 * (CASE WHEN p.district IS NOT NULL AND p.district = sp.district THEN 1.0 ELSE 0.0 END) +
-          0.05 * (CASE WHEN EXISTS (
-            SELECT 1 FROM place_tags pt WHERE pt.place_id = p.id AND pt.tag_id = ANY(sp.tag_ids)
-          ) THEN 1.0 ELSE 0.0 END)
-        )::float8 AS content_score
-      FROM places p
-      LEFT JOIN place_embeddings cand_pe ON cand_pe.place_id = p.id
-      CROSS JOIN seed_places sp
-      WHERE ${Prisma.join(baseConditions(), " AND ")}
-        ${seen.size > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join([...seen])})` : Prisma.empty}
-      GROUP BY p.id
-      ORDER BY content_score DESC, p.created_at DESC, p.id ASC
-      LIMIT 40
-    `)
-    for (const row of contentRows) {
-      if (row.content_score <= 0 || seen.has(row.id)) continue
-      scores.set(row.id, (scores.get(row.id) ?? 0) + 0.5 * row.content_score)
+  // Rocchio User Profile Centroid + pgvector HNSW (luôn chạy & blend với EASE^R thay vì khóa sau <15):
+  // Phủ 100% catalog (kể cả quán mới chưa có trong affinity_cache) và trừ negative feedback.
+  const contentScores = new Map<string, number>()
+  const embLookupIds = [...new Set([...seedIds.slice(0, 20), ...negSeeds.map((n) => n.place_id)])]
+  if (embLookupIds.length > 0) {
+    const seedEmbRows = await prisma.$queryRaw<{ place_id: string; vec_text: string }[]>(
+      Prisma.sql`
+        SELECT place_id, embedding::text AS vec_text
+        FROM place_embeddings
+        WHERE place_id IN (${Prisma.join(embLookupIds)})
+      `,
+    )
+    const embByPlace = new Map<string, Float32Array>()
+    for (const row of seedEmbRows) {
+      const vec = parsePgVector(row.vec_text)
+      if (vec) embByPlace.set(row.place_id, vec)
     }
+
+    let centroid: Float32Array | null = null
+    for (const seed of seeds.slice(0, 20)) {
+      const vec = embByPlace.get(seed.place_id)
+      if (!vec) continue
+      if (!centroid) centroid = new Float32Array(vec.length)
+      const w = seed.weight / totalWeight
+      for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! + w * vec[i]!
+    }
+    if (centroid && negSeeds.length > 0) {
+      const negTotal = negSeeds.reduce((sum, s) => sum + s.weight, 0) || 1
+      for (const neg of negSeeds) {
+        const vec = embByPlace.get(neg.place_id)
+        if (!vec) continue
+        const w = (ROCCHIO_NEG_BETA * neg.weight) / negTotal
+        for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! - w * vec[i]!
+      }
+    }
+    if (centroid) {
+      let normSq = 0
+      for (let i = 0; i < centroid.length; i += 1) normSq += centroid[i]! * centroid[i]!
+      const norm = Math.sqrt(normSq)
+      if (norm > 1e-12) {
+        for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! / norm
+        const centroidLit = vectorToLiteral(centroid)
+        const hnswRows = await prisma.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
+          SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${centroidLit}::vector))::float8 AS sim
+          FROM place_embeddings pe
+          JOIN places p ON p.id = pe.place_id
+          WHERE ${Prisma.join(baseConditions(), " AND ")}
+            ${seen.size > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join([...seen])})` : Prisma.empty}
+          ORDER BY pe.embedding <=> ${centroidLit}::vector ASC
+          LIMIT 60
+        `)
+        for (const row of hnswRows) {
+          if (row.sim > 0 && !seen.has(row.id)) {
+            contentScores.set(row.id, Number(row.sim))
+          }
+        }
+      }
+    }
+  }
+
+  // Fallback thuộc tính (category/district/tags) khi DB chưa có embedding (vd môi trường test/chưa backfill)
+  if (contentScores.size === 0 && seedIds.length > 0) {
+    const topSeedIds = seedIds.slice(0, 5)
+    const attrFallbackRows = await prisma.$queryRaw<{ id: string; content_score: number }[]>(
+      Prisma.sql`
+        WITH seed_places AS (
+          SELECT p.id, p.category, p.district,
+                 COALESCE(
+                   (SELECT ARRAY_AGG(pt.tag_id) FROM place_tags pt WHERE pt.place_id = p.id),
+                   ARRAY[]::uuid[]
+                 ) AS tag_ids
+          FROM places p
+          WHERE p.id IN (${Prisma.join(topSeedIds)})
+        )
+        SELECT
+          p.id,
+          MAX(
+            0.55 * (CASE WHEN p.category = sp.category THEN 1.0 ELSE 0.0 END) +
+            0.30 * (CASE WHEN p.district IS NOT NULL AND p.district = sp.district THEN 1.0 ELSE 0.0 END) +
+            0.15 * (CASE WHEN EXISTS (
+              SELECT 1 FROM place_tags pt WHERE pt.place_id = p.id AND pt.tag_id = ANY(sp.tag_ids)
+            ) THEN 1.0 ELSE 0.0 END)
+          )::float8 AS content_score
+        FROM places p
+        CROSS JOIN seed_places sp
+        WHERE ${Prisma.join(baseConditions(), " AND ")}
+          ${seen.size > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join([...seen])})` : Prisma.empty}
+        GROUP BY p.id
+        ORDER BY content_score DESC, p.created_at DESC, p.id ASC
+        LIMIT 40
+      `,
+    )
+    for (const row of attrFallbackRows) {
+      if (row.content_score > 0 && !seen.has(row.id)) {
+        contentScores.set(row.id, Number(row.content_score))
+      }
+    }
+  }
+
+  // Adaptive Hybrid Blending: khi có tín hiệu CF trực tiếp, giữ sàn >= 0.425 và tăng dần tới 0.65 theo độ dày lịch sử.
+  const maxCf = Math.max(0, ...cfScores.values()) || 1
+  const maxContent = Math.max(0, ...contentScores.values()) || 1
+  const cfWeight = cfScores.size > 0 ? Math.min(0.65, 0.4 + (seeds.length / 10) * 0.25) : 0
+  const contentWeight = contentScores.size > 0 ? 1 - cfWeight : 0
+
+  const scores = new Map<string, number>()
+  const allCandidateIds = new Set([...cfScores.keys(), ...contentScores.keys()])
+  for (const id of allCandidateIds) {
+    const cfNorm = (cfScores.get(id) ?? 0) / maxCf
+    const ctNorm = (contentScores.get(id) ?? 0) / maxContent
+    const blended = cfWeight * cfNorm + contentWeight * ctNorm
+    if (blended > 0) scores.set(id, blended)
   }
 
   const ranked = [...scores.entries()]
@@ -246,15 +378,11 @@ function selectWithCap(
 
 /**
  * Nhánh cold-start theo thuật toán DES (Deterministic Exposure Scheduling):
- * 1. Completeness-Conditioned Bayesian Quality Scorer:
- *    m_i = m_0 * (1 + gamma * C(i)) với m_0 = 10, gamma = 0.5, mu_0 = 4.0
- *    R_hat(i) = (v_i * r_bar_i + m_i * mu_0) / (v_i + m_i)
+ * 1. Bayesian Rating với prior cố định mu_0 = 3.8, m_0 = 10 (không double-count c_i).
  * 2. Điểm cơ sở chất lượng nội dung:
- *    S_cold(i) = 0.45 * R_hat(i) + 0.20 * V(i) + 0.20 * C(i) + 0.15 * T(i)
- * 3. Động lực khám phá tất định (Time-bucket Jitter Hashing):
- *    Score(i, b) = S_cold(i) + beta * h(i, b) với beta = 0.05
- * 4. Đa dạng hoá ngành hàng:
- *    Giới hạn tối đa capPerCategory trên mỗi nhóm ngành hàng để trang chủ đa dạng.
+ *    S_cold(i) = 0.50 * (R_hat(i) / 5.0) + 0.30 * C(i) + 0.15 * T(i) + 0.05 * h(i, b)
+ *    (bỏ trọng số verified chết 0.20 vì 0/552 quán có verified=true).
+ * 3. Đa dạng hoá ngành hàng theo capPerCategory.
  */
 export async function scoreColdStart(): Promise<ColdStartScore[]> {
   const currentHourBucket = Math.floor(Date.now() / 3_600_000)
@@ -267,7 +395,6 @@ export async function scoreColdStart(): Promise<ColdStartScore[]> {
         p.id,
         p.category::text AS cat,
         p.created_at,
-        p.verified,
         COALESCE(r.review_count, 0) AS v_i,
         COALESCE(r.rating, 0.0) AS r_bar,
         (
@@ -291,17 +418,10 @@ export async function scoreColdStart(): Promise<ColdStartScore[]> {
         m.id,
         m.cat,
         (
-          -- Bayes Rating Score với Completeness-Modulated Cold-Start Prior (w_r = 0.45):
-          -- Khi v_i = 0, prior mu_0(i) = 3.4 + 1.0 * c_i giúp phân tách địa điểm có ảnh thật/đủ metadata
-          -- thay vì đồng phẳng 4.0; khi v_i tăng dần sẽ hội tụ mượt về r_bar thực tế.
-          0.45 * (
-            (m.v_i * m.r_bar + 10.0 * (3.4 + 1.0 * m.c_i)) /
-            (m.v_i + 10.0)
-          ) +
-          -- Verification Score (w_v = 0.20)
-          0.20 * (CASE WHEN m.verified THEN 1.0 ELSE 0.5 END) +
-          -- Metadata Completeness Score (w_c = 0.20)
-          0.20 * m.c_i +
+          -- Bayesian Rating chuẩn hoá về [0, 1] (w_r = 0.50), prior cố định 3.8 tránh double-count c_i
+          0.50 * (((m.v_i * m.r_bar + 10.0 * 3.8) / (m.v_i + 10.0)) / 5.0) +
+          -- Metadata Completeness Score (w_c = 0.30)
+          0.30 * m.c_i +
           -- Recency Score (w_t = 0.15)
           0.15 * GREATEST(0.0, 1.0 - (EXTRACT(EPOCH FROM (NOW() - m.created_at)) / 86400.0) / 365.0) +
           -- Deterministic Jitter Hash (beta = 0.05)
@@ -357,6 +477,87 @@ async function fetchRows(ids: string[]): Promise<PlaceRow[]> {
   return ids.map((id) => byId.get(id)).filter((row): row is PlaceRow => row !== undefined)
 }
 
+/** MMR Diversity Reranker trên `place_embeddings` kèm category cap. */
+async function rerankWithMmr(
+  candidates: PlaceRow[],
+  baseScores: Map<string, number>,
+  limit: number,
+  capPerCategory: number,
+): Promise<PlaceRow[]> {
+  if (candidates.length <= 1) return candidates.slice(0, limit)
+  const ids = candidates.map((r) => r.id)
+  const embRows = await prisma.$queryRaw<{ place_id: string; vec_text: string }[]>(Prisma.sql`
+    SELECT place_id, embedding::text AS vec_text
+    FROM place_embeddings
+    WHERE place_id IN (${Prisma.join(ids)})
+  `)
+  const embMap = new Map<string, Float32Array>()
+  for (const row of embRows) {
+    const v = parsePgVector(row.vec_text)
+    if (v) embMap.set(row.place_id, v)
+  }
+
+  const remaining = [...candidates]
+  const picked: PlaceRow[] = []
+  const catCounts = new Map<string, number>()
+
+  while (picked.length < limit && remaining.length > 0) {
+    let bestIdx = -1
+    let bestMmr = -Infinity
+    for (let i = 0; i < remaining.length; i += 1) {
+      const cand = remaining[i]!
+      if ((catCounts.get(cand.category) ?? 0) >= capPerCategory) continue
+      const rel = baseScores.get(cand.id) ?? 0
+      const cVec = embMap.get(cand.id)
+      let maxSim = 0
+      if (cVec && picked.length > 0) {
+        for (const chosen of picked) {
+          const pVec = embMap.get(chosen.id)
+          if (pVec) {
+            const sim = cosineSim(cVec, pVec)
+            if (sim > maxSim) maxSim = sim
+          }
+        }
+      }
+      const mmr = MMR_LAMBDA * rel - (1 - MMR_LAMBDA) * maxSim
+      if (mmr > bestMmr) {
+        bestMmr = mmr
+        bestIdx = i
+      }
+    }
+    if (bestIdx === -1) break
+    const chosen = remaining.splice(bestIdx, 1)[0]!
+    picked.push(chosen)
+    catCounts.set(chosen.category, (catCounts.get(chosen.category) ?? 0) + 1)
+  }
+  return picked
+}
+
+function applyContextualScore(
+  rows: PlaceRow[],
+  baseScoreMap: Map<string, number>,
+  actor: RecommendationActor,
+): Map<string, number> {
+  const adjusted = new Map<string, number>()
+  for (const row of rows) {
+    let score = baseScoreMap.get(row.id) ?? 0
+    if (
+      actor.lat !== undefined &&
+      actor.lng !== undefined &&
+      row.lat !== null &&
+      row.lng !== null
+    ) {
+      const distKm = haversineKm(actor.lat, actor.lng, row.lat, row.lng)
+      score += 0.12 * Math.exp(-distKm / 4.0)
+    }
+    if (row.opening_hours && isOpenNow(row.opening_hours) === true) {
+      score += 0.08
+    }
+    adjusted.set(row.id, score)
+  }
+  return adjusted
+}
+
 /**
  * Gợi ý cho một actor. Luôn trả ít nhất cold-start khi DB có place — caller
  * không phải xử lý "rỗng hoàn toàn" trừ khi catalog trống.
@@ -372,14 +573,25 @@ export async function getRecommendedPlaces(
       .slice(0, limit * CANDIDATE_MULTIPLIER)
       .map((item) => item.id)
     const affinityRows = await fetchRows(candidateIds)
-    const categoryCounts = new Map<string, number>()
-    const { picked, overflow: affinityOverflow } = selectWithCap(
+    const rawScoreMap = new Map(affinity.ranked.map((item) => [item.id, item.score]))
+    const contextScores = applyContextualScore(affinityRows, rawScoreMap, actor)
+    affinityRows.sort((a, b) => (contextScores.get(b.id) ?? 0) - (contextScores.get(a.id) ?? 0))
+
+    // Dành 1 slot exploration (khi limit >= 6) cho quán mới/ít tương tác từ DES cold-start
+    const exploreSlots = limit >= 6 ? 1 : 0
+    const mainLimit = limit - exploreSlots
+    const picked = await rerankWithMmr(
       affinityRows,
-      limit,
+      contextScores,
+      mainLimit,
       COLD_START_CAP_PER_CATEGORY,
-      categoryCounts,
     )
     const hasAffinityMatch = picked.length > 0
+
+    const categoryCounts = new Map<string, number>()
+    for (const row of picked) {
+      categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1)
+    }
 
     let coldOverflow: PlaceRow[] = []
     if (picked.length < limit) {
@@ -403,7 +615,7 @@ export async function getRecommendedPlaces(
 
     if (picked.length < limit) {
       const seenPicked = new Set(picked.map((row) => row.id))
-      for (const row of [...affinityOverflow, ...coldOverflow]) {
+      for (const row of [...affinityRows, ...coldOverflow]) {
         if (picked.length >= limit) break
         if (!seenPicked.has(row.id)) {
           picked.push(row)

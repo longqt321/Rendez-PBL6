@@ -23,39 +23,62 @@ export function promotePlaceFilters(filters: PlaceFilters): QueryPromotionResult
   const parsed = parseNaturalFilterQuery(rawQ)
   const categories = filters.categories.length > 0 ? filters.categories : parsed.categories
   const districts = filters.districts.length > 0 ? filters.districts : parsed.districts
-  const priceMax = filters.priceMax !== undefined ? filters.priceMax : parsed.priceMax
+  // Explicit UI priceMax stays a hard filter; NL-inferred priceMax/priceMin become soft boosts
+  // so 83.3% places with price_level IS NULL are not silently dropped.
+  const priceMax = filters.priceMax
+  const softPriceMax = filters.priceMax === undefined ? parsed.priceMax : undefined
+  const softPriceMin = filters.priceMin === undefined ? parsed.priceMin : undefined
   const excludeCategories = [
     ...new Set([...filters.excludeCategories, ...parsed.excludeCategories]),
   ]
   const excludeDistricts = [...new Set([...filters.excludeDistricts, ...parsed.excludeDistricts])]
   const excludeKeywords = [...new Set([...filters.excludeKeywords, ...parsed.excludeKeywords])]
-  const tags = [...new Set([...(filters.tags ?? []), ...parsed.tags])]
+  // NL-inferred tags become soft preferences instead of hard AND filters.
+  const softTags = [...new Set([...(filters.softTags ?? []), ...parsed.tags])]
   const alwaysOpen = Boolean(filters.alwaysOpen || parsed.alwaysOpen)
+  const openLate = Boolean(filters.openLate || parsed.openLate)
   const landmarkQuery = filters.landmarkQuery || parsed.landmarkQuery
 
-  const hasPromotedConstraints =
+  const hasHardConstraints =
     (filters.categories.length === 0 && parsed.categories.length > 0) ||
     (filters.districts.length === 0 && parsed.districts.length > 0) ||
-    (filters.priceMax === undefined && parsed.priceMax !== undefined) ||
     parsed.excludeCategories.length > 0 ||
     parsed.excludeDistricts.length > 0 ||
-    parsed.excludeKeywords.length > 0 ||
-    tags.length > 0 ||
+    parsed.excludeKeywords.length > 0
+
+  const hasPromotedConstraints =
+    hasHardConstraints ||
+    softPriceMax !== undefined ||
+    softPriceMin !== undefined ||
+    softTags.length > 0 ||
     alwaysOpen ||
+    openLate ||
     Boolean(landmarkQuery)
 
-  const isPureSqlFastPath = parsed.residualQuery.length === 0 && hasPromotedConstraints
+  // Only take the pure SQL fast-path when there is no residual query AND no soft/temporal/landmark cues.
+  const isPureSqlFastPath =
+    parsed.residualQuery.length === 0 &&
+    hasHardConstraints &&
+    softTags.length === 0 &&
+    softPriceMax === undefined &&
+    softPriceMin === undefined &&
+    !alwaysOpen &&
+    !openLate &&
+    !landmarkQuery
 
   const promotedFilters: PlaceFilters = {
     ...filters,
     categories,
     districts,
     ...(priceMax !== undefined ? { priceMax } : {}),
+    ...(softPriceMax !== undefined ? { softPriceMax } : {}),
+    ...(softPriceMin !== undefined ? { softPriceMin } : {}),
     excludeCategories,
     excludeDistricts,
     excludeKeywords,
-    ...(tags.length > 0 ? { tags } : {}),
+    ...(softTags.length > 0 ? { softTags } : {}),
     ...(alwaysOpen ? { alwaysOpen: true } : {}),
+    ...(openLate ? { openLate: true } : {}),
     ...(landmarkQuery ? { landmarkQuery } : {}),
     q: parsed.residualQuery.length > 0 ? parsed.residualQuery : undefined,
   }
