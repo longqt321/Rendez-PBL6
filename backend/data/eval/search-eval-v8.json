@@ -1,0 +1,275 @@
+{
+  "version": 8,
+  "description": "Bộ benchmark search-eval-v8 trên corpus 552 địa điểm Đà Nẵng (bao gồm 41 quán mới seed 2026-12-08 và bộ regression cases cho over-masking, full-query dense, hard-soft constraints, mở khuya, mức giá, và entity/typo).",
+  "queries": [
+    {
+      "id": "v8_01",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "gà rán hawa",
+      "expectName": "Hawa's Food - Gà Rán Hawa",
+      "constraints": { "category": ["restaurant"] }
+    },
+    {
+      "id": "v8_02",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "hawa lê thanh nghị",
+      "expectName": "Hawa's Food - Gà Rán Hawa (94 Lê Thanh Nghị)",
+      "constraints": { "category": ["restaurant"], "district": ["Hòa Cường"] }
+    },
+    {
+      "id": "v8_03",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "popeyes lê duẩn",
+      "expectName": "Popeyes (86 Lê Duẩn)",
+      "constraints": { "category": ["restaurant"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_04",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "bonchon chicken",
+      "expectName": "Bonchon Chicken (12 Lê Hồng Phong)",
+      "constraints": { "category": ["restaurant"] }
+    },
+    {
+      "id": "v8_05",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "don chicken nguyễn văn linh",
+      "expectName": "Don Chicken (209 Nguyễn Văn Linh)",
+      "constraints": { "category": ["restaurant"], "district": ["Thanh Khê"] }
+    },
+    {
+      "id": "v8_06",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "chè liên hoàng diệu",
+      "expectName": "Chè Liên (189 Hoàng Diệu)",
+      "constraints": { "category": ["dessert"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_07",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "phê la bạch đằng",
+      "expectName": "Phê La (36-38 Bạch Đằng)",
+      "constraints": { "category": ["cafe"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_08",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "bún đậu gia di đống đa",
+      "expectName": "Bún Đậu Gia Di (193 Đống Đa)",
+      "constraints": { "category": ["restaurant"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_09",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "bánh tráng kẹp dì hoàng",
+      "expectName": "Bánh Tráng Kẹp Dì Hoàng",
+      "constraints": { "category": ["street_food"], "district": ["Thanh Khê"] }
+    },
+    {
+      "id": "v8_10",
+      "intent": "entity_new",
+      "variant": "exact_brand",
+      "query": "trà sữa maycha",
+      "expectName": "Trà Sữa MayCha",
+      "constraints": { "category": ["dessert"] }
+    },
+    {
+      "id": "v8_11",
+      "intent": "overmask_dish",
+      "variant": "specific_drink",
+      "query": "trà sữa",
+      "constraints": { "category": ["dessert", "cafe"], "tagsAny": ["Tráng miệng", "Cà phê & Trà"] }
+    },
+    {
+      "id": "v8_12",
+      "intent": "overmask_dish",
+      "variant": "specific_drink_district",
+      "query": "trà sữa thanh khê",
+      "constraints": { "category": ["dessert", "cafe"], "district": ["Thanh Khê"] }
+    },
+    {
+      "id": "v8_13",
+      "intent": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "bowling",
+      "constraints": { "category": ["entertainment"] }
+    },
+    {
+      "id": "v8_14",
+      "intent": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "bida thanh khê",
+      "constraints": { "category": ["entertainment"], "district": ["Thanh Khê"] }
+    },
+    {
+      "id": "v8_15",
+      "intent": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "rạp chiếu phim cgv",
+      "expectName": "CGV",
+      "constraints": { "category": ["entertainment"] }
+    },
+    {
+      "id": "v8_16",
+      "intent": "overmask_dish",
+      "variant": "specific_dessert",
+      "query": "chè sầu liên",
+      "expectName": "Chè Liên",
+      "constraints": { "category": ["dessert"] }
+    },
+    {
+      "id": "v8_17",
+      "intent": "overmask_dish",
+      "variant": "specific_dessert",
+      "query": "kem bơ cô vân",
+      "expectName": "Kem bơ Cô Vân",
+      "constraints": { "category": ["dessert"] }
+    },
+    {
+      "id": "v8_18",
+      "intent": "dense_context",
+      "variant": "dish_semantic",
+      "query": "gà rán hàn quốc hòa cường",
+      "constraints": { "category": ["restaurant"], "district": ["Hòa Cường"], "tagsAny": ["Hàn Quốc", "Quán ăn & Cơm"] }
+    },
+    {
+      "id": "v8_19",
+      "intent": "dense_context",
+      "variant": "dish_semantic",
+      "query": "pizza hải sản gần biển mỹ khê",
+      "constraints": { "category": ["restaurant"], "district": ["An Hải", "Ngũ Hành Sơn"] }
+    },
+    {
+      "id": "v8_20",
+      "intent": "dense_context",
+      "variant": "dish_semantic",
+      "query": "buffet nướng hàn quốc an hải",
+      "constraints": { "category": ["restaurant"], "district": ["An Hải"], "tagsAny": ["Nướng & BBQ", "Hàn Quốc", "Buffet"] }
+    },
+    {
+      "id": "v8_21",
+      "intent": "dense_context",
+      "variant": "dish_semantic",
+      "query": "buffet sushi nhật bản vincom",
+      "expectName": "iSushi (Vincom 910A Ngô Quyền)",
+      "constraints": { "category": ["restaurant"], "district": ["An Hải"] }
+    },
+    {
+      "id": "v8_22",
+      "intent": "soft_constraints",
+      "variant": "vibe_stopword",
+      "query": "cà phê yên tĩnh có ổ cắm làm việc",
+      "constraints": { "category": ["cafe"] }
+    },
+    {
+      "id": "v8_23",
+      "intent": "soft_constraints",
+      "variant": "vibe_district",
+      "query": "quán cà phê view biển chill",
+      "constraints": { "category": ["cafe"], "district": ["Sơn Trà", "An Hải", "Ngũ Hành Sơn"] }
+    },
+    {
+      "id": "v8_24",
+      "intent": "soft_constraints",
+      "variant": "price_high",
+      "query": "nhà hàng cao cấp hải châu",
+      "constraints": { "category": ["restaurant"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_25",
+      "intent": "soft_constraints",
+      "variant": "price_low",
+      "query": "ăn vặt giá rẻ sinh viên thanh khê",
+      "constraints": { "category": ["street_food", "dessert"], "district": ["Thanh Khê"] }
+    },
+    {
+      "id": "v8_26",
+      "intent": "temporal",
+      "variant": "open_late",
+      "query": "quán ăn mở khuya đà nẵng",
+      "constraints": { "category": ["restaurant", "street_food"] }
+    },
+    {
+      "id": "v8_27",
+      "intent": "temporal",
+      "variant": "open_247",
+      "query": "cà phê mở 24/7 hải châu",
+      "constraints": { "category": ["cafe"], "district": ["Hải Châu"], "alwaysOpen": true }
+    },
+    {
+      "id": "v8_28",
+      "intent": "typo_fuzzy",
+      "variant": "typo_brand",
+      "query": "ga ran hawwa",
+      "expectName": "Hawa's Food - Gà Rán Hawa",
+      "constraints": { "category": ["restaurant"] }
+    },
+    {
+      "id": "v8_29",
+      "intent": "typo_fuzzy",
+      "variant": "typo_dish",
+      "query": "bun dau mam tom gia dy",
+      "expectName": "Bún Đậu Gia Di",
+      "constraints": { "category": ["restaurant"] }
+    },
+    {
+      "id": "v8_30",
+      "intent": "cross_lingual",
+      "variant": "english_food",
+      "query": "korean fried chicken da nang",
+      "constraints": { "category": ["restaurant"], "tagsAny": ["Hàn Quốc", "Quán ăn & Cơm"] }
+    },
+    {
+      "id": "v8_31",
+      "intent": "cross_lingual",
+      "variant": "english_food",
+      "query": "seafood restaurant son tra",
+      "constraints": { "category": ["restaurant"], "district": ["Sơn Trà", "An Hải"], "tagsAny": ["Hải sản tươi sống"] }
+    },
+    {
+      "id": "v8_32",
+      "intent": "cross_lingual",
+      "variant": "english_bar",
+      "query": "craft beer cocktail bar hai chau",
+      "constraints": { "category": ["bar"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_33",
+      "intent": "local_specialty",
+      "variant": "danang_food",
+      "query": "mì quảng hải châu",
+      "constraints": { "category": ["restaurant"], "district": ["Hải Châu"] }
+    },
+    {
+      "id": "v8_34",
+      "intent": "local_specialty",
+      "variant": "danang_food",
+      "query": "bánh xèo bà dưỡng",
+      "expectName": "Bánh xèo Bà Dưỡng",
+      "constraints": { "category": ["restaurant", "street_food"] }
+    },
+    {
+      "id": "v8_35",
+      "intent": "local_specialty",
+      "variant": "danang_food",
+      "query": "ốc hút ngũ hành sơn",
+      "constraints": { "category": ["street_food", "restaurant"], "district": ["Ngũ Hành Sơn"] }
+    },
+    {
+      "id": "v8_36",
+      "intent": "bakery",
+      "variant": "specific_food",
+      "query": "bánh mì que thanh khê",
+      "constraints": { "category": ["bakery"], "district": ["Thanh Khê"] }
+    }
+  ]
+}

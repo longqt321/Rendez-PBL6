@@ -1,46 +1,46 @@
 {
-  "runAt": "2026-11-20T00:58:45.721Z",
+  "runAt": "2026-12-08T16:22:01.469Z",
   "dataset": "db",
   "split": {
-    "evalActors": 279,
-    "trainEvents": 2997,
-    "catalog": 355
+    "evalActors": 213,
+    "trainEvents": 1904,
+    "catalog": 242
   },
   "methods": {
     "random": {
-      "recall5": 0.0215,
-      "recall10": 0.0358,
-      "recall20": 0.0573,
-      "ndcg10": 0.0174,
-      "mrr": 0.0118
+      "recall5": 0.0282,
+      "recall10": 0.0469,
+      "recall20": 0.0798,
+      "ndcg10": 0.0211,
+      "mrr": 0.0134
     },
     "popularity": {
-      "recall5": 0.0251,
-      "recall10": 0.0538,
-      "recall20": 0.1111,
-      "ndcg10": 0.026,
-      "mrr": 0.0179
+      "recall5": 0.0469,
+      "recall10": 0.0892,
+      "recall20": 0.1596,
+      "ndcg10": 0.0403,
+      "mrr": 0.026
     },
     "item-item": {
-      "recall5": 0.0466,
-      "recall10": 0.0789,
-      "recall20": 0.1362,
-      "ndcg10": 0.0408,
-      "mrr": 0.0293
+      "recall5": 0.0469,
+      "recall10": 0.0986,
+      "recall20": 0.1596,
+      "ndcg10": 0.0447,
+      "mrr": 0.0286
     }
   },
   "significance": [
     {
       "baseline": "random",
-      "meanDelta": 0.0234,
-      "ci95": "[0.003, 0.044]",
-      "p": 0.0111
+      "meanDelta": 0.0236,
+      "ci95": "[0.000, 0.049]",
+      "p": 0.0244
     },
     {
       "baseline": "popularity",
-      "meanDelta": 0.0147,
-      "ci95": "[-0.004, 0.033]",
-      "p": 0.0558
+      "meanDelta": 0.0044,
+      "ci95": "[-0.023, 0.032]",
+      "p": 0.3752
     }
   ]
 }
