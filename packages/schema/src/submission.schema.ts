@@ -17,7 +17,15 @@ export const createPlaceSubmissionInputSchema = z.object({
   phone: z.string().trim().max(30).optional(),
   description: z.string().trim().max(1000).optional(),
   tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
-  imageUrls: z.array(z.string().url()).max(5).optional(),
+  imageUrls: z
+    .array(
+      z
+        .string()
+        .url()
+        .refine((url) => /^https?:\/\//i.test(url), "URL ảnh phải bắt đầu bằng http:// hoặc https://"),
+    )
+    .max(5)
+    .optional(),
 })
 
 export type CreatePlaceSubmissionInput = z.infer<typeof createPlaceSubmissionInputSchema>

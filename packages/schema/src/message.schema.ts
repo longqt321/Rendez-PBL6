@@ -8,12 +8,21 @@ export const directMessagePeerSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
 })
 
+const attachmentImageUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine(
+    (val) => /^https?:\/\//i.test(val) || val.startsWith("/data/") || val.startsWith("/api/v1/media/"),
+    "URL ảnh đính kèm không hợp lệ",
+  )
+
 export const messageAttachmentSchema = z.object({
   type: z.enum(["place", "collection", "room"]),
   id: z.string(),
   title: z.string(),
   subtitle: z.string().optional(),
-  imageUrl: z.string().url().optional(),
+  imageUrl: attachmentImageUrlSchema.optional(),
 })
 
 export const directMessageSchema = z.object({

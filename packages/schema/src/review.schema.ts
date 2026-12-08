@@ -24,12 +24,17 @@ export const reviewSchema = z.object({
   isMine: z.boolean(),
 }) satisfies z.ZodType<Review>
 
+const httpImageUrlSchema = z
+  .string()
+  .url()
+  .refine((url) => /^https?:\/\//i.test(url), "URL ảnh phải bắt đầu bằng http:// hoặc https://")
+
 export const upsertReviewInputSchema = z.object({
   tier: reviewTierSchema,
   content: z.string().trim().max(1000).optional().default(""),
   recommendedDishes: z.array(z.string().trim().min(1).max(40)).max(3).optional().default([]),
-  quickTags: z.array(z.string().trim().min(1).max(40)).max(3).optional().default([]),
-  imageUrls: z.array(z.string().url()).max(4).optional().default([]),
+  quickTags: z.array(z.string().trim().min(1).max(40)).max(5).optional().default([]),
+  imageUrls: z.array(httpImageUrlSchema).max(5).optional().default([]),
 })
 
 export type UpsertReviewInput = z.input<typeof upsertReviewInputSchema>

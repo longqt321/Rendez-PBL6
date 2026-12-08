@@ -8,6 +8,7 @@ import {
   type ReviewTier,
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
+import { requireUuid } from "../lib/cursor"
 import { ApiError, isUniqueViolation } from "../lib/errors"
 import { idempotency } from "../lib/idempotency"
 import { db, sql } from "../lib/kysely"
@@ -233,7 +234,7 @@ export function createReviewsRouter() {
 
   /** Vote hữu ích / huỷ vote hữu ích cho đánh giá */
   router.post("/reviews/:id/helpful", requireAuth, async (c) => {
-    const reviewId = c.req.param("id")
+    const reviewId = requireUuid(c.req.param("id"), "Không tìm thấy đánh giá")
     const userId = c.get("userId")!
 
     const review = await prisma.review.findUnique({
@@ -248,23 +249,26 @@ export function createReviewsRouter() {
 
     let helpfulByMe: boolean
     if (existing) {
-      await prisma.reviewHelpfulVote.delete({
-        where: { reviewId_userId: { reviewId, userId } },
+      await prisma.reviewHelpfulVote.deleteMany({
+        where: { reviewId, userId },
       })
       helpfulByMe = false
     } else {
-      await prisma.reviewHelpfulVote.create({
-        data: { reviewId, userId },
-      })
-      helpfulByMe = true
-
-      if (review.authorId !== userId) {
-        await createSystemNotification({
-          userId: review.authorId,
-          title: "Đánh giá hữu ích",
-          body: "Một thành viên thấy đánh giá của bạn hữu ích!",
+      try {
+        await prisma.reviewHelpfulVote.create({
+          data: { reviewId, userId },
         })
+        if (review.authorId !== userId) {
+          await createSystemNotification({
+            userId: review.authorId,
+            title: "Đánh giá hữu ích",
+            body: "Một thành viên thấy đánh giá của bạn hữu ích!",
+          })
+        }
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err
       }
+      helpfulByMe = true
     }
 
     const helpfulCount = await prisma.reviewHelpfulVote.count({

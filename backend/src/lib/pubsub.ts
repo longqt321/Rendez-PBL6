@@ -49,7 +49,9 @@ class PostgresPubSub {
       // Đăng ký lại toàn bộ channel song song nếu vừa reconnect
       await Promise.all(
         [...this.activeChannels].map((channel) =>
-          this.listenerClient?.query(`LISTEN "${channel}"`).catch(() => {}),
+          this.listenerClient?.query(`LISTEN "${channel}"`).catch((err) => {
+            logger.warn({ err, channel }, "PubSub: đăng ký lại LISTEN channel thất bại")
+          }),
         ),
       )
 
@@ -104,7 +106,9 @@ class PostgresPubSub {
         this.listeners.delete(sanitized)
         this.activeChannels.delete(sanitized)
         if (this.listenerClient) {
-          this.listenerClient.query(`UNLISTEN "${sanitized}"`).catch(() => {})
+          this.listenerClient.query(`UNLISTEN "${sanitized}"`).catch((err) => {
+            logger.warn({ err, channel: sanitized }, "PubSub: UNLISTEN channel thất bại")
+          })
         }
       }
     }

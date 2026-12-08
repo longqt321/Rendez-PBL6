@@ -3,6 +3,8 @@ import fc from "fast-check"
 import {
   castRoomVoteInputSchema,
   createAnchorInputSchema,
+  createPlaceSubmissionInputSchema,
+  messageAttachmentSchema,
   updateAdminPlaceInputSchema,
   updateMeInputSchema,
   upsertReviewInputSchema,
@@ -86,6 +88,57 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
       upsertReviewInputSchema.safeParse({
         tier: "good",
         recommendedDishes: ["A", "B", "C", "D"],
+      }).success,
+    ).toBe(false)
+
+    // Hỗ trợ tối đa 5 quickTags & 5 ảnh http(s), nhưng chặn javascript:/data:
+    expect(
+      upsertReviewInputSchema.safeParse({
+        tier: "must_try",
+        quickTags: ["Đồ ăn ngon", "Giá hợp lý", "Không gian đẹp", "Phục vụ thân thiện", "Yên tĩnh"],
+        imageUrls: [
+          "https://cdn.rendez.vn/places/u1/1.webp",
+          "https://cdn.rendez.vn/places/u1/2.webp",
+          "https://cdn.rendez.vn/places/u1/3.webp",
+          "https://cdn.rendez.vn/places/u1/4.webp",
+          "https://cdn.rendez.vn/places/u1/5.webp",
+        ],
+      }).success,
+    ).toBe(true)
+
+    expect(
+      upsertReviewInputSchema.safeParse({
+        tier: "good",
+        imageUrls: ["javascript:alert(1)"],
+      }).success,
+    ).toBe(false)
+
+    // Attachment DM chấp nhận ảnh nội bộ (/data/cold-start/...) và chặn javascript:
+    expect(
+      messageAttachmentSchema.safeParse({
+        type: "place",
+        id: "hawa-food",
+        title: "Hawa's Food",
+        imageUrl: "/data/cold-start/images/hawa-1.webp",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      messageAttachmentSchema.safeParse({
+        type: "place",
+        id: "hawa-food",
+        title: "Hawa's Food",
+        imageUrl: "javascript:alert(1)",
+      }).success,
+    ).toBe(false)
+
+    expect(
+      createPlaceSubmissionInputSchema.safeParse({
+        name: "Quán test",
+        address: "123 Lê Duẩn",
+        city: "Đà Nẵng",
+        category: "cafe",
+        imageUrls: ["javascript:alert(1)"],
       }).success,
     ).toBe(false)
   })
