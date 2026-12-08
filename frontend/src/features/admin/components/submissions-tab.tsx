@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CheckIcon, EyeIcon, StoreIcon, XIcon } from "lucide-react"
 import type { PlaceSubmission } from "@rendez/schema"
 import { formatRelativeTime } from "@/lib/format"
+import { SafeImage } from "@/components/shared/safe-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -195,11 +196,11 @@ export function SubmissionsTab() {
                   <span className="font-semibold text-foreground">Ảnh:</span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {selectedSubmission.imageUrls.map((url) => (
-                      <img
+                      <SafeImage
                         key={url}
                         src={url}
                         alt="Ảnh đề xuất"
-                        className="size-16 rounded-control border border-border object-cover"
+                        className="size-16 rounded-control border border-border"
                       />
                     ))}
                   </div>

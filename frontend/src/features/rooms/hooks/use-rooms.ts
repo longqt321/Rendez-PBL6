@@ -329,7 +329,7 @@ export function useRoomsState(): UseRoomsResult {
       startPolling()
     } else {
       const base = env.apiBaseUrl.replace(/\/$/, "")
-      source = new EventSource(`${base}/rooms/${activeCode}/events`)
+      source = new EventSource(`${base}/rooms/${activeCode}/events`, { withCredentials: true })
       source.addEventListener("room-updated", () => {
         void pull()
       })

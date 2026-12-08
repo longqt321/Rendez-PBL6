@@ -1,6 +1,7 @@
 import { PencilIcon, ThumbsUpIcon, Trash2Icon } from "lucide-react"
 import { Link } from "react-router"
 import { cn } from "@/lib/utils"
+import { SafeImage } from "@/components/shared/safe-image"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -102,11 +103,11 @@ export function ReviewItem({ review, onEdit, onDelete }: ReviewItemProps) {
       {review.images && review.images.length > 0 ? (
         <div className="flex flex-wrap gap-2 pt-1">
           {review.images.map((url) => (
-            <img
+            <SafeImage
               key={url}
               src={url}
               alt="Ảnh đính kèm đánh giá"
-              className="size-20 rounded-control border border-border object-cover"
+              className="size-20 rounded-control border border-border"
             />
           ))}
         </div>

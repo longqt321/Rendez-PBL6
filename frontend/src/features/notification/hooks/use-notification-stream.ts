@@ -14,7 +14,7 @@ export function useNotificationStream(): void {
     if (!meId) return
 
     const base = env.apiBaseUrl.replace(/\/$/, "")
-    const source = new EventSource(`${base}/notifications/events`)
+    const source = new EventSource(`${base}/notifications/events`, { withCredentials: true })
     source.addEventListener("notification-created", () => {
       void queryClient.invalidateQueries({ queryKey: notificationsQueryKey })
     })

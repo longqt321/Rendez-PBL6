@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { BookmarkIcon, MapPinIcon, UsersIcon } from "lucide-react"
 import type { MessageAttachment } from "@rendez/schema"
+import { SafeImage } from "@/components/shared/safe-image"
 import { cn } from "@/lib/utils"
 
 interface MessageAttachmentCardProps {
@@ -9,7 +10,7 @@ interface MessageAttachmentCardProps {
 }
 
 export function MessageAttachmentCard({ attachment, isMine }: MessageAttachmentCardProps) {
-  let link = `/places/${attachment.id}`
+  let link = `/discover/${attachment.id}`
   let typeLabel = "Địa điểm"
   let Icon = MapPinIcon
 
@@ -35,12 +36,7 @@ export function MessageAttachmentCard({ attachment, isMine }: MessageAttachmentC
     >
       {attachment.imageUrl ? (
         <div className="h-28 w-full overflow-hidden bg-muted">
-          <img
-            src={attachment.imageUrl}
-            alt={attachment.title}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
+          <SafeImage src={attachment.imageUrl} alt={attachment.title} className="h-full w-full" />
         </div>
       ) : null}
       <div className="p-2.5">

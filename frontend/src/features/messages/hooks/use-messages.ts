@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { MessageAttachment } from "@rendez/schema"
+import { env } from "@/lib/env"
 import {
   blockUser,
   getConversations,
@@ -43,9 +44,12 @@ export function useDirectMessageEvents() {
   const queryClient = useQueryClient()
 
   useEffect(() => {
+    if (env.enableMocks) return
+
     let es: EventSource | null = null
     try {
-      es = new EventSource("/api/v1/messages/events", { withCredentials: true })
+      const base = env.apiBaseUrl.replace(/\/$/, "")
+      es = new EventSource(`${base}/messages/events`, { withCredentials: true })
       es.addEventListener("message", () => {
         void queryClient.invalidateQueries({ queryKey: conversationsQueryKey })
         void queryClient.invalidateQueries({ queryKey: ["messages", "thread"] })

@@ -5,6 +5,7 @@ import { useDropzone } from "react-dropzone"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { ResponsiveModal } from "@/components/shared/responsive-modal"
+import { SafeImage } from "@/components/shared/safe-image"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item"
@@ -200,10 +201,10 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
           <ul className="flex flex-wrap gap-2">
             {images.map((image, index) => (
               <li key={image.id} className="relative">
-                <img
+                <SafeImage
                   src={image.previewUrl}
                   alt={`Ảnh check-in ${index + 1}`}
-                  className="size-20 rounded-control border border-border object-cover"
+                  className="size-20 rounded-control border border-border"
                 />
                 <Button
                   type="button"

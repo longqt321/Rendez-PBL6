@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { CameraIcon, PlusIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
 import { toast } from "sonner"
+import { SafeImage } from "@/components/shared/safe-image"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -290,7 +291,7 @@ export function ReviewForm({
                       key={url}
                       className="relative size-14 overflow-hidden rounded-control border border-border"
                     >
-                      <img src={url} alt="Ảnh đánh giá" className="size-full object-cover" />
+                      <SafeImage src={url} alt="Ảnh đánh giá" className="size-full" />
                       <Button
                         type="button"
                         variant="destructive"

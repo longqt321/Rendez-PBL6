@@ -189,7 +189,7 @@ export function PlaceCard({
               {rankBadge}
             </span>
           ) : openState === true ? (
-            <Badge className="absolute top-2 left-2 h-5 border-transparent bg-open px-1.5 text-[11px] font-medium text-open-foreground">
+            <Badge className="absolute top-2 left-2 h-5 border-transparent bg-open px-1.5 text-xs font-medium text-open-foreground">
               Đang mở
             </Badge>
           ) : null}

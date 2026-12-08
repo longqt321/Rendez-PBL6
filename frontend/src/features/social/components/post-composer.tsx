@@ -27,6 +27,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { SafeImage } from "@/components/shared/safe-image"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { useDiscoverPlaces } from "@/features/places/hooks/use-discover-places"
 import { usePlaceSuggestions } from "@/features/places/hooks/use-place-suggestions"
@@ -253,10 +254,10 @@ export function PostComposer({ onCreated }: PostComposerProps) {
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {images.map((image, index) => (
                     <li key={image.id} className="relative">
-                      <img
+                      <SafeImage
                         src={image.previewUrl}
                         alt={`Ảnh sẽ đính kèm ${index + 1}`}
-                        className="size-20 rounded-control border border-border object-cover"
+                        className="size-20 rounded-control border border-border"
                       />
                       <Button
                         type="button"

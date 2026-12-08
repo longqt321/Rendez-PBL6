@@ -1,7 +1,6 @@
 import type { InternalAxiosRequestConfig } from "axios"
 import type { PlaceReport, PlaceReportReason } from "@/features/places/types/place-report"
 import type { Review } from "@/features/places/types/review"
-import type { Collection, CollectionSummary } from "@/features/collections/types/collection"
 import type { Post } from "@/features/social/types/post"
 import type { Comment, CommentSort } from "@/features/social/types/comment"
 import type { Page } from "@/types/api"
@@ -9,15 +8,13 @@ import { CURRENT_USER, ME } from "../fixtures/users"
 import {
   IMAGE_CONTENT_TYPES,
   MAX_CAPTION_LENGTH,
-  MAX_COLLECTION_DESCRIPTION_LENGTH,
-  MAX_COLLECTION_NAME_LENGTH,
   MAX_REPORT_DETAIL_LENGTH,
   MAX_REVIEW_CONTENT_LENGTH,
   MIN_CAPTION_LENGTH,
   POST_IMAGE_INVALID_MESSAGE,
   validatePostImageUrls,
 } from "@rendez/schema"
-import type { MockCollection, MockComment, MockPost, MockReport, MockReview } from "../types"
+import type { MockComment, MockPost, MockReport, MockReview } from "../types"
 import {
   VALID_REPORT_REASONS,
   MOCK_IMAGE_EXTENSIONS,
@@ -27,12 +24,11 @@ import {
   nextPostSeq,
   nextCommentSeq,
   nextReviewSeq,
-  nextCollectionSeq,
   nextReportSeq,
   findPlace,
   toPostDto,
 } from "./db-core"
-import { notFound, badRequest, forbidden, parseBody } from "./http-utils"
+import { notFound, badRequest, parseBody } from "./http-utils"
 
 export function createPost(config: InternalAxiosRequestConfig) {
   const body = parseBody<{ caption?: string; placeId?: string | null; images?: unknown }>(config)
@@ -155,46 +151,17 @@ export function listReviews(placeId: string): Review[] {
     .map(toReviewDto)
 }
 
-export function toCollectionDto(collection: MockCollection): Collection {
-  return {
-    id: collection.id,
-    name: collection.name,
-    description: collection.description,
-    isPrivate: collection.isPrivate,
-    owner: collection.owner,
-    placeIds: [...collection.placeIds],
-    createdAt: collection.createdAt,
-    isMine: collection.owner.id === ME.id,
-    likeCount: collection.likeCount,
-    likedByMe: collection.likedByMe,
-  }
-}
-
-export function toCollectionSummary(
-  collection: MockCollection,
-  targetPlaceId?: string,
-): CollectionSummary {
-  return {
-    id: collection.id,
-    name: collection.name,
-    description: collection.description,
-    isPrivate: collection.isPrivate,
-    placeCount: collection.placeIds.length,
-    previewPlaceIds: collection.placeIds.slice(0, 3),
-    createdAt: collection.createdAt,
-    likeCount: collection.likeCount,
-    likedByMe: collection.likedByMe,
-    ...(targetPlaceId ? { containsPlace: collection.placeIds.includes(targetPlaceId) } : {}),
-  }
-}
-
-/** Bộ sưu tập của người dùng hiện tại, mới tạo trước. */
-export function listMyCollections(targetPlaceId?: string): CollectionSummary[] {
-  return db.collections
-    .filter((collection) => collection.owner.id === ME.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((c) => toCollectionSummary(c, targetPlaceId))
-}
+export {
+  createCollection,
+  deleteCollection,
+  listMyCollections,
+  listUserCollections,
+  setCollectionLike,
+  setCollectionPlaces,
+  toCollectionDto,
+  toCollectionSummary,
+  updateCollection,
+} from "./collection-helpers"
 
 export function findComment(commentId: string): MockComment | undefined {
   return db.comments.find((comment) => comment.id === commentId)
@@ -392,152 +359,6 @@ export function deleteReview(config: InternalAxiosRequestConfig, placeId: string
 
   db.reviews.splice(idx, 1)
   recomputePlaceTierStats(place)
-}
-
-/**
- * Tạo bộ sưu tập rỗng cho người dùng hiện tại.
- *
- * Tên bắt buộc, mô tả tuỳ chọn. `isPrivate` mặc định công khai nếu không truyền.
- */
-export function createCollection(config: InternalAxiosRequestConfig): Collection {
-  const body = parseBody<{ name?: unknown; description?: unknown; isPrivate?: unknown }>(config)
-  const name = typeof body.name === "string" ? body.name.trim() : ""
-  if (name.length === 0) badRequest(config, "Tên bộ sưu tập trống")
-  if (name.length > MAX_COLLECTION_NAME_LENGTH) {
-    badRequest(config, `Tên bộ sưu tập tối đa ${MAX_COLLECTION_NAME_LENGTH} ký tự`)
-  }
-  const description = typeof body.description === "string" ? body.description.trim() : ""
-  if (description.length > MAX_COLLECTION_DESCRIPTION_LENGTH) {
-    badRequest(config, `Mô tả tối đa ${MAX_COLLECTION_DESCRIPTION_LENGTH} ký tự`)
-  }
-
-  const collection: MockCollection = {
-    id: `c-new-${nextCollectionSeq()}`,
-    name,
-    description,
-    isPrivate: body.isPrivate === true,
-    owner: ME,
-    placeIds: [],
-    createdAt: new Date().toISOString(),
-    likeCount: 0,
-    likedByMe: false,
-  }
-  db.collections.push(collection)
-  return toCollectionDto(collection)
-}
-
-/**
- * Sửa thông tin bộ sưu tập — body có thể chứa một phần `name`, `description`,
- * `isPrivate`. Trường không gửi thì giữ nguyên.
- *
- * Ràng buộc giống lúc tạo: tên không rỗng, tối đa 80 ký tự; mô tả tối đa 400.
- */
-export function updateCollection(
-  config: InternalAxiosRequestConfig,
-  collectionId: string,
-): Collection {
-  const collection = db.collections.find((item) => item.id === collectionId)
-  if (!collection) notFound(config, "Không tìm thấy bộ sưu tập")
-  if (collection.owner.id !== ME.id) forbidden(config, "Không phải bộ sưu tập của bạn")
-
-  const body = parseBody<{ name?: unknown; description?: unknown; isPrivate?: unknown }>(config)
-
-  if (body.name !== undefined) {
-    const name = typeof body.name === "string" ? body.name.trim() : ""
-    if (name.length === 0) badRequest(config, "Tên bộ sưu tập trống")
-    if (name.length > MAX_COLLECTION_NAME_LENGTH) {
-      badRequest(config, `Tên bộ sưu tập tối đa ${MAX_COLLECTION_NAME_LENGTH} ký tự`)
-    }
-    collection.name = name
-  }
-
-  if (body.description !== undefined) {
-    const description = typeof body.description === "string" ? body.description.trim() : ""
-    if (description.length > MAX_COLLECTION_DESCRIPTION_LENGTH) {
-      badRequest(config, `Mô tả tối đa ${MAX_COLLECTION_DESCRIPTION_LENGTH} ký tự`)
-    }
-    collection.description = description
-  }
-
-  if (body.isPrivate !== undefined) {
-    collection.isPrivate = body.isPrivate === true
-  }
-
-  return toCollectionDto(collection)
-}
-
-/** Thả tim / bỏ thả tim — idempotent, không cho tự tim bộ sưu tập của mình. */
-export function setCollectionLike(
-  config: InternalAxiosRequestConfig,
-  collectionId: string,
-  liked: boolean,
-): Collection {
-  const collection = db.collections.find((item) => item.id === collectionId)
-  if (!collection) notFound(config, "Không tìm thấy bộ sưu tập")
-  if (collection.isPrivate && collection.owner.id !== ME.id) {
-    notFound(config, "Không tìm thấy bộ sưu tập")
-  }
-  if (collection.owner.id === ME.id) badRequest(config, "Không thể thả tim bộ sưu tập của mình")
-
-  if (liked !== collection.likedByMe) {
-    collection.likedByMe = liked
-    collection.likeCount += liked ? 1 : -1
-  }
-  return toCollectionDto(collection)
-}
-
-/**
- * Bộ sưu tập công khai của một người — ẩn hết bộ riêng tư, trừ khi xem chính mình.
- * Mới tạo trước.
- */
-export function listUserCollections(handle: string): CollectionSummary[] {
-  const user = findUserByHandle(handle)
-  if (!user) throw new Error("Không tìm thấy người dùng")
-
-  return db.collections
-    .filter((collection) => collection.owner.id === user.id)
-    .filter((collection) => !collection.isPrivate || user.id === ME.id)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((collection) => toCollectionSummary(collection))
-}
-
-/** Chỉ chủ sở hữu được xoá bộ sưu tập. */
-export function deleteCollection(
-  config: InternalAxiosRequestConfig,
-  collectionId: string,
-): boolean {
-  const index = db.collections.findIndex((item) => item.id === collectionId)
-  if (index === -1) notFound(config, "Không tìm thấy bộ sưu tập")
-  if (db.collections[index].owner.id !== ME.id) forbidden(config, "Không phải bộ sưu tập của bạn")
-  db.collections.splice(index, 1)
-  return true
-}
-
-/**
- * Thêm/bớt địa điểm khỏi bộ sưu tập của mình — body `{ placeId, member: boolean }`.
- *
- * `member: true` khi địa điểm chưa có thì đẩy xuống cuối danh sách; `false` khi
- * không có trong danh sách là no-op (idempotent, không lỗi).
- */
-export function setCollectionPlaces(
-  config: InternalAxiosRequestConfig,
-  collectionId: string,
-): Collection {
-  const collection = db.collections.find((item) => item.id === collectionId)
-  if (!collection) notFound(config, "Không tìm thấy bộ sưu tập")
-  if (collection.owner.id !== ME.id) forbidden(config, "Không phải bộ sưu tập của bạn")
-
-  const body = parseBody<{ placeId?: unknown; member?: unknown }>(config)
-  const placeId = typeof body.placeId === "string" ? body.placeId : ""
-  if (!findPlace(placeId)) notFound(config, "Không tìm thấy địa điểm")
-  const member = body.member !== false
-
-  if (member && !collection.placeIds.includes(placeId)) {
-    collection.placeIds.push(placeId)
-  } else if (!member) {
-    collection.placeIds = collection.placeIds.filter((id) => id !== placeId)
-  }
-  return toCollectionDto(collection)
 }
 
 export function setCommentLike(commentId: string, liked: boolean): Comment {
