@@ -1,5 +1,10 @@
 # Rendez
 
+[![CI](https://github.com/longqt321/Rendez-PBL6/actions/workflows/ci.yml/badge.svg)](https://github.com/longqt321/Rendez-PBL6/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+> Venue discovery for Da Nang: Vietnamese accent-insensitive + semantic hybrid search (`pg_trgm` + `pgvector`), personalized recommendations, and real-time collaborative rooms that rank meeting spots by distance and per-member criteria. Hono + Bun, React 19, PostgreSQL 17, Redis 7.
+
 Ứng dụng web khám phá địa điểm ăn uống, cà phê tại Đà Nẵng: tìm kiếm tiếng Việt không dấu kết hợp ngữ nghĩa, lọc theo loại hình/quận/giá, bản đồ cụm tương tác, bài viết cộng đồng, đánh giá 4 mức, tin nhắn trực tiếp và phòng nhóm điều phối điểm hẹn theo khoảng cách và tiêu chí.
 
 ## Quy mô & Kiến trúc hiện tại
@@ -51,3 +56,7 @@ cd frontend && bun run dev:mock  # Chạy frontend độc lập với mock in-me
 - Cấu hình dịch vụ ngoài: [`docs/backend/R2-SETUP.md`](./docs/backend/R2-SETUP.md) · [`docs/backend/SMTP-SETUP.md`](./docs/backend/SMTP-SETUP.md) · [`deploy/README.md`](./deploy/README.md)
 - Báo cáo đồ án môn học (bản chính thức): [`docs/bao-cao/BAO-CAO-DO-AN.md`](./docs/bao-cao/BAO-CAO-DO-AN.md)
 - Quy ước, Quyết định, Bài học & Tồn đọng: [`docs/CONVENTIONS.md`](./docs/CONVENTIONS.md) · [`docs/DECISIONS.md`](./docs/DECISIONS.md) · [`docs/LESSONS.md`](./docs/LESSONS.md) · [`docs/BACKLOG.md`](./docs/BACKLOG.md)
+
+## Giấy phép
+
+[MIT](./LICENSE)
