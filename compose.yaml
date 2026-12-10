@@ -71,7 +71,7 @@ services:
     command:
       - redis-server
       - --maxmemory
-      - 192mb
+      - 96mb
       - --maxmemory-policy
       - allkeys-lru
       - --save
@@ -84,8 +84,8 @@ services:
     tmpfs:
       - /data:rw,noexec,nosuid,nodev,size=16m
     cpus: 0.2
-    mem_limit: 256m
-    memswap_limit: 256m
+    mem_limit: 128m
+    memswap_limit: 128m
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
@@ -167,7 +167,6 @@ services:
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
       REDIS_URL: redis://redis:6379
       EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
-      API_WORKERS: ${API_WORKERS:-2}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
@@ -179,43 +178,6 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     pids_limit: 256
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    logging: *default-logging
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-
-  worker:
-    image: rendez-api
-    container_name: rendez-worker
-    command: ["bun", "--smol", "backend/dist/worker.js"]
-    env_file:
-      - path: backend/.env
-        required: false
-    environment:
-      NODE_ENV: ${NODE_ENV:-development}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-rendez-dev-secret-0123456789abcdef}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:8000}
-      REDIS_URL: redis://redis:6379
-      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
-    volumes:
-      - ./deploy/runtime/api-data:/app/backend/data:rw
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=128m
-    cpus: 0.5
-    mem_limit: 384m
-    memswap_limit: 384m
-    pids_limit: 128
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

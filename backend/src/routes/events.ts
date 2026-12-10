@@ -165,28 +165,7 @@ export function createEventsRouter() {
             viewer ? null : (toInsert[0]?.anonId ?? null),
           )
         }
-        const redis = getRedis()
-        let streamed = false
-        if (redis) {
-          try {
-            await redis.send("XADD", [
-              "rendez:events:stream",
-              "MAXLEN",
-              "~",
-              "50000",
-              "*",
-              "payload",
-              JSON.stringify(toInsert),
-            ])
-            recorded = toInsert.length
-            streamed = true
-          } catch (err) {
-            logger.debug({ err }, "XADD Redis Streams lỗi — fallback ghi trực tiếp DB")
-          }
-        }
-        if (!streamed) {
-          recorded = await recordEventsBatch(toInsert)
-        }
+        recorded = await recordEventsBatch(toInsert)
       }
 
       return c.json({ accepted: parsed.data.events.length, recorded }, 202)

@@ -3,12 +3,14 @@ import { env } from "./env"
 import { logger } from "./lib/logger"
 import { prisma } from "./lib/prisma"
 import { pubsub } from "./lib/pubsub"
+import { startQueue, stopQueue } from "./lib/queue"
 import { closeRedis } from "./lib/redis"
 
 const app = createApp()
 
 // Khởi tạo Postgres PubSub (LISTEN/NOTIFY) cho giao tiếp đa tiến trình SSE
 await pubsub.init().catch((err) => logger.error({ err }, "Lỗi khởi tạo PubSub"))
+await startQueue()
 
 const server = Bun.serve({
   port: env.PORT,
@@ -43,6 +45,7 @@ async function shutdown(signal: string): Promise<void> {
   forceTimer.unref?.()
 
   await server.stop()
+  await stopQueue().catch((error) => logger.error({ err: error }, "Đóng croner lỗi"))
   await pubsub.cleanup().catch((error) => logger.error({ err: error }, "Đóng PubSub lỗi"))
   await prisma.$disconnect().catch((error) => logger.error({ err: error }, "Đóng Prisma lỗi"))
   await closeRedis()

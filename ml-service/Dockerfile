@@ -11,7 +11,7 @@ RUN useradd -m -u 1000 app && mkdir -p /home/app/.cache/huggingface && chown -R 
 COPY ml-service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ml-service/app.py ml-service/batch_rec.py ./
+COPY ml-service/app.py ./
 RUN chown -R app:app /app
 
 USER app

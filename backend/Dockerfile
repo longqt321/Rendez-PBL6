@@ -54,8 +54,8 @@ FROM prisma-gen AS builder
 WORKDIR /app/backend
 COPY backend/tsconfig.json tsconfig.json
 COPY backend/src src
-RUN bun build src/server.ts src/worker.ts --target bun --outdir dist \
-  --external bullmq --external ioredis --external sharp --external onnxruntime-node
+RUN bun build src/server.ts --target bun --outdir dist \
+  --external sharp --external onnxruntime-node
 
 FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app
@@ -67,7 +67,6 @@ COPY --from=builder /app/backend/dist backend/dist
 COPY --from=builder /app/backend/generated backend/generated
 COPY --from=builder /app/backend/package.json backend/package.json
 COPY --from=builder /app/packages packages
-COPY backend/scripts/start-cluster.sh backend/scripts/start-cluster.sh
 RUN mkdir -p /app/backend/data/uploads /app/backend/data/tile-cache && chown -R bun:bun /app/backend/data
 
 USER bun
@@ -76,4 +75,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD bun -e "const r = await fetch('http://127.0.0.1:8000/healthz'); process.exit(r.ok ? 0 : 1)"
 
-CMD ["sh", "backend/scripts/start-cluster.sh"]
+CMD ["bun", "--smol", "backend/dist/server.js"]

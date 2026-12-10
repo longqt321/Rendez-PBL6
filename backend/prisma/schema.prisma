@@ -891,17 +891,6 @@ model PlaceEmbedding {
   @@map("place_embeddings")
 }
 
-model UserEmbedding {
-  userId     String   @map("user_id") @db.Uuid
-  clusterIdx Int      @map("cluster_idx")
-  embedding  Unsupported("halfvec(1024)")
-  weight     Float    @default(1.0)
-  updatedAt  DateTime @default(now()) @map("updated_at")
-
-  @@id([userId, clusterIdx])
-  @@map("user_embeddings")
-}
-
 // ---------------------------------------------------------------------------
 // 23. interaction_events — log hành vi append-only, partition theo tháng
 // (migration 20261113080000). Nguồn học duy nhất cho affinity/ALS/eval;

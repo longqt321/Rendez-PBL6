@@ -257,76 +257,37 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
       }
     }
 
-    // Ưu tiên đọc cụm Multi-Interest đã precompute trong `user_embeddings` nếu có
-    const excludedList = [...hardExcluded]
-    if (actor.userId) {
-      const precomputedClusters = await prisma.$queryRaw<
-        { embedding_text: string; weight: number }[]
-      >(Prisma.sql`
-        SELECT embedding::text AS embedding_text, weight
-        FROM user_embeddings
-        WHERE user_id = ${actor.userId}::uuid
-        ORDER BY weight DESC
-        LIMIT 3
-      `)
-      if (precomputedClusters.length > 0) {
-        await prisma.$transaction(async (tx) => {
-          await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
-          for (const pc of precomputedClusters) {
-            const hnswRows = await tx.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
-              SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${pc.embedding_text}::halfvec))::float8 AS sim
-              FROM place_embeddings pe
-              JOIN places p ON p.id = pe.place_id
-              WHERE ${Prisma.join(baseConditions(), " AND ")}
-                ${excludedList.length > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join(excludedList)})` : Prisma.empty}
-              ORDER BY pe.embedding <=> ${pc.embedding_text}::halfvec ASC
-              LIMIT 35
-            `)
-            const clusterShare = 0.65 + 0.35 * Number(pc.weight)
-            for (const row of hnswRows) {
-              if (row.sim > 0 && !hardExcluded.has(row.id)) {
-                const weightedSim = Number(row.sim) * clusterShare
-                const prev = contentScores.get(row.id) ?? 0
-                if (weightedSim > prev) contentScores.set(row.id, weightedSim)
-              }
-            }
-          }
-        })
-      }
-    }
-
     const totalClusterWeight = clusters.reduce((s, c) => s + c.weight, 0) || 1
-    if (contentScores.size === 0) {
-      await prisma.$transaction(async (tx) => {
-        await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
-        for (const cl of clusters) {
-          let normSq = 0
-          for (let d = 0; d < cl.vec.length; d += 1) normSq += cl.vec[d]! * cl.vec[d]!
-          const norm = Math.sqrt(normSq)
-          if (norm <= 1e-12) continue
-          for (let d = 0; d < cl.vec.length; d += 1) cl.vec[d] = cl.vec[d]! / norm
-          const centroidLit = vectorToLiteral(cl.vec)
-          const clusterShare = 0.65 + 0.35 * (cl.weight / totalClusterWeight)
+    const excludedList = [...hardExcluded]
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
+      for (const cl of clusters) {
+        let normSq = 0
+        for (let d = 0; d < cl.vec.length; d += 1) normSq += cl.vec[d]! * cl.vec[d]!
+        const norm = Math.sqrt(normSq)
+        if (norm <= 1e-12) continue
+        for (let d = 0; d < cl.vec.length; d += 1) cl.vec[d] = cl.vec[d]! / norm
+        const centroidLit = vectorToLiteral(cl.vec)
+        const clusterShare = 0.65 + 0.35 * (cl.weight / totalClusterWeight)
 
-          const hnswRows = await tx.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
-            SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${centroidLit}::halfvec))::float8 AS sim
-            FROM place_embeddings pe
-            JOIN places p ON p.id = pe.place_id
-            WHERE ${Prisma.join(baseConditions(), " AND ")}
-              ${excludedList.length > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join(excludedList)})` : Prisma.empty}
-            ORDER BY pe.embedding <=> ${centroidLit}::halfvec ASC
-            LIMIT 35
-          `)
-          for (const row of hnswRows) {
-            if (row.sim > 0 && !hardExcluded.has(row.id)) {
-              const weightedSim = Number(row.sim) * clusterShare
-              const prev = contentScores.get(row.id) ?? 0
-              if (weightedSim > prev) contentScores.set(row.id, weightedSim)
-            }
+        const hnswRows = await tx.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
+          SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${centroidLit}::halfvec))::float8 AS sim
+          FROM place_embeddings pe
+          JOIN places p ON p.id = pe.place_id
+          WHERE ${Prisma.join(baseConditions(), " AND ")}
+            ${excludedList.length > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join(excludedList)})` : Prisma.empty}
+          ORDER BY pe.embedding <=> ${centroidLit}::halfvec ASC
+          LIMIT 35
+        `)
+        for (const row of hnswRows) {
+          if (row.sim > 0 && !hardExcluded.has(row.id)) {
+            const weightedSim = Number(row.sim) * clusterShare
+            const prev = contentScores.get(row.id) ?? 0
+            if (weightedSim > prev) contentScores.set(row.id, weightedSim)
           }
         }
-      })
-    }
+      }
+    })
   }
 
   // Fallback thuộc tính (category/district/tags) khi DB chưa có embedding (vd môi trường test/chưa backfill)
