@@ -1,5 +1,6 @@
 import { isAfter, isValid, parseISO, subDays } from "date-fns"
-import { BookmarkIcon, MapPinIcon, NavigationIcon, ThumbsUpIcon } from "lucide-react"
+import { BookmarkIcon, EyeOffIcon, MapPinIcon, NavigationIcon, ThumbsUpIcon } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -8,7 +9,7 @@ import { CoverImage } from "@/components/shared/cover-image"
 import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
 import { formatDistance } from "@/lib/format"
-import { emitPlaceClick } from "@/lib/events"
+import { emitFeedbackHide, emitPlaceClick, emitPlaceImpression } from "@/lib/events"
 import { cn } from "@/lib/utils"
 import { isOpenNow } from "../lib/opening-hours"
 import { categoryLabel } from "../lib/category-meta"
@@ -166,10 +167,45 @@ export function PlaceCard({
 }: PlaceCardProps) {
   const openState = isOpenNow(place.openingHours ?? null)
   const isNew = isRecentlyPublished(place.publishedAt)
+  const [hidden, setHidden] = useState(false)
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const impressionSentRef = useRef(false)
+
+  useEffect(() => {
+    const el = cardRef.current
+    if (!el || impressionSentRef.current || typeof IntersectionObserver === "undefined") return
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry?.isIntersecting && !impressionSentRef.current) {
+          timer = setTimeout(() => {
+            if (!impressionSentRef.current) {
+              impressionSentRef.current = true
+              emitPlaceImpression(place.id)
+              observer.disconnect()
+            }
+          }, 400)
+        } else if (timer) {
+          clearTimeout(timer)
+          timer = null
+        }
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(el)
+    return () => {
+      if (timer) clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [place.id])
+
+  if (hidden) return null
 
   if (variant === "horizontal") {
     return (
       <Card
+        ref={cardRef}
         className={cn(
           "group relative flex-row items-stretch gap-0 overflow-hidden border-border/80 p-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20",
           className,
@@ -274,7 +310,10 @@ export function PlaceCard({
   }
 
   return (
-    <Card className="group relative gap-0 overflow-hidden border-border/80 p-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20">
+    <Card
+      ref={cardRef}
+      className="group relative gap-0 overflow-hidden border-border/80 p-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20"
+    >
       <CoverImage
         src={place.imageUrl}
         placeholder={place.category}
@@ -306,12 +345,30 @@ export function PlaceCard({
             {categoryLabel(place.category)}
             {place.district ? ` · ${place.district}` : ""}
           </span>
-          <span
-            aria-label={priceLevelAriaLabel(place.priceLevel)}
-            className="shrink-0 font-semibold text-foreground"
-          >
-            {priceLevelLabel(place.priceLevel)}
-          </span>
+          <div className="relative z-10 flex items-center gap-1.5">
+            <span
+              aria-label={priceLevelAriaLabel(place.priceLevel)}
+              className="shrink-0 font-semibold text-foreground"
+            >
+              {priceLevelLabel(place.priceLevel)}
+            </span>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              title="Ẩn gợi ý này"
+              aria-label={`Ẩn gợi ý ${place.name}`}
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                emitFeedbackHide(place.id)
+                setHidden(true)
+              }}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <EyeOffIcon className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
         </div>
 
         <h3

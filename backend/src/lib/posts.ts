@@ -3,7 +3,7 @@ import { toApiCategory } from "./enums"
 import { db, sql } from "./kysely"
 import { formatInitials } from "./profile"
 
-export type PostFilter = "all" | "unplaced" | "mine" | "saved" | "following"
+export type PostFilter = "all" | "unplaced" | "mine" | "saved" | "following" | "for-you"
 
 export interface PostRow {
   id: string
@@ -181,6 +181,42 @@ export async function listPosts(
     query = query.where(
       sql<boolean>`(p.created_at, p.id) < (${params.cursor.createdAt}::timestamptz, ${params.cursor.id}::uuid)`,
     )
+  }
+
+  if (params.filter === "for-you") {
+    // Hybrid IG/Threads ranking: time-decay + địa điểm + ảnh + comment/save + độ hợp gu tác giả
+    const viewerUuid = params.viewerId
+    const rows: PostRow[] = await query
+      .orderBy(
+        sql`
+          (
+            1.0 +
+            (CASE WHEN p.place_id IS NOT NULL THEN 1.5 ELSE 0.0 END) +
+            (CASE WHEN EXISTS (SELECT 1 FROM post_images pi WHERE pi.post_id = p.id) THEN 1.2 ELSE 0.0 END) +
+            (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) * 0.4 +
+            (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) * 1.2 +
+            (SELECT COUNT(*) FROM post_saves s WHERE s.post_id = p.id) * 1.0 +
+            ${
+              viewerUuid
+                ? sql`(CASE WHEN EXISTS (SELECT 1 FROM follows f WHERE f.follower_id = ${viewerUuid}::uuid AND f.following_id = p.author_id) THEN 1.5 ELSE 0.0 END)`
+                : sql`0.0`
+            }
+          ) / POWER(1.0 + GREATEST(0.0, EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 3600.0) / 18.0, 1.3)
+        `,
+        "desc",
+      )
+      .orderBy("p.created_at", "desc")
+      .orderBy("p.id", "desc")
+      .limit(params.pageSize + 1)
+      .execute()
+
+    const page = rows.slice(0, params.pageSize)
+    const last = page.at(-1)
+    return {
+      items: page.map(toPostDto),
+      next:
+        rows.length > params.pageSize && last ? { createdAt: last.created_at, id: last.id } : null,
+    }
   }
 
   const rows: PostRow[] = await query

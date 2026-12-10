@@ -135,11 +135,37 @@ export async function rerankWithMmr(
   return picked
 }
 
+export function getDaypartBoost(category: string, name: string, now = new Date()): number {
+  // Chuyển sang giờ Việt Nam (UTC+7)
+  const vnHour = (now.getUTCHours() + 7 + now.getUTCMinutes() / 60) % 24
+  const lowerName = name.toLowerCase()
+  if (vnHour >= 5.5 && vnHour < 10.5) {
+    if (category === "cafe" || category === "bakery") return 0.08
+    if (
+      category === "restaurant" &&
+      /\b(phở|pho|bún|bun|mì quảng|mi quang|bánh mì|banh mi|xôi|cháo)\b/u.test(lowerName)
+    ) {
+      return 0.06
+    }
+  } else if (vnHour >= 10.5 && vnHour < 14) {
+    if (category === "restaurant" || category === "street-food") return 0.08
+  } else if (vnHour >= 14 && vnHour < 17.5) {
+    if (category === "cafe" || category === "dessert" || category === "bakery") return 0.08
+  } else if (vnHour >= 17.5 && vnHour < 21.5) {
+    if (category === "restaurant" || category === "street-food") return 0.08
+  } else {
+    if (category === "bar" || category === "entertainment" || category === "street-food") return 0.1
+  }
+  return 0
+}
+
 export function applyContextualScore(
   rows: PlaceRow[],
   baseScoreMap: Map<string, number>,
   actor: { lat?: number; lng?: number },
+  impressionCounts?: Map<string, number>,
 ): Map<string, number> {
+  const now = new Date()
   const adjusted = new Map<string, number>()
   for (const row of rows) {
     let score = baseScoreMap.get(row.id) ?? 0
@@ -154,6 +180,12 @@ export function applyContextualScore(
     }
     if (row.opening_hours && isOpenNow(row.opening_hours) === true) {
       score += 0.08
+    }
+    score += getDaypartBoost(row.category, row.name, now)
+    // Giảm nhẹ điểm lặp với quán đã hiển thị/xem nhiều lần thay vì ẩn cứng 90 ngày
+    const imp = impressionCounts?.get(row.id) ?? 0
+    if (imp > 0) {
+      score *= Math.pow(0.88, Math.min(imp, 5))
     }
     adjusted.set(row.id, score)
   }

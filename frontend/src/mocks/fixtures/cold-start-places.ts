@@ -53,7 +53,7 @@ const UNPUBLISHED_IDS = new Set(["ram-cuon-cai-di-hoa-6152681085"])
 
 const PUBLISHED_AT = "2026-11-09T08:00:00+07:00"
 
-const places: ColdStartPlace[] = coldStartDataset.places
+const places: ColdStartPlace[] = (coldStartDataset as { places: ColdStartPlace[] }).places
 
 export const COLD_START_PLACES: MockPlace[] = places.map((raw, index) => {
   const place: Omit<Place, "publishedAt"> = {

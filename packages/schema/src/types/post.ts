@@ -38,4 +38,4 @@ export interface CreatePostInput {
   images?: string[]
 }
 
-export type PostFeedFilter = "all" | "unplaced" | "mine" | "saved" | "following"
+export type PostFeedFilter = "all" | "unplaced" | "mine" | "saved" | "following" | "for-you"

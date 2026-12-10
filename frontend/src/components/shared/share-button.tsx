@@ -10,6 +10,7 @@ interface ShareButtonProps {
 
   label?: string
   size?: "sm" | "default"
+  onShare?: () => void
 }
 
 export function ShareButton({
@@ -17,9 +18,11 @@ export function ShareButton({
   url,
   label = "Chia sẻ",
   size = "sm",
+  onShare,
 }: Readonly<ShareButtonProps>) {
   async function handleShare() {
     const result = await shareLink({ title, url })
+    if (result === "copied" || result === "shared") onShare?.()
 
     if (result === "copied") toast.success("Đã sao chép liên kết")
     else if (result === "shared") toast.success("Đã mở hộp thoại chia sẻ")

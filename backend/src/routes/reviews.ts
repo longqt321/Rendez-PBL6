@@ -382,6 +382,29 @@ export function createReviewsRouter() {
         throw error
       })
 
+    // Quorum Auto-Suspend (Google Maps/Waze): >= 3 user khác nhau báo cáo 'closed' trong 14 ngày
+    // -> tự động chuyển status = 'unknown' để ẩn khỏi gợi ý/discover trong lúc chờ Admin duyệt.
+    if (parsed.data.reason === "closed") {
+      const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+      const closedCount = await prisma.placeReport.count({
+        where: {
+          placeId,
+          reason: "closed",
+          status: { in: ["pending", "reviewed"] },
+          createdAt: { gte: fourteenDaysAgo },
+        },
+      })
+      if (closedCount >= 3) {
+        await prisma.place.updateMany({
+          where: { id: placeId, status: "open" },
+          data: {
+            status: "unknown",
+            moderationStatus: "auto_suspended_closed_quorum",
+          },
+        })
+      }
+    }
+
     return c.json(
       {
         id: report.id,

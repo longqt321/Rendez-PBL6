@@ -100,7 +100,7 @@ function SocialFeedContent({
   )
 }
 
-const SOCIAL_FILTER_VALUES = ["all", "unplaced", "following", "mine"] as const
+const SOCIAL_FILTER_VALUES = ["all", "for-you", "unplaced", "following", "mine"] as const
 
 export function SocialPage() {
   const [rawFilter, setRawFilter] = useQueryState(
@@ -183,6 +183,7 @@ export function SocialPage() {
             <Tabs value={filter} onValueChange={handleFilterChange} className="w-full sm:w-auto">
               <TabsList className="max-w-full scrollbar-none overflow-x-auto">
                 <TabsTrigger value="all">Tất cả</TabsTrigger>
+                <TabsTrigger value="for-you">Đề xuất</TabsTrigger>
                 <TabsTrigger value="unplaced">Chưa gắn địa điểm</TabsTrigger>
                 {me && <TabsTrigger value="following">Đang theo dõi</TabsTrigger>}
                 {me && <TabsTrigger value="mine">Của tôi</TabsTrigger>}

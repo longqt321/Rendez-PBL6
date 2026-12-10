@@ -74,7 +74,10 @@ export interface ScoredPlace {
 export interface AffinityScoreSet {
   /** Place ứng viên (đã loại place actor từng tương tác), xếp giảm dần theo score. */
   ranked: ScoredPlace[]
-  /** Place actor đã tương tác trong cửa sổ lịch sử — không gợi ý lại. */
+  /** Place actor bị feedback âm (ẩn / ít giống vậy) — loại cứng. */
+  hardExcluded: Set<string>
+  /** Số lần hiển thị/xem gần đây để giảm nhẹ điểm lặp. */
+  impressionCounts: Map<string, number>
   seen: Set<string>
   seedCount: number
 }
@@ -171,21 +174,26 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
   const seen = new Set(
     seenRows.map((row) => row.place_id).filter((id): id is string => id !== null),
   )
+  // Chỉ loại cứng các quán có feedback âm (`feedback_hide` / `feedback_less_like_this`)
+  const hardExcluded = new Set(negSeeds.map((n) => n.place_id))
+  const impressionCounts = new Map<string, number>()
+  for (const id of seen) {
+    impressionCounts.set(id, (impressionCounts.get(id) ?? 0) + 1)
+  }
 
   const cfScores = new Map<string, number>()
   for (const seed of seeds) {
     const share = seed.weight / totalWeight
     const related = cacheByPlace.get(seed.place_id) ?? []
     for (const item of related) {
-      if (item.score <= 0 || seen.has(item.id)) continue
+      if (item.score <= 0 || hardExcluded.has(item.id)) continue
       cfScores.set(item.id, (cfScores.get(item.id) ?? 0) + share * item.score)
     }
   }
 
-  // Rocchio User Profile Centroid + pgvector HNSW (luôn chạy & blend với EASE^R thay vì khóa sau <15):
-  // Phủ 100% catalog (kể cả quán mới chưa có trong affinity_cache) và trừ negative feedback.
+  // Multi-Interest (tối đa 3 cụm sở thích) + Session-aware + Negative Rocchio trên halfvec HNSW
   const contentScores = new Map<string, number>()
-  const embLookupIds = [...new Set([...seedIds.slice(0, 20), ...negSeeds.map((n) => n.place_id)])]
+  const embLookupIds = [...new Set([...seedIds.slice(0, 24), ...negSeeds.map((n) => n.place_id)])]
   if (embLookupIds.length > 0) {
     const seedEmbRows = await prisma.$queryRaw<{ place_id: string; vec_text: string }[]>(
       Prisma.sql`
@@ -200,45 +208,124 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
       if (vec) embByPlace.set(row.place_id, vec)
     }
 
-    let centroid: Float32Array | null = null
-    for (const seed of seeds.slice(0, 20)) {
+    // Gom cụm Multi-Interest (cosine < 0.72 tách cụm mới, tối đa 3 cụm) + ưu tiên tương tác đầu (session-aware)
+    const clusters: { vec: Float32Array; weight: number }[] = []
+    const topSeeds = seeds.slice(0, 24)
+    for (let idx = 0; idx < topSeeds.length; idx += 1) {
+      const seed = topSeeds[idx]!
       const vec = embByPlace.get(seed.place_id)
       if (!vec) continue
-      if (!centroid) centroid = new Float32Array(vec.length)
-      const w = seed.weight / totalWeight
-      for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! + w * vec[i]!
+      const sessionBoost = idx < 5 ? 1.35 : 1.0
+      const w = (seed.weight / totalWeight) * sessionBoost
+
+      let bestCluster = -1
+      let bestSim = -1
+      for (let c = 0; c < clusters.length; c += 1) {
+        const cVec = clusters[c]!.vec
+        let dot = 0
+        let normSq = 0
+        for (let d = 0; d < cVec.length; d += 1) {
+          dot += cVec[d]! * vec[d]!
+          normSq += cVec[d]! * cVec[d]!
+        }
+        const sim = normSq > 1e-12 ? dot / Math.sqrt(normSq) : 0
+        if (sim > bestSim) {
+          bestSim = sim
+          bestCluster = c
+        }
+      }
+      if (bestCluster >= 0 && (bestSim >= 0.72 || clusters.length >= 3)) {
+        const target = clusters[bestCluster]!
+        for (let d = 0; d < target.vec.length; d += 1) target.vec[d] = target.vec[d]! + w * vec[d]!
+        target.weight += w
+      } else {
+        const copy = new Float32Array(vec.length)
+        for (let d = 0; d < vec.length; d += 1) copy[d] = w * vec[d]!
+        clusters.push({ vec: copy, weight: w })
+      }
     }
-    if (centroid && negSeeds.length > 0) {
+
+    if (clusters.length > 0 && negSeeds.length > 0) {
       const negTotal = negSeeds.reduce((sum, s) => sum + s.weight, 0) || 1
       for (const neg of negSeeds) {
         const vec = embByPlace.get(neg.place_id)
         if (!vec) continue
         const w = (ROCCHIO_NEG_BETA * neg.weight) / negTotal
-        for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! - w * vec[i]!
-      }
-    }
-    if (centroid) {
-      let normSq = 0
-      for (let i = 0; i < centroid.length; i += 1) normSq += centroid[i]! * centroid[i]!
-      const norm = Math.sqrt(normSq)
-      if (norm > 1e-12) {
-        for (let i = 0; i < centroid.length; i += 1) centroid[i] = centroid[i]! / norm
-        const centroidLit = vectorToLiteral(centroid)
-        const hnswRows = await prisma.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
-          SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${centroidLit}::vector))::float8 AS sim
-          FROM place_embeddings pe
-          JOIN places p ON p.id = pe.place_id
-          WHERE ${Prisma.join(baseConditions(), " AND ")}
-            ${seen.size > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join([...seen])})` : Prisma.empty}
-          ORDER BY pe.embedding <=> ${centroidLit}::vector ASC
-          LIMIT 60
-        `)
-        for (const row of hnswRows) {
-          if (row.sim > 0 && !seen.has(row.id)) {
-            contentScores.set(row.id, Number(row.sim))
-          }
+        for (const cl of clusters) {
+          for (let d = 0; d < cl.vec.length; d += 1) cl.vec[d] = cl.vec[d]! - w * vec[d]!
         }
       }
+    }
+
+    // Ưu tiên đọc cụm Multi-Interest đã precompute trong `user_embeddings` nếu có
+    const excludedList = [...hardExcluded]
+    if (actor.userId) {
+      const precomputedClusters = await prisma.$queryRaw<
+        { embedding_text: string; weight: number }[]
+      >(Prisma.sql`
+        SELECT embedding::text AS embedding_text, weight
+        FROM user_embeddings
+        WHERE user_id = ${actor.userId}::uuid
+        ORDER BY weight DESC
+        LIMIT 3
+      `)
+      if (precomputedClusters.length > 0) {
+        await prisma.$transaction(async (tx) => {
+          await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
+          for (const pc of precomputedClusters) {
+            const hnswRows = await tx.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
+              SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${pc.embedding_text}::halfvec))::float8 AS sim
+              FROM place_embeddings pe
+              JOIN places p ON p.id = pe.place_id
+              WHERE ${Prisma.join(baseConditions(), " AND ")}
+                ${excludedList.length > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join(excludedList)})` : Prisma.empty}
+              ORDER BY pe.embedding <=> ${pc.embedding_text}::halfvec ASC
+              LIMIT 35
+            `)
+            const clusterShare = 0.65 + 0.35 * Number(pc.weight)
+            for (const row of hnswRows) {
+              if (row.sim > 0 && !hardExcluded.has(row.id)) {
+                const weightedSim = Number(row.sim) * clusterShare
+                const prev = contentScores.get(row.id) ?? 0
+                if (weightedSim > prev) contentScores.set(row.id, weightedSim)
+              }
+            }
+          }
+        })
+      }
+    }
+
+    const totalClusterWeight = clusters.reduce((s, c) => s + c.weight, 0) || 1
+    if (contentScores.size === 0) {
+      await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
+        for (const cl of clusters) {
+          let normSq = 0
+          for (let d = 0; d < cl.vec.length; d += 1) normSq += cl.vec[d]! * cl.vec[d]!
+          const norm = Math.sqrt(normSq)
+          if (norm <= 1e-12) continue
+          for (let d = 0; d < cl.vec.length; d += 1) cl.vec[d] = cl.vec[d]! / norm
+          const centroidLit = vectorToLiteral(cl.vec)
+          const clusterShare = 0.65 + 0.35 * (cl.weight / totalClusterWeight)
+
+          const hnswRows = await tx.$queryRaw<{ id: string; sim: number }[]>(Prisma.sql`
+            SELECT p.id, GREATEST(0.0, 1.0 - (pe.embedding <=> ${centroidLit}::halfvec))::float8 AS sim
+            FROM place_embeddings pe
+            JOIN places p ON p.id = pe.place_id
+            WHERE ${Prisma.join(baseConditions(), " AND ")}
+              ${excludedList.length > 0 ? Prisma.sql`AND p.id NOT IN (${Prisma.join(excludedList)})` : Prisma.empty}
+            ORDER BY pe.embedding <=> ${centroidLit}::halfvec ASC
+            LIMIT 35
+          `)
+          for (const row of hnswRows) {
+            if (row.sim > 0 && !hardExcluded.has(row.id)) {
+              const weightedSim = Number(row.sim) * clusterShare
+              const prev = contentScores.get(row.id) ?? 0
+              if (weightedSim > prev) contentScores.set(row.id, weightedSim)
+            }
+          }
+        }
+      })
     }
   }
 
@@ -297,12 +384,12 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
   }
 
   const ranked = [...scores.entries()]
-    .filter(([placeId]) => !seen.has(placeId))
+    .filter(([placeId]) => !hardExcluded.has(placeId))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([id, score]) => ({ id, score }))
 
   if (ranked.length === 0) return null
-  return { ranked, seen, seedCount: seeds.length }
+  return { ranked, hardExcluded, impressionCounts, seen, seedCount: seeds.length }
 }
 
 /**
@@ -416,16 +503,48 @@ export async function getRecommendedPlaces(
 ): Promise<RecommendedPlaces> {
   const affinity = actor.userId || actor.anonId ? await scoreAffinity(actor) : null
 
+  // Đọc onboarding_step_complete ({ vibes, priceLevel, district }) cho user mới chưa có lịch sử place_id
+  let onboardingPrefs: {
+    vibes?: string[]
+    priceLevel?: string | null
+    district?: string | null
+  } | null = null
+  if (!affinity && (actor.userId || actor.anonId)) {
+    const actorCond = actor.userId
+      ? Prisma.sql`user_id = ${actor.userId}::uuid`
+      : Prisma.sql`anon_id = ${actor.anonId}`
+    const obRows = await prisma.$queryRaw<{ context: Record<string, unknown> }[]>(Prisma.sql`
+      SELECT context
+      FROM interaction_events
+      WHERE event_type = 'onboarding_step_complete'
+        AND ${actorCond}
+      ORDER BY created_at DESC
+      LIMIT 1
+    `)
+    if (obRows[0]?.context) {
+      onboardingPrefs = obRows[0].context as {
+        vibes?: string[]
+        priceLevel?: string | null
+        district?: string | null
+      }
+    }
+  }
+
   if (affinity) {
     const candidateIds = affinity.ranked
       .slice(0, limit * CANDIDATE_MULTIPLIER)
       .map((item) => item.id)
     const affinityRows = await fetchRows(candidateIds)
     const rawScoreMap = new Map(affinity.ranked.map((item) => [item.id, item.score]))
-    const contextScores = applyContextualScore(affinityRows, rawScoreMap, actor)
+    const contextScores = applyContextualScore(
+      affinityRows,
+      rawScoreMap,
+      actor,
+      affinity.impressionCounts,
+    )
     affinityRows.sort((a, b) => (contextScores.get(b.id) ?? 0) - (contextScores.get(a.id) ?? 0))
 
-    // Dành 1 slot exploration (khi limit >= 6) cho quán mới/ít tương tác từ DES cold-start
+    // Contextual Bandit slot exploration: ưu tiên category có CTR tốt hoặc chưa khám phá đủ
     const exploreSlots = limit >= 6 ? 1 : 0
     const mainLimit = limit - exploreSlots
     const picked = await rerankWithMmr(
@@ -443,7 +562,7 @@ export async function getRecommendedPlaces(
 
     let coldOverflow: PlaceRow[] = []
     if (picked.length < limit) {
-      const exclude = new Set<string>(affinity.seen)
+      const exclude = new Set<string>(affinity.hardExcluded)
       for (const row of picked) exclude.add(row.id)
       const backfillIds = await coldStartCandidates(
         limit - picked.length,
@@ -481,7 +600,24 @@ export async function getRecommendedPlaces(
     }
   }
 
-  const ids = await coldStartCandidates(limit)
+  const ids = await coldStartCandidates(limit * 3)
   const rows = await fetchRows(ids)
+  if (onboardingPrefs) {
+    const vibes = new Set(onboardingPrefs.vibes ?? [])
+    const prefPrice = onboardingPrefs.priceLevel ? Number(onboardingPrefs.priceLevel) : null
+    const prefDistrict = onboardingPrefs.district ?? null
+    rows.sort((a, b) => {
+      const score = (r: PlaceRow) =>
+        (vibes.has(r.category) ? 2 : 0) +
+        (prefDistrict && r.district === prefDistrict ? 1.5 : 0) +
+        (prefPrice && r.price_level === prefPrice ? 1 : 0)
+      return score(b) - score(a)
+    })
+    return {
+      items: rows.slice(0, limit).map(toPlaceDto),
+      strategy: "affinity",
+      seedCount: vibes.size,
+    }
+  }
   return { items: rows.slice(0, limit).map(toPlaceDto), strategy: "cold-start", seedCount: 0 }
 }

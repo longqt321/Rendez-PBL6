@@ -93,7 +93,7 @@ export function createPostsRouter() {
   /** Feed công khai; `mine`/`saved`/`following` cần đăng nhập. */
   router.get("/posts", async (c) => {
     const rawFilter = c.req.query("filter") ?? "all"
-    if (!["all", "unplaced", "mine", "saved", "following"].includes(rawFilter)) {
+    if (!["all", "unplaced", "mine", "saved", "following", "for-you"].includes(rawFilter)) {
       throw new ApiError(400, "Bộ lọc không hợp lệ")
     }
     const filter = rawFilter as PostFilter

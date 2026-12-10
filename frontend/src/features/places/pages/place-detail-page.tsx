@@ -47,6 +47,8 @@ import { useMe } from "@/features/profile/hooks/use-me"
 import { useRooms } from "@/features/rooms/hooks/use-rooms"
 import type { Room } from "@/features/rooms/types/room"
 import { api, isNotFoundError } from "@/lib/axios"
+import { emitPlaceShare } from "@/lib/events"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckInDialog } from "../components/check-in-dialog"
 import { PlaceCard } from "../components/place-card"
 import { PlaceDetailHero } from "../components/place-detail-hero"
@@ -197,6 +199,16 @@ export function PlaceDetailPage() {
         onOpenShareFriend={() => setShareFriendOpen(true)}
       />
 
+      {place.status === "closed" ? (
+        <Alert variant="destructive" className="mt-4 border-destructive/40 bg-destructive/5">
+          <AlertTitle className="font-semibold">Địa điểm này đã ngừng hoạt động</AlertTitle>
+          <AlertDescription className="text-xs">
+            Quán đã được xác nhận đóng cửa nên không còn xuất hiện trong mục Khám phá và Gợi ý. Bạn
+            vẫn có thể xem lại đánh giá cũ hoặc tham khảo các quán tương tự đang mở bên dưới.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {/* 2-Column Editorial Split Layout */}
       <SplitLayout ratio="8-4" gap="lg" className="mt-8">
         <SplitMain span={8} className="space-y-6">
@@ -297,7 +309,12 @@ export function PlaceDetailPage() {
               ) : null}
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <ShareButton title={place.name} url={`/discover/${placeId}`} size="default" />
+                <ShareButton
+                  title={place.name}
+                  url={`/discover/${placeId}`}
+                  size="default"
+                  onShare={() => emitPlaceShare(placeId)}
+                />
                 <ReportPlaceDialog place={place}>
                   <Button variant="ghost" className="text-muted-foreground">
                     <FlagIcon />

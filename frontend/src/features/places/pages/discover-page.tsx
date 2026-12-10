@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { DailyPicksSection } from "../components/daily-picks-section"
 import { DidYouMean } from "../components/did-you-mean"
 import { DiscoverToolbar } from "../components/discover-toolbar"
+import { OnboardingBanner } from "../components/onboarding-banner"
 import { PlaceCard } from "../components/place-card"
 import { PlaceCardSkeleton } from "../components/place-card-skeleton"
 import { RecentlyViewedSection } from "../components/recently-viewed-section"
@@ -162,6 +163,7 @@ export function DiscoverPage() {
 
       {!isFiltering ? (
         <>
+          <OnboardingBanner />
           <DailyPicksSection />
           <RecommendedSection />
           <RecentlyViewedSection />

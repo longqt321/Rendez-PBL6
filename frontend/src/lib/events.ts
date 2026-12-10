@@ -122,3 +122,23 @@ export function trackEvent(input: TrackEventInput): void {
 export function emitPlaceClick(placeId: string): void {
   trackEvent({ eventType: "place_click", placeId })
 }
+
+export function emitPlaceImpression(placeId: string): void {
+  trackEvent({ eventType: "place_impression", placeId })
+}
+
+export function emitPlaceShare(placeId: string): void {
+  trackEvent({ eventType: "place_share", placeId })
+}
+
+export function emitFeedbackHide(placeId: string): void {
+  trackEvent({ eventType: "feedback_hide", placeId })
+}
+
+export function emitFeedbackLessLikeThis(placeId: string): void {
+  trackEvent({ eventType: "feedback_less_like_this", placeId })
+}
+
+export function emitOnboardingComplete(context: Record<string, unknown>): void {
+  trackEvent({ eventType: "onboarding_step_complete", context })
+}
