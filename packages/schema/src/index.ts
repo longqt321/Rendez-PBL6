@@ -171,6 +171,8 @@ export {
   startRoomVotingInputSchema,
   castRoomVoteInputSchema,
   finalizeRoomVotingInputSchema,
+  quickVoteRoomInputSchema,
+  quickPickRoomInputSchema,
   updateRoomMemberLocationInputSchema,
   type CreateProposalInput,
   type UpdateRoomFilterInput,
@@ -178,6 +180,8 @@ export {
   type StartRoomVotingInput,
   type CastRoomVoteInput,
   type FinalizeRoomVotingInput,
+  type QuickVoteRoomInput,
+  type QuickPickRoomInput,
   type UpdateRoomMemberLocationInput,
 } from "./room.schema"
 export {

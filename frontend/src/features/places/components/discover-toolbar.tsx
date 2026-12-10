@@ -34,7 +34,7 @@ import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { cn } from "@/lib/utils"
 import { CATEGORY_META } from "../lib/category-meta"
 import { DANANG_DISTRICTS } from "../lib/danang-districts"
-import { priceLevelLabel } from "../lib/price-level"
+import { priceMaxLabel } from "../lib/price-level"
 import type { Place, PlaceCategory } from "../types/place"
 import type { DiscoverView } from "../hooks/use-discover-view"
 import { ActiveFilterPills } from "./discover/active-filter-pills"
@@ -302,10 +302,10 @@ export function DiscoverToolbar({
               >
                 <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
                 <span>
-                  {filters.priceMax === "all" ? "Mức giá" : priceLevelLabel(filters.priceMax)}
+                  {filters.priceMax === "all" ? "Mức giá" : priceMaxLabel(filters.priceMax)}
                 </span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuRadioGroup
                   value={String(filters.priceMax)}
                   onValueChange={(value: string) =>
@@ -313,9 +313,9 @@ export function DiscoverToolbar({
                   }
                 >
                   <DropdownMenuRadioItem value="all">Mọi mức giá</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="1">₫ (Bình dân)</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="2">₫₫ trở xuống</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="3">₫₫₫ trở xuống</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="1">Dưới 100k (Bình dân)</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="2">Từ 200k trở xuống</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="3">Gồm cả trên 200k</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>

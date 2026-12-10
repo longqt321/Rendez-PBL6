@@ -190,21 +190,6 @@ function NotificationPrefsCard() {
         <FieldGroup>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor="pref-dm">Tin nhắn trực tiếp</FieldLabel>
-              <FieldDescription>
-                Nhận thông báo khi có tin nhắn mới từ bạn bè hoặc người liên hệ.
-              </FieldDescription>
-            </FieldContent>
-            <Switch
-              id="pref-dm"
-              disabled={isLoading || updateMutation.isPending}
-              checked={prefs?.dmNotifications !== false}
-              onCheckedChange={(val) => handleToggle("dmNotifications", val)}
-            />
-          </Field>
-
-          <Field orientation="horizontal">
-            <FieldContent>
               <FieldLabel htmlFor="pref-room">Hoạt động phòng nhóm</FieldLabel>
               <FieldDescription>
                 Thông báo khi có thành viên mới, địa điểm đề xuất mới hoặc phòng chốt kết quả.

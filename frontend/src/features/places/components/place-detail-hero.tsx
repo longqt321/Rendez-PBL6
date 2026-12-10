@@ -53,11 +53,11 @@ export function PlaceDetailHero({
               src={heroGalleryUrls[0]}
               placeholder={place.category}
               name={place.name}
-              height={340}
-              className="h-64 w-full md:h-[340px]"
+              className="h-72 w-full md:h-[380px]"
               alt={placeImageAlt(place)}
               sizes="(max-width: 768px) 100vw, 66vw"
               priority
+              blurredBackdrop
             />
           </div>
           <div className="hidden grid-rows-2 gap-1.5 md:grid">
@@ -82,7 +82,7 @@ export function PlaceDetailHero({
             type="button"
             variant="secondary"
             size="sm"
-            className="absolute top-3 right-3 gap-1.5 bg-background/85 backdrop-blur-sm"
+            className="absolute top-3 right-3 z-10 gap-1.5 bg-background/85 backdrop-blur-sm"
             onClick={() => onOpenLightbox(0)}
           >
             <ExpandIcon className="size-3.5" aria-hidden="true" />
@@ -95,21 +95,21 @@ export function PlaceDetailHero({
             src={place.imageUrl}
             placeholder={place.category}
             name={place.name}
-            height={320}
-            className="w-full"
+            className="h-72 w-full sm:h-96"
             alt={placeImageAlt(place)}
             sizes="100vw"
             priority
+            blurredBackdrop
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/65 via-foreground/15 to-transparent"
+              className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-foreground/45 via-transparent to-transparent"
             />
             <Button
               type="button"
               variant="secondary"
               size="sm"
-              className="absolute top-3 right-3 gap-1.5 bg-background/85 backdrop-blur-sm"
+              className="absolute top-3 right-3 z-10 gap-1.5 bg-background/85 backdrop-blur-sm"
               onClick={() => onOpenLightbox(0)}
             >
               <ExpandIcon className="size-3.5" aria-hidden="true" />

@@ -18,6 +18,10 @@ vi.mock("../components/recommended-section", () => ({
   RecommendedSection: () => <section data-testid="recommended-section">Gợi ý cho bạn</section>,
 }))
 
+vi.mock("../components/suggest-place-dialog", () => ({
+  SuggestPlaceDialog: () => <div data-testid="suggest-place-dialog" />,
+}))
+
 vi.mock("../components/place-card", () => ({
   PlaceCard: ({ place }: { place: { name: string } }) => <article>{place.name}</article>,
 }))

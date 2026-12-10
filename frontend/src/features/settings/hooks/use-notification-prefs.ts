@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/axios"
 
 export interface NotificationPrefs {
-  dmNotifications?: boolean
   roomActivity?: boolean
   marketingUpdates?: boolean
 }

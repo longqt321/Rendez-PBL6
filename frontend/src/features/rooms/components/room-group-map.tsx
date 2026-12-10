@@ -14,11 +14,14 @@ import { DANANG_CENTER } from "@/lib/constants"
 import { formatDistance, formatInitials } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { ScoredCandidate } from "../lib/room-scoring"
+import type { RoomMeetingPoint, RoomRecommendedItem } from "../hooks/use-room-recommendations"
 import type { RoomMember } from "../types/room"
 
 interface RoomGroupMapProps {
   readonly members: readonly RoomMember[]
   readonly scoredCandidates: readonly ScoredCandidate[]
+  readonly recommendedItems?: readonly RoomRecommendedItem[]
+  readonly meetingPoint?: RoomMeetingPoint | null
   readonly selectedPlaceId: string | null
   readonly isMember: boolean
   readonly onSelectPlace: (placeId: string | null) => void
@@ -144,6 +147,8 @@ function MapClickPinHandler({
 export function RoomGroupMap({
   members,
   scoredCandidates,
+  recommendedItems,
+  meetingPoint,
   selectedPlaceId,
   isMember,
   onSelectPlace,
@@ -161,30 +166,47 @@ export function RoomGroupMap({
     () => members.filter((m) => m.lat != null && m.lng != null),
     [members],
   )
-  const locatedCandidates = useMemo(
-    () =>
-      scoredCandidates
-        .map((item, idx) => ({ item, rank: idx + 1 }))
-        .filter(({ item }) => item.candidate.place.lat != null && item.candidate.place.lng != null),
-    [scoredCandidates],
-  )
+  const locatedCandidates = useMemo(() => {
+    if (recommendedItems && recommendedItems.length > 0) {
+      return recommendedItems
+        .map((rec, idx) => ({
+          rank: idx + 1,
+          place: rec.place,
+          conflictCount: rec.excludedCount,
+          avgDistanceKm: rec.avgDistanceKm,
+          maxDistanceKm: rec.maxDistanceKm,
+          reasons: rec.reasons,
+          scoredItem: null as ScoredCandidate | null,
+        }))
+        .filter((entry) => entry.place.lat != null && entry.place.lng != null)
+    }
+    return scoredCandidates
+      .map((item, idx) => ({
+        rank: idx + 1,
+        place: item.candidate.place,
+        conflictCount: item.conflicts.length,
+        avgDistanceKm: item.avgDistanceKm,
+        maxDistanceKm: item.maxDistanceKm,
+        reasons: [] as string[],
+        scoredItem: item,
+      }))
+      .filter((entry) => entry.place.lat != null && entry.place.lng != null)
+  }, [recommendedItems, scoredCandidates])
 
-  const allPoints = useMemo<[number, number][]>(
-    () => [
+  const allPoints = useMemo<[number, number][]>(() => {
+    const pts: [number, number][] = [
       ...locatedMembers.map((m): [number, number] => [m.lat!, m.lng!]),
-      ...locatedCandidates.map(({ item }): [number, number] => [
-        item.candidate.place.lat!,
-        item.candidate.place.lng!,
-      ]),
-    ],
-    [locatedMembers, locatedCandidates],
-  )
+      ...locatedCandidates.map((entry): [number, number] => [entry.place.lat!, entry.place.lng!]),
+    ]
+    if (meetingPoint) pts.push([meetingPoint.lat, meetingPoint.lng])
+    return pts
+  }, [locatedMembers, locatedCandidates, meetingPoint])
 
   const focusCoords = useMemo<[number, number] | null>(() => {
     if (!selectedPlaceId) return null
-    const found = locatedCandidates.find(({ item }) => item.candidate.placeId === selectedPlaceId)
+    const found = locatedCandidates.find((entry) => entry.place.id === selectedPlaceId)
     if (!found) return null
-    return [found.item.candidate.place.lat!, found.item.candidate.place.lng!]
+    return [found.place.lat!, found.place.lng!]
   }, [selectedPlaceId, locatedCandidates])
 
   const meMember = members.find((m) => m.isMe)
@@ -236,14 +258,37 @@ export function RoomGroupMap({
           </Marker>
         ))}
 
-        {locatedCandidates.map(({ item, rank }) => {
-          const place = item.candidate.place
+        {meetingPoint ? (
+          <Marker
+            position={[meetingPoint.lat, meetingPoint.lng]}
+            icon={L.divIcon({
+              html: `<div class="flex items-center gap-1.5 rounded-full border-2 border-primary bg-background px-2.5 py-0.5 text-xs font-bold text-primary shadow-md" style="transform: translate(-50%, -50%); white-space: nowrap;"><span class="size-2 rounded-full bg-primary"></span>Điểm trung tâm</div>`,
+              className: "rendez-meeting-pin",
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
+            })}
+            zIndexOffset={550}
+          >
+            <Popup>
+              <div className="text-xs">
+                <p className="font-semibold">Điểm hẹn trung tâm nhóm</p>
+                <p className="text-muted-foreground">
+                  Tính từ vị trí của {locatedMembers.length} thành viên
+                </p>
+              </div>
+            </Popup>
+          </Marker>
+        ) : null}
+
+        {locatedCandidates.map((entry) => {
+          const place = entry.place
+          const { rank, conflictCount, avgDistanceKm, maxDistanceKm, reasons, scoredItem } = entry
           const isSelected = selectedPlaceId === place.id
           return (
             <Marker
               key={`place-${place.id}`}
               position={[place.lat!, place.lng!]}
-              icon={createCandidateIcon(rank, item.conflicts.length, isSelected)}
+              icon={createCandidateIcon(rank, conflictCount, isSelected)}
               zIndexOffset={isSelected ? 500 : 200}
               eventHandlers={{
                 click: () => onSelectPlace(place.id),
@@ -258,32 +303,29 @@ export function RoomGroupMap({
                     <p className="text-muted-foreground">{place.address}</p>
                   </div>
 
-                  {item.totalCriteriaCount > 0 ? (
-                    <Badge
-                      variant={item.conflicts.length === 0 ? "default" : "secondary"}
-                      className="text-xs"
-                    >
-                      Đáp ứng {item.satisfiedCount}/{item.totalCriteriaCount} tiêu chí
-                    </Badge>
-                  ) : null}
-
-                  {item.distances.length > 0 ? (
-                    <div className="space-y-0.5 border-t border-border pt-1.5">
-                      <p className="font-semibold text-muted-foreground">Khoảng cách:</p>
-                      {item.distances.map((d) => (
-                        <p key={d.memberId}>
-                          {d.displayName}: <strong>{formatDistance(d.distanceKm)}</strong>
-                        </p>
+                  {reasons.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {reasons.map((r) => (
+                        <Badge key={r} variant="secondary" className="text-xs">
+                          {r}
+                        </Badge>
                       ))}
                     </div>
                   ) : null}
 
-                  {item.conflicts.length > 0 ? (
-                    <div className="space-y-0.5 border-t border-border pt-1.5 text-destructive">
-                      <p className="font-semibold">Mâu thuẫn ({item.conflicts.length}):</p>
-                      {item.conflicts.slice(0, 3).map((c) => (
-                        <p key={`${c.memberId}-${c.proposalId}`}>
-                          {c.memberName}: {c.reason}
+                  {avgDistanceKm !== null ? (
+                    <p className="text-muted-foreground">
+                      TB {formatDistance(avgDistanceKm)}
+                      {maxDistanceKm !== null ? ` · Xa nhất ${formatDistance(maxDistanceKm)}` : ""}
+                    </p>
+                  ) : null}
+
+                  {scoredItem && scoredItem.distances.length > 0 ? (
+                    <div className="space-y-0.5 border-t border-border pt-1.5">
+                      <p className="font-semibold text-muted-foreground">Khoảng cách:</p>
+                      {scoredItem.distances.map((d) => (
+                        <p key={d.memberId}>
+                          {d.displayName}: <strong>{formatDistance(d.distanceKm)}</strong>
                         </p>
                       ))}
                     </div>

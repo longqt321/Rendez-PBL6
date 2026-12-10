@@ -36,15 +36,15 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from "@/components/ui/item"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLandmarks } from "@/features/location/hooks/use-location-data"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { useUserLocation } from "@/hooks/use-user-location"
-import { RoomCandidatesPanel } from "../components/room-candidates-panel"
 import { RoomGroupMap } from "../components/room-group-map"
 import { RoomHeader } from "../components/room-header"
 import { RoomPreferencesPanel } from "../components/room-preferences-panel"
+import { RoomRecommendedPanel } from "../components/room-recommended-panel"
+import { useRoomRecommendations } from "../hooks/use-room-recommendations"
 import { useRoomVoting } from "../hooks/use-room-voting"
 import { useRooms, type RoomStatus } from "../hooks/use-rooms"
 import type { ParsedRoomProposalInput } from "../lib/room"
@@ -57,6 +57,7 @@ export function RoomPage() {
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const [mobileMapOpen, setMobileMapOpen] = useState(false)
   const [desktopMapOpen, setDesktopMapOpen] = useState(true)
+  const [prefsExpanded, setPrefsExpanded] = useState(true)
   const [copiedCode, setCopiedCode] = useState(false)
   const [, copyToClipboard] = useCopyToClipboard()
   const copyTimerRef = useRef<number | null>(null)
@@ -84,6 +85,12 @@ export function RoomPage() {
   const room = getRoom(code)
   const status: RoomStatus = room ? "ready" : getRoomStatus(code)
   const voting = useRoomVoting(code, storeRoom)
+  const roomSyncKey = room
+    ? `${room.phase}:${room.winnerPlaceId ?? ""}:${room.proposals.length}:${room.candidates.length}:${room.members.map((m) => `${m.id}:${m.lat ?? ""},${m.lng ?? ""}`).join(";")}:${room.voteSummaries.map((v) => `${v.candidateId}:${v.likeCount}`).join(";")}`
+    : undefined
+  const recQuery = useRoomRecommendations(code, roomSyncKey)
+  const recommendedItems = recQuery.data?.items ?? []
+  const meetingPoint = recQuery.data?.meetingPoint ?? null
 
   const { coordinates, locationSource, isLocating, requestLocation, locationGate } =
     useUserLocation()
@@ -307,55 +314,56 @@ export function RoomPage() {
     </Item>
   ) : null
 
-  const panelTabs = (
-    <Tabs defaultValue="candidates" className="w-full">
-      <TabsList className="mb-3 grid w-full grid-cols-2">
-        <TabsTrigger value="candidates" className="gap-1.5">
-          <MapPinIcon className="size-3.5" aria-hidden="true" />
-          Địa điểm ({scoredCandidates.length})
-        </TabsTrigger>
-        <TabsTrigger value="preferences" className="gap-1.5">
-          <SlidersHorizontalIcon className="size-3.5" aria-hidden="true" />
-          Tiêu chí ({activeProposalsCount})
-        </TabsTrigger>
-      </TabsList>
-
+  const mainPanel = (
+    <div className="space-y-4">
       {!isMember ? (
-        <Alert className="mb-3 border-dashed border-primary/40 bg-primary/5 py-2">
+        <Alert className="border-dashed border-primary/40 bg-primary/5 py-2">
           <AlertDescription className="text-xs text-foreground">
-            Nhập tên ở góc trên để tham gia phòng trước khi đề xuất quán, thêm tiêu chí hoặc chia sẻ
-            vị trí.
+            Nhập tên ở góc trên để tham gia phòng, chọn tiêu chí, chia sẻ vị trí và bình chọn ngay.
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <TabsContent value="candidates">
-        <RoomCandidatesPanel
-          room={room}
-          scoredCandidates={scoredCandidates}
-          selectedPlaceId={selectedPlaceId}
-          isMember={isMember}
-          pending={voting.pending}
-          onSelectPlace={(id) => {
-            setSelectedPlaceId(id)
-          }}
-          onAddCandidate={voting.addCandidate}
-          onRemoveCandidate={voting.removeCandidate}
-          onStartVoting={voting.startVoting}
-          onCastVote={voting.castVote}
-          onFinalizeVoting={voting.finalizeVoting}
-        />
-      </TabsContent>
+      <div className="rounded-surface border border-border/70 bg-muted/20 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
+            Tiêu chí từng thành viên ({activeProposalsCount})
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => setPrefsExpanded((prev) => !prev)}
+          >
+            {prefsExpanded ? "Thu gọn" : "Mở rộng"}
+          </Button>
+        </div>
+        {prefsExpanded ? (
+          <div className="mt-3">
+            <RoomPreferencesPanel
+              room={room}
+              isMember={isMember}
+              onAddProposals={handleAddProposals}
+              onDeleteProposal={handleDeleteProposal}
+            />
+          </div>
+        ) : null}
+      </div>
 
-      <TabsContent value="preferences">
-        <RoomPreferencesPanel
-          room={room}
-          isMember={isMember}
-          onAddProposals={handleAddProposals}
-          onDeleteProposal={handleDeleteProposal}
-        />
-      </TabsContent>
-    </Tabs>
+      <RoomRecommendedPanel
+        room={room}
+        items={recommendedItems}
+        isLoading={recQuery.isPending}
+        selectedPlaceId={selectedPlaceId}
+        isMember={isMember}
+        pending={voting.pending}
+        onSelectPlace={setSelectedPlaceId}
+        onAddCandidate={voting.addCandidate}
+        onQuickVote={voting.quickVote}
+        onQuickPick={voting.quickPick}
+      />
+    </div>
   )
 
   return (
@@ -383,12 +391,13 @@ export function RoomPage() {
         desktopMapOpen ? (
           <SplitLayout ratio="5-7" gap="lg">
             <StickyAside span={5}>
-              <SurfaceCard padding="md">{panelTabs}</SurfaceCard>
+              <SurfaceCard padding="md">{mainPanel}</SurfaceCard>
             </StickyAside>
             <SplitMain span={7}>
               <div className="mb-2 flex items-center justify-between">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Bản đồ nhóm ({locatedMembersCount} người đã ghim · {scoredCandidates.length} quán)
+                  Bản đồ nhóm ({locatedMembersCount} người đã ghim · {recommendedItems.length} quán
+                  đề xuất)
                 </p>
                 <Button
                   type="button"
@@ -403,6 +412,8 @@ export function RoomPage() {
               <RoomGroupMap
                 members={room.members}
                 scoredCandidates={scoredCandidates}
+                recommendedItems={recommendedItems}
+                meetingPoint={meetingPoint}
                 selectedPlaceId={selectedPlaceId}
                 isMember={isMember}
                 onSelectPlace={setSelectedPlaceId}
@@ -423,10 +434,10 @@ export function RoomPage() {
                 onClick={() => setDesktopMapOpen(true)}
               >
                 <MapIcon className="size-4" aria-hidden="true" />
-                Hiện bản đồ nhóm ({locatedMembersCount} người · {scoredCandidates.length} quán)
+                Hiện bản đồ nhóm ({locatedMembersCount} người · {recommendedItems.length} quán)
               </Button>
             </div>
-            <SurfaceCard padding="md">{panelTabs}</SurfaceCard>
+            <SurfaceCard padding="md">{mainPanel}</SurfaceCard>
           </div>
         )
       ) : (
@@ -439,23 +450,25 @@ export function RoomPage() {
             onClick={() => setMobileMapOpen(true)}
           >
             <MapIcon className="size-4" aria-hidden="true" />
-            Xem bản đồ nhóm ({locatedMembersCount} người · {scoredCandidates.length} quán)
+            Xem bản đồ nhóm ({locatedMembersCount} người · {recommendedItems.length} quán)
           </Button>
 
-          <SurfaceCard padding="md">{panelTabs}</SurfaceCard>
+          <SurfaceCard padding="md">{mainPanel}</SurfaceCard>
 
           <Drawer open={mobileMapOpen} onOpenChange={setMobileMapOpen}>
             <DrawerContent className="h-[85dvh] max-h-[85dvh]">
               <DrawerHeader className="pb-2">
                 <DrawerTitle>Bản đồ nhóm · {room.name}</DrawerTitle>
                 <DrawerDescription>
-                  Xem vị trí các thành viên, thứ hạng quán đề xuất hoặc chạm bản đồ để đặt vị trí
+                  Xem vị trí các thành viên, điểm hẹn trung tâm hoặc chạm bản đồ để đặt vị trí
                 </DrawerDescription>
               </DrawerHeader>
               <div className="min-h-0 flex-1 px-4 pb-4">
                 <RoomGroupMap
                   members={room.members}
                   scoredCandidates={scoredCandidates}
+                  recommendedItems={recommendedItems}
+                  meetingPoint={meetingPoint}
                   selectedPlaceId={selectedPlaceId}
                   isMember={isMember}
                   onSelectPlace={setSelectedPlaceId}

@@ -18,6 +18,7 @@ import type {
   PlaceMediaKind as PrismaPlaceMediaKind,
 } from "../generated/prisma/enums"
 import { prisma } from "../src/lib/prisma"
+import { seedRichDemoData } from "./seed-rich-demo"
 
 export type SeedMode = "dev" | "prod" | "test"
 
@@ -523,6 +524,19 @@ async function seedDevFixtures(
   }
 
   console.info("[seed] Đã đồng bộ Dev Fixtures (3 user mẫu, reviews, posts, collection).")
+
+  await seedRichDemoData(
+    places.map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: CATEGORY_MAP[p.category] ?? "restaurant",
+      district: p.district,
+      image: p.image,
+      images: p.images,
+    })),
+    devPasswordHash,
+    DEV_USERS.map((u) => u.id),
+  )
 }
 
 const CITY_LANDMARKS = [

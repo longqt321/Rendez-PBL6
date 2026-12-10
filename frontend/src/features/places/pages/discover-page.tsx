@@ -16,6 +16,7 @@ import { OnboardingBanner } from "../components/onboarding-banner"
 import { PlaceCard } from "../components/place-card"
 import { PlaceCardSkeleton } from "../components/place-card-skeleton"
 import { RecommendedSection } from "../components/recommended-section"
+import { SuggestPlaceDialog } from "../components/suggest-place-dialog"
 import { useDiscoverView } from "../hooks/use-discover-view"
 
 const SKELETON_HEIGHTS = [240, 280, 220, 260, 290, 230]
@@ -172,6 +173,20 @@ export function DiscoverPage() {
         heading={listHeading}
         isFiltering={isFiltering}
       />
+
+      {!isFiltering ? (
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 rounded-surface border border-dashed border-border bg-muted/20 p-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-display text-sm font-bold text-foreground">
+              Quán quen của bạn chưa có trên Rendez?
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Đóng góp địa điểm mới tại Đà Nẵng để cộng đồng cùng khám phá.
+            </p>
+          </div>
+          <SuggestPlaceDialog />
+        </div>
+      ) : null}
     </PageContainer>
   )
 }

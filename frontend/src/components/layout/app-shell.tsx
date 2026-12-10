@@ -3,6 +3,7 @@ import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router"
 import { PageLoading } from "@/components/shared/page-loading"
 import { useNotificationStream } from "@/features/notification/hooks/use-notification-stream"
 import { useMe } from "@/features/profile/hooks/use-me"
+import { AppFooter } from "./app-footer"
 import { BottomNav } from "./shell-nav"
 import { TopBar } from "./top-bar"
 
@@ -82,6 +83,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
             </Suspense>
           )}
         </main>
+        <AppFooter />
       </div>
       <BottomNav />
       <ScrollRestoration getKey={(location) => location.pathname} />

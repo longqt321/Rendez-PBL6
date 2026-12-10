@@ -8,6 +8,8 @@ import {
   createRoomInputSchema,
   finalizeRoomVotingInputSchema,
   joinRoomInputSchema,
+  quickPickRoomInputSchema,
+  quickVoteRoomInputSchema,
   startRoomVotingInputSchema,
   updateRoomFilterInputSchema,
   updateRoomMemberLocationInputSchema,
@@ -23,9 +25,12 @@ import {
   addRoomCandidate,
   castRoomVote,
   finalizeRoomVoting,
+  quickPickRoomWinner,
+  quickVoteRoomPlace,
   removeRoomCandidate,
   startRoomVoting,
 } from "../lib/room-voting"
+import { getRoomRecommendations } from "../lib/room-recommendations"
 import { resolveRoomActor, tryResolveRoomActor } from "../lib/room-actor"
 import { clearRoomTokenCookie, readRoomToken, setRoomTokenCookie } from "../lib/room-token"
 import { rateLimit } from "../lib/rate-limit"
@@ -473,6 +478,48 @@ export function createRoomsRouter() {
     }
     const viewer = await getViewer(c)
     const actor = await tryResolveRoomActor(c, updated, viewer)
+    return c.json(await toRoomDtoAsync(updated, userId, actor?.memberId ?? null))
+  })
+
+  router.get("/rooms/:code/recommendations", rateLimit(READ_RATE_LIMIT), async (c) => {
+    const code = requireCode(c.req.param("code"))
+    const room = await loadRoom(code)
+    const viewer = await getViewer(c)
+    const actor = tryResolveRoomActor(c, room, viewer)
+    const result = await getRoomRecommendations(room, viewer?.id ?? null, actor?.memberId ?? null)
+    return c.json(result)
+  })
+
+  router.post("/rooms/:code/quick-vote", async (c) => {
+    const code = requireCode(c.req.param("code"))
+    const room = await loadRoom(code)
+    const actor = await resolveRoomActor(c, room)
+    const raw = await c.req.json().catch(() => null)
+    const parsed = quickVoteRoomInputSchema.safeParse(raw)
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Thiếu placeId")
+    }
+    const updated = await quickVoteRoomPlace(code, actor.memberId, parsed.data.placeId)
+    if (!updated) throw new ApiError(404, "Không tìm thấy phòng")
+    const viewer = await getViewer(c)
+    return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
+  })
+
+  router.post("/rooms/:code/quick-pick", requireAuth, async (c) => {
+    const code = requireCode(c.req.param("code"))
+    const raw = await c.req.json().catch(() => ({}))
+    const parsed = quickPickRoomInputSchema.safeParse(raw ?? {})
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu chốt quán không hợp lệ")
+    }
+    const userId = c.get("userId")
+    const updated = await quickPickRoomWinner(code, userId, {
+      placeId: parsed.data.placeId,
+      reopen: parsed.data.reopen === true,
+    })
+    if (!updated) throw new ApiError(404, "Không tìm thấy phòng")
+    const viewer = await getViewer(c)
+    const actor = tryResolveRoomActor(c, updated, viewer)
     return c.json(await toRoomDtoAsync(updated, userId, actor?.memberId ?? null))
   })
 

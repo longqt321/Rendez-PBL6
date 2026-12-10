@@ -7,7 +7,7 @@ import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { CATEGORY_META } from "@/features/places/lib/category-meta"
 import { DANANG_DISTRICTS } from "@/features/places/lib/danang-districts"
-import { priceLevelLabel } from "@/features/places/lib/price-level"
+import { priceMaxLabel } from "@/features/places/lib/price-level"
 import type { PlaceCategory } from "@/features/places/types/place"
 import { cn } from "@/lib/utils"
 import {
@@ -250,7 +250,7 @@ export function RoomPreferencesPanel({
                 }
                 className="h-7 rounded-full px-2.5 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
-                {level < 3 ? `${priceLevelLabel(level)} trở xuống` : priceLevelLabel(level)}
+                {priceMaxLabel(level)}
               </Toggle>
             ))}
           </div>

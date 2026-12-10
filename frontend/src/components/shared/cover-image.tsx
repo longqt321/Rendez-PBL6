@@ -16,6 +16,7 @@ interface CoverImageProps {
   alt?: string
   sizes?: string
   priority?: boolean
+  blurredBackdrop?: boolean
   children?: React.ReactNode
 }
 
@@ -62,6 +63,7 @@ export function CoverImage({
   alt,
   sizes,
   priority = false,
+  blurredBackdrop = false,
   children,
 }: Readonly<CoverImageProps>) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
@@ -73,16 +75,32 @@ export function CoverImage({
   let content: React.ReactNode
   if (showImage) {
     content = (
-      <img
-        src={src}
-        {...(responsive ? { srcSet: responsive.srcSet, sizes: responsive.sizes } : {})}
-        alt={alt ?? ""}
-        loading={priority ? "eager" : "lazy"}
-        {...(priority ? { fetchPriority: "high" as const } : {})}
-        decoding="async"
-        className={cn("size-full object-cover", imgClassName)}
-        onError={() => setFailedSrc(src ?? null)}
-      />
+      <>
+        {blurredBackdrop ? (
+          <img
+            src={src}
+            alt=""
+            aria-hidden="true"
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-55 blur-2xl"
+          />
+        ) : null}
+        <img
+          src={src}
+          {...(responsive ? { srcSet: responsive.srcSet, sizes: responsive.sizes } : {})}
+          alt={alt ?? ""}
+          loading={priority ? "eager" : "lazy"}
+          {...(priority ? { fetchPriority: "high" as const } : {})}
+          decoding="async"
+          className={cn(
+            "size-full",
+            blurredBackdrop ? "relative z-[1] object-contain" : "object-cover",
+            imgClassName,
+          )}
+          onError={() => setFailedSrc(src ?? null)}
+        />
+      </>
     )
   } else if (placeholder !== undefined) {
     content = <PlacePlaceholder category={placeholder} name={name} label={alt} />

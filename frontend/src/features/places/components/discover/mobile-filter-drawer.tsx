@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/drawer"
 import { Toggle } from "@/components/ui/toggle"
 import { DANANG_DISTRICTS } from "../../lib/danang-districts"
-import { priceLevelLabel } from "../../lib/price-level"
+import { priceMaxLabel } from "../../lib/price-level"
 import type { DiscoverView } from "../../hooks/use-discover-view"
 import { NearbyButtonIcon } from "./toolbar-primitives"
 
@@ -115,7 +115,7 @@ export function MobileFilterDrawer({
                   className="h-7 rounded-full px-2.5 text-xs"
                   onClick={() => filters.setPriceMax(lvl)}
                 >
-                  {lvl === "all" ? "Mọi mức giá" : `${priceLevelLabel(lvl)} trở xuống`}
+                  {lvl === "all" ? "Mọi mức giá" : priceMaxLabel(lvl)}
                 </Button>
               ))}
             </div>

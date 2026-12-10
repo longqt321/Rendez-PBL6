@@ -15,7 +15,6 @@ import {
   adminReportSchema,
   adminUserSchema,
   appliedProposalSchema,
-  auditLogSchema,
   createRoomResponseSchema,
   joinRoomResponseSchema,
   roomSchema,
@@ -125,7 +124,6 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/admin\/places\/[^/]+$/, method: "PATCH", schema: adminPlaceSchema },
   { pattern: /^\/admin\/users$/, method: "GET", schema: pageSchema(adminUserSchema) },
   { pattern: /^\/admin\/users\/[^/]+$/, method: "PATCH", schema: adminUserSchema },
-  { pattern: /^\/admin\/audit-logs$/, method: "GET", schema: pageSchema(auditLogSchema) },
 ]
 
 export function findContract(method: string, url: string): ApiContract | undefined {

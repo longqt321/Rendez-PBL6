@@ -65,6 +65,28 @@ export function useRoomVoting(code: string, onUpdated?: (room: Room) => void) {
     }
   }
 
+  async function quickVote(placeId: string): Promise<Room> {
+    setPending(true)
+    try {
+      const { data } = await api.post<Room>(`/rooms/${code}/quick-vote`, { placeId })
+      onUpdated?.(data)
+      return data
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function quickPick(options: { placeId?: string; reopen?: boolean }): Promise<Room> {
+    setPending(true)
+    try {
+      const { data } = await api.post<Room>(`/rooms/${code}/quick-pick`, options)
+      onUpdated?.(data)
+      return data
+    } finally {
+      setPending(false)
+    }
+  }
+
   return {
     pending,
     addCandidate,
@@ -72,5 +94,7 @@ export function useRoomVoting(code: string, onUpdated?: (room: Room) => void) {
     startVoting,
     castVote,
     finalizeVoting,
+    quickVote,
+    quickPick,
   }
 }

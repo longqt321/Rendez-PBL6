@@ -182,6 +182,15 @@ export const finalizeRoomVotingInputSchema = z.object({
   winnerPlaceId: z.string().trim().min(1).optional(),
 })
 
+export const quickVoteRoomInputSchema = z.object({
+  placeId: z.string().trim().min(1).max(128),
+})
+
+export const quickPickRoomInputSchema = z.object({
+  placeId: z.string().trim().min(1).max(128).optional(),
+  reopen: z.boolean().optional(),
+})
+
 export const updateRoomMemberLocationInputSchema = z.object({
   lat: z.number().finite().min(-90).max(90).nullable(),
   lng: z.number().finite().min(-180).max(180).nullable(),
@@ -205,4 +214,6 @@ export type AddRoomCandidateInput = z.infer<typeof addRoomCandidateInputSchema>
 export type StartRoomVotingInput = z.infer<typeof startRoomVotingInputSchema>
 export type CastRoomVoteInput = z.infer<typeof castRoomVoteInputSchema>
 export type FinalizeRoomVotingInput = z.infer<typeof finalizeRoomVotingInputSchema>
+export type QuickVoteRoomInput = z.infer<typeof quickVoteRoomInputSchema>
+export type QuickPickRoomInput = z.infer<typeof quickPickRoomInputSchema>
 export type UpdateRoomMemberLocationInput = z.infer<typeof updateRoomMemberLocationInputSchema>

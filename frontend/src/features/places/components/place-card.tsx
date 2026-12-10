@@ -300,7 +300,7 @@ export function PlaceCard({
         }
         className={cn(
           "w-full shrink-0",
-          variant === "featured" ? "aspect-[16/10]" : "aspect-[4/3]",
+          variant === "featured" ? "aspect-[16/10]" : "aspect-[5/4]",
         )}
       >
         <PlaceCardBadges

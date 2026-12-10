@@ -361,3 +361,137 @@ export async function finalizeRoomVoting(code: string, ownerId: string, explicit
   publishRoom(code)
   return findRoomByCode(code)
 }
+
+/**
+ * Vote +1 trực tiếp trên bất kỳ `placeId` nào (tự tạo `RoomCandidate` nếu chưa có),
+ * không yêu cầu chuyển pha `voting` trước.
+ */
+export async function quickVoteRoomPlace(code: string, memberId: string, placeId: string) {
+  const room = await findRoomByCode(code)
+  if (!room) throw new ApiError(404, "Không tìm thấy phòng")
+
+  const place = await prisma.place.findFirst({
+    where: { id: placeId, publishedAt: { not: null }, deletedAt: null },
+    select: { id: true },
+  })
+  if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
+
+  await prisma.$transaction(async (tx) => {
+    let candidate = await tx.roomCandidate.findUnique({
+      where: { roomId_placeId: { roomId: room.id, placeId } },
+      select: { id: true },
+    })
+    if (!candidate) {
+      candidate = await tx.roomCandidate.create({
+        data: { roomId: room.id, placeId, addedByMemberId: memberId },
+        select: { id: true },
+      })
+    }
+
+    const existingVote = await tx.roomVote.findUnique({
+      where: {
+        roomId_candidateId_memberId: {
+          roomId: room.id,
+          candidateId: candidate.id,
+          memberId,
+        },
+      },
+      select: { id: true, decision: true },
+    })
+
+    if (existingVote?.decision === "like") {
+      await tx.roomVote.delete({ where: { id: existingVote.id } })
+    } else if (existingVote) {
+      await tx.roomVote.update({
+        where: { id: existingVote.id },
+        data: { decision: "like" },
+      })
+    } else {
+      await tx.roomVote.create({
+        data: {
+          roomId: room.id,
+          candidateId: candidate.id,
+          memberId,
+          decision: "like",
+        },
+      })
+    }
+
+    await tx.room.update({
+      where: { id: room.id },
+      data: { version: { increment: 1 } },
+    })
+  })
+
+  const updated = await findRoomByCode(code)
+  if (updated) publishRoom(code)
+  return updated
+}
+
+/**
+ * Chốt quán thắng cuộc 1 chạm (hoặc mở lại kèo nếu `reopen: true`), không bắt buộc qua pha `voting`.
+ */
+export async function quickPickRoomWinner(
+  code: string,
+  ownerId: string,
+  options: { placeId?: string; reopen?: boolean },
+) {
+  const room = await findRoomByCode(code)
+  if (!room) throw new ApiError(404, "Không tìm thấy phòng")
+  if (room.ownerId !== ownerId) {
+    throw new ApiError(403, "Chỉ chủ phòng mới có thể chốt hoặc mở lại quán")
+  }
+
+  if (options.reopen) {
+    await prisma.room.update({
+      where: { id: room.id },
+      data: {
+        phase: "filtering",
+        winnerPlaceId: null,
+        lockedAt: null,
+        version: { increment: 1 },
+      },
+    })
+    const updated = await findRoomByCode(code)
+    if (updated) publishRoom(code)
+    return updated
+  }
+
+  if (!options.placeId) {
+    throw new ApiError(400, "Thiếu địa điểm cần chốt")
+  }
+
+  const place = await prisma.place.findFirst({
+    where: { id: options.placeId, publishedAt: { not: null }, deletedAt: null },
+    select: { id: true },
+  })
+  if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
+
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.roomCandidate.findUnique({
+      where: { roomId_placeId: { roomId: room.id, placeId: place.id } },
+      select: { id: true },
+    })
+    if (!existing) {
+      const ownerMember = room.members.find((m) => m.userId === ownerId) ?? room.members[0]
+      if (ownerMember) {
+        await tx.roomCandidate.create({
+          data: { roomId: room.id, placeId: place.id, addedByMemberId: ownerMember.id },
+        })
+      }
+    }
+    await tx.room.update({
+      where: { id: room.id },
+      data: {
+        phase: "locked",
+        winnerPlaceId: place.id,
+        lockedAt: new Date(),
+        version: { increment: 1 },
+      },
+    })
+  })
+
+  const updated = await findRoomByCode(code)
+  if (updated) publishRoom(code)
+  return updated
+}
