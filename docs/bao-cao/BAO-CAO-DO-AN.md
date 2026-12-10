@@ -1407,7 +1407,7 @@ Hình 3.14 mô tả luồng điều hướng hai vùng tách biệt này.
 ```mermaid
 flowchart TD
     Auth["Đăng nhập tài khoản"] -->|"Vai trò người dùng"| Home["Khám phá địa điểm"]
-    Auth -->|"Vai trò quản trị hoặc kiểm duyệt"| Admin["Cổng quản trị độc lập (7 phân hệ)"]
+    Auth -->|"Vai trò quản trị hoặc kiểm duyệt"| Admin["Cổng quản trị độc lập (5 phân hệ)"]
 
     subgraph UserZone["Vùng ứng dụng người dùng (cô lập khỏi Quản trị)"]
         Home --> Map["Bản đồ cụm địa điểm"]
@@ -1416,7 +1416,6 @@ flowchart TD
         Map --> Detail
         Home --> Social["Bảng tin cộng đồng"]
         Social --> Post["Chi tiết bài viết"]
-        Social --> Messages["Tin nhắn trực tiếp"]
         Detail --> Saved["Đã lưu và Bộ sưu tập"]
         Saved --> SuggestPlace["Đề xuất địa điểm mới"]
         Saved --> Collection["Chi tiết bộ sưu tập"]
@@ -1588,15 +1587,13 @@ Bảng 4.2 tổng hợp 18 phân hệ chức năng đã hoàn thiện theo từn
 | Đánh giá 4 mức & Hữu ích | Đánh giá theo bốn mức hài lòng kèm món đề xuất, ảnh thực tế, bình chọn hữu ích và báo cáo vi phạm |
 | Đề xuất địa điểm cộng đồng | Thành viên gửi đề xuất quán mới vào hàng chờ; quản trị viên thẩm định và phê duyệt công bố |
 | Bộ sưu tập | Tạo, sửa, sắp xếp thứ tự địa điểm, ghi chú từng quán, thích và mời cộng tác viên |
-| Nhắn tin trực tiếp thời gian thực | Tách Hộp thư chính và Tin nhắn chờ, đẩy tin tức thời qua SSE, đính kèm thẻ và chặn người dùng |
 | Phòng nhóm cộng tác | Tạo phòng mã mời, ghim vị trí thành viên, đề xuất ứng viên và tiêu chí, tính khoảng cách công bằng và cảnh báo mâu thuẫn |
-| Điểm neo vị trí và GPS mã hóa | Quản lý điểm neo cá nhân, mốc địa danh Đà Nẵng, tìm tọa độ và đồng bộ GPS mã hóa AES-256-GCM |
+| Vị trí địa danh và GPS mã hóa | Mốc địa danh Đà Nẵng, tìm tọa độ và đồng bộ GPS mã hóa AES-256-GCM |
 | Thông báo | Lưu trữ thông báo tương tác, đánh dấu đã đọc, đẩy thời gian thực qua SSE và tùy chỉnh theo loại |
 | Phương tiện và Proxy bản đồ | Ký URL tải ảnh trực tiếp lên kho lưu trữ đối tượng, proxy tile bản đồ chống SSRF và cầu dao bảo vệ |
-| Tác vụ nền | Lập lịch và xử lý bất đồng bộ (tự động gắn thẻ quán, gợi ý hằng ngày, tổng hợp sở thích và dọn dữ liệu) |
+| Tác vụ nền | Lập lịch và xử lý bất đồng bộ (tự động gắn thẻ quán, tổng hợp sở thích và dọn dữ liệu) |
 | Thẻ xem trước chia sẻ | Sinh siêu dữ liệu Open Graph có thoát ký tự an toàn cho liên kết địa điểm và bài viết |
-| Cổng quản trị độc lập | Giao diện riêng với 7 phân hệ quản trị theo phân quyền RBAC, cô lập hoàn toàn khỏi ứng dụng người dùng |
-| Quan sát vận hành | Thu thập số liệu RED/USE phía máy chủ, trạng thái cầu dao, chỉ số bảo mật và Core Web Vitals từ trình duyệt |
+| Cổng quản trị độc lập | Giao diện riêng với 5 phân hệ quản trị theo phân quyền RBAC, cô lập hoàn toàn khỏi ứng dụng người dùng |
 | Gói lược đồ dùng chung (`@rendez/schema`) | Hợp đồng dữ liệu Zod dùng chung hai đầu, phân tích truy vấn tự nhiên và đánh giá giờ mở cửa đa múi giờ |
 
 ### 4.2.1. Cấu trúc tổ chức mã nguồn
@@ -1879,7 +1876,7 @@ Bảng 5.1 đối chiếu năm mục tiêu đặt ra ở Chương 1 với kết 
 
 | Mục tiêu | Kết quả đạt được | Trạng thái |
 |---|---|---|
-| Mạng xã hội địa điểm đủ nghiệp vụ | Hoàn thiện 27 yêu cầu chức năng (đánh giá 4 mức + hữu ích, nhắn tin SSE, đề xuất quán, phòng nhóm bản đồ & tiêu chí, điểm neo mã hóa, Cổng quản trị 7 phân hệ tách biệt) | Đạt |
+| Mạng xã hội địa điểm đủ nghiệp vụ | Hoàn thiện đầy đủ nghiệp vụ cốt lõi (đánh giá 4 mức + hữu ích, cộng đồng, đề xuất quán, phòng nhóm bản đồ & tiêu chí, Cổng quản trị 5 phân hệ tách biệt) | Đạt |
 | Tìm kiếm hiểu ý định theo ngữ nghĩa, chịu không dấu và lỗi gõ | EGRF đạt P@5 = 0,860 trên tập nội bộ (so với 0,591 của RRF chuẩn, $p_{\text{Holm}} = 0$), tìm kiếm đơn lẻ p95 = 18 ms | Đạt |
 | Gợi ý hoạt động khi chưa có lịch sử | DES kết hợp đạt R@10 = 0,044 trên tập địa điểm đối chứng (so với 0,035 của lọc cộng tác) | Đạt |
 | Đo thời gian phản hồi dưới tải trên máy chủ đơn | p95 420 ms ở 1.000 người dùng, 1.250 ms ở 2.000 người dùng, 0% lỗi máy chủ tới 3.000 người dùng | Đạt |
@@ -1982,16 +1979,16 @@ Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa gia
 
 # PHỤ LỤC A: DANH MỤC API ENDPOINT VÀ ĐẶC TẢ GIAO DIỆN LẬP TRÌNH
 
-Bảng A.1 tổng hợp 19 nhóm API nghiệp vụ chính của hệ thống theo cấu trúc chuẩn; các Bảng A.2 đến A.4 trình bày đặc tả chi tiết ba nhóm điểm cuối trọng tâm.
+Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống theo cấu trúc chuẩn; các Bảng A.2 đến A.4 trình bày đặc tả chi tiết ba nhóm điểm cuối trọng tâm.
 
-**Bảng A.1: Danh mục các nhóm API endpoint của hệ thống (19 nhóm route)**
+**Bảng A.1: Danh mục các nhóm API endpoint của hệ thống (18 nhóm route)**
 
 | STT | Đường dẫn (`/api/v1/...`) | Phương thức | Mô tả chức năng | Xác thực |
 |---|---|---|---|---|
 | 1 | `/me`, `/me/notification-prefs` | GET, PATCH, DELETE | Đọc, cập nhật và xoá ẩn danh tài khoản; cấu hình nhận thông báo | Bắt buộc |
 | 2 | `/auth/providers`, `/session`, `/register`, `/auth/send-verification-email`, `/auth/request-password-reset` | GET, POST, DELETE | Kiểm tra OAuth, đăng nhập/xuất, đăng ký kèm điều khoản, gửi email xác thực và yêu cầu đặt lại mật khẩu | Công khai / Có phiên |
 | 3 | `/places`, `/places/map`, `/places/saved`, `/places/:id` | GET | Danh sách/tìm kiếm EGRF, khung nhìn bản đồ, địa điểm đã lưu và chi tiết | Công khai / Bắt buộc (`/saved`) |
-| 4 | `/places/suggestions`, `/places/daily-picks`, `/places/recommended` | GET | Gợi ý quán khi soạn bài, gợi ý hôm nay và gợi ý DES cá nhân hóa | Công khai / Bắt buộc |
+| 4 | `/places/suggestions`, `/places/recommended` | GET | Gợi ý quán khi soạn bài và gợi ý DES cá nhân hóa | Công khai / Bắt buộc |
 | 5 | `/places/:id/posts`, `/places/:id/media`, `/places/:id/images` | GET, POST | Bài viết gắn quán, thư viện ảnh phân loại và đóng góp ảnh quán | Công khai / Bắt buộc (`POST`) |
 | 6 | `/places/submissions`, `/me/submissions` | POST, GET | Thành viên gửi đề xuất địa điểm mới và theo dõi trạng thái xử lý | Bắt buộc |
 | 7 | `/places/:id/reviews`, `/reviews/:id/helpful`, `/places/:id/reports` | GET, POST, DELETE | Đánh giá 4 mức (có chống trùng), bình chọn hữu ích và báo cáo vi phạm | Công khai (`GET`) / Bắt buộc |
@@ -1999,14 +1996,13 @@ Bảng A.1 tổng hợp 19 nhóm API nghiệp vụ chính của hệ thống the
 | 9 | `/posts/:id/comments`, `/comments/:id/like`, `/comments/:id` | GET, POST, PATCH, DELETE | Bình luận nhiều cấp, thích bình luận và xoá bình luận | Công khai (`GET`) / Bắt buộc |
 | 10 | `/users`, `/users/suggestions`, `/users/:handle`, `.../follow`, `.../block` | GET, POST, DELETE | Tìm kiếm người dùng, gợi ý kết nối, hồ sơ công khai, theo dõi và chặn | Công khai (`GET`) / Bắt buộc |
 | 11 | `/collections`, `/collections/liked`, `/collections/:id`, `.../places`, `.../reorder`, `.../collaborators` | GET, POST, PATCH, DELETE | Quản lý bộ sưu tập, danh sách đã thích, ghi chú quán, sắp xếp và cộng tác | Công khai / Bắt buộc |
-| 12 | `/messages/events`, `/messages/conversations`, `/messages/with/:handle` | GET, POST | Luồng sự kiện SSE tin nhắn, phân loại Hộp thư chính/chờ, gửi tin kèm thẻ | Bắt buộc |
-| 13 | `/rooms`, `/rooms/mine`, `/rooms/:code`, `.../join`, `.../me/location`, `.../candidates`, `.../proposals`, `.../events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, SSE và bỏ phiếu | Phiên thành viên / Token phòng |
-| 14 | `/geocode`, `/landmarks`, `/me/anchors`, `/me/location` | GET, POST, PATCH, PUT, DELETE | Tìm tọa độ, mốc địa danh Đà Nẵng, điểm neo cá nhân và GPS mã hóa | Công khai (`GET` mốc) / Bắt buộc |
-| 15 | `/notifications`, `/notifications/:id`, `/notifications/events` | GET, PATCH | Danh sách thông báo, đánh dấu đã đọc và luồng đẩy SSE | Bắt buộc |
-| 16 | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký, tải tệp lên và phân phát ảnh cục bộ khi chưa cấu hình R2 | Bắt buộc (`POST`/`PUT`) |
-| 17 | `/tiles/:z/:x/:file`, `/og/place/:id`, `/og/post/:id` | GET | Proxy tile bản đồ chống SSRF kèm cầu dao và sinh thẻ chia sẻ Open Graph | Công khai |
-| 18 | `/events`, `/telemetry` | POST | Thu thập sự kiện tương tác người dùng và Core Web Vitals từ trình duyệt | Công khai |
-| 19 | `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users`, `/admin/observability`, `/admin/audit-logs` | GET, POST, PATCH | 7 phân hệ vận hành Cổng quản trị và tra cứu nhật ký kiểm toán | Quản trị viên / Kiểm duyệt viên |
+| 12 | `/rooms`, `/rooms/mine`, `/rooms/:code`, `.../join`, `.../me/location`, `.../candidates`, `.../proposals`, `.../events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, SSE và bỏ phiếu | Phiên thành viên / Token phòng |
+| 13 | `/geocode`, `/landmarks`, `/me/location` | GET, PUT, DELETE | Tìm tọa độ, mốc địa danh Đà Nẵng và GPS mã hóa | Công khai (`GET` mốc) / Bắt buộc |
+| 14 | `/notifications`, `/notifications/:id`, `/notifications/events` | GET, PATCH | Danh sách thông báo, đánh dấu đã đọc và luồng đẩy SSE | Bắt buộc |
+| 15 | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký, tải tệp lên và phân phát ảnh cục bộ khi chưa cấu hình R2 | Bắt buộc (`POST`/`PUT`) |
+| 16 | `/tiles/:z/:x/:file`, `/og/place/:id`, `/og/post/:id` | GET | Proxy tile bản đồ chống SSRF kèm cầu dao và sinh thẻ chia sẻ Open Graph | Công khai |
+| 17 | `/events` | POST | Thu thập sự kiện tương tác người dùng từ trình duyệt | Công khai |
+| 18 | `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users` | GET, POST, PATCH | 5 phân hệ vận hành Cổng quản trị | Quản trị viên / Kiểm duyệt viên |
 
 **Bảng A.2: Đặc tả chi tiết API Tìm kiếm và lọc địa điểm**
 
@@ -2375,40 +2371,28 @@ Phụ lục này lưu trữ đầy đủ 25 màn hình phụ trợ (chi tiết t
 
 *Hình D.16: Trang Chi tiết bài viết (`/post/:id`) kèm luồng bình luận nhiều cấp*
 
-![Trang Hộp thư tin nhắn trực tiếp](hinh/fig-4-20-messages-inbox.png)
-
-*Hình D.17: Màn hình Hộp thư tin nhắn (`/messages`) phân tách Hộp thư chính và Tin nhắn chờ*
-
 ![Trung tâm Thông báo](hinh/fig-4-22-notifications.png)
 
-*Hình D.18: Trung tâm Thông báo (`/notification`) phân loại thông báo tương tác, tin nhắn và phòng nhóm*
+*Hình D.17: Trung tâm Thông báo (`/notification`) phân loại thông báo tương tác và phòng nhóm*
 
 ![Sảnh Phòng nhóm](hinh/fig-4-23-rooms-lobby.png)
 
-*Hình D.19: Sảnh Phòng nhóm (`/rooms`) cho phép tạo phòng mới hoặc tham gia bằng mã 6 ký tự*
+*Hình D.18: Sảnh Phòng nhóm (`/rooms`) cho phép tạo phòng mới hoặc tham gia bằng mã 6 ký tự*
 
 ## D.4. Nhóm màn hình các phân hệ còn lại của Cổng quản trị (`/admin`)
 
 ![Admin — Quản lý địa điểm](hinh/fig-4-27-admin-places.png)
 
-*Hình D.20: Cổng quản trị — Tab Quản lý địa điểm*
+*Hình D.19: Cổng quản trị — Tab Quản lý địa điểm*
 
 ![Admin — Duyệt đề xuất địa điểm](hinh/fig-4-28-admin-submissions.png)
 
-*Hình D.21: Cổng quản trị — Tab Đề xuất quán từ cộng đồng chờ kiểm duyệt*
+*Hình D.20: Cổng quản trị — Tab Đề xuất quán từ cộng đồng chờ kiểm duyệt*
 
 ![Admin — Xử lý báo cáo](hinh/fig-4-29-admin-reports.png)
 
-*Hình D.22: Cổng quản trị — Tab Báo cáo vi phạm*
+*Hình D.21: Cổng quản trị — Tab Báo cáo vi phạm*
 
 ![Admin — Quản lý người dùng](hinh/fig-4-30-admin-users.png)
 
-*Hình D.23: Cổng quản trị — Tab Quản lý người dùng (RBAC)*
-
-![Admin — Hiệu suất và Quan sát](hinh/fig-4-31-admin-observability.png)
-
-*Hình D.24: Cổng quản trị — Tab Hiệu suất và Quan sát (RED/USE, Web Vitals, truy vấn chậm)*
-
-![Admin — Nhật ký kiểm toán](hinh/fig-4-32-admin-logs.png)
-
-*Hình D.25: Cổng quản trị — Tab Nhật ký kiểm toán*
+*Hình D.22: Cổng quản trị — Tab Quản lý người dùng (RBAC)*
