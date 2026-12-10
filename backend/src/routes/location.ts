@@ -1,17 +1,13 @@
 import { Hono } from "hono"
 import { LRUCache } from "lru-cache"
 import {
-  createAnchorInputSchema,
   syncedLocationSchema,
-  updateAnchorInputSchema,
   upsertSyncedLocationInputSchema,
   type CityLandmark,
   type SyncedLocation,
-  type UserLocationAnchor,
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
 import { decryptJsonForUser, encryptJsonForUser, hmacIdentifier } from "../lib/crypto"
-import { UUID_ID_RE } from "../lib/cursor"
 import { ApiError } from "../lib/errors"
 import { jsonWithCache, noStore } from "../lib/http-cache"
 import { logger } from "../lib/logger"
@@ -20,7 +16,6 @@ import { rateLimit } from "../lib/rate-limit"
 import { getRedis } from "../lib/redis"
 import { requireAuth } from "../lib/session"
 
-const MAX_USER_ANCHORS = 10
 const SYNCED_LOCATION_TTL_SECONDS = 4 * 60 * 60 // 4 giờ
 const SYNCED_LOCATION_KEY_PREFIX = "user:location:"
 const GEOCODE_CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ
@@ -59,39 +54,8 @@ const LOCATION_PUT_RATE_LIMIT = rateLimit({
   byUser: true,
 })
 
-interface EncryptedAnchorPayload {
-  lat: number
-  lng: number
-  address: string | null
-}
-
 function getSyncedLocationKey(userId: string): string {
   return `${SYNCED_LOCATION_KEY_PREFIX}${hmacIdentifier("location", userId)}`
-}
-
-function toAnchorDto(row: {
-  id: string
-  userId: string
-  label: string
-  kind: "home" | "work" | "school" | "custom"
-  encryptedCoords: string
-  isDefault: boolean
-  createdAt: Date
-  updatedAt: Date
-}): UserLocationAnchor | null {
-  const coords = decryptJsonForUser<EncryptedAnchorPayload>(row.userId, row.encryptedCoords)
-  if (!coords) return null
-  return {
-    id: row.id,
-    label: row.label,
-    kind: row.kind,
-    lat: coords.lat,
-    lng: coords.lng,
-    address: coords.address ?? null,
-    isDefault: row.isDefault,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  }
 }
 
 async function readSyncedLocation(userId: string): Promise<SyncedLocation | null> {
@@ -228,129 +192,6 @@ export function createLocationRouter() {
       sortOrder: lm.sortOrder,
     }))
     return jsonWithCache(c, { items: payload }, { maxAge: 300, scope: "public" })
-  })
-
-  /** Danh sách mốc cá nhân của người dùng hiện tại. */
-  router.get("/me/anchors", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const rows = await prisma.userLocationAnchor.findMany({
-      where: { userId },
-      orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
-    })
-    const items = rows.map(toAnchorDto).filter((x): x is UserLocationAnchor => x !== null)
-    return noStore(c, { items })
-  })
-
-  /** Tạo mốc cá nhân mới (tối đa 10 mốc/user). */
-  router.post("/me/anchors", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const rawBody = await c.req.json().catch(() => null)
-    const parsed = createAnchorInputSchema.safeParse(rawBody)
-    if (!parsed.success) {
-      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu mốc không hợp lệ")
-    }
-    const input = parsed.data
-    const encryptedCoords = encryptJsonForUser(userId, {
-      lat: input.lat,
-      lng: input.lng,
-      address: input.address ?? null,
-    } satisfies EncryptedAnchorPayload)
-
-    const created = await prisma.$transaction(async (tx) => {
-      const count = await tx.userLocationAnchor.count({ where: { userId } })
-      if (count >= MAX_USER_ANCHORS) {
-        throw new ApiError(400, `Bạn chỉ có thể lưu tối đa ${MAX_USER_ANCHORS} mốc vị trí`)
-      }
-      if (input.isDefault) {
-        await tx.userLocationAnchor.updateMany({
-          where: { userId, isDefault: true },
-          data: { isDefault: false },
-        })
-      }
-      return tx.userLocationAnchor.create({
-        data: {
-          userId,
-          label: input.label,
-          kind: input.kind,
-          encryptedCoords,
-          isDefault: input.isDefault ?? false,
-        },
-      })
-    })
-
-    c.header("Cache-Control", "no-store")
-    return c.json({ anchor: toAnchorDto(created) }, 201)
-  })
-
-  /** Cập nhật mốc cá nhân. */
-  router.patch("/me/anchors/:id", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const id = c.req.param("id")
-    if (!UUID_ID_RE.test(id)) throw new ApiError(400, "ID mốc không hợp lệ")
-
-    const rawBody = await c.req.json().catch(() => null)
-    const parsed = updateAnchorInputSchema.safeParse(rawBody)
-    if (!parsed.success) {
-      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu cập nhật không hợp lệ")
-    }
-    const input = parsed.data
-
-    const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.userLocationAnchor.findUnique({ where: { id } })
-      if (!existing || existing.userId !== userId) {
-        throw new ApiError(404, "Không tìm thấy mốc vị trí")
-      }
-      if (input.isDefault === true) {
-        await tx.userLocationAnchor.updateMany({
-          where: { userId, isDefault: true, id: { not: id } },
-          data: { isDefault: false },
-        })
-      }
-
-      let nextEncrypted = existing.encryptedCoords
-      if (input.lat !== undefined || input.lng !== undefined || input.address !== undefined) {
-        const currentCoords = decryptJsonForUser<EncryptedAnchorPayload>(
-          userId,
-          existing.encryptedCoords,
-        )
-        if (!currentCoords) {
-          throw new ApiError(500, "Không thể giải mã tọa độ mốc hiện tại")
-        }
-        nextEncrypted = encryptJsonForUser(userId, {
-          lat: input.lat ?? currentCoords.lat,
-          lng: input.lng ?? currentCoords.lng,
-          address: input.address !== undefined ? input.address : currentCoords.address,
-        } satisfies EncryptedAnchorPayload)
-      }
-
-      return tx.userLocationAnchor.update({
-        where: { id },
-        data: {
-          ...(input.label !== undefined ? { label: input.label } : {}),
-          ...(input.kind !== undefined ? { kind: input.kind } : {}),
-          ...(nextEncrypted !== existing.encryptedCoords ? { encryptedCoords: nextEncrypted } : {}),
-          ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
-        },
-      })
-    })
-
-    return noStore(c, { anchor: toAnchorDto(updated) })
-  })
-
-  /** Xóa mốc cá nhân. */
-  router.delete("/me/anchors/:id", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const id = c.req.param("id")
-    if (!UUID_ID_RE.test(id)) throw new ApiError(400, "ID mốc không hợp lệ")
-
-    const deleted = await prisma.userLocationAnchor.deleteMany({
-      where: { id, userId },
-    })
-    if (deleted.count === 0) {
-      throw new ApiError(404, "Không tìm thấy mốc vị trí")
-    }
-
-    return noStore(c, { deleted: true })
   })
 
   /** Lấy vị trí GPS đồng bộ gần nhất từ điện thoại (lưu Redis đã mã hóa). */

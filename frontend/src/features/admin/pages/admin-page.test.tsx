@@ -94,15 +94,6 @@ vi.mock("../hooks/use-admin", () => ({
     fetchNextPage: vi.fn(),
     refetch: vi.fn(),
   }),
-  useAuditLogs: () => ({
-    data: { pages: [{ items: [], next: null }] },
-    isPending: false,
-    isError: false,
-    hasNextPage: false,
-    isFetchingNextPage: false,
-    fetchNextPage: vi.fn(),
-    refetch: vi.fn(),
-  }),
   useAdminPlaces: () => ({
     data: { pages: [{ items: [], next: null }] },
     isPending: false,
@@ -119,29 +110,6 @@ vi.mock("../hooks/use-admin", () => ({
     hasNextPage: false,
     isFetchingNextPage: false,
     fetchNextPage: vi.fn(),
-    refetch: vi.fn(),
-  }),
-  useAdminObservability: () => ({
-    data: {
-      latency: {
-        uptimeMs: 120_000,
-        totalQueries: 50,
-        avgLatencyMs: 14,
-        p50LatencyMs: 10,
-        p95LatencyMs: 32,
-        p99LatencyMs: 48,
-        cacheHitRatio: 0.72,
-        byEndpoint: [],
-      },
-      webVitals: [],
-      slowSql: [],
-      behavior24h: [],
-      summary: { errorCount: 0, slowCount: 0 },
-      events: [],
-    },
-    isPending: false,
-    isError: false,
-    isFetching: false,
     refetch: vi.fn(),
   }),
   useUpdateAdminReport: () => ({ mutate: vi.fn(), isPending: false }),
@@ -171,35 +139,32 @@ describe("AdminPage", () => {
     testState.runtimeEnv = "development"
   })
 
-  it("admin thấy đầy đủ 6 mục điều hướng, thẻ chẩn đoán Dev và số liệu tổng quan", () => {
+  it("admin thấy đầy đủ 5 mục điều hướng và số liệu tổng quan", () => {
     renderAdmin()
 
     expect(screen.getByText(/Trung tâm điều hành/u)).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: /Tổng quan/u }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("button", { name: /Báo cáo/u }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole("button", { name: /Đề xuất quán/u }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("button", { name: /Địa điểm/u }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("button", { name: /Người dùng/u }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole("button", { name: /Hiệu suất & Quan sát/u }).length).toBeGreaterThan(
-      0,
-    )
-    expect(screen.getAllByRole("button", { name: /Nhật ký kiểm toán/u }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole("button", { name: /Hiệu suất & Quan sát/u })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Nhật ký kiểm toán/u })).not.toBeInTheDocument()
     expect(screen.getByText("340")).toBeInTheDocument()
     expect(screen.getByText(/DEV · Sandbox/u)).toBeInTheDocument()
-    expect(screen.getByText(/Chẩn đoán Runtime/u)).toBeInTheDocument()
     expect(screen.queryByText(/Trang công khai/u)).not.toBeInTheDocument()
     expect(document.title).toContain("[DEV]")
   })
 
-  it("moderator không thấy mục Người dùng và Hiệu suất & Quan sát", () => {
+  it("moderator không thấy mục Người dùng", () => {
     testState.role = "moderator"
     renderAdmin()
 
     expect(screen.getAllByRole("button", { name: /Tổng quan/u }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("button", { name: /Báo cáo/u }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole("button", { name: /Đề xuất quán/u }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("button", { name: /Địa điểm/u }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole("button", { name: /Nhật ký kiểm toán/u }).length).toBeGreaterThan(0)
     expect(screen.queryByRole("button", { name: /Người dùng/u })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Hiệu suất & Quan sát/u })).not.toBeInTheDocument()
   })
 
   it("môi trường production hiện banner cảnh báo đỏ và ẩn thẻ chẩn đoán Dev", () => {

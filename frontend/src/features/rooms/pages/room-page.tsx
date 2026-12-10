@@ -32,13 +32,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from "@/components/ui/item"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useLandmarks, useMyAnchors } from "@/features/location/hooks/use-location-data"
+import { useLandmarks } from "@/features/location/hooks/use-location-data"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { useUserLocation } from "@/hooks/use-user-location"
@@ -62,7 +61,6 @@ export function RoomPage() {
   const [, copyToClipboard] = useCopyToClipboard()
   const copyTimerRef = useRef<number | null>(null)
 
-  const { data: anchors = [] } = useMyAnchors(Boolean(me))
   const { data: landmarks = [] } = useLandmarks()
 
   useEffect(() => {
@@ -278,48 +276,30 @@ export function RoomPage() {
           GPS hiện tại
         </Button>
 
-        {anchors.length > 0 || landmarks.length > 0 ? (
+        {landmarks.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <Button type="button" size="xs" variant="outline">
-                  Chọn mốc / địa danh
+                  Chọn địa danh
                   <ChevronDownIcon className="size-3" aria-hidden="true" />
                 </Button>
               }
             />
             <DropdownMenuContent align="end" className="max-h-72 w-56 overflow-y-auto">
-              {anchors.length > 0 ? (
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Mốc đã lưu của bạn</DropdownMenuLabel>
-                  {anchors.map((a) => (
-                    <DropdownMenuItem
-                      key={a.id}
-                      onClick={() =>
-                        void handleSetPresetLocation({ lat: a.lat, lng: a.lng, label: a.label })
-                      }
-                    >
-                      {a.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              ) : null}
-              {anchors.length > 0 && landmarks.length > 0 ? <DropdownMenuSeparator /> : null}
-              {landmarks.length > 0 ? (
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Địa danh Đà Nẵng</DropdownMenuLabel>
-                  {landmarks.slice(0, 12).map((lm) => (
-                    <DropdownMenuItem
-                      key={lm.id}
-                      onClick={() =>
-                        void handleSetPresetLocation({ lat: lm.lat, lng: lm.lng, label: lm.name })
-                      }
-                    >
-                      {lm.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              ) : null}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Địa danh Đà Nẵng</DropdownMenuLabel>
+                {landmarks.slice(0, 12).map((lm) => (
+                  <DropdownMenuItem
+                    key={lm.id}
+                    onClick={() =>
+                      void handleSetPresetLocation({ lat: lm.lat, lng: lm.lng, label: lm.name })
+                    }
+                  >
+                    {lm.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}

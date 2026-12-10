@@ -51,23 +51,14 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
                 Chỉnh sửa hồ sơ
               </Button>
             ) : (
-              <div className="flex items-center gap-2">
-                <Toggle
-                  variant={profile.followedByMe ? "outline" : "default"}
-                  pressed={profile.followedByMe}
-                  disabled={setFollow.isPending}
-                  onPressedChange={(pressed) => setFollow.mutate({ followed: pressed })}
-                >
-                  {profile.followedByMe ? "Đang theo dõi" : "Theo dõi"}
-                </Toggle>
-                <Button
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link to={`/messages/${profile.handle}`} />}
-                >
-                  Nhắn tin
-                </Button>
-              </div>
+              <Toggle
+                variant={profile.followedByMe ? "outline" : "default"}
+                pressed={profile.followedByMe}
+                disabled={setFollow.isPending}
+                onPressedChange={(pressed) => setFollow.mutate({ followed: pressed })}
+              >
+                {profile.followedByMe ? "Đang theo dõi" : "Theo dõi"}
+              </Toggle>
             )}
           </div>
 

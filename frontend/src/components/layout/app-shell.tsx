@@ -12,7 +12,6 @@ const PAGE_TITLES: [RegExp, string][] = [
   [/^\/collections\/[^/]+$/, "Bộ sưu tập"],
   [/^\/rooms\/[^/]+$/, "Phòng lọc nhóm"],
   [/^\/rooms$/, "Phòng nhóm"],
-  [/^\/messages(\/.*)?$/, "Tin nhắn"],
   [/^\/u\/[^/]+$/, "Hồ sơ"],
   [/^\/discover$/, "Khám phá"],
   [/^\/map$/, "Bản đồ"],

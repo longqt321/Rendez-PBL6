@@ -28,10 +28,9 @@ import { DANANG_DISTRICTS } from "@/features/places/lib/danang-districts"
 import { priceLevelLabel } from "@/features/places/lib/price-level"
 import { formatCoordinate, formatNumber } from "@/lib/format"
 import type { AdminPlaceCategoryFilter, AdminPlaceVisibilityFilter } from "../api/admin-api"
-import { useAdminOverview, useAdminPlaces } from "../hooks/use-admin"
+import { useAdminPlaces } from "../hooks/use-admin"
 import { ADMIN_UI } from "../lib/admin-constants"
 import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
-import { DistrictPlacesChart } from "./places/district-places-chart"
 import { EditPlaceSheet } from "./places/edit-place-sheet"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
 
@@ -55,7 +54,6 @@ export function PlacesTab() {
   const [category, setCategory] = useQueryState("pCat", ADMIN_URL_PARSERS.pCat)
   const [editing, setEditing] = useState<AdminPlace | null>(null)
 
-  const overviewQuery = useAdminOverview()
   const placesQuery = useAdminPlaces({ visibility, district, category, q: debouncedQuery })
   const places = useMemo(
     () => placesQuery.data?.pages.flatMap((page) => page.items) ?? [],
@@ -204,12 +202,6 @@ export function PlacesTab() {
 
   return (
     <div className="flex flex-col gap-5">
-      <DistrictPlacesChart
-        data={overviewQuery.data?.venuesByDistrict ?? []}
-        selectedDistrict={district}
-        onSelectDistrict={(next) => void setDistrict(next)}
-      />
-
       <AdminDataTable
         columns={columns}
         data={places}

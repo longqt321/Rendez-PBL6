@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react"
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { SkinProvider } from "@/app/providers/skin-provider"
 import { ThemeProvider } from "@/app/providers/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppShell } from "./app-shell"
@@ -48,10 +47,6 @@ vi.mock("@/features/notification/hooks/use-notification-stream", () => ({
   useNotificationStream: () => undefined,
 }))
 
-vi.mock("@/features/messages/hooks/use-messages", () => ({
-  useUnreadMessagesCount: () => 0,
-}))
-
 vi.mock("@/features/rooms/hooks/use-rooms", () => ({
   useRooms: () => ({ activeCode: null, getRoom: () => undefined }),
 }))
@@ -87,11 +82,9 @@ function renderShell(initialPath = "/discover") {
   return render(
     <QueryClientProvider client={client}>
       <ThemeProvider>
-        <SkinProvider>
-          <TooltipProvider>
-            <RouterProvider router={router} />
-          </TooltipProvider>
-        </SkinProvider>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+        </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>,
   )

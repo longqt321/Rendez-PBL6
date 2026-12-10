@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { describe, expect, it } from "vitest"
-import type { DailyPickWhy, Place } from "../types/place"
+import type { Place } from "../types/place"
 import { PlaceCard } from "./place-card"
 
 const BASE_PLACE: Place = {
@@ -18,44 +18,16 @@ const BASE_PLACE: Place = {
   publishedAt: "2026-11-10T08:00:00+07:00",
 }
 
-const SAMPLE_WHY: DailyPickWhy = {
-  matchPercent: 86,
-  district: "Hải Châu",
-  openNow: true,
-  distanceKm: null,
-  signals: ["Hợp gu cà phê", "Đang mở cửa"],
-}
-
 describe("PlaceCard", () => {
-  it("hiển thị nhãn lý do gợi ý tự nhiên, không hiện Điểm gợi ý x/100", () => {
+  it("hiển thị tên, địa chỉ và thẻ của địa điểm", () => {
     render(
       <MemoryRouter>
-        <PlaceCard place={BASE_PLACE} why={SAMPLE_WHY} />
+        <PlaceCard place={BASE_PLACE} />
       </MemoryRouter>,
     )
 
-    expect(screen.getByText("Hợp gu cà phê")).toBeInTheDocument()
-    expect(screen.getByText("Đang mở cửa")).toBeInTheDocument()
-    expect(screen.queryByText(/Điểm gợi ý/u)).not.toBeInTheDocument()
-    expect(screen.queryByText(/\/100/u)).not.toBeInTheDocument()
-  })
-
-  it("ẩn khối lý do khi signals rỗng", () => {
-    render(
-      <MemoryRouter>
-        <PlaceCard
-          place={BASE_PLACE}
-          why={{
-            matchPercent: 70,
-            district: "Hải Châu",
-            openNow: null,
-            distanceKm: null,
-            signals: [],
-          }}
-        />
-      </MemoryRouter>,
-    )
-
-    expect(screen.queryByLabelText("Vì sao gợi ý")).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Cà Phê Phố" })).toBeInTheDocument()
+    expect(screen.getByText("12 Trần Phú, Hải Châu")).toBeInTheDocument()
+    expect(screen.getByText("#yên tĩnh")).toBeInTheDocument()
   })
 })

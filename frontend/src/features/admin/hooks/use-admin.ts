@@ -12,49 +12,30 @@ import type {
 } from "@rendez/schema"
 import { toast } from "sonner"
 import {
-  getAdminObservability,
   getAdminOverview,
   getAdminPlaces,
   getAdminReports,
   getAdminUsers,
-  getAuditLogs,
   updateAdminPlace,
   updateAdminReport,
   updateAdminUser,
   type AdminPlacesQuery,
   type AdminReportsQuery,
   type AdminUsersQuery,
-  type AuditLogsQuery,
-  type ObservabilityEventKind,
 } from "../api/admin-api"
 
 export const ADMIN_KEYS = {
   all: ["admin"] as const,
   overview: () => ["admin", "overview"] as const,
-  observability: (query: { kind?: ObservabilityEventKind; q?: string }) =>
-    ["admin", "observability", query] as const,
   reports: (query: Omit<AdminReportsQuery, "cursor">) => ["admin", "reports", query] as const,
   places: (query: Omit<AdminPlacesQuery, "cursor">) => ["admin", "places", query] as const,
   users: (query: Omit<AdminUsersQuery, "cursor">) => ["admin", "users", query] as const,
-  logs: (query: Omit<AuditLogsQuery, "cursor">) => ["admin", "logs", query] as const,
 }
 
 export function useAdminOverview() {
   return useQuery({
     queryKey: ADMIN_KEYS.overview(),
     queryFn: getAdminOverview,
-  })
-}
-
-export function useAdminObservability(
-  query: { kind?: ObservabilityEventKind; q?: string } = {},
-  options?: { enabled?: boolean },
-) {
-  return useQuery({
-    queryKey: ADMIN_KEYS.observability(query),
-    queryFn: () => getAdminObservability(query),
-    placeholderData: keepPreviousData,
-    enabled: options?.enabled ?? true,
   })
 }
 
@@ -151,19 +132,5 @@ export function useUpdateAdminUser() {
     onError: (error: Error) => {
       toast.error(error.message)
     },
-  })
-}
-
-export function useAuditLogs(
-  query: Omit<AuditLogsQuery, "cursor"> = {},
-  options?: { enabled?: boolean },
-) {
-  return useInfiniteQuery({
-    queryKey: ADMIN_KEYS.logs(query),
-    queryFn: ({ pageParam }) => getAuditLogs({ ...query, cursor: pageParam }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.next,
-    placeholderData: keepPreviousData,
-    enabled: options?.enabled ?? true,
   })
 }

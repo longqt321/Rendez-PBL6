@@ -1,28 +1,13 @@
 import { PLACE_CATEGORIES } from "@rendez/schema"
 import { parseAsString, parseAsStringLiteral } from "nuqs"
 
-export const ADMIN_TAB_KEYS = [
-  "overview",
-  "reports",
-  "places",
-  "users",
-  "observability",
-  "logs",
-  "submissions",
-] as const
+export const ADMIN_TAB_KEYS = ["overview", "reports", "places", "users", "submissions"] as const
 
 export const ADMIN_REPORT_STATUS_VALUES = ["pending", "reviewed", "dismissed", "all"] as const
 export const ADMIN_PLACE_VISIBILITY_VALUES = ["all", "published", "unpublished", "closed"] as const
 export const ADMIN_PLACE_CATEGORY_VALUES = ["all", ...PLACE_CATEGORIES] as const
 export const ADMIN_USER_ROLE_VALUES = ["all", "user", "moderator", "admin"] as const
 export const ADMIN_USER_STATUS_VALUES = ["all", "active", "banned"] as const
-export const ADMIN_OBS_KIND_VALUES = [
-  "all",
-  "slow_request",
-  "server_error",
-  "client_error",
-  "web_vital",
-] as const
 
 const REPLACE_OPTS = { history: "replace" } as const
 
@@ -44,11 +29,6 @@ export const ADMIN_URL_PARSERS = {
   uStatus: parseAsStringLiteral(ADMIN_USER_STATUS_VALUES)
     .withDefault("all")
     .withOptions(REPLACE_OPTS),
-  obsKind: parseAsStringLiteral(ADMIN_OBS_KIND_VALUES).withDefault("all").withOptions(REPLACE_OPTS),
-  obsQ: parseAsString.withDefault("").withOptions(REPLACE_OPTS),
-  lQ: parseAsString.withDefault("").withOptions(REPLACE_OPTS),
-  lEntity: parseAsString.withDefault("all").withOptions(REPLACE_OPTS),
-  lAction: parseAsString.withDefault("all").withOptions(REPLACE_OPTS),
 }
 
 export const CLEAR_ALL_ADMIN_FILTERS = {
@@ -60,9 +40,4 @@ export const CLEAR_ALL_ADMIN_FILTERS = {
   uQ: null,
   uRole: null,
   uStatus: null,
-  obsKind: null,
-  obsQ: null,
-  lQ: null,
-  lEntity: null,
-  lAction: null,
 } as const

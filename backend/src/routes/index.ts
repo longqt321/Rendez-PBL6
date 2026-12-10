@@ -15,10 +15,8 @@ import { createMediaRouter } from "./media"
 import { createTilesRouter } from "./tiles"
 import { createOgRouter } from "./og"
 import { createEventsRouter } from "./events"
-import { createTelemetryRouter } from "./telemetry"
 import { createAdminRouter } from "./admin"
 import { createLocationRouter } from "./location"
-import { createMessagesRouter } from "./messages"
 import { createSubmissionsRouter } from "./submissions"
 
 function normalizeRoutePath(path: string): string {
@@ -112,17 +110,11 @@ export function createApiRouter() {
   // Thu thập sự kiện tương tác (P0 đo lường) — `/events`.
   api.route("/", createEventsRouter())
 
-  // Thu thập client errors & Core Web Vitals (RUM) — `/telemetry`.
-  api.route("/", createTelemetryRouter())
-
   // Quản trị và nhật ký hoạt động — `/admin/*`.
   api.route("/", createAdminRouter())
 
-  // Mốc vị trí cá nhân, địa danh thành phố & đồng bộ GPS — `/landmarks`, `/me/anchors`, `/me/location`.
+  // Địa danh thành phố & đồng bộ GPS — `/landmarks`, `/me/location`.
   api.route("/", createLocationRouter())
-
-  // Tin nhắn trực tiếp — `/messages/conversations`, `/messages/with/:handle`.
-  api.route("/", createMessagesRouter())
 
   // Đề xuất địa điểm cộng đồng — `/places/submissions`, `/me/submissions`, `/admin/submissions`.
   api.route("/", createSubmissionsRouter())

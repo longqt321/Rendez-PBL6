@@ -1,9 +1,6 @@
 import { CompassIcon } from "lucide-react"
 import { Link, NavLink, useLocation } from "react-router"
 import { MotionPill } from "@/components/shared/motion-primitives"
-import { Badge } from "@/components/ui/badge"
-import { useUnreadMessagesCount } from "@/features/messages/hooks/use-messages"
-import { useMe } from "@/features/profile/hooks/use-me"
 import { cn } from "@/lib/utils"
 import { FILTER_SHARED_PATHS, MOBILE_NAV_ITEMS, type NavItem } from "./nav-items"
 
@@ -35,8 +32,6 @@ function useNavTarget() {
 }
 
 export function BottomNav() {
-  const { data: me } = useMe()
-  const unreadMessages = useUnreadMessagesCount(Boolean(me))
   const navTarget = useNavTarget()
 
   return (
@@ -62,15 +57,6 @@ export function BottomNav() {
                   <>
                     <span className="relative">
                       <Icon className="size-5" aria-hidden="true" />
-                      {item.to === "/messages" && unreadMessages > 0 ? (
-                        <Badge
-                          variant="destructive"
-                          aria-hidden="true"
-                          className="absolute -top-1.5 -right-2.5 h-4 min-w-4 px-1 text-xs font-bold tabular-nums ring-2 ring-background"
-                        >
-                          {unreadMessages > 99 ? "99+" : unreadMessages}
-                        </Badge>
-                      ) : null}
                     </span>
                     <span className="max-w-full truncate">{item.label}</span>
                     {isActive ? (

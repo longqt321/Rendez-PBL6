@@ -30,7 +30,6 @@ import { Spinner } from "@/components/ui/spinner"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { LocationSwitcher } from "@/features/location/components/location-switcher"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { cn } from "@/lib/utils"
 import { CATEGORY_META } from "../lib/category-meta"
@@ -337,17 +336,6 @@ export function DiscoverToolbar({
               />
               <span>Gần tôi</span>
             </Toggle>
-
-            <LocationSwitcher
-              locationSource={view.locationSource}
-              selectedSourceKey={view.selectedSourceKey}
-              onSelectSource={(key) => {
-                view.selectLocationSource(key)
-                if (key !== null && filters.sort !== "distance") {
-                  filters.setSort("distance")
-                }
-              }}
-            />
 
             {/* Dropdown có nhãn: Sắp xếp */}
             <DropdownMenu open={sortOpen} onOpenChange={setSortOpen}>

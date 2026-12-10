@@ -15,7 +15,7 @@ import { isOpenNow } from "../lib/opening-hours"
 import { categoryLabel } from "../lib/category-meta"
 import { formatPlaceTrustLabel } from "../lib/review-tier-meta"
 import { priceLevelAriaLabel, priceLevelLabel } from "../lib/price-level"
-import type { DailyPickWhy, Place } from "../types/place"
+import type { Place } from "../types/place"
 
 const NEW_PLACE_DAYS = 14
 
@@ -29,7 +29,6 @@ function isRecentlyPublished(publishedAt: string | null): boolean {
 interface PlaceCardProps {
   readonly place: Place
   readonly distanceKm?: number
-  readonly why?: DailyPickWhy
   readonly variant?: "default" | "horizontal" | "featured"
   readonly rankBadge?: string
   readonly subtitleNote?: string
@@ -131,33 +130,9 @@ function PlaceCardTags({ tags }: Readonly<{ tags: string[] }>) {
   )
 }
 
-function PlaceCardWhyBlock({ why }: Readonly<{ why: DailyPickWhy }>) {
-  const signals = why.signals.slice(0, 3)
-  if (signals.length === 0) return null
-
-  return (
-    <div className="flex flex-wrap items-center gap-1" aria-label="Vì sao gợi ý">
-      {signals.map((signal, index) => (
-        <Badge
-          key={signal}
-          variant={index === 0 ? "secondary" : "outline"}
-          className={
-            index === 0
-              ? "h-5 gap-1 px-1.5 text-xs font-medium text-secondary-foreground"
-              : "h-5 px-1.5 text-xs font-normal text-muted-foreground"
-          }
-        >
-          {signal}
-        </Badge>
-      ))}
-    </div>
-  )
-}
-
 export function PlaceCard({
   place,
   distanceKm,
-  why,
   variant = "default",
   rankBadge,
   subtitleNote,
@@ -302,8 +277,6 @@ export function PlaceCard({
               </span>
             ) : null}
           </div>
-
-          {why ? <PlaceCardWhyBlock why={why} /> : null}
         </CardContent>
       </Card>
     )
@@ -397,8 +370,6 @@ export function PlaceCard({
         </p>
 
         <PlaceCardTags tags={place.tags} />
-
-        {why ? <PlaceCardWhyBlock why={why} /> : null}
 
         <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-2.5 text-xs text-muted-foreground tabular-nums">
           {place.reviewCount > 0 ? (

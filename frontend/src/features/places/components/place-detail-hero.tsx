@@ -5,10 +5,8 @@ import {
   ExpandIcon,
   FolderPlusIcon,
   MapPinIcon,
-  MessageCircleIcon,
   NavigationIcon,
   PhoneIcon,
-  UsersIcon,
 } from "lucide-react"
 import type { OpeningHoursDetail } from "@rendez/schema"
 import { SurfaceCard } from "@/components/layout/page-primitives"
@@ -19,7 +17,6 @@ import { ShareButton } from "@/components/shared/share-button"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Spinner } from "@/components/ui/spinner"
 import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
 import { formatCount } from "@/lib/format"
 import { categoryLabel } from "../lib/category-meta"
@@ -34,12 +31,7 @@ interface PlaceDetailHeroProps {
   readonly heroGalleryUrls: string[]
   readonly openState: boolean | null
   readonly openingDetail: OpeningHoursDetail | null
-  readonly activeCode: string | null
-  readonly isInActiveRoom: boolean
-  readonly isProposingToRoom: boolean
-  readonly onProposeToRoom: () => void
   readonly onOpenLightbox: (index: number) => void
-  readonly onOpenShareFriend: () => void
 }
 
 export function PlaceDetailHero({
@@ -47,12 +39,7 @@ export function PlaceDetailHero({
   heroGalleryUrls,
   openState,
   openingDetail,
-  activeCode,
-  isInActiveRoom,
-  isProposingToRoom,
-  onProposeToRoom,
   onOpenLightbox,
-  onOpenShareFriend,
 }: PlaceDetailHeroProps) {
   const hasRealImage = Boolean(place.imageUrl)
   const showMosaic = heroGalleryUrls.length >= 3
@@ -247,28 +234,7 @@ export function PlaceDetailHero({
               />
             ) : null}
 
-            {activeCode ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                disabled={isProposingToRoom || isInActiveRoom}
-                onClick={onProposeToRoom}
-              >
-                {isProposingToRoom ? (
-                  <Spinner aria-label="Đang đề xuất vào phòng" />
-                ) : (
-                  <UsersIcon className="size-4" />
-                )}
-                {isInActiveRoom ? `Trong phòng ${activeCode}` : `Đề xuất phòng ${activeCode}`}
-              </Button>
-            ) : null}
-
             <ShareButton title={place.name} url={`/discover/${place.id}`} size="sm" />
-            <Button variant="outline" size="sm" onClick={onOpenShareFriend}>
-              <MessageCircleIcon className="size-4" />
-              Gửi cho bạn
-            </Button>
           </div>
 
           {place.tags.length > 0 ? (

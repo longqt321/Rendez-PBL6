@@ -15,7 +15,6 @@ import { useAdminOverview, useAdminReports } from "../hooks/use-admin"
 import { resolveReportSlaUrgency } from "../lib/admin-constants"
 import { ADMIN_URL_PARSERS } from "../lib/admin-url-params"
 import { ReportResolutionSheet } from "./reports/report-resolution-sheet"
-import { ReportsCharts } from "./reports/reports-charts"
 import { AdminDataTable, type AdminColumnDef } from "./shared/admin-data-table"
 
 const REPORT_STATUS_LABELS: Record<AdminReportStatus, string> = {
@@ -169,8 +168,6 @@ export function ReportsTab() {
 
   return (
     <div className="flex flex-col gap-5">
-      <ReportsCharts overview={overviewQuery.data} />
-
       <AdminDataTable
         columns={columns}
         data={reports}

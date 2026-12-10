@@ -9,7 +9,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { Toggle } from "@/components/ui/toggle"
-import { LocationSwitcher } from "@/features/location/components/location-switcher"
 import { DANANG_DISTRICTS } from "../../lib/danang-districts"
 import { priceLevelLabel } from "../../lib/price-level"
 import type { DiscoverView } from "../../hooks/use-discover-view"
@@ -61,16 +60,6 @@ export function MobileFilterDrawer({
         </DrawerHeader>
         <div className="space-y-4 px-4 pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <LocationSwitcher
-              locationSource={view.locationSource}
-              selectedSourceKey={view.selectedSourceKey}
-              onSelectSource={(key) => {
-                view.selectLocationSource(key)
-                if (key !== null && filters.sort !== "distance") {
-                  filters.setSort("distance")
-                }
-              }}
-            />
             <Toggle
               size="sm"
               variant="outline"

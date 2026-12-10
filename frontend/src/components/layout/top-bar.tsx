@@ -1,18 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocalStorage } from "@uidotdev/usehooks"
-import { ClockIcon, CompassIcon, MapPinIcon, SearchIcon, XIcon } from "lucide-react"
-import { Link, NavLink, useLocation, useNavigate } from "react-router"
+import { ClockIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react"
+import { Link, NavLink } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@/components/ui/command"
 import {
   InputGroup,
   InputGroupAddon,
@@ -24,9 +15,9 @@ import { useSearchQuerySync } from "@/features/search/hooks/use-search-query-syn
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { useMobileGpsAutoSync } from "@/hooks/use-user-location"
 import { cn } from "@/lib/utils"
-import { NAV_ITEMS, PRIMARY_TOP_NAV_ITEMS } from "./nav-items"
+import { PRIMARY_TOP_NAV_ITEMS } from "./nav-items"
 import { Brand } from "./shell-nav"
-import { MessagesNavButton, NotificationBellButton, UserMenu } from "./top-bar-user-menu"
+import { NotificationBellButton, UserMenu } from "./top-bar-user-menu"
 
 const QUICK_SEARCH_SUGGESTIONS = [
   "Gà rán Hawa",
@@ -40,13 +31,10 @@ const QUICK_SEARCH_SUGGESTIONS = [
 export function TopBar() {
   useMobileGpsAutoSync()
   const isDesktop = useIsDesktop()
-  const location = useLocation()
   const { draft, setDraft, submit, goToUnifiedSearch, clear, isFilterPage } = useSearchQuerySync()
   const [recentSearches, setRecentSearches] = useLocalStorage<string[]>("recent-searches", [])
   const { activeCode, getRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
-  const navigate = useNavigate()
-  const [commandOpen, setCommandOpen] = useState(false)
   const [suggestOpen, setSuggestOpen] = useState(false)
   const searchBoxRef = useRef<HTMLDivElement>(null)
 
@@ -67,17 +55,6 @@ export function TopBar() {
       [clean, ...prev.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8),
     )
   }
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault()
-        setCommandOpen((prev) => !prev)
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [])
 
   return (
     <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-md">
@@ -190,16 +167,6 @@ export function TopBar() {
                   </InputGroupButton>
                 </InputGroupAddon>
               ) : null}
-              <InputGroupAddon align="inline-end" className="hidden sm:flex">
-                <InputGroupButton
-                  size="xs"
-                  className="rounded-full border border-border/70 px-2 text-xs text-muted-foreground"
-                  onClick={() => setCommandOpen(true)}
-                  aria-label="Mở bảng tìm nhanh"
-                >
-                  ⌘K
-                </InputGroupButton>
-              </InputGroupAddon>
             </InputGroup>
           </form>
 
@@ -280,101 +247,10 @@ export function TopBar() {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <MessagesNavButton />
           <NotificationBellButton />
           <UserMenu />
         </div>
       </div>
-
-      <CommandDialog
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        title="Tìm nhanh trên Rendez"
-        description="Tìm món ăn đặc sản Đà Nẵng hoặc chuyển nhanh tới trang chức năng."
-      >
-        <CommandInput placeholder="Gõ tên món ăn, quán hoặc trang muốn mở…" />
-        <CommandList>
-          <CommandEmpty>Không tìm thấy gợi ý phù hợp.</CommandEmpty>
-          {recentSearches && recentSearches.length > 0 ? (
-            <>
-              <CommandGroup heading="Tìm kiếm gần đây">
-                {recentSearches.map((term) => (
-                  <CommandItem
-                    key={`recent-${term}`}
-                    value={`recent-${term}`}
-                    onSelect={() => {
-                      setCommandOpen(false)
-                      addRecentSearch(term)
-                      submit(term)
-                    }}
-                  >
-                    <ClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                    <span>{term}</span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-              <CommandSeparator />
-            </>
-          ) : null}
-          <CommandGroup heading="Địa danh & Khu vực nổi bật">
-            {["Cầu Rồng", "Bãi biển Mỹ Khê", "Cầu Sông Hàn", "Chợ Hàn", "Chợ Cồn", "Sơn Trà"].map(
-              (landmark) => (
-                <CommandItem
-                  key={`landmark-${landmark}`}
-                  value={`landmark-${landmark}`}
-                  onSelect={() => {
-                    setCommandOpen(false)
-                    const nextTerm = `Gần ${landmark}`
-                    addRecentSearch(nextTerm)
-                    submit(nextTerm)
-                  }}
-                >
-                  <MapPinIcon className="size-4 text-primary" aria-hidden="true" />
-                  <span>Gần {landmark}</span>
-                </CommandItem>
-              ),
-            )}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Món ngon Đà Nẵng">
-            {QUICK_SEARCH_SUGGESTIONS.map((term) => (
-              <CommandItem
-                key={term}
-                value={term}
-                onSelect={() => {
-                  setCommandOpen(false)
-                  setDraft(term)
-                  addRecentSearch(term)
-                  const targetPath = isFilterPage ? location.pathname : "/discover"
-                  void navigate(`${targetPath}?q=${encodeURIComponent(term)}`)
-                }}
-              >
-                <SearchIcon className="size-4 text-primary" aria-hidden="true" />
-                <span>Tìm “{term}”</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Điều hướng nhanh">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
-              return (
-                <CommandItem
-                  key={item.to}
-                  value={item.label}
-                  onSelect={() => {
-                    setCommandOpen(false)
-                    void navigate(item.to)
-                  }}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </CommandItem>
-              )
-            })}
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
     </header>
   )
 }

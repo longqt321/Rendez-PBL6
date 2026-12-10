@@ -177,9 +177,7 @@ function DirectMessageRow({ notification }: Readonly<{ notification: DirectMessa
   const handleActivate = () => {
     if (!notification.read) markRead.mutate(notification.id)
   }
-  const targetHref = notification.actorHandle
-    ? `/messages/${notification.actorHandle}`
-    : "/messages"
+  const targetHref = "/notification"
 
   return (
     <Item

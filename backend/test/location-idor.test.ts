@@ -37,47 +37,7 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-describe("Location Anchors & Synced Location — IDOR & Boundary Cases", () => {
-  test("IDOR: User B không thể sửa hoặc xoá mốc vị trí (anchor) của User A", async () => {
-    const createRes = await req(
-      "/api/v1/me/anchors",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          kind: "home",
-          label: "Nhà A",
-          lat: 16.0544,
-          lng: 108.2022,
-        }),
-      },
-      userA.cookie,
-    )
-    expect(createRes.status).toBe(201)
-    const { anchor: created } = (await createRes.json()) as { anchor: { id: string } }
-
-    // User B cố PATCH anchor của User A -> 404 (không lộ sự tồn tại)
-    const patchByB = await req(
-      `/api/v1/me/anchors/${created.id}`,
-      { method: "PATCH", body: JSON.stringify({ label: "Bị chiếm" }) },
-      userB.cookie,
-    )
-    expect([403, 404]).toContain(patchByB.status)
-
-    // User B cố DELETE anchor của User A -> 404
-    const delByB = await req(`/api/v1/me/anchors/${created.id}`, { method: "DELETE" }, userB.cookie)
-    expect([403, 404]).toContain(delByB.status)
-
-    // ID không phải UUID hợp lệ -> 400
-    const badId = await req("/api/v1/me/anchors/not-a-uuid", { method: "DELETE" }, userA.cookie)
-    expect(badId.status).toBe(400)
-
-    // Xác nhận anchor của A vẫn nguyên vẹn
-    const listA = await req("/api/v1/me/anchors", {}, userA.cookie)
-    expect(listA.status).toBe(200)
-    const listBody = (await listA.json()) as { items: { id: string; label: string }[] }
-    expect(listBody.items.find((a) => a.id === created.id)?.label).toBe("Nhà A")
-  })
-
+describe("Synced Location — Isolation & Boundary Cases", () => {
   test("BVA: /me/location PUT/GET/DELETE cô lập hoàn toàn giữa User A và User B, chặn tọa độ & accuracy ngoài biên", async () => {
     // Tọa độ ngoài biên và accuracy ngoài biên (0, 5001) -> 400
     expect(

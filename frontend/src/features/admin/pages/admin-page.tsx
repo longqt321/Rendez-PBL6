@@ -1,18 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query"
 import type { PlaceCategory } from "@rendez/schema"
-import {
-  ActivityIcon,
-  FlagIcon,
-  LayoutDashboardIcon,
-  MapPinIcon,
-  ScrollTextIcon,
-  StoreIcon,
-  UsersIcon,
-} from "lucide-react"
+import { FlagIcon, LayoutDashboardIcon, MapPinIcon, StoreIcon, UsersIcon } from "lucide-react"
 import { useQueryStates } from "nuqs"
 import { useMe } from "@/features/profile/hooks/use-me"
-import { AuditLogsTab } from "../components/audit-logs-tab"
-import { ObservabilityTab } from "../components/observability-tab"
 import { OverviewTab, type AdminTabKey } from "../components/overview-tab"
 import { PlacesTab } from "../components/places-tab"
 import { ReportsTab } from "../components/reports-tab"
@@ -29,14 +19,6 @@ const BASE_NAV_ITEMS: Omit<AdminNavItem<AdminTabKey>, "badgeCount">[] = [
   { key: "submissions", label: "Đề xuất quán", group: "ops", icon: StoreIcon },
   { key: "places", label: "Địa điểm", group: "ops", icon: MapPinIcon },
   { key: "users", label: "Người dùng", group: "ops", adminOnly: true, icon: UsersIcon },
-  {
-    key: "observability",
-    label: "Hiệu suất & Quan sát",
-    group: "system",
-    adminOnly: true,
-    icon: ActivityIcon,
-  },
-  { key: "logs", label: "Nhật ký kiểm toán", group: "system", icon: ScrollTextIcon },
 ]
 
 export function AdminPage() {
@@ -113,8 +95,6 @@ export function AdminPage() {
         {activeTab === "submissions" ? <SubmissionsTab /> : null}
         {activeTab === "places" ? <PlacesTab /> : null}
         {activeTab === "users" && isAdmin && me ? <UsersTab currentUserId={me.id} /> : null}
-        {activeTab === "observability" && isAdmin ? <ObservabilityTab /> : null}
-        {activeTab === "logs" ? <AuditLogsTab /> : null}
       </AdminShell>
     </AdminEnvProvider>
   )

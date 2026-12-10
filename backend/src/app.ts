@@ -8,7 +8,6 @@ import { env } from "./env"
 import { ApiError, buildProblemDetails, isNulByteError } from "./lib/errors"
 import { db, sql } from "./lib/kysely"
 import { logger } from "./lib/logger"
-import { pushObservabilityEvent } from "./lib/observability-store"
 import {
   generateTraceId,
   parseTraceparent,
@@ -107,26 +106,6 @@ export function createApp() {
     else if (status >= 400 || durationMs > 500) logger.warn(payload, "request")
     else if (isLowValueProbe) logger.debug(payload, "request")
     else logger.info(payload, "request")
-
-    if (status >= 500 || durationMs > 500) {
-      pushObservabilityEvent({
-        kind: status >= 500 ? "server_error" : "slow_request",
-        requestId,
-        traceId,
-        method: c.req.method,
-        route,
-        status,
-        durationMs,
-        timing: {
-          dbMs,
-          dbCount: store.dbCount,
-          redisMs,
-          embedMs,
-          externalMs,
-          appMs,
-        },
-      })
-    }
   })
 
   if (env.corsOrigins.length > 0) {

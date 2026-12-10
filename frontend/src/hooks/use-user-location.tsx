@@ -15,7 +15,6 @@ import { upsertSyncedLocation } from "@/features/location/api/location-api"
 import {
   LOCATION_QUERY_KEYS,
   useLandmarks,
-  useMyAnchors,
   useSyncedLocation,
 } from "@/features/location/hooks/use-location-data"
 import { calculateDistanceKm } from "@/features/places/lib/danang-districts"
@@ -275,7 +274,7 @@ export function useUserLocationState(enabled: boolean): UseUserLocationResult {
   )
 
   const { data: landmarks = [] } = useLandmarks()
-  const { data: anchors = [] } = useMyAnchors(isAuthenticated)
+  const anchors = useMemo<UserLocationAnchor[]>(() => [], [])
   const { data: syncedLocation = null } = useSyncedLocation(isAuthenticated)
 
   const pushMobileGps = useCallback(

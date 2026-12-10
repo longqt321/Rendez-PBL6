@@ -34,7 +34,6 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useChangePassword } from "@/features/auth/hooks/use-change-password"
 import { useDeleteAccount } from "@/features/auth/hooks/use-delete-account"
-import { ManageAnchorsSection } from "@/features/location/components/manage-anchors-dialog"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useUpdateMe } from "@/features/profile/hooks/use-update-me"
 import { ProfileImagesField } from "@/features/settings/components/profile-images-field"
@@ -218,21 +217,6 @@ function NotificationPrefsCard() {
               onCheckedChange={(val) => handleToggle("roomActivity", val)}
             />
           </Field>
-
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="pref-email">Email tổng hợp tuần</FieldLabel>
-              <FieldDescription>
-                Nhận email tóm tắt các điểm hẹn nổi bật và hoạt động trong tuần mỗi sáng thứ Bảy.
-              </FieldDescription>
-            </FieldContent>
-            <Switch
-              id="pref-email"
-              disabled={isLoading || updateMutation.isPending}
-              checked={prefs?.emailDigest === true}
-              onCheckedChange={(val) => handleToggle("emailDigest", val)}
-            />
-          </Field>
         </FieldGroup>
       </FieldSet>
     </SurfaceCard>
@@ -401,17 +385,6 @@ export function SettingsPage() {
           </Button>
         </div>
       </form>
-
-      <SurfaceCard>
-        <FieldSet>
-          <FieldLegend>Mốc vị trí quen thuộc</FieldLegend>
-          <FieldDescription>
-            Lưu nhà riêng, công ty hoặc trường học để tính khoảng cách và gợi ý quán chính xác hơn
-            ngay cả khi laptop không có GPS.
-          </FieldDescription>
-          <ManageAnchorsSection enabled={Boolean(me)} />
-        </FieldSet>
-      </SurfaceCard>
 
       <NotificationPrefsCard />
 

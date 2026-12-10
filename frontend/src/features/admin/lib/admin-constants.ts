@@ -105,7 +105,6 @@ export const CHART_PALETTE = [
 
 const API_ROUTE_LABELS: readonly { pattern: RegExp; label: string }[] = [
   { pattern: /\/places\/recommended/i, label: "Gợi ý cá nhân hoá" },
-  { pattern: /\/places\/daily-picks/i, label: "Gợi ý hôm nay" },
   { pattern: /\/places\/[^/]+\/reviews/i, label: "Đánh giá địa điểm" },
   { pattern: /\/places\/[^/]+\/reports/i, label: "Báo cáo địa điểm" },
   { pattern: /\/places\/[^/]+/i, label: "Chi tiết địa điểm" },

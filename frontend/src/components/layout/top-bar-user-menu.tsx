@@ -6,9 +6,7 @@ import {
   FileTextIcon,
   LogInIcon,
   LogOutIcon,
-  MessageCircleIcon,
   MoonIcon,
-  PaletteIcon,
   SettingsIcon,
   SunIcon,
   UserIcon,
@@ -16,7 +14,6 @@ import {
 } from "lucide-react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
-import { useSkin } from "@/app/providers/skin-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,18 +23,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { useLogout } from "@/features/auth/hooks/use-logout"
-import { useUnreadMessagesCount } from "@/features/messages/hooks/use-messages"
 import { useMarkAllNotificationsRead } from "@/features/notification/hooks/use-mark-all-notifications-read"
 import {
   useNotifications,
@@ -47,34 +38,6 @@ import { useMe } from "@/features/profile/hooks/use-me"
 import { isUnauthorizedError } from "@/lib/axios"
 import { formatRelativeTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-export function MessagesNavButton() {
-  const { data: me } = useMe()
-  const unread = useUnreadMessagesCount(Boolean(me))
-
-  if (!me) return null
-
-  return (
-    <Button
-      variant="outline"
-      size="icon-sm"
-      aria-label={unread > 0 ? `Tin nhắn (${unread} chưa đọc)` : "Tin nhắn"}
-      className="relative min-h-11 min-w-11 rounded-full sm:size-10 sm:min-h-0 sm:min-w-0"
-      render={<Link to="/messages" />}
-    >
-      <MessageCircleIcon className="size-4" aria-hidden="true" />
-      {unread > 0 ? (
-        <Badge
-          variant="destructive"
-          aria-hidden="true"
-          className="absolute -top-1.5 -right-1.5 h-4 min-w-4 px-1 text-xs font-bold tabular-nums ring-2 ring-background"
-        >
-          {unread > 99 ? "99+" : unread}
-        </Badge>
-      ) : null}
-    </Button>
-  )
-}
 
 export function NotificationBellButton() {
   const { data: me } = useMe()
@@ -144,17 +107,13 @@ export function NotificationBellButton() {
               const href =
                 n.kind === "place-suggestion"
                   ? "/notification"
-                  : n.kind === "direct-message"
-                    ? n.actorHandle
-                      ? `/messages/${n.actorHandle}`
-                      : "/messages"
-                    : n.kind === "room-event"
-                      ? `/rooms/${n.roomCode}`
-                      : n.kind === "follow" && n.actorHandle
-                        ? `/u/${n.actorHandle}`
-                        : "postId" in n && n.postId
-                          ? `/post/${n.postId}`
-                          : "/notification"
+                  : n.kind === "room-event"
+                    ? `/rooms/${n.roomCode}`
+                    : n.kind === "follow" && n.actorHandle
+                      ? `/u/${n.actorHandle}`
+                      : "postId" in n && n.postId
+                        ? `/post/${n.postId}`
+                        : "/notification"
 
               const text =
                 n.kind === "place-suggestion"
@@ -211,7 +170,6 @@ export function NotificationBellButton() {
 }
 
 export function UserMenu() {
-  const { skin, setSkin } = useSkin()
   const { resolvedTheme, setTheme } = useTheme()
   const { data: me, isPending, error, refetch } = useMe()
   const { mutate: logout, isPending: isLoggingOut } = useLogout()
@@ -227,20 +185,10 @@ export function UserMenu() {
     })
   }
 
-  // Khách chưa đăng nhập: hiện nút "Đăng nhập" lộ thiên + nút chuyển bảng màu & sáng/tối
+  // Khách chưa đăng nhập: hiện nút "Đăng nhập" lộ thiên + nút chuyển sáng/tối
   if (!isPending && !me && isUnauthorizedError(error)) {
     return (
       <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="rounded-full"
-          onClick={() => setSkin(skin === "default" ? "retro" : "default")}
-          aria-label={skin === "default" ? "Chuyển bảng màu Hiện đại" : "Chuyển bảng màu Ấm áp"}
-        >
-          <PaletteIcon className="size-4" aria-hidden="true" />
-        </Button>
         <Button
           type="button"
           variant="ghost"
@@ -288,31 +236,12 @@ export function UserMenu() {
             <BookmarkIcon />
             Địa điểm & Bộ sưu tập
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/messages" />}>
-            <MessageCircleIcon />
-            Tin nhắn
-          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => setTheme(isDark ? "light" : "dark")}>
           {isDark ? <SunIcon /> : <MoonIcon />}
           {isDark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối"}
         </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <PaletteIcon />
-            Bảng màu ({skin === "default" ? "Ấm áp" : "Hiện đại"})
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup
-              value={skin}
-              onValueChange={(value) => setSkin(value as typeof skin)}
-            >
-              <DropdownMenuRadioItem value="default">Ấm áp (Terracotta)</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="retro">Hiện đại (Cobalt)</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
         <DropdownMenuItem render={<Link to="/settings" />}>
           <SettingsIcon />
           Cài đặt

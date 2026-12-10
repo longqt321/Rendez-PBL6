@@ -17,10 +17,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CollectionCard } from "@/features/collections/components/collection-card"
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog"
-import { useCollections, useLikedCollections } from "@/features/collections/hooks/use-collection"
+import { useCollections } from "@/features/collections/hooks/use-collection"
 import type { CollectionSummary } from "@/features/collections/types/collection"
 import { PlaceCard } from "@/features/places/components/place-card"
-import { SuggestPlaceDialog } from "@/features/places/components/suggest-place-dialog"
 import type { Place } from "@/features/places/types/place"
 import { PostCard } from "@/features/social/components/post-card"
 import { usePosts } from "@/features/social/hooks/use-posts"
@@ -182,8 +181,7 @@ function SavedCollectionsContent({
   collections,
   onRetry,
   onCreateClick,
-  isLikedTab = false,
-}: SavedCollectionsContentProps & { readonly isLikedTab?: boolean }) {
+}: SavedCollectionsContentProps) {
   if (collectionsPending) {
     return (
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -197,22 +195,6 @@ function SavedCollectionsContent({
     return <ErrorState variant="plain" title="Không tải được bộ sưu tập" onRetry={onRetry} />
   }
   if (!collections || collections.length === 0) {
-    if (isLikedTab) {
-      return (
-        <Empty className="mt-2 border border-dashed border-border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FolderPlusIcon />
-            </EmptyMedia>
-            <EmptyTitle>Chưa thích bộ sưu tập nào</EmptyTitle>
-            <EmptyDescription>
-              Khám phá bộ sưu tập của người khác trên cộng đồng hoặc hồ sơ cá nhân để thả tim lưu
-              lại.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )
-    }
     return (
       <Empty className="mt-2 border border-dashed border-border">
         <EmptyHeader>
@@ -270,12 +252,6 @@ export function SavedPage() {
     refetch: refetchCollections,
   } = useCollections()
   const {
-    data: likedCollections,
-    isPending: likedPending,
-    isError: likedError,
-    refetch: refetchLiked,
-  } = useLikedCollections()
-  const {
     places: savedPlaces,
     isPending: savedPlacesPending,
     isError: savedPlacesError,
@@ -304,10 +280,8 @@ export function SavedPage() {
           <TabsList className="max-w-full scrollbar-none overflow-x-auto">
             <TabsTrigger value="places">Địa điểm ({savedPlaces.length})</TabsTrigger>
             <TabsTrigger value="collections">Bộ sưu tập ({collections?.length ?? 0})</TabsTrigger>
-            <TabsTrigger value="liked">Đã thích ({likedCollections?.length ?? 0})</TabsTrigger>
             <TabsTrigger value="posts">Bài đăng ({savedPosts.length})</TabsTrigger>
           </TabsList>
-          <SuggestPlaceDialog />
         </div>
 
         <TabsContent value="places" className="mt-5">
@@ -332,19 +306,6 @@ export function SavedPage() {
             collections={collections}
             onRetry={() => {
               refetchCollections().catch(() => {})
-            }}
-            onCreateClick={() => setCreateOpen(true)}
-          />
-        </TabsContent>
-
-        <TabsContent value="liked" className="mt-5">
-          <SavedCollectionsContent
-            isLikedTab
-            collectionsPending={likedPending}
-            collectionsError={likedError}
-            collections={likedCollections}
-            onRetry={() => {
-              refetchLiked().catch(() => {})
             }}
             onCreateClick={() => setCreateOpen(true)}
           />

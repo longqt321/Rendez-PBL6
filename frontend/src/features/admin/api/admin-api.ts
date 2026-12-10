@@ -4,7 +4,6 @@ import type {
   AdminReport,
   AdminReportStatus,
   AdminUser,
-  AuditLogEntry,
   PlaceCategory,
   PlaceSubmission,
   UpdateAdminPlaceInput,
@@ -38,13 +37,6 @@ export interface AdminPlacesQuery {
 export interface AdminUsersQuery {
   role?: AdminUserRoleFilter
   status?: AdminUserStatusFilter
-  q?: string
-  cursor?: string | null
-}
-
-export interface AuditLogsQuery {
-  entity?: string
-  action?: string
   q?: string
   cursor?: string | null
 }
@@ -116,143 +108,6 @@ export async function updateAdminUser(
   input: UpdateAdminUserInput,
 ): Promise<AdminUser> {
   const { data } = await api.patch<AdminUser>(`/admin/users/${encodeURIComponent(userId)}`, input)
-  return data
-}
-
-export async function getAuditLogs(query: AuditLogsQuery = {}): Promise<Page<AuditLogEntry>> {
-  const { data } = await api.get<Page<AuditLogEntry>>("/admin/audit-logs", {
-    params: {
-      entity: query.entity && query.entity !== "all" ? query.entity : undefined,
-      action: query.action && query.action !== "all" ? query.action : undefined,
-      q: query.q?.trim() ? query.q.trim() : undefined,
-      cursor: query.cursor ?? undefined,
-    },
-  })
-  return data
-}
-
-export type ObservabilityEventKind =
-  "all" | "slow_request" | "server_error" | "client_error" | "web_vital"
-
-export interface ObservabilityEventItem {
-  id: string
-  kind: Exclude<ObservabilityEventKind, "all">
-  timestamp: string
-  requestId?: string
-  traceId?: string
-  method?: string
-  route?: string
-  status?: number
-  durationMs?: number
-  timing?: {
-    dbMs: number
-    dbCount: number
-    redisMs: number
-    embedMs: number
-    externalMs: number
-    appMs: number
-  }
-  message?: string
-  metric?: "LCP" | "INP" | "CLS" | "FCP" | "TTFB"
-  value?: number
-  rating?: "good" | "needs-improvement" | "poor"
-  source?: string
-}
-
-export interface AdminObservability {
-  latency: {
-    uptimeMs: number
-    totalQueries: number
-    avgLatencyMs: number
-    p50LatencyMs: number
-    p95LatencyMs: number
-    p99LatencyMs: number
-    cacheHitRatio: number
-    errors4xx?: number
-    errors5xx?: number
-    errorRate4xx?: number
-    errorRate5xx?: number
-    byEndpoint: {
-      route: string
-      count: number
-      avgMs: number
-      p95Ms: number
-      p99Ms: number
-      cacheHits: number
-      errorCount5xx?: number
-      errorRate5xx?: number
-    }[]
-  }
-  security?: {
-    unauthorized401: number
-    forbidden403: number
-    rateLimited429: number
-    authFailed?: number
-  }
-  infrastructure?: {
-    dbPool: {
-      total: number
-      idle: number
-      waiting: number
-      max: number
-    }
-    queue?: {
-      active: boolean
-      queued: number
-      failed: number
-    }
-    circuitBreakers?: {
-      name: string
-      state: "closed" | "half-open" | "open"
-      openCount: number
-    }[]
-    eventLoopLagMs?: number
-    memoryRssMb: number
-    heapUsedMb: number
-    heapTotalMb: number
-    redisConnected: boolean
-  }
-  searchQuality24h?: {
-    totalSearches: number
-    zeroResultSearches: number
-    zeroResultRate: number
-    topZeroQueries: { query: string; count: number }[]
-  }
-  webVitals: {
-    name: "LCP" | "INP" | "CLS"
-    p75: number | null
-    samples: number
-    poor: number
-    good: number
-  }[]
-  slowSql: {
-    query: string
-    calls: number
-    meanMs: number
-    totalMs: number
-    rows: number
-  }[]
-  behavior24h: {
-    eventType: string
-    count: number
-  }[]
-  summary: {
-    errorCount: number
-    slowCount: number
-  }
-  events: ObservabilityEventItem[]
-}
-
-export async function getAdminObservability(query?: {
-  kind?: ObservabilityEventKind
-  q?: string
-}): Promise<AdminObservability> {
-  const { data } = await api.get<AdminObservability>("/admin/observability", {
-    params: {
-      kind: query?.kind && query.kind !== "all" ? query.kind : undefined,
-      q: query?.q?.trim() ? query.q.trim() : undefined,
-    },
-  })
   return data
 }
 

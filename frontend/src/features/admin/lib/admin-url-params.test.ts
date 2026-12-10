@@ -19,9 +19,7 @@ describe("admin-url-params — Chống rò rỉ Query Params giữa các Tab (L-
     expect(ADMIN_URL_PARSERS.pCat.parse("drop_table")).toBeNull()
     expect(ADMIN_URL_PARSERS.pVis.parse("secret")).toBeNull()
     expect(ADMIN_URL_PARSERS.uRole.parse("superadmin")).toBeNull()
-    expect(ADMIN_URL_PARSERS.obsKind.parse("sql_dump")).toBeNull()
 
     expect(ADMIN_URL_PARSERS.tab.parse("places")).toBe("places")
-    expect(ADMIN_URL_PARSERS.obsKind.parse("web_vital")).toBe("web_vital")
   })
 })

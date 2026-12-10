@@ -71,7 +71,7 @@ describe("request-context & telemetry", () => {
     expect(b?.redisMs).toBe(0)
   })
 
-  test("createApp kế thừa X-Request-Id hợp lệ và nhận POST /api/v1/telemetry", async () => {
+  test("createApp kế thừa X-Request-Id hợp lệ", async () => {
     const app = createApp()
     const healthRes = await app.request("/healthz", {
       headers: {
@@ -81,25 +81,5 @@ describe("request-context & telemetry", () => {
     })
     expect(healthRes.status).toBe(200)
     expect(healthRes.headers.get("X-Request-Id")).toBe("client_req_123456")
-
-    const telemetryRes = await app.request("/api/v1/telemetry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: [
-          { kind: "error", message: "Test error", source: "react-boundary", route: "/discover" },
-          { kind: "web-vital", name: "LCP", value: 1420.5, rating: "good", route: "/discover" },
-        ],
-      }),
-    })
-    expect(telemetryRes.status).toBe(202)
-    expect(await telemetryRes.json()).toEqual({ accepted: 2 })
-
-    const badRes = await app.request("/api/v1/telemetry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [] }),
-    })
-    expect(badRes.status).toBe(400)
   })
 })

@@ -2,20 +2,19 @@ import { Suspense, lazy, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import {
   ArrowLeftIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   LayoutGridIcon,
   LockIcon,
   LogInIcon,
   MapIcon,
-  MessageCircleIcon,
   PencilIcon,
   Trash2Icon,
-  UsersIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 import { PageContainer, SurfaceCard } from "@/components/layout/page-primitives"
 import { ErrorState } from "@/components/shared/error-state"
 import { ShareButton } from "@/components/shared/share-button"
-import { SendToFriendDialog } from "@/features/messages/components/send-to-friend-dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,6 +36,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Item, ItemGroup } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useMe } from "@/features/profile/hooks/use-me"
@@ -44,9 +44,8 @@ import { isNotFoundError, isUnauthorizedError } from "@/lib/axios"
 import { CollectionLikeButton } from "../components/collection-like-button"
 import { CollectionPlaceItem } from "../components/collection-place-item"
 import { EditCollectionDialog } from "../components/edit-collection-dialog"
-import { SortableCollectionPlaces } from "../components/sortable-collection-places"
 import { useCollection } from "../hooks/use-collection"
-import { useDeleteCollection } from "../hooks/use-collections"
+import { useDeleteCollection, useReorderCollectionPlaces } from "../hooks/use-collections"
 import type { Place } from "@/features/places/types/place"
 import type { Collection } from "../types/collection"
 
@@ -74,7 +73,6 @@ interface CollectionHeaderCardProps {
 }
 
 function CollectionHeaderCard({ collection, onDeleteClick }: CollectionHeaderCardProps) {
-  const [shareFriendOpen, setShareFriendOpen] = useState(false)
   return (
     <SurfaceCard variant="accent" padding="lg" className="mt-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -112,38 +110,10 @@ function CollectionHeaderCard({ collection, onDeleteClick }: CollectionHeaderCar
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {collection.placeIds.length > 0 ? (
-            <Button
-              variant="outline"
-              size="sm"
-              render={
-                <Link
-                  to={`/rooms/new?places=${encodeURIComponent(collection.placeIds.join(","))}`}
-                />
-              }
-            >
-              <UsersIcon className="size-4" />
-              Lập phòng nhóm từ bộ sưu tập
-            </Button>
-          ) : null}
           <CollectionLikeButton collection={collection} />
           <ShareButton
             title={`Bộ sưu tập “${collection.name}”`}
             url={`/collections/${collection.id}`}
-          />
-          <Button variant="outline" size="sm" onClick={() => setShareFriendOpen(true)}>
-            <MessageCircleIcon className="size-4" />
-            Gửi cho bạn bè
-          </Button>
-          <SendToFriendDialog
-            open={shareFriendOpen}
-            onOpenChange={setShareFriendOpen}
-            attachment={{
-              type: "collection",
-              id: collection.id,
-              title: collection.name,
-              subtitle: collection.description || `${collection.placeIds.length} địa điểm`,
-            }}
           />
           {collection.isMine ? (
             <>
@@ -172,6 +142,18 @@ function CollectionHeaderCard({ collection, onDeleteClick }: CollectionHeaderCar
 
 function CollectionPlacesList({ collection }: Readonly<{ collection: Collection }>) {
   const [viewMode, setViewMode] = useState<"list" | "map">("list")
+  const reorder = useReorderCollectionPlaces(collection.id)
+
+  function handleMove(fromIndex: number, toIndex: number) {
+    if (toIndex < 0 || toIndex >= collection.placeIds.length || fromIndex === toIndex) return
+    const nextOrder = [...collection.placeIds]
+    const [moved] = nextOrder.splice(fromIndex, 1)
+    if (!moved) return
+    nextOrder.splice(toIndex, 0, moved)
+    reorder.mutate(nextOrder, {
+      onError: () => toast.error("Không lưu được thứ tự mới, thử lại nhé"),
+    })
+  }
 
   if (collection.placeIds.length === 0) {
     return (
@@ -229,19 +211,51 @@ function CollectionPlacesList({ collection }: Readonly<{ collection: Collection 
           <PlacesMap places={mappablePlaces} height="520px" />
         </Suspense>
       ) : (
-        <SortableCollectionPlaces
-          collectionId={collection.id}
-          placeIds={collection.placeIds}
-          canReorder={collection.isMine}
-          renderItem={(placeId) => (
-            <CollectionPlaceItem
-              placeId={placeId}
-              initialPlace={placesById.get(placeId)}
-              canRemove={collection.isMine}
-              collectionId={collection.id}
-            />
-          )}
-        />
+        <ItemGroup className="mt-6 grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {collection.placeIds.map((placeId, index) => (
+            <Item
+              key={placeId}
+              role="listitem"
+              className="relative flex h-full flex-col gap-1.5 border-0 p-0 [&>*]:w-full"
+            >
+              {collection.isMine && collection.placeIds.length > 1 ? (
+                <div className="flex items-center justify-between gap-1 rounded-control border border-border/70 bg-muted/60 px-2 py-1">
+                  <span className="px-1 text-xs font-medium text-muted-foreground">
+                    #{index + 1}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-xs"
+                      disabled={index === 0 || reorder.isPending}
+                      onClick={() => handleMove(index, index - 1)}
+                      aria-label={`Di chuyển địa điểm vị trí ${index + 1} lên trước`}
+                    >
+                      <ChevronUpIcon className="size-3.5" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-xs"
+                      disabled={index >= collection.placeIds.length - 1 || reorder.isPending}
+                      onClick={() => handleMove(index, index + 1)}
+                      aria-label={`Di chuyển địa điểm vị trí ${index + 1} xuống sau`}
+                    >
+                      <ChevronDownIcon className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+              <CollectionPlaceItem
+                placeId={placeId}
+                initialPlace={placesById.get(placeId)}
+                canRemove={collection.isMine}
+                collectionId={collection.id}
+              />
+            </Item>
+          ))}
+        </ItemGroup>
       )}
     </div>
   )

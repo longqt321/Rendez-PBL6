@@ -4,7 +4,6 @@ import { api } from "@/lib/axios"
 export interface NotificationPrefs {
   dmNotifications?: boolean
   roomActivity?: boolean
-  emailDigest?: boolean
   marketingUpdates?: boolean
 }
 

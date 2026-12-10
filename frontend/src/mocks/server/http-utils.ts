@@ -34,7 +34,6 @@ if (typeof window !== "undefined") {
 /** Route GET trả danh sách — dùng để áp kịch bản `empty`. */
 export const LIST_ROUTES: readonly RegExp[] = [
   /^\/places$/,
-  /^\/places\/daily-picks$/,
   /^\/places\/recommended$/,
   /^\/posts$/,
   /^\/notifications$/,

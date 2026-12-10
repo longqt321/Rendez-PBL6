@@ -4,7 +4,6 @@ import {
   adminPlaceSchema,
   adminReportSchema,
   adminUserSchema,
-  auditLogSchema,
   pageSchema,
 } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
@@ -16,7 +15,6 @@ let prisma: typeof import("../src/lib/prisma").prisma
 const reportPageSchema = pageSchema(adminReportSchema)
 const placePageSchema = pageSchema(adminPlaceSchema)
 const userPageSchema = pageSchema(adminUserSchema)
-const logPageSchema = pageSchema(auditLogSchema)
 
 let regularUser: TestUser
 let moderatorUser: TestUser
@@ -71,7 +69,6 @@ describe("Admin RBAC & Operations", () => {
       "/api/v1/admin/reports",
       "/api/v1/admin/places",
       "/api/v1/admin/users",
-      "/api/v1/admin/audit-logs",
     ]) {
       const res = await req(path)
       expect(res.status).toBe(401)
@@ -84,7 +81,6 @@ describe("Admin RBAC & Operations", () => {
       "/api/v1/admin/reports",
       "/api/v1/admin/places",
       "/api/v1/admin/users",
-      "/api/v1/admin/audit-logs",
     ]) {
       const res = await req(path, {}, regularUser.cookie)
       expect(res.status).toBe(403)
@@ -113,7 +109,7 @@ describe("Admin RBAC & Operations", () => {
     expect(user?.role).toBe("user")
   })
 
-  test("moderator đọc được overview/reports/places/audit-logs nhưng bị 403 ở /admin/users", async () => {
+  test("moderator đọc được overview/reports/places nhưng bị 403 ở /admin/users", async () => {
     const overviewRes = await req("/api/v1/admin/overview", {}, moderatorUser.cookie)
     expect(overviewRes.status).toBe(200)
     const overviewParsed = adminOverviewSchema.parse(await overviewRes.json())
@@ -131,10 +127,6 @@ describe("Admin RBAC & Operations", () => {
     expect(placesRes.status).toBe(200)
     const filteredPlaces = placePageSchema.parse(await placesRes.json())
     expect(filteredPlaces.items.every((p) => p.category === "cafe")).toBe(true)
-
-    const logsRes = await req("/api/v1/admin/audit-logs", {}, moderatorUser.cookie)
-    expect(logsRes.status).toBe(200)
-    expect(logPageSchema.safeParse(await logsRes.json()).success).toBe(true)
 
     const usersRes = await req("/api/v1/admin/users", {}, moderatorUser.cookie)
     expect(usersRes.status).toBe(403)

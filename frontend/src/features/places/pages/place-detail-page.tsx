@@ -1,16 +1,9 @@
 import type { Review } from "../types/review"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { getOpeningHoursDetail, type ReviewTier } from "@rendez/schema"
-import {
-  CameraIcon,
-  FlagIcon,
-  FolderPlusIcon,
-  MapPinIcon,
-  MessageCircleIcon,
-  UsersIcon,
-} from "lucide-react"
+import { CameraIcon, FlagIcon, FolderPlusIcon, MapPinIcon, UsersIcon } from "lucide-react"
 import { toast } from "sonner"
 import {
   PageContainer,
@@ -23,7 +16,6 @@ import { ErrorState } from "@/components/shared/error-state"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { ShareButton } from "@/components/shared/share-button"
-import { SendToFriendDialog } from "@/features/messages/components/send-to-friend-dialog"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -68,7 +60,6 @@ import { usePlaceMedia } from "../hooks/use-place-media"
 import { usePlacePosts } from "../hooks/use-place-posts"
 import { usePlaceReviews } from "../hooks/use-place-reviews"
 import { isOpenNow } from "../lib/opening-hours"
-import { GUEST_SCOPE, recordPlaceView } from "../lib/recently-viewed"
 
 export function PlaceDetailPage() {
   const { id } = useParams()
@@ -87,7 +78,7 @@ export function PlaceDetailPage() {
     isError: reviewsError,
     refetch: refetchReviews,
   } = usePlaceReviews(placeId)
-  const { data: me, isPending: mePending } = useMe()
+  const { data: me } = useMe()
   const { activeCode, getRoom, storeRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
   const proposeToRoomMutation = useMutation({
@@ -109,16 +100,10 @@ export function PlaceDetailPage() {
   const similarQuery = useSimilarPlaces(placeId, { enabled: place !== undefined })
   const similarPlaces = (similarQuery.data ?? []).filter((item) => item.id !== placeId).slice(0, 6)
 
-  useEffect(() => {
-    if (mePending) return
-    if (place?.id !== undefined) recordPlaceView(place.id, me?.id ?? GUEST_SCOPE)
-  }, [place?.id, me?.id, mePending])
-
   const [editingReview, setEditingReview] = useState<Review | null>(null)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [selectedTier, setSelectedTier] = useState<ReviewTier | null>(null)
   const [deletingReview, setDeletingReview] = useState<Review | null>(null)
-  const [shareFriendOpen, setShareFriendOpen] = useState(false)
   const [heroLightboxIndex, setHeroLightboxIndex] = useState<number | null>(null)
   const { data: placeMedia = [] } = usePlaceMedia(placeId)
   const myReview = reviews?.find((review) => review.isMine) ?? null
@@ -170,7 +155,6 @@ export function PlaceDetailPage() {
     ...(place.imageUrl ? [place.imageUrl] : []),
     ...placeMedia.map((m) => m.url).filter((url) => url !== place.imageUrl),
   ]
-  const isInActiveRoom = Boolean(activeRoom?.candidates.some((c) => c.placeId === place.id))
 
   return (
     <PageContainer size="wide">
@@ -191,12 +175,7 @@ export function PlaceDetailPage() {
         heroGalleryUrls={heroGalleryUrls}
         openState={openState}
         openingDetail={openingDetail}
-        activeCode={activeCode}
-        isInActiveRoom={isInActiveRoom}
-        isProposingToRoom={proposeToRoomMutation.isPending}
-        onProposeToRoom={() => proposeToRoomMutation.mutate(place.id)}
         onOpenLightbox={setHeroLightboxIndex}
-        onOpenShareFriend={() => setShareFriendOpen(true)}
       />
 
       {place.status === "closed" ? (
@@ -322,28 +301,6 @@ export function PlaceDetailPage() {
                   </Button>
                 </ReportPlaceDialog>
               </div>
-
-              <Button
-                variant="outline"
-                size="default"
-                className="mt-2 w-full"
-                onClick={() => setShareFriendOpen(true)}
-              >
-                <MessageCircleIcon className="size-4" />
-                Gửi cho bạn bè
-              </Button>
-
-              <SendToFriendDialog
-                open={shareFriendOpen}
-                onOpenChange={setShareFriendOpen}
-                attachment={{
-                  type: "place",
-                  id: place.id,
-                  title: place.name,
-                  subtitle: place.address,
-                  imageUrl: place.imageUrl ?? undefined,
-                }}
-              />
             </div>
           </SurfaceCard>
 
