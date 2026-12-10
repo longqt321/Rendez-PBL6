@@ -54,8 +54,8 @@ FROM prisma-gen AS builder
 WORKDIR /app/backend
 COPY backend/tsconfig.json tsconfig.json
 COPY backend/src src
-RUN bun build src/server.ts --target bun --outdir dist \
-  --external pg-boss --external sharp --external onnxruntime-node
+RUN bun build src/server.ts src/worker.ts --target bun --outdir dist \
+  --external bullmq --external ioredis --external sharp --external onnxruntime-node
 
 FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app

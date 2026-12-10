@@ -883,12 +883,23 @@ model PlaceEmbedding {
   place       Place    @relation(fields: [placeId], references: [id])
   model       String
   dim         Int
-  /// vector(1024) — chỉ đọc/ghi qua `$queryRaw` (Xenova/bge-m3).
-  embedding   Unsupported("vector(1024)")?
+  /// halfvec(1024) — chỉ đọc/ghi qua `$queryRaw` (Xenova/bge-m3, giảm ~50% RAM HNSW).
+  embedding   Unsupported("halfvec(1024)")?
   contentHash String   @map("content_hash")
   embeddedAt  DateTime @default(now()) @map("embedded_at")
 
   @@map("place_embeddings")
+}
+
+model UserEmbedding {
+  userId     String   @map("user_id") @db.Uuid
+  clusterIdx Int      @map("cluster_idx")
+  embedding  Unsupported("halfvec(1024)")
+  weight     Float    @default(1.0)
+  updatedAt  DateTime @default(now()) @map("updated_at")
+
+  @@id([userId, clusterIdx])
+  @@map("user_embeddings")
 }
 
 // ---------------------------------------------------------------------------

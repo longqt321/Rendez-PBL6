@@ -1,0 +1,8 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+onnxruntime>=1.19.0
+transformers>=4.46.0
+huggingface-hub>=0.26.0
+numpy>=1.26.0
+scipy>=1.14.0
+psycopg[binary]>=3.2.0

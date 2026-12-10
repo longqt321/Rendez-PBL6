@@ -27,15 +27,18 @@ export async function denseCandidates(
           Prisma.sql`p.deleted_at IS NULL`,
         ]
   try {
-    const rows = await prisma.$queryRaw<{ place_id: string; distance: number }[]>(Prisma.sql`
-      SELECT pe.place_id, (pe.embedding <=> ${vecLiteral}::vector)::float8 AS distance
-      FROM place_embeddings pe
-      JOIN places p ON p.id = pe.place_id
-      WHERE ${Prisma.join(conditions, " AND ")}
-        AND (pe.embedding <=> ${vecLiteral}::vector) <= ${MAX_COSINE_DISTANCE}
-      ORDER BY distance ASC
-      LIMIT ${limit}
-    `)
+    const rows = await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
+      return tx.$queryRaw<{ place_id: string; distance: number }[]>(Prisma.sql`
+        SELECT pe.place_id, (pe.embedding <=> ${vecLiteral}::halfvec)::float8 AS distance
+        FROM place_embeddings pe
+        JOIN places p ON p.id = pe.place_id
+        WHERE ${Prisma.join(conditions, " AND ")}
+          AND (pe.embedding <=> ${vecLiteral}::halfvec) <= ${MAX_COSINE_DISTANCE}
+        ORDER BY distance ASC
+        LIMIT ${limit}
+      `)
+    })
     return rows.map((row) => ({ id: row.place_id, distance: Number(row.distance) }))
   } catch (err) {
     logger.warn({ err }, "dense search thất bại, fallback lexical")

@@ -7,6 +7,7 @@ import { recordEventsBatch, type RecordEventInput } from "../lib/interaction-eve
 import { createTtlCache } from "../lib/http-cache"
 import { logger } from "../lib/logger"
 import { prisma } from "../lib/prisma"
+import { invalidateRecommendedCacheForActor } from "./places"
 import { rateLimit } from "../lib/rate-limit"
 import { getRedis } from "../lib/redis"
 import { recordRedisTiming } from "../lib/request-context"
@@ -149,7 +150,44 @@ export function createEventsRouter() {
 
       const claimed = await claimDedupeKeys(candidates.map((item) => item.key))
       const toInsert = candidates.filter((_, idx) => claimed[idx]).map((item) => item.input)
-      const recorded = await recordEventsBatch(toInsert)
+      let recorded = 0
+      if (toInsert.length > 0) {
+        const shouldInvalidateRec = toInsert.some(
+          (e) =>
+            e.eventType === "feedback_hide" ||
+            e.eventType === "feedback_less_like_this" ||
+            e.eventType === "onboarding_step_complete" ||
+            e.eventType === "place_save",
+        )
+        if (shouldInvalidateRec) {
+          void invalidateRecommendedCacheForActor(
+            viewer?.id ?? null,
+            viewer ? null : (toInsert[0]?.anonId ?? null),
+          )
+        }
+        const redis = getRedis()
+        let streamed = false
+        if (redis) {
+          try {
+            await redis.send("XADD", [
+              "rendez:events:stream",
+              "MAXLEN",
+              "~",
+              "50000",
+              "*",
+              "payload",
+              JSON.stringify(toInsert),
+            ])
+            recorded = toInsert.length
+            streamed = true
+          } catch (err) {
+            logger.debug({ err }, "XADD Redis Streams lỗi — fallback ghi trực tiếp DB")
+          }
+        }
+        if (!streamed) {
+          recorded = await recordEventsBatch(toInsert)
+        }
+      }
 
       return c.json({ accepted: parsed.data.events.length, recorded }, 202)
     },

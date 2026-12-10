@@ -15,20 +15,14 @@ if [ "$NUM_CORES" -gt 3 ]; then
   NUM_CORES=3
 fi
 
-EMBEDDING_PORT="${EMBEDDING_INTERNAL_PORT:-8001}"
-echo "Khởi chạy API Cluster với $NUM_CORES tiến trình Bun --smol (shared ONNX :$EMBEDDING_PORT + reusePort)..."
+echo "Khởi chạy API Cluster stateless với $NUM_CORES tiến trình Bun --smol (reusePort)..."
 
 PIDS=""
 STOPPING=0
 
-# Tiến trình 1: Nhận request HTTP + chạy pg-boss background cron + giữ ONNX Runtime duy nhất
-WORKER_DISABLED=false EMBEDDING_INTERNAL_PORT="$EMBEDDING_PORT" bun --smol backend/dist/server.js &
-PIDS="$!"
-
-# Các tiến trình còn lại: Chỉ nhận request HTTP, gọi embedding qua loopback (không nạp ONNX)
-i=2
+i=1
 while [ "$i" -le "$NUM_CORES" ]; do
-  WORKER_DISABLED=true EMBEDDING_SERVICE_URL="http://127.0.0.1:$EMBEDDING_PORT" bun --smol backend/dist/server.js &
+  bun --smol backend/dist/server.js &
   PIDS="$PIDS $!"
   i=$((i + 1))
 done

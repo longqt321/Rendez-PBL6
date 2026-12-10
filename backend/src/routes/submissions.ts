@@ -8,6 +8,7 @@ import type { AppEnv } from "../app"
 import type { PlaceCategory as PrismaPlaceCategory } from "../../generated/prisma/client"
 import { ApiError } from "../lib/errors"
 import { prisma } from "../lib/prisma"
+import { enqueueEmbedPlace } from "../lib/queue"
 import { requireAuth, requireRole } from "../lib/session"
 import { toApiCategory, toPrismaCategory } from "../lib/enums"
 import { createSystemNotification } from "../lib/notifications"
@@ -207,6 +208,10 @@ export function createSubmissionsRouter() {
         },
       })
     })
+
+    if (updated.createdPlaceId && status === "reviewed") {
+      await enqueueEmbedPlace(updated.createdPlaceId)
+    }
 
     return c.json(toSubmissionDto(updated))
   })

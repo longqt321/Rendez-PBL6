@@ -97,7 +97,7 @@ async function main() {
       }
       await prisma.$executeRaw`
         INSERT INTO place_embeddings (place_id, model, dim, embedding, content_hash)
-        VALUES (${item.id}, ${MODEL_ID}, ${DIM}, ${vectorToLiteral(vec)}::vector, ${item.hash})
+        VALUES (${item.id}, ${MODEL_ID}, ${DIM}, ${vectorToLiteral(vec)}::halfvec, ${item.hash})
         ON CONFLICT (place_id) DO UPDATE
         SET model = EXCLUDED.model, dim = EXCLUDED.dim,
             embedding = EXCLUDED.embedding, content_hash = EXCLUDED.content_hash,

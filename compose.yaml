@@ -84,8 +84,8 @@ services:
     tmpfs:
       - /data:rw,noexec,nosuid,nodev,size=16m
     cpus: 0.2
-    mem_limit: 64m
-    memswap_limit: 64m
+    mem_limit: 256m
+    memswap_limit: 256m
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
@@ -166,18 +166,18 @@ services:
       # 172.16.0.0/12 là dải mạng bridge mặc định của Docker.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
       REDIS_URL: redis://redis:6379
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
       API_WORKERS: ${API_WORKERS:-2}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./deploy/runtime/api-data:/app/backend/data:rw
-      - ./deploy/runtime/model-cache:/home/bun/.cache:rw
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=256m
-    cpus: 1.5
-    mem_limit: 3072m
-    memswap_limit: 3072m
+      - /tmp:rw,noexec,nosuid,nodev,size=128m
+    cpus: 1.0
+    mem_limit: 512m
+    memswap_limit: 512m
     pids_limit: 256
     restart: unless-stopped
     security_opt:
@@ -192,6 +192,68 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  worker:
+    image: rendez-api
+    container_name: rendez-worker
+    command: ["bun", "--smol", "backend/dist/worker.js"]
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-rendez-dev-secret-0123456789abcdef}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:8000}
+      REDIS_URL: redis://redis:6379
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
+    volumes:
+      - ./deploy/runtime/api-data:/app/backend/data:rw
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m
+    cpus: 0.5
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 128
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  ml-service:
+    image: rendez-ml
+    build:
+      context: .
+      dockerfile: ml-service/Dockerfile
+    container_name: rendez-ml
+    environment:
+      OMP_NUM_THREADS: "2"
+      EMBED_MAX_LENGTH: "256"
+    volumes:
+      - ./deploy/runtime/model-cache:/home/app/.cache/huggingface:rw
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m
+    cpus: 1.0
+    mem_limit: 900m
+    memswap_limit: 900m
+    pids_limit: 128
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default-logging
 
   # FE production-like: nginx phục vụ static + proxy "/api" → service `api`.
   # Port host mặc định 5173 (trùng port dev server Vite — không chạy cả hai cùng lúc).

@@ -30,6 +30,7 @@
     "@turf/helpers": "^7.4.0",
     "aws4fetch": "^1.0.20",
     "better-auth": "1.7.19",
+    "bullmq": "^6.7.13",
     "cockatiel": "^4.0.0",
     "date-fns": "^4.4.0",
     "es-toolkit": "^1.53.2",
