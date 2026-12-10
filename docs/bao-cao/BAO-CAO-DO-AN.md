@@ -360,8 +360,8 @@ Báo cáo gồm năm chương và bốn phụ lục:
 - **PostgreSQL 17:** Hệ quản trị cơ sở dữ liệu quan hệ hỗ trợ giao dịch ACID, phân vùng bảng, chỉ mục GIN và hệ sinh thái phần mở rộng [4]. Đồ án dùng PostgreSQL làm kho lưu trữ chính cho toàn bộ dữ liệu nghiệp vụ chuẩn hóa 3NF, hàng đợi tác vụ nền và kênh phát sự kiện nội bộ.
 - **`unaccent`, `pg_trgm`, `pgvector` và `pg_stat_statements`:** `unaccent` đưa chuỗi tiếng Việt có dấu về dạng không dấu; `pg_trgm` lập chỉ mục GIN theo cụm ba ký tự chịu lỗi gõ; `pgvector` lưu vector 1024 chiều dạng `halfvec(1024)` sinh từ mô hình nhúng đa ngữ `Xenova/bge-m3` (tiết kiệm ~50% RAM chỉ mục HNSW) và truy vấn lân cận cosine kèm `hnsw.iterative_scan`; `pg_stat_statements` thu thập số liệu truy vấn chậm phục vụ giám sát [4].
 - **Prisma 7 và Kysely:** Prisma quản lý lược đồ cơ sở dữ liệu có kiểm soát phiên bản (migration) và các thao tác CRUD chuẩn [2]. Với các truy vấn đọc phức tạp nối nhiều bảng phân nhánh, hệ thống kết hợp Kysely cùng trình sinh kiểu tự động [33] để bảo đảm an toàn kiểu tĩnh và loại bỏ hoàn toàn SQL nối chuỗi thuần.
-- **Redis 7:** Lưu bộ đếm giới hạn tốc độ phân tán, bộ đệm tạm (bao gồm `/places/recommended` cho cả khách và người dùng đăng nhập), hàng đợi **BullMQ** và **Redis Streams** (`XADD`/`XREADGROUP`) thu thập sự kiện tương tác bất đồng bộ.
-- **BullMQ Worker & ML Service tách biệt:** Kiến trúc tách 3 vai trò rõ ràng trong Docker Compose: API stateless (`server.ts`), tiến trình nền **Worker** (`worker.ts` chạy BullMQ cron + consumer Redis Streams + job `embed-place` tự động khi duyệt quán mới), và dịch vụ suy luận **ML Service** (`ml-service/app.py` dùng Python FastAPI + ONNX Runtime lượng tử hóa `int8` + `batch_rec.py` tính EASE^R & gom cụm Multi-Interest `user_embeddings`).
+- **Redis 7:** Lưu bộ đếm giới hạn tốc độ phân tán và bộ đệm tạm (bao gồm `/places/recommended` cho cả khách và người dùng đăng nhập).
+- **Croner + PostgreSQL Advisory Lock & ML Service (`bge-m3` int8):** Áp dụng triết lý **"Just Use Postgres"** để giữ hệ thống tinh gọn: API chạy trên 1 tiến trình Bun đơn (`server.ts`), tích hợp `croner` + `pg_try_advisory_lock` cho 4 tác vụ nền định kỳ (`place-detect`, `event-retention`, `refresh-affinity`, `auth-cleanup`), `POST /events` ghi batch trực tiếp vào `interaction_events`, và tách riêng dịch vụ suy luận **ML Service** (`ml-service/app.py` Python FastAPI + ONNX Runtime `int8`) để chạy offline 100%.
 - **Better Auth:** Quản lý tài khoản, mật khẩu băm an toàn và phiên đăng nhập lưu phía máy chủ cho các luồng đăng ký, đăng nhập, xác thực email và khôi phục mật khẩu [3].
 - **Cloudflare R2 và `aws4fetch`:** Kho lưu trữ đối tượng tương thích S3 hỗ trợ URL có chữ ký để trình duyệt tải ảnh trực tiếp [10]; backend ký AWS SigV4 qua thư viện chuẩn `aws4fetch`.
 - **Caddy:** Reverse proxy biên duy nhất, tự cấp và gia hạn chứng chỉ TLS, nén phản hồi và phục vụ tệp tĩnh của giao diện web [8].
@@ -1539,18 +1539,17 @@ Bảng 4.1 mô tả môi trường cài đặt và đo lường của hệ thố
 |---|---|---|---|
 | Máy chủ vật lý | x86_64 | Không áp dụng | 8 nhân, 32 GB RAM |
 | Hệ điều hành | Linux | Kernel 6.x | Không giới hạn riêng |
-| Runtime backend (API stateless) | Bun | 1.3.14 | 1,0 nhân / 512 MB (`cpus: 1.0`, `mem_limit: 512m`) |
-| Tiến trình nền (Worker) | Bun + BullMQ | 1.3.14 / 6.7 | 0,5 nhân / 384 MB (`worker.ts` + Redis Streams consumer) |
+| Runtime backend (API + Croner) | Bun | 1.3.14 | 1,0 nhân / 512 MB (`cpus: 1.0`, `mem_limit: 512m`) |
 | Dịch vụ suy luận ML | Python FastAPI + ONNX `int8` | 3.12 | 1,0 nhân / 900 MB (`Xenova/bge-m3` lượng tử hóa `int8`) |
-| Framework và truy vấn | Hono / Prisma / Kysely | 4.13.17 / 7.10.1 / 0.29.9 | Chạy trong container `api` và `worker` |
+| Framework và truy vấn | Hono / Prisma / Kysely | 4.13.17 / 7.10.1 / 0.29.9 | Chạy trong container `api` |
 | Giao diện web | React / Vite / Tailwind CSS | 19.3.1 / 8.3.6 / 4.3.5 | Đóng gói tĩnh phục vụ qua nginx (`compose.yaml`) hoặc Caddy (`deploy/compose.prod.yml`) |
 | Cơ sở dữ liệu | PostgreSQL (`pgvector` `halfvec`) | 17 | 1,0 nhân / 768 MB (container `postgres`, `shared_buffers=384MB`) |
-| Bộ đệm, Queue & Streams | Redis | 7-alpine | 0,2 nhân / 256 MB (`maxmemory 192mb`) |
+| Bộ đệm & giới hạn tốc độ | Redis | 7-alpine | 0,2 nhân / 128 MB (`maxmemory 96mb`) |
 | Proxy ngược biên | nginx (dev) / Caddy (prod) | nginx 1.x / Caddy 2-alpine | nginx 0,35 nhân / 64 MB (`web`); Caddy 1,5 nhân / 256 MB (`deploy/compose.prod.yml`) |
-| Đóng gói | Docker Compose | v2 | Tổng giới hạn cụm cục bộ **4,05 nhân / ~2,88 GB** (phù hợp máy chủ `<= 4 GB RAM`) |
+| Đóng gói | Docker Compose | v2 | Tổng giới hạn cụm cục bộ **3,55 nhân / ~2,37 GB** (phù hợp máy chủ `<= 4 GB RAM`) |
 | Kiểm thử tải | k6 | 0.5x | Chạy trên cùng máy vật lý (cấu hình đo: 5 nhân / 3,5 GB) |
 
-> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` hiện hành (`postgres` 768 MB + `redis` 256 MB + `api` 512 MB + `worker` 384 MB + `ml-service` 900 MB + `web` 64 MB = **2.884 MB (~2,82 GB)**), đảm bảo vận hành ổn định trên máy chủ giới hạn `<= 4 GB RAM`; service `migrate` chạy một lần (2,0 nhân / 1.024 MB) rồi thoát. `deploy/compose.prod.yml` nâng cấu hình cho môi trường production nhiều người dùng và thay `web` bằng `caddy:2-alpine`. Riêng bài đo k6 ở mục 4.5.2 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB.
+> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` hiện hành (`postgres` 768 MB + `redis` 128 MB + `api` 512 MB + `ml-service` 900 MB + `web` 64 MB = **2.372 MB (~2,32 GB)**), đảm bảo vận hành ổn định trên máy chủ giới hạn `<= 4 GB RAM`; service `migrate` chạy một lần (2,0 nhân / 1.024 MB) rồi thoát. `deploy/compose.prod.yml` nâng cấu hình cho môi trường production nhiều người dùng và thay `web` bằng `caddy:2-alpine`. Riêng bài đo k6 ở mục 4.5.2 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB.
 
 ### 4.1.1. Hướng dẫn cài đặt và vận hành hệ thống
 
