@@ -14,6 +14,7 @@
  */
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { EVENT_TO_KIND, INTERACTION_WEIGHTS } from "../src/lib/interaction-weights"
 import { prisma } from "../src/lib/prisma"
 
 interface PlaceProfile {
@@ -27,32 +28,32 @@ interface PlaceProfile {
 const PERSONAS = [
   {
     name: "cafe_enthusiast",
-    categories: ["cafe"],
-    tags: ["cà phê", "view đẹp", "yên tĩnh", "làm việc", "espresso", "sống ảo"],
-    weight: 0.35,
+    categories: ["cafe", "bakery"],
+    tags: ["cà phê", "trà", "tiệm bánh", "view đẹp", "yên tĩnh", "làm việc", "espresso", "sống ảo"],
+    weight: 0.3,
   },
   {
     name: "danang_foodie",
     categories: ["restaurant", "street_food"],
-    tags: ["đặc sản", "mì quảng", "bánh xèo", "hải sản", "bún chả cá", "ăn vặt"],
-    weight: 0.3,
+    tags: ["đặc sản", "mì quảng", "bánh xèo", "hải sản", "bún chả cá", "ăn vặt", "nhà hàng"],
+    weight: 0.32,
   },
   {
     name: "nightlife_bar",
-    categories: ["bar", "pub", "entertainment"],
-    tags: ["cocktail", "craft beer", "acoustic", "view biển", "sôi động"],
-    weight: 0.15,
+    categories: ["bar", "entertainment"],
+    tags: ["bar", "pub", "cocktail", "craft beer", "acoustic", "karaoke", "bida", "giải trí"],
+    weight: 0.16,
   },
   {
-    name: "healthy_vegetarian",
+    name: "sweet_dessert",
+    categories: ["dessert", "bakery", "cafe"],
+    tags: ["tráng miệng", "trà sữa", "chè", "kem", "tiệm bánh", "bánh ngọt"],
+    weight: 0.12,
+  },
+  {
+    name: "healthy_local",
     categories: ["restaurant", "cafe"],
-    tags: ["chay", "healthy", "salad", "nước ép", "hữu cơ"],
-    weight: 0.1,
-  },
-  {
-    name: "tourist_sightseeing",
-    categories: ["attraction", "sightseeing", "cafe"],
-    tags: ["cầu rồng", "bán đảo sơn trà", "biển mỹ khê", "check-in", "chợ hàn"],
+    tags: ["chay", "healthy", "cơm", "salad", "nước ép", "hải châu", "sơn trà"],
     weight: 0.1,
   },
 ]
@@ -116,8 +117,9 @@ async function main() {
     actors.push({ actorId: u.id, isAnon: false, persona: chosenPersona })
   }
 
-  // 2. Thêm anonymous actors để đạt 300 actors
-  const needAnon = Math.max(100, 300 - actors.length)
+  // 2. Mặc định 50 actors (~3.000 events) cho cold-start tối thiểu; có thể truyền TARGET_ACTORS=300 khi benchmark
+  const targetActors = Number(process.env.TARGET_ACTORS ?? 50)
+  const needAnon = Math.max(0, targetActors - actors.length)
   for (let i = 1; i <= needAnon; i++) {
     const pRoll = rng()
     let accum = 0
@@ -171,15 +173,14 @@ async function main() {
 
   let totalInteractions = 0
   for (const actor of actors) {
-    // Phân bổ Pareto số tương tác: đa số 6-12, một số ít power users 20-35
-    const numEvents = Math.floor(6 + Math.pow(rng(), 2.5) * 25) // [6 .. 31]
+    // ~45–80 events/actor để đạt ~3.000 events với 50 actors (gồm cả impression & negative feedback)
+    const numEvents = Math.floor(45 + Math.pow(rng(), 1.6) * 35)
     const personaPlaces = scoredPlacesByPersona.get(actor.persona.name)!
     const sumWeight = personaPlaces.reduce((acc, cur) => acc + cur.weight, 0)
 
     let currentTime = baseTime + Math.floor(rng() * 5 * 24 * 3600 * 1000)
 
     for (let k = 0; k < numEvents; k++) {
-      // Roulette wheel selection theo weight của persona
       let r = rng() * sumWeight
       let selectedPlace = personaPlaces[0]!.place
       for (const item of personaPlaces) {
@@ -190,20 +191,24 @@ async function main() {
         }
       }
 
-      // Random event type & weight
+      // Sinh eventType chuẩn theo EVENT_TO_KIND + INTERACTION_WEIGHTS
       const eventRoll = rng()
-      let eventType = "view"
-      let weight = 1
-      if (eventRoll > 0.85) {
-        eventType = "review"
-        weight = 5
-      } else if (eventRoll > 0.65) {
-        eventType = "save"
-        weight = 3
-      } else if (eventRoll > 0.35) {
-        eventType = "click"
-        weight = 2
+      let eventType = "place_impression"
+      if (eventRoll > 0.96) {
+        eventType = "feedback_hide"
+      } else if (eventRoll > 0.92) {
+        eventType = "review_created"
+      } else if (eventRoll > 0.87) {
+        eventType = "place_share"
+      } else if (eventRoll > 0.78) {
+        eventType = "place_save"
+      } else if (eventRoll > 0.6) {
+        eventType = "place_click"
+      } else if (eventRoll > 0.42) {
+        eventType = "place_detail_view"
       }
+      const kind = EVENT_TO_KIND[eventType]!
+      const weight = INTERACTION_WEIGHTS[kind]
 
       currentTime += Math.floor(1000 * 60 + rng() * 36 * 3600 * 1000)
 

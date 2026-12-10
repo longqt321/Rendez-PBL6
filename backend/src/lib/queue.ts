@@ -1,134 +1,128 @@
-import { PgBoss } from "pg-boss"
+import { Queue, Worker, type ConnectionOptions } from "bullmq"
 import { env } from "../env"
+import { refreshAffinityCache } from "./affinity"
+import { getPickDate, pickDailyPicks } from "./daily-picks"
+import { embedSinglePlace } from "./embed-place-job"
+import { maintainInteractionPartitions } from "./event-retention"
 import { logger } from "./logger"
 import { prisma } from "./prisma"
-import { getPickDate, pickDailyPicks } from "./daily-picks"
 import { detectPlaceSuggestions } from "./suggestions-job"
-import { maintainInteractionPartitions } from "./event-retention"
-import { refreshAffinityCache } from "./affinity"
 
-const QUEUE = "place-detect"
-const DEAD_LETTER_QUEUE = "place-detect-dlq"
+export const QUEUE_NAMES = {
+  placeDetect: "place-detect",
+  dailyPicks: "daily-picks",
+  eventRetention: "event-retention",
+  refreshAffinity: "refresh-affinity",
+  authCleanup: "auth-cleanup",
+  embedPlace: "embed-place",
+} as const
 
-const CRON = "*/5 * * * *"
+const TIME_ZONE = "Asia/Ho_Chi_Minh"
 
-const DAILY_PICKS_QUEUE = "daily-picks"
-const DAILY_PICKS_DLQ = "daily-picks-dlq"
+let queues: Record<string, Queue> = {}
+let workers: Worker[] = []
 
-const DAILY_PICKS_CRON = "5 0 * * *"
-const DAILY_PICKS_TIME_ZONE = "Asia/Ho_Chi_Minh"
+function parseRedisConnection(): ConnectionOptions | null {
+  if (!env.REDIS_URL) return null
+  try {
+    const url = new URL(env.REDIS_URL)
+    return {
+      host: url.hostname,
+      port: Number(url.port || 6379),
+      password: url.password ? decodeURIComponent(url.password) : undefined,
+      username: url.username ? decodeURIComponent(url.username) : undefined,
+      db: url.pathname && url.pathname.length > 1 ? Number(url.pathname.slice(1)) || 0 : 0,
+      maxRetriesPerRequest: null,
+    }
+  } catch {
+    return null
+  }
+}
 
-const EVENT_RETENTION_QUEUE = "event-retention"
-const EVENT_RETENTION_DLQ = "event-retention-dlq"
-
-const EVENT_RETENTION_CRON = "0 4 * * *"
-
-const AFFINITY_QUEUE = "refresh-affinity"
-const AFFINITY_DLQ = "refresh-affinity-dlq"
-
-const AFFINITY_CRON = "30 3 * * *"
-
-const AUTH_CLEANUP_QUEUE = "auth-cleanup"
-const AUTH_CLEANUP_DLQ = "auth-cleanup-dlq"
-const AUTH_CLEANUP_CRON = "15 4 * * *"
-
-let boss: PgBoss | null = null
-
-export async function startQueue(): Promise<void> {
-  if (boss) return
-
-  const instance = new PgBoss({ connectionString: env.DATABASE_URL })
-  instance.on("error", (error) => logger.error({ err: error }, "pg-boss lỗi"))
-
-  await instance.start()
-  await instance.createQueue(DEAD_LETTER_QUEUE)
-  await instance.createQueue(QUEUE, {
-    retryLimit: 5,
-    retryDelay: 60,
-    retryBackoff: true,
-    deadLetter: DEAD_LETTER_QUEUE,
+function getOrCreateQueue(name: string): Queue | null {
+  if (queues[name]) return queues[name]!
+  const connection = parseRedisConnection()
+  if (!connection) return null
+  const q = new Queue(name, {
+    connection,
+    defaultJobOptions: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: { count: 100 },
+      removeOnFail: { count: 200 },
+    },
   })
+  queues[name] = q
+  return q
+}
 
-  await instance.work<{ postId?: string }>(QUEUE, async (jobs) => {
-    for (const job of jobs) {
+/**
+ * Khởi động toàn bộ BullMQ workers & repeatable schedules (chỉ gọi ở `worker.ts`,
+ * KHÔNG gọi trong `server.ts` để giữ API stateless).
+ */
+export async function startQueue(): Promise<void> {
+  if (workers.length > 0) return
+  const connection = parseRedisConnection()
+  if (!connection) {
+    logger.warn("REDIS_URL trống — bỏ qua khởi tạo BullMQ workers")
+    return
+  }
+
+  const placeDetectQ = getOrCreateQueue(QUEUE_NAMES.placeDetect)!
+  const dailyPicksQ = getOrCreateQueue(QUEUE_NAMES.dailyPicks)!
+  const eventRetentionQ = getOrCreateQueue(QUEUE_NAMES.eventRetention)!
+  const affinityQ = getOrCreateQueue(QUEUE_NAMES.refreshAffinity)!
+  const authCleanupQ = getOrCreateQueue(QUEUE_NAMES.authCleanup)!
+  getOrCreateQueue(QUEUE_NAMES.embedPlace)
+
+  await Promise.all([
+    placeDetectQ.upsertJobScheduler("place-detect-cron", { pattern: "*/5 * * * *" }),
+    dailyPicksQ.upsertJobScheduler("daily-picks-cron", { pattern: "5 0 * * *", tz: TIME_ZONE }),
+    eventRetentionQ.upsertJobScheduler("event-retention-cron", { pattern: "0 4 * * *", tz: TIME_ZONE }),
+    affinityQ.upsertJobScheduler("refresh-affinity-cron", { pattern: "30 3 * * *", tz: TIME_ZONE }),
+    authCleanupQ.upsertJobScheduler("auth-cleanup-cron", { pattern: "15 4 * * *", tz: TIME_ZONE }),
+  ])
+
+  const wPlaceDetect = new Worker<{ postId?: string }>(
+    QUEUE_NAMES.placeDetect,
+    async (job) => {
       const count = await detectPlaceSuggestions(job.data?.postId)
       logger.info({ jobId: job.id, postId: job.data?.postId ?? null, count }, "place-detect xong")
-    }
-  })
+    },
+    { connection, concurrency: 2 },
+  )
 
-  await instance.schedule(QUEUE, CRON)
-
-  // "Gợi ý hôm nay": retry 5 lần backoff 5→10→20→40→80 phút, hết lượt vào DLQ.
-  // `missed: "once"` — server downtime qua 00:05 thì chạy bù 1 lần khi lên.
-  await instance.createQueue(DAILY_PICKS_DLQ)
-  await instance.createQueue(DAILY_PICKS_QUEUE, {
-    retryLimit: 5,
-    retryDelay: 300,
-    retryBackoff: true,
-    deadLetter: DAILY_PICKS_DLQ,
-  })
-  await instance.work(DAILY_PICKS_QUEUE, async (jobs) => {
-    for (const job of jobs) {
+  const wDailyPicks = new Worker(
+    QUEUE_NAMES.dailyPicks,
+    async (job) => {
       const date = getPickDate()
       const count = await pickDailyPicks(date)
       logger.info({ jobId: job.id, pickDate: date, count }, "daily-picks xong")
-    }
-  })
-  await instance.schedule(DAILY_PICKS_QUEUE, DAILY_PICKS_CRON, null, {
-    tz: DAILY_PICKS_TIME_ZONE,
-    missed: "once",
-  })
+    },
+    { connection, concurrency: 1 },
+  )
 
-  // Bảo trì partition `interaction_events`: tạo tháng T+1, xoá partition >180 ngày.
-  await instance.createQueue(EVENT_RETENTION_DLQ)
-  await instance.createQueue(EVENT_RETENTION_QUEUE, {
-    retryLimit: 3,
-    retryDelay: 600,
-    retryBackoff: true,
-    deadLetter: EVENT_RETENTION_DLQ,
-  })
-  await instance.work(EVENT_RETENTION_QUEUE, async (jobs) => {
-    for (const job of jobs) {
+  const wEventRetention = new Worker(
+    QUEUE_NAMES.eventRetention,
+    async (job) => {
       const result = await maintainInteractionPartitions()
       logger.info({ jobId: job.id, ...result }, "event-retention xong")
-    }
-  })
-  await instance.schedule(EVENT_RETENTION_QUEUE, EVENT_RETENTION_CRON, null, {
-    tz: DAILY_PICKS_TIME_ZONE,
-    missed: "once",
-  })
+    },
+    { connection, concurrency: 1 },
+  )
 
-  // Item-item affinity cho gợi ý cá nhân hoá: tính lại toàn bộ cache mỗi ngày.
-  // `missed: "once"` — server downtime qua 03:30 thì chạy bù khi lên; cache cũ
-  // vẫn dùng được nên không cần chạy bù nhiều lần.
-  await instance.createQueue(AFFINITY_DLQ)
-  await instance.createQueue(AFFINITY_QUEUE, {
-    retryLimit: 3,
-    retryDelay: 600,
-    retryBackoff: true,
-    deadLetter: AFFINITY_DLQ,
-  })
-  await instance.work(AFFINITY_QUEUE, async (jobs) => {
-    for (const job of jobs) {
+  const wAffinity = new Worker(
+    QUEUE_NAMES.refreshAffinity,
+    async (job) => {
       const count = await refreshAffinityCache()
       logger.info({ jobId: job.id, places: count }, "refresh-affinity xong")
-    }
-  })
-  await instance.schedule(AFFINITY_QUEUE, AFFINITY_CRON, null, {
-    tz: DAILY_PICKS_TIME_ZONE,
-    missed: "once",
-  })
+    },
+    { connection, concurrency: 1 },
+  )
 
-  // Dọn bản ghi hết hạn (session, verification, idempotency_keys) hàng ngày lúc 04:15.
-  await instance.createQueue(AUTH_CLEANUP_DLQ)
-  await instance.createQueue(AUTH_CLEANUP_QUEUE, {
-    retryLimit: 3,
-    retryDelay: 600,
-    retryBackoff: true,
-    deadLetter: AUTH_CLEANUP_DLQ,
-  })
-  await instance.work(AUTH_CLEANUP_QUEUE, async (jobs) => {
-    for (const job of jobs) {
+  const wAuthCleanup = new Worker(
+    QUEUE_NAMES.authCleanup,
+    async (job) => {
       const now = new Date()
       const [sessions, verifications, idempotency] = await Promise.all([
         prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
@@ -144,24 +138,47 @@ export async function startQueue(): Promise<void> {
         },
         "auth-cleanup xong",
       )
-    }
-  })
-  await instance.schedule(AUTH_CLEANUP_QUEUE, AUTH_CLEANUP_CRON, null, {
-    tz: DAILY_PICKS_TIME_ZONE,
-    missed: "once",
-  })
+    },
+    { connection, concurrency: 1 },
+  )
 
-  boss = instance
-  logger.info({ queue: QUEUE, cron: CRON }, "pg-boss đã khởi động")
+  const wEmbedPlace = new Worker<{ placeId: string }>(
+    QUEUE_NAMES.embedPlace,
+    async (job) => {
+      if (!job.data?.placeId) return
+      const ok = await embedSinglePlace(job.data.placeId)
+      logger.info({ jobId: job.id, placeId: job.data.placeId, ok }, "embed-place xong")
+    },
+    { connection, concurrency: 2 },
+  )
+
+  workers = [wPlaceDetect, wDailyPicks, wEventRetention, wAffinity, wAuthCleanup, wEmbedPlace]
+  for (const w of workers) {
+    w.on("failed", (job, err) => {
+      logger.error({ queue: w.name, jobId: job?.id, err }, "BullMQ job thất bại")
+    })
+  }
+
+  logger.info("BullMQ workers đã khởi động")
 }
 
 export async function enqueuePlaceDetect(postId: string): Promise<void> {
-  if (!boss) return
+  const q = getOrCreateQueue(QUEUE_NAMES.placeDetect)
+  if (!q) return
   try {
-    await boss.send(QUEUE, { postId })
+    await q.add("detect", { postId })
   } catch (error) {
-    // Bài đã lưu; cron 5 phút sẽ xử lý lại nên chỉ ghi log, không ném.
     logger.warn({ err: error, postId }, "Không đẩy được job place-detect")
+  }
+}
+
+export async function enqueueEmbedPlace(placeId: string): Promise<void> {
+  const q = getOrCreateQueue(QUEUE_NAMES.embedPlace)
+  if (!q) return
+  try {
+    await q.add("embed", { placeId }, { jobId: `embed:${placeId}` })
+  } catch (error) {
+    logger.warn({ err: error, placeId }, "Không đẩy được job embed-place")
   }
 }
 
@@ -172,26 +189,30 @@ export interface QueueStatsSnapshot {
 }
 
 export async function getQueueStats(): Promise<QueueStatsSnapshot> {
-  if (!boss) return { active: false, queued: 0, failed: 0 }
+  const connection = parseRedisConnection()
+  if (!connection) return { active: false, queued: 0, failed: 0 }
   try {
-    const queues = await boss.getQueues()
     let queued = 0
     let failed = 0
-    for (const q of queues) {
-      queued += Number(q.queuedCount ?? 0) + Number(q.activeCount ?? 0)
-      if (q.name.endsWith("-dlq")) {
-        failed += Number(q.totalCount ?? q.queuedCount ?? 0)
-      }
+    for (const name of Object.values(QUEUE_NAMES)) {
+      const q = getOrCreateQueue(name)
+      if (!q) continue
+      const counts = await q.getJobCounts("waiting", "active", "delayed", "failed")
+      queued += (counts.waiting ?? 0) + (counts.active ?? 0) + (counts.delayed ?? 0)
+      failed += counts.failed ?? 0
     }
     return { active: true, queued, failed }
   } catch (error) {
-    logger.warn({ err: error }, "Không đọc được thống kê hàng đợi pg-boss")
+    logger.warn({ err: error }, "Không đọc được thống kê hàng đợi BullMQ")
     return { active: true, queued: 0, failed: 0 }
   }
 }
 
 export async function stopQueue(): Promise<void> {
-  const instance = boss
-  boss = null
-  await instance?.stop({ graceful: true })
+  const activeWorkers = workers
+  workers = []
+  await Promise.all(activeWorkers.map((w) => w.close()))
+  const activeQueues = Object.values(queues)
+  queues = {}
+  await Promise.all(activeQueues.map((q) => q.close()))
 }
