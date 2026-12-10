@@ -27,7 +27,6 @@ import { rateLimit } from "../lib/rate-limit"
 import { listPosts } from "../lib/posts"
 import { rankPlaceSuggestions } from "../lib/ranking"
 import { createTtlCache, jsonWithCache } from "../lib/http-cache"
-import { getDailyPicks, getPickDate } from "../lib/daily-picks"
 import { getRecommendedPlaces } from "../lib/recommendations"
 import {
   fetchPublishedRankCandidatesWithStatus,
@@ -56,12 +55,6 @@ const placesListCache = createTtlCache<{
   didYouMean: string | null
 }>({ ttlMs: 15_000, maxEntries: 256, namespace: "places-list" })
 
-const dailyPicksCache = createTtlCache<Awaited<ReturnType<typeof getDailyPicks>>>({
-  ttlMs: 300_000,
-  maxEntries: 8,
-  namespace: "daily-picks",
-})
-
 const mapPlacesCache = createTtlCache<Awaited<ReturnType<typeof listPlacesInMap>>>({
   ttlMs: 30_000,
   maxEntries: 256,
@@ -82,7 +75,6 @@ const recommendedPlacesCache = createTtlCache<Awaited<ReturnType<typeof getRecom
 
 export function invalidatePlacesReadCaches(): void {
   placesListCache.clear()
-  dailyPicksCache.clear()
   mapPlacesCache.clear()
   placeDetailCache.clear()
   recommendedPlacesCache.clear()
@@ -199,27 +191,6 @@ export function createPlacesRouter() {
         totalResults: ranked.length,
       },
     })
-  })
-
-  router.get("/places/daily-picks", async (c) => {
-    const startedAt = performance.now()
-    const pickDate = getPickDate()
-    const { value: result, hit } = await dailyPicksCache.getWithStatus(pickDate, () =>
-      getDailyPicks(pickDate),
-    )
-    c.set("cacheHit", hit)
-    const tookMs = Math.round(performance.now() - startedAt)
-
-    return jsonWithCache(
-      c,
-      {
-        date: result.date,
-        items: result.items,
-        next: null,
-        meta: { tookMs, cacheHit: hit, totalResults: result.items.length },
-      },
-      { maxAge: 300, etagData: { date: result.date, items: result.items } },
-    )
   })
 
   router.get("/places/recommended", async (c) => {

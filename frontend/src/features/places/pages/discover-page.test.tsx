@@ -14,16 +14,8 @@ vi.mock("../components/discover-toolbar", () => ({
   DiscoverToolbar: () => <div data-testid="discover-toolbar" />,
 }))
 
-vi.mock("../components/daily-picks-section", () => ({
-  DailyPicksSection: () => <section data-testid="daily-picks-section">Gợi ý hôm nay</section>,
-}))
-
 vi.mock("../components/recommended-section", () => ({
   RecommendedSection: () => <section data-testid="recommended-section">Gợi ý cho bạn</section>,
-}))
-
-vi.mock("../components/recently-viewed-section", () => ({
-  RecentlyViewedSection: () => <section data-testid="recently-viewed-section">Bạn vừa xem</section>,
 }))
 
 vi.mock("../components/place-card", () => ({
@@ -112,13 +104,11 @@ function buildMockView(overrides?: {
 }
 
 describe("DiscoverPage — Ưu tiên kết quả khi search hoặc bật bộ lọc", () => {
-  it("hiển thị đủ Gợi ý hôm nay, Gợi ý cho bạn, Bạn vừa xem khi không search/lọc", () => {
+  it("hiển thị Gợi ý cho bạn khi không search/lọc", () => {
     mockUseDiscoverView.mockReturnValue(buildMockView())
     render(<DiscoverPage />)
 
-    expect(screen.getByTestId("daily-picks-section")).toBeInTheDocument()
     expect(screen.getByTestId("recommended-section")).toBeInTheDocument()
-    expect(screen.getByTestId("recently-viewed-section")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Tất cả địa điểm" })).toBeInTheDocument()
   })
 
@@ -126,9 +116,7 @@ describe("DiscoverPage — Ưu tiên kết quả khi search hoặc bật bộ l�
     mockUseDiscoverView.mockReturnValue(buildMockView({ query: "Mì Quảng", activeFilterCount: 1 }))
     render(<DiscoverPage />)
 
-    expect(screen.queryByTestId("daily-picks-section")).not.toBeInTheDocument()
     expect(screen.queryByTestId("recommended-section")).not.toBeInTheDocument()
-    expect(screen.queryByTestId("recently-viewed-section")).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Kết quả tìm kiếm" })).toBeInTheDocument()
     expect(screen.getByText("Mì Quảng Bà Mua")).toBeInTheDocument()
   })
@@ -139,9 +127,7 @@ describe("DiscoverPage — Ưu tiên kết quả khi search hoặc bật bộ l�
     )
     render(<DiscoverPage />)
 
-    expect(screen.queryByTestId("daily-picks-section")).not.toBeInTheDocument()
     expect(screen.queryByTestId("recommended-section")).not.toBeInTheDocument()
-    expect(screen.queryByTestId("recently-viewed-section")).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Địa điểm phù hợp" })).toBeInTheDocument()
   })
 
@@ -151,9 +137,7 @@ describe("DiscoverPage — Ưu tiên kết quả khi search hoặc bật bộ l�
     )
     render(<DiscoverPage />)
 
-    expect(screen.queryByTestId("daily-picks-section")).not.toBeInTheDocument()
     expect(screen.queryByTestId("recommended-section")).not.toBeInTheDocument()
-    expect(screen.queryByTestId("recently-viewed-section")).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Địa điểm phù hợp" })).toBeInTheDocument()
   })
 })

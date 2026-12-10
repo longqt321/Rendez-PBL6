@@ -17,7 +17,6 @@ import {
   appliedProposalSchema,
   auditLogSchema,
   createRoomResponseSchema,
-  dailyPicksSchema,
   joinRoomResponseSchema,
   roomSchema,
 } from "@rendez/schema"
@@ -50,9 +49,6 @@ const mediaTicketSchema = z.object({
 export const API_CONTRACTS: ApiContract[] = [
   // Địa điểm — mục cụ thể phải đứng trước `:id`.
   { pattern: /^\/places\/suggestions$/, method: "GET", schema: suggestionsResponseSchema },
-  // Các route cố định dưới đây phải đứng TRƯỚC `/places/:id`, nếu không pattern
-  // `:id` sẽ nuốt "daily-picks" / "recommended" / "map" / "saved" và validate sai shape.
-  { pattern: /^\/places\/daily-picks$/, method: "GET", schema: dailyPicksSchema },
   { pattern: /^\/places\/recommended$/, method: "GET", schema: pageSchema(placeSchema) },
   { pattern: /^\/places\/map$/, method: "GET", schema: mapPlacesResponseSchema },
   { pattern: /^\/places\/saved$/, method: "GET", schema: pageSchema(placeSchema) },

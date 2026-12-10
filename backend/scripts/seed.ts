@@ -17,7 +17,6 @@ import type {
   PlaceCategory as PrismaPlaceCategory,
   PlaceMediaKind as PrismaPlaceMediaKind,
 } from "../generated/prisma/enums"
-import { getPickDate, pickDailyPicks } from "../src/lib/daily-picks"
 import { prisma } from "../src/lib/prisma"
 
 export type SeedMode = "dev" | "prod" | "test"
@@ -885,13 +884,6 @@ async function main(): Promise<void> {
 
   if (mode === "dev") {
     await seedDevFixtures(places, unpublishedIds)
-  }
-
-  if (mode === "dev" || mode === "prod") {
-    const pickCount = await pickDailyPicks(getPickDate())
-    if (pickCount > 0) {
-      console.info(`[seed] Đã khởi tạo ${pickCount} Daily Picks cho hôm nay (${getPickDate()}).`)
-    }
   }
 
   const placeCount = await prisma.place.count()

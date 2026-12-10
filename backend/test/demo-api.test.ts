@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
-import { dailyPicksSchema, pageMetaSchema, pageSchema, placeSchema } from "@rendez/schema"
+import { pageMetaSchema, pageSchema, placeSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
 /**
@@ -9,7 +9,6 @@ import { startTestDb, stopTestDb } from "./helpers/pg"
  */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
-let picks: typeof import("../src/lib/daily-picks")
 
 const placePageSchema = pageSchema(placeSchema)
 
@@ -38,7 +37,6 @@ beforeAll(async () => {
 
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
-  picks = await import("../src/lib/daily-picks")
   app = createApp()
 
   // Fixture tìm kiếm: các tên mà người dùng thường gõ lệch (dính chữ, thiếu
@@ -130,24 +128,6 @@ describe("meta của endpoint danh sách", () => {
     expect(body.meta?.totalResults).toBe(body.total)
     expect(body.meta?.cacheHit).toBe(false)
   })
-
-  test("GET /places/daily-picks có next + meta, giữ `date`", async () => {
-    const today = picks.getPickDate()
-    await prisma.dailyPick.deleteMany({ where: { pickDate: new Date(`${today}T00:00:00Z`) } })
-    await picks.pickDailyPicks(today)
-
-    const body = await getJson<{
-      date: string
-      items: unknown[]
-      next: string | null
-      meta: ListJson["meta"]
-    }>("/api/v1/places/daily-picks")
-
-    expect(body.date).toBe(today)
-    expect(body.next).toBeNull()
-    expect(body.meta?.totalResults).toBe(body.items.length)
-    expect(body.meta?.cacheHit).toBe(false)
-  })
 })
 
 describe("tìm kiếm nâng cao", () => {
@@ -233,70 +213,5 @@ describe("tìm kiếm nâng cao", () => {
     const body = await getJson<ListJson<SearchPlaceJson>>("/api/v1/places?q=qx")
     expect(body.items).toEqual([])
     expect(body.meta?.didYouMean).toBeNull()
-  })
-})
-
-describe("why của daily-picks", () => {
-  test("mỗi item có why thật: matchPercent 0–100, signals ≤ 3, openNow boolean|null", async () => {
-    const today = picks.getPickDate()
-    await prisma.dailyPick.deleteMany({ where: { pickDate: new Date(`${today}T00:00:00Z`) } })
-    await picks.pickDailyPicks(today)
-
-    const res = await app.request("/api/v1/places/daily-picks")
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      items: {
-        place: { id: string; district?: string }
-        reason: string
-        why?: {
-          matchPercent: number
-          district?: string
-          distanceKm: number | null
-          openNow: boolean | null
-          signals: string[]
-        }
-      }[]
-    }
-    expect(dailyPicksSchema.safeParse(body).success).toBe(true)
-    expect(body.items.length).toBeGreaterThan(0)
-
-    for (const item of body.items) {
-      const why = item.why
-      expect(why).toBeDefined()
-      expect(Number.isInteger(why!.matchPercent)).toBe(true)
-      expect(why!.matchPercent).toBeGreaterThanOrEqual(0)
-      expect(why!.matchPercent).toBeLessThanOrEqual(100)
-      expect(why!.signals.length).toBeGreaterThan(0)
-      expect(why!.signals.length).toBeLessThanOrEqual(3)
-      expect(why!.distanceKm).toBeNull()
-      expect([true, false, null]).toContain(why!.openNow)
-      if (item.place.district) expect(why!.district).toBe(item.place.district)
-    }
-  })
-
-  test("matchPercent tính từ công thức chọn quán (không phải số ngẫu nhiên)", async () => {
-    const today = picks.getPickDate()
-    await prisma.dailyPick.deleteMany({ where: { pickDate: new Date(`${today}T00:00:00Z`) } })
-    await picks.pickDailyPicks(today)
-
-    const body = await getJson<{
-      items: { place: { id: string }; why: { matchPercent: number } }[]
-    }>("/api/v1/places/daily-picks")
-
-    for (const item of body.items) {
-      const [reviewCount, imageCount, place] = await Promise.all([
-        prisma.review.count({ where: { placeId: item.place.id, deletedAt: null } }),
-        prisma.placeImage.count({ where: { placeId: item.place.id } }),
-        prisma.place.findUniqueOrThrow({
-          where: { id: item.place.id },
-          select: { createdAt: true },
-        }),
-      ])
-      const expected = picks.pickMatchPercent(
-        { reviewCount, imageCount, createdAt: place.createdAt },
-        today,
-      )
-      expect(item.why.matchPercent).toBe(expected)
-    }
   })
 })

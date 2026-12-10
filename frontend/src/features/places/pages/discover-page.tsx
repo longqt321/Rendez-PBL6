@@ -10,13 +10,11 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll"
 import { cn } from "@/lib/utils"
-import { DailyPicksSection } from "../components/daily-picks-section"
 import { DidYouMean } from "../components/did-you-mean"
 import { DiscoverToolbar } from "../components/discover-toolbar"
 import { OnboardingBanner } from "../components/onboarding-banner"
 import { PlaceCard } from "../components/place-card"
 import { PlaceCardSkeleton } from "../components/place-card-skeleton"
-import { RecentlyViewedSection } from "../components/recently-viewed-section"
 import { RecommendedSection } from "../components/recommended-section"
 import { useDiscoverView } from "../hooks/use-discover-view"
 
@@ -146,7 +144,7 @@ export function DiscoverPage() {
       : "Tất cả địa điểm"
 
   return (
-    <PageContainer size="wide" className="pt-0 pb-6 md:py-6 lg:py-8">
+    <PageContainer size="wide" className="pt-0 pb-6 md:pt-0 md:pb-6 lg:pt-0 lg:pb-8">
       <h1 className="sr-only">Khám phá địa điểm Đà Nẵng</h1>
 
       <DiscoverToolbar view={view} mode="grid" />
@@ -164,9 +162,7 @@ export function DiscoverPage() {
       {!isFiltering ? (
         <>
           <OnboardingBanner />
-          <DailyPicksSection />
           <RecommendedSection />
-          <RecentlyViewedSection />
         </>
       ) : null}
 

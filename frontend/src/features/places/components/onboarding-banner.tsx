@@ -1,11 +1,12 @@
-import { QueryClientContext } from "@tanstack/react-query"
+import { QueryClientContext, type QueryClient } from "@tanstack/react-query"
 import { CheckIcon, SparklesIcon, XIcon } from "lucide-react"
-import { useContext, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { useMe } from "@/features/profile/hooks/use-me"
 import { emitOnboardingComplete, trackEvent } from "@/lib/events"
 import { cn } from "@/lib/utils"
 
-const ONBOARDING_STORAGE_KEY = "rendez_onboarding_done"
+const ONBOARDING_STORAGE_PREFIX = "rendez_onboarding_done:"
 
 const VIBE_OPTIONS = [
   { id: "cafe", label: "Cà phê & Làm việc" },
@@ -30,38 +31,66 @@ const DISTRICT_OPTIONS = [
   "Liên Chiểu",
 ] as const
 
-function readDoneFlag(): boolean {
+function storageKeyForUser(userId: string): string {
+  return `${ONBOARDING_STORAGE_PREFIX}${userId}`
+}
+
+function readDoneFlag(userId: string): boolean {
   try {
     return (
-      typeof window !== "undefined" && window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1"
+      typeof window !== "undefined" &&
+      window.localStorage.getItem(storageKeyForUser(userId)) === "1"
     )
   } catch {
     return false
   }
 }
 
+function writeDoneFlag(userId: string): void {
+  try {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(storageKeyForUser(userId), "1")
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn storage
+  }
+}
+
 export function OnboardingBanner() {
   const queryClient = useContext(QueryClientContext)
-  const [dismissed, setDismissed] = useState<boolean>(readDoneFlag)
+  if (!queryClient) return null
+  return <OnboardingBannerInner queryClient={queryClient} />
+}
+
+function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryClient }>) {
+  const { data: me, isPending: mePending } = useMe()
+  const [dismissed, setDismissed] = useState(false)
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [vibes, setVibes] = useState<string[]>([])
   const [priceLevel, setPriceLevel] = useState<string | null>(null)
   const [district, setDistrict] = useState<string | null>(null)
 
-  if (dismissed) return null
+  const userId = me?.id ?? null
+  const hasPriorActivity = Boolean(me && (me.postCount > 0 || me.followingCount > 0))
 
-  function finish(skipped = false) {
-    try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1")
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn storage
+  useEffect(() => {
+    if (userId && hasPriorActivity) {
+      writeDoneFlag(userId)
     }
+  }, [userId, hasPriorActivity])
+
+  if (mePending || !me || dismissed || hasPriorActivity || readDoneFlag(me.id)) {
+    return null
+  }
+
+  function finish(skipped = false, finalDistrict: string | null = district) {
+    writeDoneFlag(me!.id)
     setDismissed(true)
     if (skipped) {
       trackEvent({ eventType: "onboarding_skipped" })
     } else {
-      emitOnboardingComplete({ vibes, priceLevel, district })
-      void queryClient?.invalidateQueries({ queryKey: ["recommended-places"] })
+      emitOnboardingComplete({ vibes, priceLevel, district: finalDistrict })
+      void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
     }
   }
 
@@ -142,14 +171,7 @@ export function OnboardingBanner() {
               variant={district === dist ? "default" : "outline"}
               onClick={() => {
                 setDistrict(dist)
-                emitOnboardingComplete({ vibes, priceLevel, district: dist })
-                try {
-                  window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1")
-                } catch {
-                  // ignore
-                }
-                setDismissed(true)
-                void queryClient?.invalidateQueries({ queryKey: ["recommended-places"] })
+                finish(false, dist)
               }}
               className="rounded-full"
             >

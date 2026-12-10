@@ -5,7 +5,6 @@ import { CURRENT_USER } from "../fixtures/users"
 import { userSuggestionRoutes } from "../users-suggestions"
 import {
   PLACES_PAGE_SIZE,
-  DAILY_PICK_REASONS,
   db,
   toPlaceDto,
   findPlace,
@@ -139,34 +138,8 @@ export const placeMockRoutes: Route[] = [
   },
   {
     method: "get",
-    // Đứng trước `/places/:id` — nếu không `:id` sẽ nuốt "daily-picks".
-    pattern: /^\/places\/daily-picks$/,
-    handler: () => {
-      // Mock không có job hằng ngày: lấy 3 quán công khai đầu tiên, cùng bộ mỗi
-      // lần tải. Ảnh lấy từ MOCK_PLACES (fixture cold-start) như lưới bên dưới.
-      const items = db.places
-        .filter(isPubliclyVisible)
-        .slice(0, 3)
-        .map((place, index) => ({
-          place: toPlaceDto(place),
-          reason: DAILY_PICK_REASONS[index % DAILY_PICK_REASONS.length],
-          // Mock tính "vì sao" theo cùng hình dạng backend trả (không phải số
-          // liệu thật của thuật toán — chỉ để UI/e2e có dữ liệu hiển thị).
-          why: {
-            matchPercent: 70 - index * 10,
-            district: place.district,
-            distanceKm: null,
-            openNow: null,
-            signals: place.imageUrl ? ["Ảnh thật"] : [],
-          },
-        }))
-      return { date: new Date().toISOString().slice(0, 10), items }
-    },
-  },
-  {
-    method: "get",
     // Cá nhân hoá theo lịch sử — mock chưa có dữ liệu tương tác nên trả rỗng;
-    // FE coi rỗng là "ẩn dải". Đứng trước `/places/:id` như daily-picks.
+    // FE coi rỗng là "ẩn dải". Đứng trước `/places/:id`.
     pattern: /^\/places\/recommended$/,
     handler: () => ({
       items: [],
