@@ -1,4 +1,4 @@
-import { updateAdminUserInputSchema } from "@rendez/schema"
+import { stripSearchQuery, updateAdminUserInputSchema } from "@rendez/schema"
 import type { Hono } from "hono"
 import type { Prisma, UserRole as PrismaUserRole } from "../../../generated/prisma/client"
 import type { AppEnv } from "../../app"
@@ -23,7 +23,7 @@ export function registerAdminUserRoutes(router: Hono<AppEnv>): void {
     const role = USER_ROLE_FILTERS.has(rawRole) ? rawRole : "all"
     const rawStatus = c.req.query("status") ?? "all"
     const status = USER_STATUS_FILTERS.has(rawStatus) ? rawStatus : "all"
-    const rawQ = c.req.query("q")?.trim()
+    const rawQ = stripSearchQuery(c.req.query("q")) || undefined
     const cursor = parseAdminCursor(c.req.query("cursor"), UUID_ID_RE)
 
     const andFilters: Prisma.UserWhereInput[] = [{ deletedAt: null }]

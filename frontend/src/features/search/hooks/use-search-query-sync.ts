@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { parseAsString, useQueryState } from "nuqs"
 import { useLocation, useNavigate } from "react-router"
 import { useDebounce } from "@uidotdev/usehooks"
+import { stripSearchQuery } from "@rendez/schema"
 import { FILTER_SHARED_PATHS } from "@/components/layout/nav-items"
 
 export function useSearchQuerySync() {
@@ -14,7 +15,7 @@ export function useSearchQuerySync() {
 
   const isSearchPage = location.pathname === "/search"
   const isFilterPage = FILTER_SHARED_PATHS.includes(location.pathname)
-  const urlQuery = isSearchPage || isFilterPage ? qParam : ""
+  const urlQuery = isSearchPage || isFilterPage ? stripSearchQuery(qParam) : ""
 
   const [draft, setDraft] = useState(urlQuery)
   const debouncedDraft = useDebounce(draft, 280)
@@ -32,7 +33,7 @@ export function useSearchQuerySync() {
     if (!isSearchPage && !isFilterPage) return
     if (debouncedDraft !== draft) return
 
-    const trimmed = debouncedDraft.trim()
+    const trimmed = stripSearchQuery(debouncedDraft)
     if (trimmed === urlQueryRef.current) {
       lastWritten.current = trimmed
       return
@@ -54,7 +55,7 @@ export function useSearchQuerySync() {
   const submit = useCallback(
     (overrideTerm?: string) => {
       const nextRaw = overrideTerm ?? draft
-      const trimmed = nextRaw.trim()
+      const trimmed = stripSearchQuery(nextRaw)
       lastWritten.current = trimmed
       if (overrideTerm !== undefined) {
         setDraft(trimmed)
@@ -74,7 +75,7 @@ export function useSearchQuerySync() {
 
   const goToUnifiedSearch = useCallback(
     (overrideTerm?: string) => {
-      const trimmed = (overrideTerm ?? draft).trim()
+      const trimmed = stripSearchQuery(overrideTerm ?? draft)
       lastWritten.current = trimmed
       if (overrideTerm !== undefined) setDraft(trimmed)
       void navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search")

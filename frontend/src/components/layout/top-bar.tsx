@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocalStorage } from "@uidotdev/usehooks"
-import { ClockIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react"
+import { formatDisallowedSearchWarning, sanitizeSearchQuery } from "@rendez/schema"
+import { AlertCircleIcon, ClockIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react"
 import { Link, NavLink } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -36,7 +37,15 @@ export function TopBar() {
   const { activeCode, getRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
   const [suggestOpen, setSuggestOpen] = useState(false)
+  const [inputWarning, setInputWarning] = useState<string | null>(null)
+  const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    return () => {
+      if (warningTimerRef.current) clearTimeout(warningTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
@@ -125,10 +134,23 @@ export function TopBar() {
                 type="search"
                 name="q"
                 value={draft}
+                maxLength={100}
+                aria-invalid={Boolean(inputWarning)}
                 className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                 onFocus={() => setSuggestOpen(true)}
                 onChange={(event) => {
-                  setDraft(event.target.value)
+                  const { value, removed, hadDisallowed } = sanitizeSearchQuery(
+                    event.target.value,
+                    { preserveSpaces: true },
+                  )
+                  if (hadDisallowed) {
+                    setInputWarning(formatDisallowedSearchWarning(removed))
+                    if (warningTimerRef.current) clearTimeout(warningTimerRef.current)
+                    warningTimerRef.current = setTimeout(() => setInputWarning(null), 4000)
+                  } else if (inputWarning) {
+                    setInputWarning(null)
+                  }
+                  setDraft(value)
                   setSuggestOpen(true)
                 }}
                 onKeyDown={(event) => {
@@ -169,6 +191,17 @@ export function TopBar() {
               ) : null}
             </InputGroup>
           </form>
+
+          {inputWarning ? (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="mt-1 flex items-center gap-1.5 rounded-control border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive shadow-xs"
+            >
+              <AlertCircleIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{inputWarning}</span>
+            </div>
+          ) : null}
 
           {/* Instant Autocomplete Dropdown */}
           {suggestOpen ? (

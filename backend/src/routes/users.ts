@@ -1,3 +1,4 @@
+import { stripSearchQuery } from "@rendez/schema"
 import { Hono } from "hono"
 import type { AppEnv } from "../app"
 import { UUID_ID_RE, decodeCursor, encodeCursor } from "../lib/cursor"
@@ -33,7 +34,7 @@ export function createUsersRouter() {
     const cursor = rawCursor ? decodeCursor(rawCursor, UUID_ID_RE) : null
     if (rawCursor && !cursor) throw new ApiError(400, "Cursor không hợp lệ")
 
-    const q = c.req.query("q")?.trim() ?? ""
+    const q = stripSearchQuery(c.req.query("q"))
     let baseQuery = db.selectFrom("users as u").where("u.deleted_at", "is", null)
     if (q.length > 0) {
       const needle = sql<string>`'%' || immutable_search_normalize(${q}) || '%'`

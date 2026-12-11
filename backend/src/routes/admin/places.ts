@@ -1,5 +1,6 @@
 import {
   createPlaceSubmissionInputSchema,
+  stripSearchQuery,
   updateAdminPlaceInputSchema,
   type PlaceCategory,
 } from "@rendez/schema"
@@ -40,7 +41,7 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
       rawCategory && PLACE_CATEGORY_FILTERS.has(rawCategory as PlaceCategory)
         ? (rawCategory as PlaceCategory)
         : null
-    const rawQ = c.req.query("q")?.trim()
+    const rawQ = stripSearchQuery(c.req.query("q")) || undefined
     const cursor = parseAdminCursor(c.req.query("cursor"), SLUG_ID_RE)
 
     let query = db

@@ -1,6 +1,6 @@
 import { parseApiCategory } from "../enums"
 import type { PlaceFilters } from "./types"
-import type { PlaceCategory } from "@rendez/schema"
+import { stripSearchQuery, type PlaceCategory } from "@rendez/schema"
 import type { PlaceSort } from "../cursor"
 
 export function splitList(raw: string | undefined): string[] {
@@ -60,8 +60,8 @@ export function parsePlaceFilters(query: Record<string, string | undefined>): Pl
 
   const sort: PlaceSort = requestedSort === "distance" && !hasCoords ? "newest" : requestedSort
 
-  const rawQ = query.q?.trim()
-  const q = rawQ && rawQ.length > 0 ? rawQ.slice(0, 100) : undefined
+  const cleanedQ = stripSearchQuery(query.q)
+  const q = cleanedQ.length > 0 ? cleanedQ : undefined
   const openNow = query.openNow === "true" || query.openNow === "1" ? true : undefined
 
   return {

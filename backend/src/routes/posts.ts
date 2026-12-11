@@ -1,3 +1,4 @@
+import { stripSearchQuery } from "@rendez/schema"
 import { Hono } from "hono"
 import { z } from "zod"
 import {
@@ -107,7 +108,7 @@ export function createPostsRouter() {
     const cursor = rawCursor ? decodeCursor(rawCursor, UUID_ID_RE) : null
     if (rawCursor && !cursor) throw new ApiError(400, "Cursor không hợp lệ")
 
-    const q = c.req.query("q")?.trim() || undefined
+    const q = stripSearchQuery(c.req.query("q")) || undefined
     const isPublicFeed = !viewer && (filter === "all" || filter === "unplaced")
     const page = isPublicFeed
       ? await (async () => {
