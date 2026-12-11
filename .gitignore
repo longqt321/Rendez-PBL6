@@ -72,3 +72,6 @@ deploy/runtime/
 
 # Graphify local knowledge graph
 graphify-out/
+
+# Playwright MCP debug artifacts
+.playwright-mcp/
