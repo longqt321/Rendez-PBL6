@@ -1,10 +1,19 @@
 import { isAfter, isValid, parseISO, subDays } from "date-fns"
-import { BookmarkIcon, EyeOffIcon, MapPinIcon, NavigationIcon, ThumbsUpIcon } from "lucide-react"
+import {
+  BookmarkIcon,
+  EyeOffIcon,
+  MapPinIcon,
+  NavigationIcon,
+  SparklesIcon,
+  ThumbsUpIcon,
+} from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Progress } from "@/components/ui/progress"
 import { CoverImage } from "@/components/shared/cover-image"
 import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
@@ -33,7 +42,9 @@ interface PlaceCardProps {
   readonly rankBadge?: string
   readonly subtitleNote?: string
   readonly priority?: boolean
-  /** Slot thay thế nút Bookmark ở góc phải trên (vd: nút X gỡ khỏi bộ sưu tập — tránh đè nút). */
+  readonly allowHide?: boolean
+  readonly isSaved?: boolean
+  /** Slot thay thế nút Bookmark ở góc phải trên (vd: nút X gỡ khỏi bộ sưu tập, tránh đè nút). */
   readonly actionSlot?: React.ReactNode
   readonly className?: string
 }
@@ -43,10 +54,18 @@ interface PlaceCardBadgesProps {
   readonly isNew: boolean
   readonly openState: boolean | null
   readonly rankBadge?: string
+  readonly isSaved?: boolean
   readonly actionSlot?: React.ReactNode
 }
 
-function PlaceCardBadges({ place, isNew, openState, rankBadge, actionSlot }: PlaceCardBadgesProps) {
+function PlaceCardBadges({
+  place,
+  isNew,
+  openState,
+  rankBadge,
+  isSaved,
+  actionSlot,
+}: PlaceCardBadgesProps) {
   return (
     <>
       {/* Lớp phủ tối cố định (--scrim) giúp tương phản ổn định trên cả Light & Dark */}
@@ -88,14 +107,26 @@ function PlaceCardBadges({ place, isNew, openState, rankBadge, actionSlot }: Pla
               type="button"
               size="icon"
               variant="outline"
-              aria-label={`Lưu ${place.name} vào bộ sưu tập`}
+              aria-label={
+                isSaved
+                  ? `Đã lưu ${place.name}, quản lý bộ sưu tập`
+                  : `Lưu ${place.name} vào bộ sưu tập`
+              }
               onClick={(event) => {
                 event.preventDefault()
                 event.stopPropagation()
               }}
-              className="size-9 border-border bg-background/95 text-foreground/85 shadow-xs backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
+              className={cn(
+                "size-9 shadow-xs backdrop-blur-sm transition-colors",
+                isSaved
+                  ? "border-primary/40 bg-primary/15 text-primary hover:bg-primary/25"
+                  : "border-border bg-background/95 text-foreground/85 hover:bg-background hover:text-foreground",
+              )}
             >
-              <BookmarkIcon className="size-4" aria-hidden="true" />
+              <BookmarkIcon
+                className={cn("size-4", isSaved && "fill-current")}
+                aria-hidden="true"
+              />
             </Button>
           </SaveToCollectionDialog>
         )}
@@ -137,6 +168,8 @@ export function PlaceCard({
   rankBadge,
   subtitleNote,
   priority = false,
+  allowHide = true,
+  isSaved = false,
   actionSlot,
   className,
 }: PlaceCardProps) {
@@ -202,6 +235,13 @@ export function PlaceCard({
           ) : openState === true ? (
             <Badge className="absolute top-2 left-2 h-5 border-transparent bg-open px-1.5 text-xs font-medium text-open-foreground">
               Đang mở
+            </Badge>
+          ) : openState === false ? (
+            <Badge
+              variant="outline"
+              className="absolute top-2 left-2 h-5 border-border/70 bg-background/85 px-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm"
+            >
+              Đã đóng
             </Badge>
           ) : null}
         </CoverImage>
@@ -308,6 +348,7 @@ export function PlaceCard({
           isNew={isNew}
           openState={openState}
           rankBadge={rankBadge}
+          isSaved={isSaved}
           actionSlot={actionSlot}
         />
       </CoverImage>
@@ -325,22 +366,24 @@ export function PlaceCard({
             >
               {priceLevelLabel(place.priceLevel)}
             </span>
-            <Button
-              type="button"
-              size="icon-xs"
-              variant="ghost"
-              title="Ẩn gợi ý này"
-              aria-label={`Ẩn gợi ý ${place.name}`}
-              onClick={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                emitFeedbackHide(place.id)
-                setHidden(true)
-              }}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <EyeOffIcon className="size-3.5" aria-hidden="true" />
-            </Button>
+            {allowHide ? (
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                title="Ẩn gợi ý này"
+                aria-label={`Ẩn gợi ý ${place.name}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  emitFeedbackHide(place.id)
+                  setHidden(true)
+                }}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <EyeOffIcon className="size-3.5" aria-hidden="true" />
+              </Button>
+            ) : null}
           </div>
         </div>
 
@@ -371,21 +414,76 @@ export function PlaceCard({
 
         <PlaceCardTags tags={place.tags} />
 
-        <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-2.5 text-xs text-muted-foreground tabular-nums">
-          {place.reviewCount > 0 ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-              <ThumbsUpIcon className="size-3.5 text-primary" aria-hidden="true" />
-              {place.positiveRatio}% tích cực · {place.reviewCount} đánh giá
-            </span>
-          ) : (
-            <span>Chưa có đánh giá</span>
-          )}
-          {distanceKm !== undefined ? (
-            <span className="flex items-center gap-0.5 font-semibold text-primary">
-              <NavigationIcon className="size-3" aria-hidden="true" />
-              {formatDistance(distanceKm)}
-            </span>
-          ) : null}
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/50 pt-2.5 text-xs text-muted-foreground tabular-nums">
+          <div className="flex min-w-0 items-center gap-2">
+            {place.reviewCount > 0 ? (
+              <span className="inline-flex items-center gap-1 truncate font-semibold text-foreground">
+                <ThumbsUpIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                {place.positiveRatio}% tích cực · {place.reviewCount} đánh giá
+              </span>
+            ) : (
+              <span>Chưa có đánh giá</span>
+            )}
+          </div>
+          <div className="relative z-10 flex shrink-0 items-center gap-2">
+            {place.explain ? (
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      aria-label={`Vì sao gợi ý ${place.name}`}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                      }}
+                      className="h-6 gap-1 rounded-full bg-primary/10 px-2 text-xs font-medium text-primary hover:bg-primary/20"
+                    >
+                      <SparklesIcon className="size-3" aria-hidden="true" />
+                      <span>Lý do</span>
+                    </Button>
+                  }
+                />
+                <PopoverContent
+                  align="end"
+                  className="w-64 space-y-2.5 p-3 text-xs"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-foreground">{place.explain.model}</span>
+                    <Badge variant="secondary" className="text-xs">
+                      AI tự train
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground">{place.explain.summary}</p>
+                  <div className="space-y-1.5 pt-0.5">
+                    {place.explain.factors.map((factor) => (
+                      <div key={factor.label} className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-foreground/90">{factor.label}</span>
+                          <span className="font-semibold text-primary tabular-nums">
+                            {factor.pct}%
+                          </span>
+                        </div>
+                        <Progress value={factor.pct} className="h-1.5" />
+                      </div>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+            ) : null}
+            {distanceKm !== undefined ? (
+              <span className="flex items-center gap-0.5 font-semibold text-primary">
+                <NavigationIcon className="size-3" aria-hidden="true" />
+                {formatDistance(distanceKm)}
+              </span>
+            ) : null}
+          </div>
         </div>
       </CardContent>
     </Card>

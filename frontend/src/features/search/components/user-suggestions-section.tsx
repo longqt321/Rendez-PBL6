@@ -76,7 +76,7 @@ export function UserSuggestionsSection({ variant = "grid" }: UserSuggestionsSect
                   <ItemTitle className="truncate text-sm font-semibold">
                     {suggestion.user.name}
                   </ItemTitle>
-                  <ItemDescription className="truncate text-xs">
+                  <ItemDescription className="line-clamp-2 text-xs leading-snug">
                     @{suggestion.user.handle} · {suggestion.reason}
                   </ItemDescription>
                 </ItemContent>
