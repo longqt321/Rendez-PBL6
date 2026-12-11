@@ -21,7 +21,7 @@ fi
 jq -r '
   def pct(n; t): if t == 0 then 0 else ((n * 1000 / t) | round) / 10 end;
   def cnt(cond): ([.places[] | select(cond)] | length);
-  def isent: .category | test("^(karaoke|music-box|cinema|bida|bowling|arcade|water-park|spa|massage)$");
+  def isent: .category | test("^(entertainment|karaoke|music-box|cinema|bida|bowling|arcade|water-park|spa|massage)$");
   def hasdia: .name | test("[^ -~]");
 
   (.places | length) as $n |
