@@ -412,44 +412,26 @@ curl -s "http://localhost:8000/api/v1/places/suggestions?q=hôm nay ăn gì" | j
 
 #### G. Ảnh quán và thư viện ảnh
 
-- Corpus có **507/512 địa điểm (99,0%)** đã có ảnh thật, kèm biến thể WebP `400w`/`800w` sinh sẵn (`srcset` responsive).
-- Quán chưa có ảnh (5 địa điểm) dùng `place-placeholder` theo hạng mục — hiển thị bình thường, không phải lỗi.
+- Corpus có **1.582/1.729 địa điểm (91,5%)** đã có ảnh thật, kèm biến thể WebP `400w`/`800w` sinh sẵn (`srcset` responsive).
+- Quán chưa có ảnh dùng `place-placeholder` theo hạng mục — hiển thị bình thường, không phải lỗi.
 - Tab thư viện ảnh trên trang chi tiết đọc `GET /places/:id/media` với 3 loại: `venue` (không gian/mặt tiền), `dish_real` (ảnh món thực tế), `menu_price` (bảng giá/thực đơn). Thành viên đóng góp thêm ảnh qua `POST /places/:id/images` (có `Idempotency-Key`).
 
-### 4.13 Nhắn tin trực tiếp (`/messages`)
+### 4.13 Cổng quản trị (`/admin`)
 
 | # | Chức năng | Bước thao tác | Kết quả mong đợi |
 |---|---|---|---|
-| 62 | Hộp thư chính vs Tin nhắn chờ | `/messages` | Danh sách chia hai nhóm; người lạ vào "Tin nhắn chờ", người đã tương tác ở "Hộp thư chính" |
-| 63 | Gửi tin + SSE | Hai tài khoản ở hai tab → tab A gửi tin | Tab B nhận tin **ngay** qua `GET /api/v1/messages/events` (SSE, phát qua Postgres `LISTEN/NOTIFY`) |
-| 64 | Đính kèm thẻ | Trong hội thoại → gửi kèm thẻ quán / bộ sưu tập / phòng nhóm | Thẻ hiện trong bong bóng tin nhắn; bấm vào mở tài nguyên tương ứng |
-| 65 | Chặn người dùng | `/u/:handle` hoặc cài đặt → "Chặn" | Không gửi/nhận tin nhắn được nữa; quan hệ theo dõi hai chiều bị xoá |
+| 62 | Cô lập vai trò | Đăng nhập tài khoản thường → mở `/admin` | Bị từ chối truy cập; tài khoản `admin`/`moderator` vào được |
+| 63 | Tổng quan | `/admin` tab Tổng quan | Thẻ đếm địa điểm/bài/người dùng, hàng chờ duyệt, biểu đồ xu hướng 14 ngày và cờ môi trường |
+| 64 | Duyệt đề xuất quán | Tab Đề xuất quán → Phê duyệt một đề xuất | Sinh bản ghi `places` công khai, hiện trên `/discover` |
+| 65 | Xử lý báo cáo | Tab Báo cáo → chọn Đã xử lý hoặc Bỏ qua | Trạng thái báo cáo đổi theo quyết định kiểm duyệt |
+| 66 | Quản lý địa điểm / người dùng | Tab Địa điểm, tab Người dùng | Sửa được thông tin địa điểm; đổi vai trò hoặc khoá tài khoản |
 
-### 4.14 Cổng quản trị (`/admin`)
-
-| # | Chức năng | Bước thao tác | Kết quả mong đợi |
-|---|---|---|---|
-| 66 | Cô lập vai trò | Đăng nhập tài khoản thường → mở `/admin` | Bị từ chối truy cập; tài khoản `admin`/`moderator` vào được |
-| 67 | Tổng quan | `/admin` tab Tổng quan | Thẻ đếm địa điểm/bài/người dùng, hàng chờ duyệt và cờ môi trường |
-| 68 | Duyệt đề xuất quán | Tab Đề xuất quán → Phê duyệt một đề xuất | Sinh bản ghi `places` công khai, hiện trên `/discover`. **Lưu ý:** `tags` của đề xuất chưa được ghi vào `place_tags` và vector nhúng chưa tự cập nhật |
-| 69 | Xử lý báo cáo | Tab Báo cáo → chọn Đã xử lý hoặc Bỏ qua | Trạng thái báo cáo đổi; mọi thao tác ghi vào Nhật ký kiểm toán |
-| 70 | Quản lý địa điểm / người dùng | Tab Địa điểm, tab Người dùng | Sửa được thông tin địa điểm; đổi vai trò hoặc khoá tài khoản |
-| 71 | Hiệu suất & Quan sát | Tab Hiệu suất | Biểu đồ p50/p95/p99, Web Vitals p75, truy vấn chậm từ `pg_stat_statements`, trạng thái 4 circuit breaker |
-
-### 4.15 Điểm neo vị trí & địa danh
+### 4.14 Đề xuất địa điểm cộng đồng
 
 | # | Chức năng | Bước thao tác | Kết quả mong đợi |
 |---|---|---|---|
-| 72 | Mốc địa danh | Mở bộ chọn vị trí → chọn một địa danh Đà Nẵng | Khoảng cách quán tính từ mốc đã chọn (`GET /landmarks`) |
-| 73 | Điểm neo cá nhân | Lưu mốc "Nhà"/"Cơ quan" (`/me/anchors`) | Mốc xuất hiện trong danh sách, tối đa 10 mốc/người dùng |
-| 74 | Đồng bộ GPS mã hoá | Bật đồng bộ vị trí → mở máy khác đăng nhập | Vị trí được giải mã và dùng làm tâm tìm kiếm (`PUT`/`GET /me/location`, AES-256-GCM) |
-
-### 4.16 Đề xuất địa điểm cộng đồng
-
-| # | Chức năng | Bước thao tác | Kết quả mong đợi |
-|---|---|---|---|
-| 75 | Gửi đề xuất | `/saved` → "Đề xuất địa điểm mới" → điền tên/địa chỉ/địa bàn/loại hình/toạ độ/giờ mở | Toast thành công; đề xuất vào hàng chờ duyệt (`POST /places/submissions`) |
-| 76 | Xem lịch sử | `/saved` → mục đề xuất của tôi | Hiện trạng thái `pending` / `reviewed` / `dismissed` (`GET /me/submissions`) |
+| 67 | Gửi đề xuất | Cuối trang `/discover` → "Đề xuất địa điểm mới" → điền tên/địa chỉ/địa bàn/loại hình/toạ độ/giờ mở | Toast thành công; đề xuất vào hàng chờ duyệt (`POST /places/submissions`) |
+| 68 | Xem lịch sử | `/saved` → mục đề xuất của tôi | Hiện trạng thái `pending` / `reviewed` / `dismissed` (`GET /me/submissions`) |
 
 ---
 

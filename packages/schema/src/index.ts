@@ -1,6 +1,8 @@
 export type {
   Place,
   PlaceCategory,
+  PlaceExplain,
+  PlaceExplainFactor,
   PlaceMediaItem,
   PlaceMediaKind,
   PlaceStatus,
@@ -80,6 +82,7 @@ export {
   placeMediaItemSchema,
   addPlaceImagesInputSchema,
   placeSchema,
+  placeExplainSchema,
   placeSummarySchema,
   placeSuggestionSchema,
   dailyPickSchema,
@@ -191,6 +194,15 @@ export {
   type CreatePlaceSubmissionInput,
   type ReviewPlaceSubmissionInput,
 } from "./submission.schema"
+export {
+  SEARCH_MAX_LENGTH,
+  SEARCH_DISALLOWED_CHARS_RE,
+  sanitizeSearchQuery,
+  stripSearchQuery,
+  formatDisallowedSearchWarning,
+  type SanitizeSearchOptions,
+  type SanitizeSearchResult,
+} from "./search-sanitize"
 export {
   anchorKindSchema,
   userLocationAnchorSchema,

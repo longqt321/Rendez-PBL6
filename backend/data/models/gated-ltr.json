@@ -1,0 +1,35 @@
+{
+  "model": "Intent-Conditioned Gated LTR",
+  "features": [
+    "denseSim",
+    "denseRankScore",
+    "nameExact",
+    "namePrefix",
+    "nameTokenRatio",
+    "nameFuzzy",
+    "tagOverlapRatio",
+    "catDistrictMatch",
+    "wilsonScore",
+    "hasImage"
+  ],
+  "gateWeights": [0.045, 0.04308, 0.008, 0.06009],
+  "gateBias": 0.00652,
+  "entityWeights": [
+    1.00189, 1.32885, 0.49148, 0.17559, 0.68232, -0.18548, 0.48845, 1.39269, 0.06819, -0.1262
+  ],
+  "semanticWeights": [
+    0.97469, 1.29451, 0.47874, 0.17264, 0.66554, -0.1823, 0.47355, 1.35438, 0.0659, -0.12185
+  ],
+  "cvAblation": {
+    "singleLTR": {
+      "P@5": 0.6,
+      "NDCG@10": 0.8170668451637693,
+      "MRR": 0.8987962962962962
+    },
+    "gatedLTR": {
+      "P@5": 0.6055555555555555,
+      "NDCG@10": 0.8198544052387958,
+      "MRR": 0.8992592592592591
+    }
+  }
+}

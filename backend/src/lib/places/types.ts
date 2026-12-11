@@ -1,6 +1,11 @@
 import { toApiCategory } from "../enums"
 import type { PlaceSort } from "../cursor"
-import type { PlaceCategory, RecommendedDishCount, ReviewTierSummary } from "@rendez/schema"
+import type {
+  PlaceCategory,
+  PlaceExplain,
+  RecommendedDishCount,
+  ReviewTierSummary,
+} from "@rendez/schema"
 
 export interface PlaceFilters {
   q?: string
@@ -76,6 +81,7 @@ export function toPlaceDto(row: PlaceRow) {
     publishedAt: row.published_at ? row.published_at.toISOString() : null,
     tierSummary: undefined as ReviewTierSummary | undefined,
     topRecommendedDishes: undefined as RecommendedDishCount[] | undefined,
+    explain: undefined as PlaceExplain | undefined,
   }
 }
 

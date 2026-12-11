@@ -4,6 +4,7 @@ import type {
   DailyPicks,
   Place,
   PlaceCategory,
+  PlaceExplain,
   PlaceMediaItem,
   PlaceMediaKind,
   PlaceStatus,
@@ -83,6 +84,17 @@ export const placeSummarySchema = z.object({
   lng: z.number().optional(),
 }) satisfies z.ZodType<PlaceSummary>
 
+export const placeExplainSchema = z.object({
+  model: z.string(),
+  summary: z.string(),
+  factors: z.array(
+    z.object({
+      label: z.string(),
+      pct: z.number().int().min(0).max(100),
+    }),
+  ),
+}) satisfies z.ZodType<PlaceExplain>
+
 export const placeSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -106,6 +118,7 @@ export const placeSchema = z.object({
   phone: z.string().optional(),
   publishedAt: z.string().nullable(),
   note: z.string().nullable().optional(),
+  explain: placeExplainSchema.optional(),
 }) satisfies z.ZodType<Place>
 
 export const placeSuggestionSchema = z.object({

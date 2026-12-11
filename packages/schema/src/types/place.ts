@@ -23,6 +23,17 @@ export interface PlaceMediaItem {
   postId?: string
 }
 
+export interface PlaceExplainFactor {
+  label: string
+  pct: number
+}
+
+export interface PlaceExplain {
+  model: string
+  summary: string
+  factors: PlaceExplainFactor[]
+}
+
 export interface Place {
   id: string
   name: string
@@ -58,6 +69,8 @@ export interface Place {
   publishedAt: string | null
 
   note?: string | null
+
+  explain?: PlaceExplain
 }
 
 export interface PlaceSummary {
