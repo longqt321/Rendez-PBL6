@@ -146,8 +146,10 @@ export function ReviewsListContent({
   return (
     <Empty className="mt-2">
       <EmptyHeader>
-        <EmptyTitle>Chưa có đánh giá nào</EmptyTitle>
-        <EmptyDescription>Chưa có đánh giá nào cho địa điểm này.</EmptyDescription>
+        <EmptyTitle>Chưa có bài viết đánh giá</EmptyTitle>
+        <EmptyDescription>
+          Hãy là người đầu tiên chia sẻ trải nghiệm về địa điểm này.
+        </EmptyDescription>
       </EmptyHeader>
     </Empty>
   )

@@ -249,21 +249,23 @@ export function PlaceDetailPage() {
         {/* Cột phải Sticky: Luôn hiển thị Hành động & Bản đồ vị trí */}
         <StickyAside span={4} className="space-y-5">
           <SurfaceCard className="space-y-3">
-            <SectionHeading>Tương tác tại địa điểm</SectionHeading>
+            <SectionHeading className="hidden lg:flex">Tương tác tại địa điểm</SectionHeading>
             <div className="flex flex-col gap-2">
-              <CheckInDialog place={place}>
-                <Button className="w-full justify-center">
-                  <CameraIcon />
-                  Đăng bài check-in tại đây
-                </Button>
-              </CheckInDialog>
+              <div className="hidden flex-col gap-2 lg:flex">
+                <CheckInDialog place={place}>
+                  <Button className="w-full justify-center">
+                    <CameraIcon />
+                    Đăng bài check-in tại đây
+                  </Button>
+                </CheckInDialog>
 
-              <SaveToCollectionDialog placeId={placeId} placeName={place.name}>
-                <Button variant="outline" className="w-full justify-center">
-                  <FolderPlusIcon />
-                  Lưu vào bộ sưu tập
-                </Button>
-              </SaveToCollectionDialog>
+                <SaveToCollectionDialog placeId={placeId} placeName={place.name}>
+                  <Button variant="outline" className="w-full justify-center">
+                    <FolderPlusIcon />
+                    Lưu vào bộ sưu tập
+                  </Button>
+                </SaveToCollectionDialog>
+              </div>
 
               {activeCode ? (
                 <Button
@@ -287,17 +289,19 @@ export function PlaceDetailPage() {
                 </Button>
               ) : null}
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <ShareButton
-                  title={place.name}
-                  url={`/discover/${placeId}`}
-                  size="default"
-                  onShare={() => emitPlaceShare(placeId)}
-                />
+              <div className="grid grid-cols-1 gap-2 pt-1 lg:grid-cols-2">
+                <div className="hidden lg:block">
+                  <ShareButton
+                    title={place.name}
+                    url={`/discover/${placeId}`}
+                    size="default"
+                    onShare={() => emitPlaceShare(placeId)}
+                  />
+                </div>
                 <ReportPlaceDialog place={place}>
-                  <Button variant="ghost" className="text-muted-foreground">
+                  <Button variant="ghost" className="w-full justify-center text-muted-foreground">
                     <FlagIcon />
-                    Báo cáo
+                    Báo cáo địa điểm
                   </Button>
                 </ReportPlaceDialog>
               </div>

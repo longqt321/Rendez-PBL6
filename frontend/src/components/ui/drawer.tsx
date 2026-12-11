@@ -88,7 +88,12 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<"div">)
   )
 }
 
-function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.Props) {
+function DrawerContent({
+  className,
+  viewportClassName,
+  children,
+  ...props
+}: DrawerPrimitive.Popup.Props & { viewportClassName?: string }) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const swipeAxis = swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
 
@@ -98,7 +103,10 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"
         data-modal={modal}
-        className="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto"
+        className={cn(
+          "pointer-events-none fixed inset-x-0 top-0 bottom-0 z-50 select-none data-[modal=true]:pointer-events-auto",
+          viewportClassName,
+        )}
       >
         <DrawerPrimitive.Popup
           data-slot="drawer-popup"

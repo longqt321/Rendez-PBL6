@@ -53,7 +53,11 @@ function ApiDebugOverlayInner() {
     }
 
     readLatest()
-    return cache.subscribe(readLatest)
+    return cache.subscribe((event) => {
+      if (event.type === "updated" || event.type === "removed") {
+        queueMicrotask(readLatest)
+      }
+    })
   }, [queryClient])
 
   if (!visible) return null

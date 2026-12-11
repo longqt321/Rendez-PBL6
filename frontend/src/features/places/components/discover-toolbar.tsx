@@ -154,7 +154,7 @@ export function DiscoverToolbar({
       {!isDesktop ? (
         /* Mobile (< md): 1 dòng cực gọn: danh mục cuộn ngang + nút Bộ lọc (Drawer) + chuyển chế độ */
         <div className="flex items-center gap-1.5">
-          <div className="flex min-w-0 flex-1 scrollbar-none items-center gap-1 overflow-x-auto">
+          <div className="flex min-w-0 flex-1 scrollbar-none items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] pr-2">
             {CATEGORY_TABS.map((tab) => {
               const Icon = CATEGORY_ICON_MAP[tab.value]
               const active =
@@ -175,9 +175,9 @@ export function DiscoverToolbar({
                           : tab.value,
                     )
                   }
-                  className="h-7 shrink-0 gap-1 rounded-full px-2.5 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  className="h-8 shrink-0 gap-1 rounded-full px-2.5 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 >
-                  <Icon className="size-3 shrink-0" aria-hidden="true" />
+                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </Toggle>
               )
@@ -197,7 +197,7 @@ export function DiscoverToolbar({
             type="button"
             variant="outline"
             size="icon-sm"
-            className="size-7 shrink-0 rounded-full"
+            className="size-8 shrink-0 rounded-full"
             aria-label={mode === "grid" ? "Xem trên bản đồ" : "Xem dạng lưới"}
             onClick={() => switchMode(mode === "grid" ? "map" : "grid")}
           >

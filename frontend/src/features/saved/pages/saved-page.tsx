@@ -151,7 +151,7 @@ function SavedPlacesContent({
       <ul className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {savedPlaces.map((place) => (
           <li key={place.id}>
-            <PlaceCard place={place} />
+            <PlaceCard place={place} allowHide={false} isSaved />
           </li>
         ))}
       </ul>
@@ -274,13 +274,26 @@ export function SavedPage() {
 
   return (
     <PageContainer size="wide">
-      <h1 className="sr-only">Đã lưu & Bộ sưu tập</h1>
+      <div className="mb-5">
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          Đã lưu &amp; Bộ sưu tập
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Quản lý các quán yêu thích, bộ sưu tập Food Tour và bài đăng bạn đã đánh dấu.
+        </p>
+      </div>
       <Tabs defaultValue="places">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-          <TabsList className="max-w-full scrollbar-none overflow-x-auto">
-            <TabsTrigger value="places">Địa điểm ({savedPlaces.length})</TabsTrigger>
-            <TabsTrigger value="collections">Bộ sưu tập ({collections?.length ?? 0})</TabsTrigger>
-            <TabsTrigger value="posts">Bài đăng ({savedPosts.length})</TabsTrigger>
+          <TabsList className="max-w-full scrollbar-none justify-start overflow-x-auto group-data-horizontal/tabs:h-10 sm:group-data-horizontal/tabs:h-9">
+            <TabsTrigger value="places" className="px-3">
+              Địa điểm ({savedPlaces.length})
+            </TabsTrigger>
+            <TabsTrigger value="collections" className="px-3">
+              Bộ sưu tập ({collections?.length ?? 0})
+            </TabsTrigger>
+            <TabsTrigger value="posts" className="px-3">
+              Bài đăng ({savedPosts.length})
+            </TabsTrigger>
           </TabsList>
         </div>
 

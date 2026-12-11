@@ -56,6 +56,8 @@ interface PlacesMapProps {
   readonly onFitApplied?: () => void
 
   readonly totalPlaces?: number
+
+  readonly hasBottomSheet?: boolean
 }
 
 export function PlacesMap({
@@ -77,6 +79,7 @@ export function PlacesMap({
   selectedDistrict,
   onFitApplied,
   totalPlaces,
+  hasBottomSheet = false,
 }: PlacesMapProps) {
   const { resolvedTheme } = useTheme()
   const isDesktop = useIsDesktop()
@@ -116,6 +119,7 @@ export function PlacesMap({
     <div
       className={cn(
         "relative isolate w-full overflow-hidden rounded-surface border bg-muted shadow-inner",
+        hasBottomSheet && "[&_.leaflet-bottom]:!bottom-14",
         height,
         className,
       )}
@@ -165,7 +169,11 @@ export function PlacesMap({
         />
       </MapContainer>
 
-      <MapCategoryLegend activeCategory={activeCategory} onCategorySelect={onCategorySelect} />
+      <MapCategoryLegend
+        activeCategory={activeCategory}
+        onCategorySelect={onCategorySelect}
+        hasBottomSheet={hasBottomSheet}
+      />
 
       {!isDesktop && selectedPlace ? (
         <div className="absolute right-3 bottom-14 left-3 z-1000 mx-auto max-w-sm rounded-surface border border-border/80 bg-background/95 p-3 shadow-(--shadow-floating) backdrop-blur-md sm:right-auto sm:bottom-14 sm:left-3 sm:w-88">
@@ -226,7 +234,12 @@ export function PlacesMap({
         </div>
       ) : null}
 
-      <div className="absolute bottom-3 left-3 z-1000 flex items-center gap-2 rounded-control border border-border/80 bg-background/92 px-2.5 py-1 text-xs font-medium shadow-(--shadow-soft) backdrop-blur-md md:px-3 md:py-1.5 lg:left-14">
+      <div
+        className={cn(
+          "absolute left-3 z-1000 flex items-center gap-2 rounded-control border border-border/80 bg-background/92 px-2.5 py-1 text-xs font-medium shadow-(--shadow-soft) backdrop-blur-md md:px-3 md:py-1.5 lg:left-14",
+          hasBottomSheet ? "bottom-20" : "bottom-3",
+        )}
+      >
         <PlacesSummaryText
           isLoading={isPlacesLoading}
           validCount={validPlaces.length}

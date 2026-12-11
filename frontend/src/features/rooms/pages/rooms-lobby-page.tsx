@@ -129,7 +129,7 @@ export function RoomsLobbyPage() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <SurfaceCard padding="lg" className="flex flex-col justify-between">
+        <SurfaceCard padding="lg" className="flex flex-col">
           <div>
             <div className="mb-3 inline-flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
               <PlusIcon className="size-5" aria-hidden="true" />
@@ -141,7 +141,7 @@ export function RoomsLobbyPage() {
           </div>
 
           {!mePending && !me ? (
-            <div className="mt-5 space-y-3">
+            <div className="mt-auto space-y-3 pt-5">
               <p className="text-xs text-muted-foreground">
                 Đăng nhập để tạo phòng mới và lưu lại danh sách phòng bạn đã tham gia.
               </p>
@@ -155,7 +155,7 @@ export function RoomsLobbyPage() {
               </Button>
             </div>
           ) : (
-            <form onSubmit={(e) => void handleCreate(e)} className="mt-5 space-y-3">
+            <form onSubmit={(e) => void handleCreate(e)} className="mt-auto space-y-3 pt-5">
               <Field>
                 <FieldLabel htmlFor="lobby-room-name">Tên phòng (tuỳ chọn)</FieldLabel>
                 <Input
@@ -197,7 +197,7 @@ export function RoomsLobbyPage() {
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 aria-invalid={Boolean(joinError)}
-                className="font-mono uppercase"
+                className="font-mono uppercase placeholder:normal-case"
               />
               {joinError ? <FieldError errors={[{ message: joinError }]} /> : null}
             </Field>

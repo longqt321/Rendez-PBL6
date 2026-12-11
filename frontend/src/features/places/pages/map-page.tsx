@@ -32,6 +32,7 @@ interface MapContentProps {
   readonly isEmptyViewport: boolean
   readonly selectedDistrict?: string
   readonly onFitApplied: () => void
+  readonly hasBottomSheet: boolean
   readonly room?: Room
 }
 
@@ -49,6 +50,7 @@ function MapContent({
   isEmptyViewport,
   selectedDistrict,
   onFitApplied,
+  hasBottomSheet,
   room,
 }: MapContentProps) {
   if (mapQuery.isError) {
@@ -120,6 +122,7 @@ function MapContent({
       totalPlaces={mapQuery.data?.total}
       fitKey={fitKey}
       isNearbyActive={isNearbyActive}
+      hasBottomSheet={hasBottomSheet}
     />
   )
 }
@@ -156,7 +159,7 @@ export function MapPage() {
     !room && view.filters.district !== "all" ? view.filters.district : undefined
   const isEmptyViewport =
     bounds !== null && !needsRefit && !mapQuery.isFetching && mapPlaces.length === 0
-  const [snapPoint, setSnapPoint] = useState<string | number | null>("56px")
+  const [snapPoint, setSnapPoint] = useState<string | number | null>("117px")
 
   const mapElement = (
     <MapContent
@@ -173,6 +176,7 @@ export function MapPage() {
       isEmptyViewport={isEmptyViewport}
       selectedDistrict={selectedDistrict}
       onFitApplied={() => setFittedKey(fitKey)}
+      hasBottomSheet={!isDesktop}
       room={room}
     />
   )
@@ -250,11 +254,14 @@ export function MapPage() {
             open
             modal={false}
             showSwipeHandle
-            snapPoints={["56px", 0.5, 0.85]}
+            snapPoints={["117px", 0.55, 0.88]}
             snapPoint={snapPoint}
             onSnapPointChange={setSnapPoint}
           >
-            <DrawerContent className="bottom-[calc(3.8125rem+env(safe-area-inset-bottom))] z-[1001] bg-background shadow-(--shadow-floating)">
+            <DrawerContent
+              viewportClassName="z-20"
+              className="z-20 bg-background pb-[calc(3.8125rem+env(safe-area-inset-bottom))] shadow-(--shadow-floating) [--bleed:0px]"
+            >
               <DrawerHeader className="px-4 py-2 text-left">
                 <DrawerTitle className="flex items-center gap-2 text-xs font-semibold">
                   <ListIcon className="size-4 text-primary" aria-hidden="true" />

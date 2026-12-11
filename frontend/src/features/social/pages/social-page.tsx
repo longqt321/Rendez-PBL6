@@ -181,12 +181,26 @@ export function SocialPage() {
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <Tabs value={filter} onValueChange={handleFilterChange} className="w-full sm:w-auto">
-              <TabsList className="max-w-full scrollbar-none overflow-x-auto">
-                <TabsTrigger value="all">Tất cả</TabsTrigger>
-                <TabsTrigger value="for-you">Đề xuất</TabsTrigger>
-                <TabsTrigger value="unplaced">Chưa gắn địa điểm</TabsTrigger>
-                {me && <TabsTrigger value="following">Đang theo dõi</TabsTrigger>}
-                {me && <TabsTrigger value="mine">Của tôi</TabsTrigger>}
+              <TabsList className="max-w-full scrollbar-none justify-start overflow-x-auto group-data-horizontal/tabs:h-10 sm:group-data-horizontal/tabs:h-9">
+                <TabsTrigger value="all" className="px-3">
+                  Tất cả
+                </TabsTrigger>
+                <TabsTrigger value="for-you" className="px-3">
+                  Đề xuất
+                </TabsTrigger>
+                <TabsTrigger value="unplaced" className="px-3">
+                  Chưa gắn địa điểm
+                </TabsTrigger>
+                {me && (
+                  <TabsTrigger value="following" className="px-3">
+                    Đang theo dõi
+                  </TabsTrigger>
+                )}
+                {me && (
+                  <TabsTrigger value="mine" className="px-3">
+                    Của tôi
+                  </TabsTrigger>
+                )}
               </TabsList>
             </Tabs>
           </div>

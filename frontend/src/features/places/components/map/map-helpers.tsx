@@ -141,14 +141,21 @@ export function ViewportReporter({
 export function MapCategoryLegend({
   activeCategory = "all",
   onCategorySelect,
+  hasBottomSheet = false,
 }: Readonly<{
   activeCategory?: PlaceCategory | "all"
   onCategorySelect?: (category: PlaceCategory | "all") => void
+  hasBottomSheet?: boolean
 }>) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="absolute right-3 bottom-14 z-1000 flex flex-col items-end gap-1.5 sm:top-auto sm:bottom-3">
+    <div
+      className={cn(
+        "absolute right-3 z-1000 flex flex-col items-end gap-1.5 sm:top-auto sm:bottom-3",
+        hasBottomSheet ? "bottom-20" : "bottom-14",
+      )}
+    >
       <Button
         type="button"
         variant="secondary"

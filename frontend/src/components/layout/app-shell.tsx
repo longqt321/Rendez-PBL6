@@ -62,6 +62,8 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
   useFocusMainOnNavigate(location.pathname, mainRef)
   useNotificationStream()
 
+  const showFooter = location.pathname !== "/map"
+
   if (me && (me.role === "admin" || me.role === "moderator")) {
     return <Navigate to="/admin" replace />
   }
@@ -83,7 +85,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
             </Suspense>
           )}
         </main>
-        <AppFooter />
+        {showFooter ? <AppFooter /> : null}
       </div>
       <BottomNav />
       <ScrollRestoration getKey={(location) => location.pathname} />
