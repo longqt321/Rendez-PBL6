@@ -69,3 +69,6 @@ backend/data/place-image-candidates/
 backend/scripts/place-images/place-images
 deploy/certs/
 deploy/runtime/
+
+# Graphify local knowledge graph
+graphify-out/
