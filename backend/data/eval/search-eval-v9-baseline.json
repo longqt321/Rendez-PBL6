@@ -1,0 +1,1653 @@
+{
+  "summary": {
+    "frozenAt": "2026-12-11T01:32:47.641Z",
+    "queries": 36,
+    "lexical": {
+      "p5": 0.444,
+      "p10": 0.433,
+      "recall10": 0.414,
+      "ndcg10": 0.404,
+      "mrr": 0.364,
+      "zeroRate": 0,
+      "latencyP50Ms": 42,
+      "latencyP95Ms": 69
+    },
+    "dense": {
+      "p5": 0.606,
+      "p10": 0.536,
+      "recall10": 0.621,
+      "ndcg10": 0.676,
+      "mrr": 0.639,
+      "zeroRate": 0,
+      "latencyP50Ms": 39,
+      "latencyP95Ms": 112
+    },
+    "hybrid2": {
+      "p5": 0.578,
+      "p10": 0.492,
+      "recall10": 0.578,
+      "ndcg10": 0.571,
+      "mrr": 0.533,
+      "zeroRate": 0,
+      "latencyP50Ms": 88,
+      "latencyP95Ms": 151
+    },
+    "hybrid3": {
+      "p5": 0.639,
+      "p10": 0.564,
+      "recall10": 0.669,
+      "ndcg10": 0.707,
+      "mrr": 0.665,
+      "zeroRate": 0,
+      "latencyP50Ms": 68,
+      "latencyP95Ms": 110
+    }
+  },
+  "byGroup": {
+    "entity_new": {
+      "n": 10,
+      "lexicalP5": 0.06,
+      "denseP5": 0.26,
+      "hybrid2P5": 0.2,
+      "hybrid3P5": 0.26
+    },
+    "overmask_dish": {
+      "n": 4,
+      "lexicalP5": 0.6,
+      "denseP5": 0.8,
+      "hybrid2P5": 0.75,
+      "hybrid3P5": 0.8
+    },
+    "overmask_activity": {
+      "n": 3,
+      "lexicalP5": 0.267,
+      "denseP5": 0.6,
+      "hybrid2P5": 0.333,
+      "hybrid3P5": 0.8
+    },
+    "dense_context": {
+      "n": 4,
+      "lexicalP5": 0.8,
+      "denseP5": 0.8,
+      "hybrid2P5": 0.8,
+      "hybrid3P5": 0.75
+    },
+    "soft_constraints": {
+      "n": 4,
+      "lexicalP5": 0.7,
+      "denseP5": 0.75,
+      "hybrid2P5": 0.75,
+      "hybrid3P5": 0.75
+    },
+    "temporal": {
+      "n": 2,
+      "lexicalP5": 0.8,
+      "denseP5": 1,
+      "hybrid2P5": 0.8,
+      "hybrid3P5": 1
+    },
+    "typo_fuzzy": {
+      "n": 2,
+      "lexicalP5": 0,
+      "denseP5": 0.5,
+      "hybrid2P5": 0.4,
+      "hybrid3P5": 0.4
+    },
+    "cross_lingual": {
+      "n": 3,
+      "lexicalP5": 0.933,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 0.933
+    },
+    "local_specialty": {
+      "n": 3,
+      "lexicalP5": 0.4,
+      "denseP5": 0.333,
+      "hybrid2P5": 0.733,
+      "hybrid3P5": 0.733
+    },
+    "bakery": {
+      "n": 1,
+      "lexicalP5": 0.6,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    }
+  },
+  "byVariant": {
+    "exact_brand": {
+      "n": 10,
+      "lexicalP5": 0.06,
+      "denseP5": 0.26,
+      "hybrid2P5": 0.2,
+      "hybrid3P5": 0.26
+    },
+    "specific_drink": {
+      "n": 1,
+      "lexicalP5": 1,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "specific_drink_district": {
+      "n": 1,
+      "lexicalP5": 1,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "specific_activity": {
+      "n": 3,
+      "lexicalP5": 0.267,
+      "denseP5": 0.6,
+      "hybrid2P5": 0.333,
+      "hybrid3P5": 0.8
+    },
+    "specific_dessert": {
+      "n": 2,
+      "lexicalP5": 0.2,
+      "denseP5": 0.6,
+      "hybrid2P5": 0.5,
+      "hybrid3P5": 0.6
+    },
+    "dish_semantic": {
+      "n": 4,
+      "lexicalP5": 0.8,
+      "denseP5": 0.8,
+      "hybrid2P5": 0.8,
+      "hybrid3P5": 0.75
+    },
+    "vibe_stopword": {
+      "n": 1,
+      "lexicalP5": 1,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "vibe_district": {
+      "n": 1,
+      "lexicalP5": 1,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "price_high": {
+      "n": 1,
+      "lexicalP5": 0.8,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "price_low": {
+      "n": 1,
+      "lexicalP5": 0,
+      "denseP5": 0,
+      "hybrid2P5": 0,
+      "hybrid3P5": 0
+    },
+    "open_late": {
+      "n": 1,
+      "lexicalP5": 0.8,
+      "denseP5": 1,
+      "hybrid2P5": 0.6,
+      "hybrid3P5": 1
+    },
+    "open_247": {
+      "n": 1,
+      "lexicalP5": 0.8,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "typo_brand": {
+      "n": 1,
+      "lexicalP5": 0,
+      "denseP5": 1,
+      "hybrid2P5": 0.4,
+      "hybrid3P5": 0.4
+    },
+    "typo_dish": {
+      "n": 1,
+      "lexicalP5": 0,
+      "denseP5": 0,
+      "hybrid2P5": 0.4,
+      "hybrid3P5": 0.4
+    },
+    "english_food": {
+      "n": 2,
+      "lexicalP5": 0.9,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 0.9
+    },
+    "english_bar": {
+      "n": 1,
+      "lexicalP5": 1,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    },
+    "danang_food": {
+      "n": 3,
+      "lexicalP5": 0.4,
+      "denseP5": 0.333,
+      "hybrid2P5": 0.733,
+      "hybrid3P5": 0.733
+    },
+    "specific_food": {
+      "n": 1,
+      "lexicalP5": 0.6,
+      "denseP5": 1,
+      "hybrid2P5": 1,
+      "hybrid3P5": 1
+    }
+  },
+  "significance": [
+    {
+      "comparison": "hybrid3 - hybrid2",
+      "meanDelta": 0.061,
+      "ci95": "[0.006, 0.133]",
+      "pRaw": 0.0083,
+      "pHolm": 0.0249
+    },
+    {
+      "comparison": "hybrid3 - dense",
+      "meanDelta": 0.033,
+      "ci95": "[-0.033, 0.106]",
+      "pRaw": 0.1573,
+      "pHolm": 0.3146
+    },
+    {
+      "comparison": "hybrid3 - lexical",
+      "meanDelta": 0.194,
+      "ci95": "[0.117, 0.283]",
+      "pRaw": 0,
+      "pHolm": 0
+    },
+    {
+      "comparison": "dense - lexical",
+      "meanDelta": 0.161,
+      "ci95": "[0.083, 0.244]",
+      "pRaw": 0,
+      "pHolm": 0
+    },
+    {
+      "comparison": "hybrid2 - dense",
+      "meanDelta": -0.028,
+      "ci95": "[-0.106, 0.050]",
+      "pRaw": 0.7577,
+      "pHolm": 0.7577
+    }
+  ],
+  "perQuery": [
+    {
+      "id": "v8_01",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "gà rán hawa",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_02",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "hawa lê thanh nghị",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.4306765580733931,
+        "mrr": 0.25,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_03",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "popeyes lê duẩn",
+      "lexical": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.5,
+        "mrr": 0.3333333333333333,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_04",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "bonchon chicken",
+      "lexical": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_05",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "don chicken nguyễn văn linh",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.6309297535714574,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_06",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "chè liên hoàng diệu",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.6309297535714574,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.3562071871080222,
+        "mrr": 0.16666666666666666,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.6309297535714574,
+        "mrr": 0.5,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_07",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "phê la bạch đằng",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.4306765580733931,
+        "mrr": 0.25,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_08",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "bún đậu gia di đống đa",
+      "lexical": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.5,
+        "mrr": 0.3333333333333333,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.6309297535714574,
+        "mrr": 0.5,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_09",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "bánh tráng kẹp dì hoàng",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.1,
+        "recall10": 0.5,
+        "ndcg10": 0.1934264036172708,
+        "mrr": 0.125,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 0.5,
+        "ndcg10": 0.6131471927654584,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_10",
+      "group": "entity_new",
+      "variant": "exact_brand",
+      "query": "trà sữa maycha",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.1,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_11",
+      "group": "overmask_dish",
+      "variant": "specific_drink",
+      "query": "trà sữa",
+      "lexical": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0,
+        "ndcg10": 0.3101895926877409,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0.5,
+        "ndcg10": 0.6079913176589247,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0.1,
+        "ndcg10": 0.36801067060961756,
+        "mrr": 0.2,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.2,
+        "ndcg10": 0.572636140114423,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_12",
+      "group": "overmask_dish",
+      "variant": "specific_drink_district",
+      "query": "trà sữa thanh khê",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_13",
+      "group": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "bowling",
+      "lexical": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0.2,
+        "ndcg10": 0.35895421017163465,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.8,
+        "p10": 0.7,
+        "recall10": 0.7,
+        "ndcg10": 0.6352557412688553,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.6,
+        "p10": 0.4,
+        "recall10": 0.4,
+        "ndcg10": 0.5352543167750637,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_14",
+      "group": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "bida thanh khê",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.6,
+        "p10": 0.4,
+        "recall10": 0.4,
+        "ndcg10": 0.5326208815196265,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_15",
+      "group": "overmask_activity",
+      "variant": "specific_activity",
+      "query": "rạp chiếu phim cgv",
+      "lexical": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_16",
+      "group": "overmask_dish",
+      "variant": "specific_dessert",
+      "query": "chè sầu liên",
+      "lexical": {
+        "p5": 0.4,
+        "p10": 0.3,
+        "recall10": 1,
+        "ndcg10": 0.8327080775083737,
+        "mrr": 0.1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 0.6,
+        "recall10": 0,
+        "ndcg10": 1.0791746483990934,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.8,
+        "p10": 0.7,
+        "recall10": 1,
+        "ndcg10": 1.341073723255029,
+        "mrr": 0.1111111111111111,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 0.7,
+        "recall10": 1,
+        "ndcg10": 1.4348887686624714,
+        "mrr": 0.14285714285714285,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_17",
+      "group": "overmask_dish",
+      "variant": "specific_dessert",
+      "query": "kem bơ cô vân",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.3010299956639812,
+        "mrr": 0.1111111111111111,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.5,
+        "mrr": 0.3333333333333333,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_18",
+      "group": "dense_context",
+      "variant": "dish_semantic",
+      "query": "gà rán hàn quốc hòa cường",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.2,
+        "ndcg10": 0.572636140114423,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.4,
+        "ndcg10": 0.558779118309115,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.3,
+        "ndcg10": 0.6166173425444473,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.8,
+        "p10": 0.9,
+        "recall10": 0.5,
+        "ndcg10": 0.6475383121383435,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_19",
+      "group": "dense_context",
+      "variant": "dish_semantic",
+      "query": "pizza hải sản gần biển mỹ khê",
+      "lexical": {
+        "p5": 1,
+        "p10": 0.8,
+        "recall10": 0.5,
+        "ndcg10": 0.7207259017575091,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.8,
+        "ndcg10": 0.9053206285482487,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0.7,
+        "ndcg10": 0.8374900143607233,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.9,
+        "ndcg10": 0.9432379215722527,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_20",
+      "group": "dense_context",
+      "variant": "dish_semantic",
+      "query": "buffet nướng hàn quốc an hải",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0.5912383071816696,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.75,
+        "ndcg10": 0.934463714998311,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.5,
+        "ndcg10": 0.7563334992397547,
+        "mrr": 0.14285714285714285,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.5,
+        "ndcg10": 0.7563334992397547,
+        "mrr": 0.14285714285714285,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_21",
+      "group": "dense_context",
+      "variant": "dish_semantic",
+      "query": "buffet sushi nhật bản vincom",
+      "lexical": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 0.6309297535714574,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.2,
+        "p10": 0.1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_22",
+      "group": "soft_constraints",
+      "variant": "vibe_stopword",
+      "query": "cà phê yên tĩnh có ổ cắm làm việc",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_23",
+      "group": "soft_constraints",
+      "variant": "vibe_district",
+      "query": "quán cà phê view biển chill",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.2,
+        "ndcg10": 0.4748175773152763,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 0.8,
+        "recall10": 0.3,
+        "ndcg10": 0.4582748113143627,
+        "mrr": 0.3333333333333333,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0.2,
+        "ndcg10": 0.45371916786836647,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.2,
+        "ndcg10": 0.5323266901845036,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_24",
+      "group": "soft_constraints",
+      "variant": "price_high",
+      "query": "nhà hàng cao cấp hải châu",
+      "lexical": {
+        "p5": 0.8,
+        "p10": 0.8,
+        "recall10": 0.7,
+        "ndcg10": 0.6433520686895259,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_25",
+      "group": "soft_constraints",
+      "variant": "price_low",
+      "query": "ăn vặt giá rẻ sinh viên thanh khê",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_26",
+      "group": "temporal",
+      "variant": "open_late",
+      "query": "quán ăn mở khuya đà nẵng",
+      "lexical": {
+        "p5": 0.8,
+        "p10": 0.9,
+        "recall10": 0.9,
+        "ndcg10": 0.914856882358379,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.6,
+        "p10": 0.8,
+        "recall10": 0.8,
+        "ndcg10": 0.6698623505528797,
+        "mrr": 0.5,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_27",
+      "group": "temporal",
+      "variant": "open_247",
+      "query": "cà phê mở 24/7 hải châu",
+      "lexical": {
+        "p5": 0.8,
+        "p10": 0.8,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_28",
+      "group": "typo_fuzzy",
+      "variant": "typo_brand",
+      "query": "ga ran hawwa",
+      "lexical": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_29",
+      "group": "typo_fuzzy",
+      "variant": "typo_dish",
+      "query": "bun dau mam tom gia dy",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0,
+        "p10": 0,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 0,
+        "ndcg10": 0,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_30",
+      "group": "cross_lingual",
+      "variant": "english_food",
+      "query": "korean fried chicken da nang",
+      "lexical": {
+        "p5": 0.8,
+        "p10": 0.7,
+        "recall10": 0.1,
+        "ndcg10": 0.29964718302372456,
+        "mrr": 0.125,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.7,
+        "ndcg10": 0.8356329630349425,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0.4,
+        "ndcg10": 0.5273860079179629,
+        "mrr": 0.25,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.8,
+        "p10": 0.8,
+        "recall10": 0.2,
+        "ndcg10": 0.37014267799210904,
+        "mrr": 0.14285714285714285,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_31",
+      "group": "cross_lingual",
+      "variant": "english_food",
+      "query": "seafood restaurant son tra",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0.3333333333333333,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 0.9,
+        "recall10": 0,
+        "ndcg10": 0.31212640393368274,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0.3333333333333333,
+        "mrr": 0,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0,
+        "ndcg10": 0.3333333333333333,
+        "mrr": 0,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_32",
+      "group": "cross_lingual",
+      "variant": "english_bar",
+      "query": "craft beer cocktail bar hai chau",
+      "lexical": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.9,
+        "ndcg10": 0.9510907186004267,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_33",
+      "group": "local_specialty",
+      "variant": "danang_food",
+      "query": "mì quảng hải châu",
+      "lexical": {
+        "p5": 1,
+        "p10": 0.7,
+        "recall10": 0.7,
+        "ndcg10": 0.7846170207230129,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.6,
+        "p10": 0.7,
+        "recall10": 0.7,
+        "ndcg10": 0.7167674835027337,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.8,
+        "recall10": 0.8,
+        "ndcg10": 0.8603818544462509,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_34",
+      "group": "local_specialty",
+      "variant": "danang_food",
+      "query": "bánh xèo bà dưỡng",
+      "lexical": {
+        "p5": 0.2,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 0.8315546295836226,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 0.9197207891481876,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.4,
+        "p10": 0.2,
+        "recall10": 1,
+        "ndcg10": 1,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_35",
+      "group": "local_specialty",
+      "variant": "danang_food",
+      "query": "ốc hút ngũ hành sơn",
+      "lexical": {
+        "p5": 0,
+        "p10": 0.4,
+        "recall10": 0.4,
+        "ndcg10": 0.27267015568947806,
+        "mrr": 0.14285714285714285,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 0,
+        "p10": 0.4,
+        "recall10": 0.3,
+        "ndcg10": 0.23272792133180273,
+        "mrr": 0.16666666666666666,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 0.8,
+        "p10": 0.5,
+        "recall10": 0.5,
+        "ndcg10": 0.6325414799409711,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 0.8,
+        "p10": 0.8,
+        "recall10": 0.8,
+        "ndcg10": 0.7136540102475307,
+        "mrr": 0.5,
+        "zeroRate": 0
+      }
+    },
+    {
+      "id": "v8_36",
+      "group": "bakery",
+      "variant": "specific_food",
+      "query": "bánh mì que thanh khê",
+      "lexical": {
+        "p5": 0.6,
+        "p10": 0.6,
+        "recall10": 0.5,
+        "ndcg10": 0.4768262035220372,
+        "mrr": 0.3333333333333333,
+        "zeroRate": 0
+      },
+      "dense": {
+        "p5": 1,
+        "p10": 1,
+        "recall10": 0.9,
+        "ndcg10": 0.955830517697074,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid2": {
+        "p5": 1,
+        "p10": 0.7,
+        "recall10": 0.6,
+        "ndcg10": 0.7253574779725617,
+        "mrr": 1,
+        "zeroRate": 0
+      },
+      "hybrid3": {
+        "p5": 1,
+        "p10": 0.8,
+        "recall10": 0.8,
+        "ndcg10": 0.8701249883466592,
+        "mrr": 1,
+        "zeroRate": 0
+      }
+    }
+  ]
+}

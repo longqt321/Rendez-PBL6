@@ -16,21 +16,15 @@ import { logger } from "../logger"
 import { registerCircuitBreaker } from "../metrics"
 
 export const RERANKER_MODEL_ID = "onnx-community/bge-reranker-v2-m3-ONNX"
-export const RERANK_POOL = 20
-const MAX_LENGTH = 128
+export const RERANK_POOL = 10
+const MAX_LENGTH = 96
 const REDIS_RERANK_TTL_SECONDS = 15 * 60
 
 const EMBEDDING_SERVICE_URL = process.env.EMBEDDING_SERVICE_URL?.trim() || ""
 
 function isRerankerEnabled(): boolean {
-  if (process.env.RERANKER_ENABLED === "false" || process.env.RERANKER_ENABLED === "0") {
-    return false
-  }
-  // Bỏ qua trong unit/integration test trừ khi bật tường minh để test chạy nhanh.
-  if (process.env.NODE_ENV === "test" && process.env.RERANKER_ENABLED !== "true") {
-    return false
-  }
-  return true
+  // Mặc định tắt Cross-Encoder nặng trên CPU (~1.4s, ~1.5GB RAM); chỉ bật khi cấu hình tường minh.
+  return process.env.RERANKER_ENABLED === "true" || process.env.RERANKER_ENABLED === "1"
 }
 
 const rerankBreaker = circuitBreaker(handleAll, {

@@ -8,15 +8,12 @@ import { toPlaceDto, type PlaceDto, type PlaceRow, type PlaceFilters } from "../
 import { denseCandidates } from "./dense"
 import { nameCandidates } from "./name-matcher"
 import { structuredCandidates } from "./intent"
-import {
-  buildFtsTsQuery,
-  fieldBoostedLexicalRank,
-  ftsRankSql,
-  QUERY_STOPWORDS,
-} from "./lexical"
+import { buildFtsTsQuery, fieldBoostedLexicalRank, ftsRankSql, QUERY_STOPWORDS } from "./lexical"
 import { rerankDocuments } from "./reranker"
 import { fuseRrfScored, calculateEgrfK } from "./rrf"
 import { CATEGORY_LABEL, parseApiCategory } from "../enums"
+import { scoreGatedLtr } from "../models/self-trained"
+import type { PlaceExplain } from "@rendez/schema"
 
 export const HYBRID_POOL = 50
 export const HYBRID_MAX_RESULTS = 100
@@ -102,11 +99,54 @@ function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
     boost += weight * decay
   }
 
-  // 4. Subtle image + Bayesian quality tie-breaker
+  // 4. Subtle image + Wilson Score lower bound quality tie-breaker
   if (row.image_url) boost += 0.02
-  boost += ((bayesianQuality(row) - 3.5) / 5.0) * 0.05
+  boost += wilsonLowerBound(Number(row.positive_ratio), Number(row.review_count)) * 0.08
 
   return boost
+}
+
+/**
+ * Wilson Score Lower Bound (z = 1.645, 90% confidence) cho tỷ lệ đánh giá tích cực.
+ * Thay thế heuristic cảm tính: quán ít đánh giá tự co về mức an toàn, quán nhiều đánh giá tốt xếp cao hơn.
+ */
+function wilsonLowerBound(positiveRatioPct: number, reviewCount: number): number {
+  if (reviewCount <= 0) return 0
+  const p = Math.max(0, Math.min(1, positiveRatioPct / 100))
+  const z = 1.645
+  const z2 = z * z
+  const denom = 1 + z2 / reviewCount
+  const center = p + z2 / (2 * reviewCount)
+  const margin = z * Math.sqrt((p * (1 - p) + z2 / (4 * reviewCount)) / reviewCount)
+  return Math.max(0, (center - margin) / denom)
+}
+
+/**
+ * Chấm điểm thống kê theo trường (Field-Weighted Lexical + Phrase Bonus) — 0ms CPU, thay thế Cross-Encoder nặng.
+ */
+function computeStatisticalFieldScore(row: PlaceRow, normalizedQuery: string): number {
+  if (!normalizedQuery) return 0
+  const tokens = normalizedQuery
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t))
+  if (tokens.length === 0) return 0
+
+  const nameNorm = normalizeSearchText(row.name)
+  const tagsNorm = normalizeSearchText((row.tags ?? []).join(" "))
+  let score = 0
+
+  if (nameNorm.includes(normalizedQuery)) {
+    score += 0.25
+  }
+  let nameHits = 0
+  let tagHits = 0
+  for (const tok of tokens) {
+    if (nameNorm.includes(tok)) nameHits += 1
+    if (tagsNorm.includes(tok)) tagHits += 1
+  }
+  score += Math.min(0.42, (nameHits / tokens.length) * 0.42)
+  score += Math.min(0.2, (tagHits / tokens.length) * 0.2)
+  return score
 }
 
 function findResidualEntityTokens(normalizedQuery: string, matchedPhrases: string[]): string[] {
@@ -134,18 +174,12 @@ function findResidualEntityTokens(normalizedQuery: string, matchedPhrases: strin
   return remaining.split(/\s+/).filter((token) => token.length >= 2 && !QUERY_STOPWORDS.has(token))
 }
 
-function bayesianQuality(row: PlaceRow): number {
-  const count = Number(row.review_count)
-  const ratio = Number(row.positive_ratio) / 20
-  return (count * ratio + 10 * 3.8) / (count + 10)
-}
-
 async function runHybridPass(params: {
   effectiveFilters: PlaceFilters & { q: string }
   fullQuery: string
   attrFilters: PlaceFilters
   buildConditionsFn: (f: PlaceFilters) => Prisma.Sql[]
-  precomputedNames?: { exact: string[]; prefix: string[]; tokens: string[] }
+  precomputedNames?: { exact: string[]; prefix: string[]; tokens: string[]; fuzzy: string[] }
   poolLimit: number
   corpusSize: number
 }): Promise<{ items: PlaceDto[]; total: number }> {
@@ -208,11 +242,13 @@ async function runHybridPass(params: {
   const hasExact = names.exact.length > 0
   const hasPrefix = names.prefix.length > 0
   const hasTokens = names.tokens.length > 0
+  const hasFuzzy = names.fuzzy.length > 0
 
   const lexicalWeight = 1.0
   let exactWeight = 0
   let prefixWeight = 0
   let tokenWeight = 0
+  let fuzzyWeight = 0
   let denseWeight: number
   let structuredWeight: number
 
@@ -223,10 +259,14 @@ async function runHybridPass(params: {
     structuredWeight = 0.0
     denseWeight = 0.0
   } else if (!isPureIntentQuery && (hasPrefix || hasTokens)) {
-    prefixWeight = hasPrefix ? 3.0 : 0
-    tokenWeight = hasTokens ? 2.5 : 0
-    structuredWeight = 1.5
-    denseWeight = 1.2
+    prefixWeight = hasPrefix ? 2.8 : 0
+    tokenWeight = hasTokens ? 1.6 : 0
+    structuredWeight = 1.0
+    denseWeight = 2.4
+  } else if (!isPureIntentQuery && hasFuzzy) {
+    fuzzyWeight = 3.2
+    structuredWeight = 0.8
+    denseWeight = 2.6
   } else {
     const hasCategoryAttr =
       intent.categories.length > 0 ||
@@ -234,14 +274,14 @@ async function runHybridPass(params: {
       intent.districts.length > 0 ||
       intent.alwaysOpen
     if (hasCategoryAttr) {
-      structuredWeight = 3.0
-      denseWeight = 1.2
+      structuredWeight = 1.8
+      denseWeight = 2.4
       exactWeight = hasExact ? 2.0 : 0
       prefixWeight = hasPrefix ? 0.75 : 0
       tokenWeight = hasTokens ? 0.75 : 0
     } else {
-      structuredWeight = 1.0
-      denseWeight = 2.5
+      structuredWeight = 0.8
+      denseWeight = 2.8
     }
   }
 
@@ -251,6 +291,7 @@ async function runHybridPass(params: {
     hasExact ||
     hasPrefix ||
     hasTokens ||
+    hasFuzzy ||
     structuredRows.length > 0
   // Khi không có tín hiệu từ khóa/cấu trúc nào, vẫn giữ ứng viên dense gần (distance <= 0.45)
   // thay vì xóa trắng hoàn toàn cho câu 1 từ sau promotion (vd: "cafe muối" -> residual "muối").
@@ -271,6 +312,7 @@ async function runHybridPass(params: {
       { ids: names.exact, weight: exactWeight },
       { ids: names.prefix, weight: prefixWeight },
       { ids: names.tokens, weight: tokenWeight },
+      ...(hasFuzzy ? [{ ids: names.fuzzy, weight: fuzzyWeight }] : []),
       { ids: structuredRows, weight: structuredWeight },
     ],
     egrfK,
@@ -299,13 +341,63 @@ async function runHybridPass(params: {
           rows.map((row) => ({ id: row.id, text: buildRichPlaceDoc(row) })),
         )
 
-  // Stage 4: Contextual Business Ranking (Cross-Encoder + normalized RRF + soft tags/price + geo-decay)
+  // Stage 4: Intent-Conditioned Gated LTR (tự train) + Contextual Business Ranking
   const finalScoreById = new Map<string, number>()
+  const explainById = new Map<string, PlaceExplain>()
+  const normalizedFull = normalizeSearchText(fullQuery)
+  const qTokens = normalizedFull
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t))
+  const denseMap = new Map(
+    (filteredDense ?? []).map((c, idx) => [c.id, { sim: Math.max(0, 1 - c.distance), rank: idx }]),
+  )
+  const exactSet = new Set(names.exact)
+  const prefixSet = new Set(names.prefix)
+  const fuzzySet = new Set(names.fuzzy)
+  const queryMeta = [
+    hasExact || hasPrefix ? 1 : 0,
+    hasFuzzy ? 1 : 0,
+    intent.categories.length > 0 || intent.districts.length > 0 || intent.tags.length > 0 ? 1 : 0,
+    Math.min(1, qTokens.length / 6),
+  ]
+
   for (const row of rows) {
     const normRrf = (scoreById.get(row.id) ?? 0) / maxRrf
     const ceScore = rerankScores?.get(row.id)
+    const fieldScore = computeStatisticalFieldScore(row, normalizedFull)
+
+    const dInfo = denseMap.get(row.id)
+    const nameNorm = normalizeSearchText(row.name)
+    const tagsNorm = normalizeSearchText((row.tags ?? []).join(" "))
+    const nameHits = qTokens.filter((t) => nameNorm.includes(t)).length
+    const tagHits = qTokens.filter((t) => tagsNorm.includes(t)).length
+    const catMatch =
+      intent.categories.length === 0 || intent.categories.includes(row.category as never) ? 1 : 0
+    const distMatch =
+      intent.districts.length === 0 || (row.district && intent.districts.includes(row.district))
+        ? 1
+        : 0
+    const feats = [
+      dInfo ? dInfo.sim : 0,
+      dInfo ? 1 / (1 + dInfo.rank / 10) : 0,
+      exactSet.has(row.id) ? 1 : 0,
+      prefixSet.has(row.id) ? 1 : 0,
+      qTokens.length > 0 ? nameHits / qTokens.length : 0,
+      fuzzySet.has(row.id) ? 1 : 0,
+      qTokens.length > 0 ? tagHits / qTokens.length : 0,
+      (catMatch + distMatch) / 2,
+      wilsonLowerBound(Number(row.positive_ratio), Number(row.review_count)),
+      row.image_url ? 1 : 0,
+    ]
+    const ltr = scoreGatedLtr(queryMeta, feats)
+    if (ltr) explainById.set(row.id, ltr.explain)
+
     const relevance =
-      ceScore !== undefined ? 0.65 * ceScore + 0.35 * normRrf : normRrf * (rerankScores ? 0.35 : 1.0)
+      ceScore !== undefined
+        ? 0.65 * ceScore + 0.35 * normRrf
+        : ltr
+          ? 0.55 * normRrf + 0.3 * ltr.score + 0.15 * fieldScore
+          : 0.72 * normRrf + 0.28 * fieldScore
     const contextBoost = computeContextualBoost(row, attrFilters)
     finalScoreById.set(row.id, relevance + contextBoost)
   }
@@ -317,7 +409,10 @@ async function runHybridPass(params: {
     return a.id.localeCompare(b.id)
   })
 
-  return { items: rows.map(toPlaceDto), total: rows.length }
+  return {
+    items: rows.map((row) => ({ ...toPlaceDto(row), explain: explainById.get(row.id) })),
+    total: rows.length,
+  }
 }
 
 export async function hybridSearch(

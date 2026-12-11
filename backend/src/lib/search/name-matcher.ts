@@ -8,7 +8,7 @@ export async function nameCandidates(
   normalizedQuery: string,
   attrConditions: Prisma.Sql[],
   poolLimit: number,
-): Promise<{ exact: string[]; prefix: string[]; tokens: string[] }> {
+): Promise<{ exact: string[]; prefix: string[]; tokens: string[]; fuzzy: string[] }> {
   const queryTokens = normalizedQuery.split(/\s+/).filter((t) => t.length > 0)
   const tokenConditions = queryTokens.map((t) => likeCondition(NAME_HAYSTACK, t, "contains"))
 
@@ -41,9 +41,29 @@ export async function nameCandidates(
       : Promise.resolve([]),
   ])
 
-  return {
-    exact: exactRows.map((r) => r.id),
-    prefix: prefixRows.map((r) => r.id),
-    tokens: tokenRows.map((r) => r.id),
+  const exact = exactRows.map((r) => r.id)
+  const prefix = prefixRows.map((r) => r.id)
+  const tokens = tokenRows.map((r) => r.id)
+
+  // Trigram fuzzy fallback (pure pg_trgm, <5ms) when exact/prefix/all-tokens miss due to typos
+  let fuzzy: string[] = []
+  if (
+    exact.length === 0 &&
+    prefix.length === 0 &&
+    tokens.length === 0 &&
+    normalizedQuery.length >= 4
+  ) {
+    const fuzzyRows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT p.id
+      FROM places p
+      WHERE ${Prisma.join(attrConditions, " AND ")}
+        AND word_similarity(immutable_search_normalize(${normalizedQuery}), ${NAME_HAYSTACK}) >= 0.35
+      ORDER BY word_similarity(immutable_search_normalize(${normalizedQuery}), ${NAME_HAYSTACK}) DESC,
+               length(${NAME_HAYSTACK}) ASC
+      LIMIT ${poolLimit}
+    `)
+    fuzzy = fuzzyRows.map((r) => r.id)
   }
+
+  return { exact, prefix, tokens, fuzzy }
 }

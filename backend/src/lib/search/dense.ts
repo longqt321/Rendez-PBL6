@@ -26,15 +26,22 @@ export async function denseCandidates(
           Prisma.sql`p.status <> 'closed'`,
           Prisma.sql`p.deleted_at IS NULL`,
         ]
+  const oversampleLimit = Math.max(limit * 4, 150)
   try {
     const rows = await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
       return tx.$queryRaw<{ place_id: string; distance: number }[]>(Prisma.sql`
-        SELECT pe.place_id, (pe.embedding <=> ${vecLiteral}::halfvec)::float8 AS distance
-        FROM place_embeddings pe
-        JOIN places p ON p.id = pe.place_id
-        WHERE ${Prisma.join(conditions, " AND ")}
-          AND (pe.embedding <=> ${vecLiteral}::halfvec) <= ${MAX_COSINE_DISTANCE}
+        WITH coarse AS (
+          SELECT pe.place_id, pe.embedding
+          FROM place_embeddings pe
+          JOIN places p ON p.id = pe.place_id
+          WHERE ${Prisma.join(conditions, " AND ")}
+          ORDER BY (binary_quantize(pe.embedding)::bit(1024)) <~> (binary_quantize(${vecLiteral}::halfvec)::bit(1024)) ASC
+          LIMIT ${oversampleLimit}
+        )
+        SELECT c.place_id, (c.embedding <=> ${vecLiteral}::halfvec)::float8 AS distance
+        FROM coarse c
+        WHERE (c.embedding <=> ${vecLiteral}::halfvec) <= ${MAX_COSINE_DISTANCE}
         ORDER BY distance ASC
         LIMIT ${limit}
       `)
