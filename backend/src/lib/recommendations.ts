@@ -5,6 +5,7 @@ import { prisma } from "./prisma"
 import { vectorToLiteral } from "./embeddings"
 import { selectPlacesQuery } from "./places/select"
 import { toPlaceDto, type PlaceRow } from "./places"
+import { buildRecExplain, scoreHeteroLightGcn } from "./models/self-trained"
 import {
   applyCategoryCap,
   applyContextualScore,
@@ -503,6 +504,17 @@ export async function getRecommendedPlaces(
       actor,
       affinity.impressionCounts,
     )
+    const actorKey = actor.userId ?? (actor.anonId ? `anon:${actor.anonId}` : "")
+    const graphScoreMap = new Map<string, number>()
+    if (actorKey) {
+      for (const row of affinityRows) {
+        const gScore = scoreHeteroLightGcn(actorKey, row.id)
+        if (gScore !== null) {
+          graphScoreMap.set(row.id, gScore)
+          contextScores.set(row.id, (contextScores.get(row.id) ?? 0) + 0.22 * gScore)
+        }
+      }
+    }
     affinityRows.sort((a, b) => (contextScores.get(b.id) ?? 0) - (contextScores.get(a.id) ?? 0))
 
     // Contextual Bandit slot exploration: ưu tiên category có CTR tốt hoặc chưa khám phá đủ
@@ -553,9 +565,18 @@ export async function getRecommendedPlaces(
     }
 
     if (picked.length > 0) {
+      const strategy = hasAffinityMatch ? "affinity" : "cold-start"
       return {
-        items: picked.map(toPlaceDto),
-        strategy: hasAffinityMatch ? "affinity" : "cold-start",
+        items: picked.map((row) => ({
+          ...toPlaceDto(row),
+          explain: buildRecExplain({
+            strategy,
+            graphScore: graphScoreMap.get(row.id) ?? rawScoreMap.get(row.id) ?? null,
+            contextScore: Math.max(0.15, Math.min(1, contextScores.get(row.id) ?? 0.3)),
+            trustScore: row.review_count > 0 ? Number(row.positive_ratio) / 100 : 0.25,
+          }),
+        })),
+        strategy,
         seedCount: hasAffinityMatch ? affinity.seedCount : 0,
       }
     }
@@ -580,5 +601,17 @@ export async function getRecommendedPlaces(
       seedCount: vibes.size,
     }
   }
-  return { items: rows.slice(0, limit).map(toPlaceDto), strategy: "cold-start", seedCount: 0 }
+  return {
+    items: rows.slice(0, limit).map((row) => ({
+      ...toPlaceDto(row),
+      explain: buildRecExplain({
+        strategy: "cold-start",
+        graphScore: null,
+        contextScore: row.district ? 0.35 : 0.2,
+        trustScore: row.review_count > 0 ? Number(row.positive_ratio) / 100 : 0.25,
+      }),
+    })),
+    strategy: "cold-start",
+    seedCount: 0,
+  }
 }

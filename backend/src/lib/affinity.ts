@@ -20,12 +20,13 @@ export interface ComputeItemItemOptions {
   topK?: number
   lambda?: number
   halfLifeDays?: number
+  shrinkageBeta?: number
   now?: Date
 }
 
 const DEFAULT_TOP_K = 20
 const DEFAULT_EASE_LAMBDA = 1000
-const DEFAULT_HALF_LIFE_DAYS = 30
+const DEFAULT_HALF_LIFE_DAYS = 90
 
 const CACHE_WINDOW_DAYS = 90
 
@@ -84,8 +85,10 @@ export function computeItemItem(
     normalizedVectors.push(normalized)
   }
 
-  // (3) Tích vô hướng theo cặp place trong từng actor kèm tích luỹ bậc phổ biến từng place (itemNormSq).
+  // (3) Tích vô hướng theo cặp place trong từng actor kèm tích luỹ bậc phổ biến từng place (itemNormSq) & số lần đồng xuất hiện (coCounts).
+  const shrinkageBeta = opts.shrinkageBeta ?? 0
   const accumulators = new Map<string, Map<string, number>>()
+  const coCounts = shrinkageBeta > 0 ? new Map<string, Map<string, number>>() : null
   const itemNormSq = new Map<string, number>()
   for (const vector of normalizedVectors) {
     const entries = [...vector]
@@ -97,25 +100,35 @@ export function computeItemItem(
         row = new Map<string, number>()
         accumulators.set(placeA, row)
       }
+      let coRow = coCounts?.get(placeA)
+      if (coCounts && !coRow) {
+        coRow = new Map<string, number>()
+        coCounts.set(placeA, coRow)
+      }
       for (let j = 0; j < entries.length; j += 1) {
         if (i === j) continue
         const [placeB, weightB] = entries[j]!
         row.set(placeB, (row.get(placeB) ?? 0) + weightA * weightB)
+        if (coRow) coRow.set(placeB, (coRow.get(placeB) ?? 0) + 1)
       }
     }
   }
 
-  // (4) Item-Degree Cosine Damping (R-4): chia cho (norm(A) * norm(B))^0.5 để khử thiên kiến quán đại trà.
-  // Lọc self + similarity không dương, sắp xếp giảm dần, cắt top-K.
+  // (4) Item-Degree Cosine Damping + Bell-Koren Shrinkage (n_ij / (n_ij + beta)) để khử nhiễu trùng ngẫu nhiên.
   const result = new Map<string, AffinityItem[]>()
   for (const [placeId, row] of accumulators) {
     const normASq = itemNormSq.get(placeId) ?? 1
+    const coRow = coCounts?.get(placeId)
     const items: AffinityItem[] = []
     for (const [relatedId, rawScore] of row) {
       if (relatedId === placeId) continue
       if (rawScore <= 0) continue
       const normBSq = itemNormSq.get(relatedId) ?? 1
-      const damped = rawScore / Math.sqrt(Math.sqrt(normASq * normBSq))
+      let damped = rawScore / Math.sqrt(Math.sqrt(normASq * normBSq))
+      if (shrinkageBeta > 0 && coRow) {
+        const nij = coRow.get(relatedId) ?? 0
+        damped *= nij / (nij + shrinkageBeta)
+      }
       items.push({ id: relatedId, score: damped })
     }
     if (items.length === 0) continue
@@ -305,7 +318,7 @@ export async function refreshAffinityCache(): Promise<number> {
     .where("event_type", "!=", "place_impression")
     .execute()
 
-  const related = computeEaseR(
+  const related = computeItemItem(
     rows
       .filter((row): row is typeof row & { place_id: string } => row.place_id !== null)
       .map((row) => ({
@@ -315,6 +328,7 @@ export async function refreshAffinityCache(): Promise<number> {
         weight: Number(row.weight),
         createdAt: row.created_at,
       })),
+    { shrinkageBeta: 5 },
   )
 
   const entries = [...related]

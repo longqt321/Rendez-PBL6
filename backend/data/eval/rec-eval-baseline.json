@@ -1,46 +1,60 @@
 {
-  "runAt": "2026-12-08T16:22:01.469Z",
+  "runAt": "2026-12-11T01:54:42.043Z",
   "dataset": "db",
   "split": {
-    "evalActors": 213,
-    "trainEvents": 1904,
-    "catalog": 242
+    "evalActors": 243,
+    "trainEvents": 3621,
+    "catalog": 248
   },
   "methods": {
     "random": {
-      "recall5": 0.0282,
-      "recall10": 0.0469,
-      "recall20": 0.0798,
-      "ndcg10": 0.0211,
-      "mrr": 0.0134
+      "recall5": 0.0247,
+      "recall10": 0.0412,
+      "recall20": 0.0617,
+      "ndcg10": 0.0169,
+      "mrr": 0.0096
     },
     "popularity": {
-      "recall5": 0.0469,
-      "recall10": 0.0892,
-      "recall20": 0.1596,
-      "ndcg10": 0.0403,
-      "mrr": 0.026
+      "recall5": 0.0247,
+      "recall10": 0.0617,
+      "recall20": 0.144,
+      "ndcg10": 0.0265,
+      "mrr": 0.0162
     },
     "item-item": {
-      "recall5": 0.0469,
-      "recall10": 0.0986,
-      "recall20": 0.1596,
-      "ndcg10": 0.0447,
-      "mrr": 0.0286
+      "recall5": 0.0453,
+      "recall10": 0.0988,
+      "recall20": 0.1605,
+      "ndcg10": 0.0439,
+      "mrr": 0.0276
+    },
+    "shrinkage-5": {
+      "recall5": 0.0494,
+      "recall10": 0.1276,
+      "recall20": 0.177,
+      "ndcg10": 0.0503,
+      "mrr": 0.0278
+    },
+    "ease-r": {
+      "recall5": 0.0535,
+      "recall10": 0.0782,
+      "recall20": 0.1481,
+      "ndcg10": 0.0389,
+      "mrr": 0.0268
     }
   },
   "significance": [
     {
       "baseline": "random",
-      "meanDelta": 0.0236,
-      "ci95": "[0.000, 0.049]",
-      "p": 0.0244
+      "meanDelta": 0.027,
+      "ci95": "[0.006, 0.050]",
+      "p": 0.007
     },
     {
       "baseline": "popularity",
-      "meanDelta": 0.0044,
-      "ci95": "[-0.023, 0.032]",
-      "p": 0.3752
+      "meanDelta": 0.0174,
+      "ci95": "[-0.003, 0.039]",
+      "p": 0.0517
     }
   ]
 }

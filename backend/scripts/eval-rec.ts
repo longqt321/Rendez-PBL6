@@ -26,7 +26,12 @@
  */
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { computeItemItem, type AffinityEvent, type AffinityItem } from "../src/lib/affinity"
+import {
+  computeEaseR,
+  computeItemItem,
+  type AffinityEvent,
+  type AffinityItem,
+} from "../src/lib/affinity"
 import { mulberry32, pairedBootstrap, score } from "../src/lib/eval-metrics"
 import { prisma } from "../src/lib/prisma"
 
@@ -94,10 +99,15 @@ function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
 }
 
 /** actor → event của affinity (tách lại `anon:` thành `anonId`). */
-function toAffinityEvent(actor: string, placeId: string, weight: number): AffinityEvent {
+function toAffinityEvent(
+  actor: string,
+  placeId: string,
+  weight: number,
+  createdAt?: Date,
+): AffinityEvent {
   return actor.startsWith("anon:")
-    ? { userId: null, anonId: actor.slice("anon:".length), placeId, weight }
-    : { userId: actor, anonId: null, placeId, weight }
+    ? { userId: null, anonId: actor.slice("anon:".length), placeId, weight, createdAt }
+    : { userId: actor, anonId: null, placeId, weight, createdAt }
 }
 
 function metricsFor(ranked: string[], relevant: string): UserMetrics {
@@ -185,7 +195,7 @@ async function main(): Promise<void> {
     testByActor.set(actor, test.place_id)
     seenByActor.set(actor, seen)
     for (const event of train) {
-      trainEvents.push(toAffinityEvent(actor, event.place_id, event.weight))
+      trainEvents.push(toAffinityEvent(actor, event.place_id, event.weight, event.created_at))
     }
     if (actor.startsWith("anon:")) anonymous += 1
     else identified += 1
@@ -221,12 +231,16 @@ async function main(): Promise<void> {
     .map(([placeId]) => placeId)
 
   const related = computeItemItem(trainEvents, { topK: MAX_K })
+  const relatedShrinkage = computeItemItem(trainEvents, { topK: MAX_K, shrinkageBeta: 5 })
+  const relatedEase = computeEaseR(trainEvents, { topK: MAX_K })
 
   const randomResult: MethodResult = { name: "random", perUser: new Map() }
   const popularityResult: MethodResult = { name: "popularity", perUser: new Map() }
   const itemItemResult: MethodResult = { name: "item-item", perUser: new Map() }
+  const shrinkageResult: MethodResult = { name: "shrinkage-5", perUser: new Map() }
+  const easeResult: MethodResult = { name: "ease-r", perUser: new Map() }
 
-  const results = [randomResult, popularityResult, itemItemResult]
+  const results = [randomResult, popularityResult, itemItemResult, shrinkageResult, easeResult]
 
   for (const actor of evalActors) {
     const relevant = testByActor.get(actor)!
@@ -242,6 +256,8 @@ async function main(): Promise<void> {
     popularityResult.perUser.set(actor, metricsFor(popularRanked, relevant))
 
     itemItemResult.perUser.set(actor, metricsFor(rankByAffinity(seen, related), relevant))
+    shrinkageResult.perUser.set(actor, metricsFor(rankByAffinity(seen, relatedShrinkage), relevant))
+    easeResult.perUser.set(actor, metricsFor(rankByAffinity(seen, relatedEase), relevant))
   }
 
   // ---- Bảng so sánh --------------------------------------------------------
