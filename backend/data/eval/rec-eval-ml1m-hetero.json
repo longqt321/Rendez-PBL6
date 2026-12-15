@@ -1,0 +1,50 @@
+{
+  "dataset": "MovieLens 1M",
+  "protocol": {
+    "minRatingsPerUser": 10,
+    "positiveThreshold": 4.0,
+    "split": "leave-one-out by timestamp (test=last, val=second-to-last)",
+    "evalUsers": 2000,
+    "seed": 42
+  },
+  "models": {
+    "lightgcn": {
+      "recall5": 0.0215,
+      "recall10": 0.0415,
+      "recall20": 0.073,
+      "ndcg10": 0.0199388098272538,
+      "mrr": 0.02117345517311039,
+      "coverage": 0.040758562128502686
+    },
+    "hetero-geo-lightgcn": {
+      "recall5": 0.022,
+      "recall10": 0.042,
+      "recall20": 0.0725,
+      "ndcg10": 0.020163534642314362,
+      "mrr": 0.02134785090617616,
+      "coverage": 0.04160769883951316
+    },
+    "hetero-geo-lightgcn+profile": {
+      "recall5": 0.0235,
+      "recall10": 0.054,
+      "recall20": 0.0925,
+      "ndcg10": 0.02441971670708454,
+      "mrr": 0.024096165527490308,
+      "coverage": 0.1251061420888763
+    }
+  },
+  "selectedRelWeights": {
+    "lightgcn": {
+      "ui": 1.0,
+      "ig": 0.3
+    },
+    "hetero-geo-lightgcn": {
+      "ui": 1.0,
+      "ig": 0.3
+    },
+    "hetero-geo-lightgcn+profile": {
+      "ui": 1.0,
+      "ig": 0.3
+    }
+  }
+}

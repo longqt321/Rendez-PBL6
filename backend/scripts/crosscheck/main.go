@@ -1,15 +1,15 @@
-// crosscheck: kiểm tra chéo POI với nguồn dữ liệu ĐỘC LẬP (Wikidata).
-//
-// Chạy: cd backend/scripts/crosscheck && go build -o crosscheck . && ./crosscheck
-//
-// Vì sao Wikidata: OSM và Wikidata là hai cộng đồng biên tập khác nhau. Một quán
-// xuất hiện ở cả hai là bằng chứng độc lập rằng quán có thật và đủ đáng chú ý để
-// có người tạo mục từ điển. Cross-check với chính OSM (Nominatim) là vòng tròn,
-// không có giá trị.
-//
-// Giới hạn phải ghi vào báo cáo: Wikidata phủ RẤT THẤP với quán ăn bình dân VN.
-// Kỳ vọng chỉ 1–5% POI khớp. Vì vậy tín hiệu này chỉ là ĐIỂM CỘNG, không phải
-// điều kiện loại. Không khớp KHÔNG có nghĩa quán không tồn tại.
+
+
+
+
+
+
+
+
+
+
+
+
 package main
 
 import (
@@ -28,7 +28,7 @@ import (
 
 const sparqlEndpoint = "https://query.wikidata.org/sparql"
 
-// BBox Đà Nẵng — khớp với fetch-osm.
+
 const (
 	west  = 107.60
 	south = 15.90
@@ -36,16 +36,16 @@ const (
 	north = 16.30
 )
 
-// Truy vấn: mọi item Wikidata có toạ độ trong bbox, kèm nhãn và loại.
-// Dùng wikibase:box (dịch vụ chính thức của Wikidata Query Service) thay vì
-// lọc toạ độ thủ công — nhanh hơn nhiều.
-//
-// Không hardcode Q-id của "restaurant" vì dễ sai; thay vào đó lấy nhãn loại
-// rồi lọc bằng từ khoá ở phía client (xem isFoodType).
-//
-// Chia bbox thành lưới 2×2 (4 truy vấn nhỏ): một truy vấn phủ toàn Đà Nẵng
-// hay bị WDQS trả 504 timeout. LIMIT 15000 mỗi mảnh (đủ dư — bbox 1/4 thành
-// phố hiếm khi quá 1000 item có toạ độ).
+
+
+
+
+
+
+
+
+
+
 func quadrantQuery(west, south, east, north float64) string {
 	return fmt.Sprintf(`
 SELECT ?item ?itemLabel ?coord ?typeLabel WHERE {
@@ -61,7 +61,7 @@ LIMIT 15000
 `, west, south, east, north)
 }
 
-// Từ khoá nhận diện loại hình ăn uống trong nhãn P31 (tiếng Anh hoặc Việt).
+
 var foodTypeKeywords = []string{
 	"restaurant", "cafe", "café", "coffeehouse", "coffee house", "eatery",
 	"fast food", "bakery", "bar", "pub", "bistro", "diner", "food",
@@ -79,7 +79,7 @@ func isFoodType(label string) bool {
 	return false
 }
 
-// ---------- Kiểu dữ liệu ----------
+
 
 const (
 	tagCrosscheck = "crosscheck"
@@ -116,8 +116,8 @@ type wdPlace struct {
 	Type  string
 }
 
-// Dùng map[string]any để GIỮ NGUYÊN mọi trường của corpus khi ghi lại.
-// Struct cố định sẽ âm thầm làm mất address/phone/hours/images/... (L-015).
+
+
 type dataset struct {
 	Meta   map[string]any   `json:"meta"`
 	Places []map[string]any `json:"places"`
@@ -144,9 +144,9 @@ func getInt(m map[string]any, key string) int {
 	return 0
 }
 
-// ---------- Hàm phụ ----------
 
-// parseWKT: "Point(108.22 16.06)" → lat, lng
+
+
 func parseWKT(s string) (lat, lng float64, ok bool) {
 	s = strings.TrimSpace(s)
 	s = strings.TrimPrefix(s, "Point(")
@@ -174,7 +174,7 @@ func haversine(lat1, lon1, lat2, lon2 float64) float64 {
 	return 2 * R * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
-// normalizeName: bỏ dấu, lowercase, bỏ tiền tố loại hình, gộp khoảng trắng.
+
 func normalizeName(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	s = removeDiacritics(s)
@@ -207,7 +207,7 @@ func removeDiacritics(s string) string {
 	return repl.Replace(s)
 }
 
-// ---------- main ----------
+
 
 type matchResult struct {
 	matched      int
@@ -352,7 +352,7 @@ func main() {
 	timeout := flag.Duration("timeout", 180*time.Second, "timeout truy vấn Wikidata")
 	flag.Parse()
 
-	// 1. Đọc corpus
+
 	b, err := os.ReadFile(*inPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "[crosscheck] không đọc được %s: %v\n", *inPath, err)
@@ -365,7 +365,7 @@ func main() {
 	}
 	fmt.Printf("[crosscheck] đọc %d place từ %s\n", len(ds.Places), *inPath)
 
-	// 2. Truy vấn Wikidata
+
 	fmt.Println("[crosscheck] truy vấn Wikidata SPARQL...")
 	wd, err := queryWikidata(*timeout)
 	if err != nil {
@@ -375,20 +375,20 @@ func main() {
 	}
 	fmt.Printf("[crosscheck] Wikidata trả %d item trong bbox\n", len(wd))
 
-	// 3. Lọc loại hình ăn uống
+
 	food := filterFoodPlaces(wd)
 	fmt.Printf("[crosscheck] trong đó %d item là loại hình ăn uống\n", len(food))
 
-	// 4. Gom theo tên chuẩn hoá để tra nhanh
+
 	byName := buildPlacesByName(food)
 
-	// 5. Khớp: cùng tên chuẩn hoá + cách < 300m
+
 	res := matchPlaces(ds.Places, byName)
 
-	// 6. Báo cáo
+
 	printCrosscheckReport(len(ds.Places), res, len(wd), len(food))
 
-	// 7. Ghi lại
+
 	if err := saveCrosscheckDataset(*outPath, ds, res, len(ds.Places), len(wd), len(food)); err != nil {
 		fmt.Fprintf(os.Stderr, "[crosscheck] %v\n", err)
 		os.Exit(1)
@@ -402,8 +402,8 @@ func pct(a, b int) float64 {
 	return float64(a) * 100 / float64(b)
 }
 
-// queryWikidata: chạy 4 truy vấn con (lưới 2×2), gộp + dedup theo QID.
-// Một mảnh lỗi không làm hỏng cả bước — chỉ cảnh báo và đi tiếp.
+
+
 func queryWikidata(timeout time.Duration) ([]wdPlace, error) {
 	midLon := (west + east) / 2
 	midLat := (south + north) / 2
@@ -435,7 +435,7 @@ func queryWikidata(timeout time.Duration) ([]wdPlace, error) {
 			added++
 		}
 		fmt.Printf("[crosscheck]   mảnh %d: %d item (+%d mới, tổng %d)\n", i+1, len(got), added, len(all))
-		time.Sleep(2 * time.Second) // lịch sự với WDQS
+		time.Sleep(2 * time.Second)
 	}
 	if len(all) == 0 {
 		if lastErr != nil {
@@ -463,7 +463,7 @@ func parseSparqlBinding(b sparqlBinding) (wdPlace, bool) {
 		return wdPlace{}, false
 	}
 	name := b.ItemLabel.Value
-	// Wikidata trả về Q-id khi không có nhãn ngôn ngữ — bỏ qua
+
 	if strings.HasPrefix(name, "Q") && len(name) > 1 && isAllDigits(name[1:]) {
 		return wdPlace{}, false
 	}
@@ -490,7 +490,7 @@ func parseSparqlResponse(body []byte) ([]wdPlace, error) {
 	return out, nil
 }
 
-// runSparql: 1 truy vấn, 3 lần thử, backoff 10s → 40s → 90s khi 429/5xx.
+
 func runSparql(query string, timeout time.Duration) ([]wdPlace, error) {
 	form := url.Values{}
 	form.Set("query", query)
@@ -505,7 +505,7 @@ func runSparql(query string, timeout time.Duration) ([]wdPlace, error) {
 		}
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.Header.Set("Accept", "application/sparql-results+json")
-		// Wikidata yêu cầu User-Agent mô tả rõ — thiếu sẽ bị 403.
+
 		req.Header.Set("User-Agent", "rendez-corpus-crosscheck/1.0 (do-an-mon-hoc; contact: student)")
 
 		resp, err := client.Do(req)

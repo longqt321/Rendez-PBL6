@@ -29,7 +29,7 @@ const reportSchema = z
         `Ghi chú tối đa ${formatNumber(MAX_REPORT_DETAIL_LENGTH)} ký tự`,
       ),
   })
-  // "other" không đủ thông tin để kiểm duyệt — bắt buộc mô tả cụ thể.
+
   .refine((values) => values.reason !== "other" || values.detail.length > 0, {
     message: "Mô tả cụ thể lý do báo cáo",
     path: ["detail"],
@@ -42,12 +42,6 @@ interface ReportPlaceDialogProps {
   children: React.ReactElement
 }
 
-/**
- * Báo cáo địa điểm cho kiểm duyệt viên (đóng cửa, sai thông tin, trùng…).
- *
- * Báo cáo không làm thay đổi dữ liệu hiển thị ngay — server đưa vào hàng chờ
- * kiểm duyệt, nên gửi xong chỉ cần xác nhận cho người dùng.
- */
 export function ReportPlaceDialog({ place, children }: ReportPlaceDialogProps) {
   const [open, setOpen] = useState(false)
   const form = useForm<ReportFormValues>({
@@ -57,7 +51,7 @@ export function ReportPlaceDialog({ place, children }: ReportPlaceDialogProps) {
   const createReport = useCreatePlaceReport(place.id)
   const reason = useWatch({ control: form.control, name: "reason" })
   const detail = useWatch({ control: form.control, name: "detail" })
-  // "Lý do khác" bắt buộc mô tả (schema refine) — nhãn phải khớp với ràng buộc.
+
   const detailRequired = reason === "other"
 
   function handleOpenChange(next: boolean) {

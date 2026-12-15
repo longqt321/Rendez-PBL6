@@ -1,29 +1,4 @@
-/**
- * Offline eval cho recommendation — leave-one-out trên `interaction_events`.
- *
- * Giao thức:
- * - Actor = `user_id` nếu đã đăng nhập, ngược lại `anon:${anon_id}` (cùng quy
- *   ước với `src/lib/affinity.ts` để eval đo đúng thứ recommender học).
- * - Chỉ xét event DƯƠNG (`weight > 0`): event âm là tín hiệu loại trừ, không
- *   phải "món người dùng thích" nên không thể làm nhãn test.
- * - Actor có ≥ 5 event dương: event MỚI NHẤT (`created_at`, tie-break `id`) là
- *   test, phần còn lại là train. Actor ít hơn → bỏ (không đủ lịch sử).
- * - Actor mà place test đã xuất hiện trong train → BỎ: gợi ý lại một quán đã
- *   tương tác không đo được năng lực khám phá, và mọi baseline đều "đúng" một
- *   cách vô nghĩa.
- *
- * Baselines:
- * - `random`      — xáo trộn có seed trên toàn bộ place trong log (sàn tham chiếu).
- * - `popularity`  — tổng weight toàn cục trên train (baseline không cá nhân hoá).
- * - `item-item`   — affinity từ `computeItemItem` trên train, cộng dồn score của
- *                   các place user đã tương tác, loại place đã thấy.
- *
- * Metrics: Recall@5/@10/@20, NDCG@10, MRR — NDCG/MRR lấy từ `eval-metrics.ts`
- * (một nguồn duy nhất); Recall@k tính tại đây vì `eval-metrics` không có hàm
- * recall theo k tuỳ ý (nhãn ở đây chỉ có 1 item đúng/actor).
- *
- * Chạy: `cd backend && bun run scripts/eval-rec.ts`
- */
+
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
@@ -35,13 +10,13 @@ import {
 import { mulberry32, pairedBootstrap, score } from "../src/lib/eval-metrics"
 import { prisma } from "../src/lib/prisma"
 
-/** Ngưỡng tối thiểu để một actor vào tập eval (leave-one-out cần lịch sử). */
+
 const MIN_POSITIVE_EVENTS = 5
 
-/** Lấy top tối đa bằng Recall@k lớn nhất — một lần tính cho cả 3 mốc k. */
+
 const MAX_K = 20
 
-/** Số vòng bootstrap + seed: cố định để kết quả tái lập giữa các lượt chạy. */
+
 const BOOTSTRAP_ITERATIONS = 10_000
 const SEED = 42
 
@@ -62,7 +37,7 @@ interface UserMetrics {
 
 interface MethodResult {
   name: string
-  /** actor → metric của actor đó (paired bootstrap cần ghép theo actor). */
+
   perUser: Map<string, UserMetrics>
 }
 
@@ -71,12 +46,12 @@ function mean(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length
 }
 
-/** Recall@k với đúng 1 item liên quan → 1 nếu item nằm trong top-k, ngược lại 0. */
+
 function recallAt(ids: string[], relevant: string, k: number): number {
   return ids.slice(0, k).includes(relevant) ? 1 : 0
 }
 
-/** FNV-1a — seed RNG theo actor để baseline `random` tái lập được. */
+
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5
   for (let i = 0; i < text.length; i += 1) {
@@ -86,7 +61,7 @@ function fnv1a(text: string): number {
   return hash >>> 0
 }
 
-/** Fisher–Yates với RNG seeded (không dùng `Math.random` — phải tái lập). */
+
 function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i -= 1) {
@@ -98,7 +73,7 @@ function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   return out
 }
 
-/** actor → event của affinity (tách lại `anon:` thành `anonId`). */
+
 function toAffinityEvent(
   actor: string,
   placeId: string,
@@ -111,8 +86,8 @@ function toAffinityEvent(
 }
 
 function metricsFor(ranked: string[], relevant: string): UserMetrics {
-  // `score` của eval-metrics nhận nhãn dạng grade; 1 item đúng duy nhất = grade 2
-  // (thoả đủ) để NDCG/MRR tính đúng thứ hạng của nó.
+
+
   const graded = score(ranked, { [relevant]: 2 })
   return {
     recall5: recallAt(ranked, relevant, 5),
@@ -123,7 +98,7 @@ function metricsFor(ranked: string[], relevant: string): UserMetrics {
   }
 }
 
-/** Xếp hạng theo affinity: cộng dồn score của mọi place user đã tương tác. */
+
 function rankByAffinity(seen: ReadonlySet<string>, related: Map<string, AffinityItem[]>): string[] {
   const scores = new Map<string, number>()
   for (const placeId of seen) {
@@ -138,7 +113,7 @@ function rankByAffinity(seen: ReadonlySet<string>, related: Map<string, Affinity
     .map(([id]) => id)
 }
 
-/** Độ rộng cột — NDCG@10 rộng hơn vì tiêu đề dài hơn 7 ký tự. */
+
 const COLUMN_WIDTHS = [8, 8, 8, 9, 8] as const
 
 function formatRow(name: string, values: number[]): string {
@@ -173,7 +148,7 @@ async function main(): Promise<void> {
     else byActor.set(row.actor, [row])
   }
 
-  // ---- Split leave-one-out -------------------------------------------------
+
   const trainEvents: AffinityEvent[] = []
   const testByActor = new Map<string, string>()
   const seenByActor = new Map<string, Set<string>>()
@@ -183,7 +158,7 @@ async function main(): Promise<void> {
 
   for (const [actor, events] of byActor) {
     if (events.length < MIN_POSITIVE_EVENTS) continue
-    // ORDER BY created_at, id → phần tử cuối là event mới nhất.
+
     const test = events[events.length - 1]!
     const train = events.slice(0, -1)
     const seen = new Set(train.map((event) => event.place_id))
@@ -221,7 +196,7 @@ async function main(): Promise<void> {
     )
   }
 
-  // ---- Baselines -----------------------------------------------------------
+
   const popularityScore = new Map<string, number>()
   for (const event of trainEvents) {
     popularityScore.set(event.placeId, (popularityScore.get(event.placeId) ?? 0) + event.weight)
@@ -260,7 +235,7 @@ async function main(): Promise<void> {
     easeResult.perUser.set(actor, metricsFor(rankByAffinity(seen, relatedEase), relevant))
   }
 
-  // ---- Bảng so sánh --------------------------------------------------------
+
   const metricKeys: (keyof UserMetrics)[] = ["recall5", "recall10", "recall20", "ndcg10", "mrr"]
   console.log("\n=== So sánh (trung bình trên actor) ===")
   console.log(formatHeader(["R@5", "R@10", "R@20", "NDCG@10", "MRR"]))
@@ -271,7 +246,7 @@ async function main(): Promise<void> {
     console.log(formatRow(result.name, values))
   }
 
-  // ---- Paired bootstrap so với item-item -----------------------------------
+
   console.log(
     `\n=== Paired bootstrap vs item-item (NDCG@10, ${BOOTSTRAP_ITERATIONS} vòng, seed ${SEED}) ===`,
   )
@@ -296,7 +271,7 @@ async function main(): Promise<void> {
     })
   }
 
-  // ---- Lưu baseline JSON để tái lập và so sánh sau này ----------------------
+
   const summary = Object.fromEntries(
     results.map((result) => {
       const avg = (f: (m: UserMetrics) => number): number =>

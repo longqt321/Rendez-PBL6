@@ -15,10 +15,6 @@ const IPV6_UNMASKED_GROUPS = 3
 const MAX_OBSERVABILITY_MESSAGE_LEN = 160
 const ELLIPSIS = "..."
 
-/**
- * Xác định môi trường vận hành hiển thị cho Admin Portal.
- * Ưu tiên `APP_ENV` nếu đặt tường minh (hỗ trợ `staging`), ngược lại suy từ `NODE_ENV`.
- */
 export function resolveAdminRuntimeEnv(
   nodeEnv: string = process.env.NODE_ENV ?? env.NODE_ENV,
   appEnv: string | undefined = process.env.APP_ENV,
@@ -41,14 +37,12 @@ export function shouldMaskAdminPii(
   return runtimeEnv !== "development"
 }
 
-/** Che phần định danh của email bằng `maskdata` khi chạy ở staging/production. */
 export function maskEmailForAdmin(email: string, mask: boolean): string {
   if (!mask) return email
   if (!email.includes("@")) return "***"
   return maskEmail2(email, EMAIL_MASK_OPTIONS)
 }
 
-/** Che phần định danh cuối của địa chỉ IP (dùng `node:net` kiểm chuẩn IPv4/IPv6). */
 export function maskIpForAdmin(ip: string | null, mask: boolean): string | null {
   if (!ip || !mask) return ip
   if (isIPv4(ip)) {
@@ -63,7 +57,6 @@ export function maskIpForAdmin(ip: string | null, mask: boolean): string | null 
   return "***"
 }
 
-/** Loại bỏ stack trace và đường dẫn nội bộ khi trả log lỗi về Admin trên staging/production. */
 export function sanitizeObservabilityMessage(
   message: string | undefined,
   mask: boolean,

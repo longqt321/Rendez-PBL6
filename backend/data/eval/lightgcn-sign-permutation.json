@@ -1,0 +1,267 @@
+{
+  "protocol": "exact sign-permutation test over 5 seed differences; minimum attainable two-sided p with n=5 is 2/32=0.0625",
+  "baseline": "lightgcn",
+  "winner": "hetero-geo-lightgcn",
+  "minAttainableP": 0.0625,
+  "comparisons": {
+    "bpr-mf": {
+      "R@5": {
+        "delta": 0.002816901408450703,
+        "p": 0.625,
+        "wins": 3,
+        "losses": 1,
+        "ties": 1
+      },
+      "R@10": {
+        "delta": 0.0,
+        "p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "ties": 2
+      },
+      "R@20": {
+        "delta": -0.03849765258215963,
+        "p": 0.0625,
+        "wins": 0,
+        "losses": 5,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.002664979696289672,
+        "p": 0.4375,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": -0.0003301870826298278,
+        "p": 0.875,
+        "wins": 3,
+        "losses": 2,
+        "ties": 0
+      }
+    },
+    "lightgcn+ia": {
+      "R@5": {
+        "delta": 0.004694835680751174,
+        "p": 0.375,
+        "wins": 3,
+        "losses": 1,
+        "ties": 1
+      },
+      "R@10": {
+        "delta": 0.012206572769953048,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@20": {
+        "delta": -0.008450704225352112,
+        "p": 0.625,
+        "wins": 1,
+        "losses": 3,
+        "ties": 1
+      },
+      "NDCG@10": {
+        "delta": 0.0038873644172388805,
+        "p": 0.25,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": 0.0008796177997475382,
+        "p": 0.875,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      }
+    },
+    "lightgcn+ia+idf": {
+      "R@5": {
+        "delta": 0.013145539906103287,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@10": {
+        "delta": 0.027230046948356807,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@20": {
+        "delta": 0.04319248826291079,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.010442199169287385,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": 0.006901973944020337,
+        "p": 0.125,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      }
+    },
+    "lightgcn+margin": {
+      "R@5": {
+        "delta": 0.002816901408450704,
+        "p": 0.8125,
+        "wins": 3,
+        "losses": 2,
+        "ties": 0
+      },
+      "R@10": {
+        "delta": 0.00563380281690141,
+        "p": 0.5625,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "R@20": {
+        "delta": -0.0028169014084507117,
+        "p": 0.9375,
+        "wins": 2,
+        "losses": 3,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.00025217734496913656,
+        "p": 1.0,
+        "wins": 3,
+        "losses": 2,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": -0.0011655099857565978,
+        "p": 0.8125,
+        "wins": 2,
+        "losses": 3,
+        "ties": 0
+      }
+    },
+    "hetero-geo-lightgcn": {
+      "R@5": {
+        "delta": 0.01408450704225352,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@10": {
+        "delta": 0.015023474178403754,
+        "p": 0.25,
+        "wins": 3,
+        "losses": 0,
+        "ties": 2
+      },
+      "R@20": {
+        "delta": 0.01596244131455398,
+        "p": 0.5625,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.008356408012165322,
+        "p": 0.125,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": 0.007482358176292917,
+        "p": 0.1875,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      }
+    },
+    "hetero-geo-lightgcn+cov": {
+      "R@5": {
+        "delta": 0.015023474178403756,
+        "p": 0.125,
+        "wins": 4,
+        "losses": 0,
+        "ties": 1
+      },
+      "R@10": {
+        "delta": 0.019718309859154928,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@20": {
+        "delta": 0.017840375586854463,
+        "p": 0.3125,
+        "wins": 3,
+        "losses": 2,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.011077044668337827,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": 0.009338470302953959,
+        "p": 0.1875,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      }
+    },
+    "hetero-geo-lightgcn+cov+profile": {
+      "R@5": {
+        "delta": 0.02253521126760563,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@10": {
+        "delta": 0.02816901408450704,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "R@20": {
+        "delta": 0.017840375586854453,
+        "p": 0.1875,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      },
+      "NDCG@10": {
+        "delta": 0.015793206650248342,
+        "p": 0.0625,
+        "wins": 5,
+        "losses": 0,
+        "ties": 0
+      },
+      "MRR": {
+        "delta": 0.012415002027435363,
+        "p": 0.125,
+        "wins": 4,
+        "losses": 1,
+        "ties": 0
+      }
+    }
+  }
+}

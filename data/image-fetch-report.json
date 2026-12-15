@@ -1,0 +1,97 @@
+{
+  "fetched": 1016,
+  "failed": 18,
+  "skipped": 695,
+  "failures": [
+    {
+      "id": "an-dem-da-nang-hai-chau",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=ey5QwrzZe1Eb-pEP8fKnjg\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=253.93115\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "an-vat-hoa-cuong",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=ad1mhYpFstgwvc0HgPXxTA\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=270.24533\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "tra-sua-ngon-nhat-da-nang-thanh-khe",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=8podSM4bcZb0NXqoYlFu9w\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=54.24599\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "tiem-banh-kem-thanh-khe",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=YpstL8wgrQXL52BjJaWqsA\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=175.44801\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "hai-san-tho-y-son-tra",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=fkLbeP2KYqPZoGKJznu9UQ\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=177.3404\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "77-yet-kieu-tho-quang-son-tra-da-nang-son-tra",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=YffwZuwKYbzTrjHJQPZcQQ\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=53.44391\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-ca-phe-google-lien-chieu",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=DOfcmS--jEB4pfLWxIKV2Q\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=297.5638\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "cafe-hoa-vien-lien-chieu",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=sxIOiGcV94GgesJvMQjDhA\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=127.91716\u0026pitch=16.268684\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "ca-phe-diem-hen-lien-chieu",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=ftbsqIYaDu_S1AKy1bqzHA\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=130.60927\u0026pitch=-2.4744933\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "cafe-xuan-thu-hoa-xuan",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=Hdg0bgUWX2yrr0QHsqIiLQ\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=198.09549\u0026pitch=-0.6973481\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-an-hoa-xuan-hoa-xuan",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-cafe-thanh-khe",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=zaeY3rKTbOr8sSyAd9zt2A\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=9.605719\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-lau-nuong-79-thanh-khe",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=eZPUF8k66vnVBjdnL2f7vg\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=44.349655\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-bun-bo-mi-quang-ba-me-ngu-hanh-son",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=K975Vhb7uQ_MwIkqjFsoGw\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=180.6736\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "han-billiards-368-ton-duc-thang-lien-chieu",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=WtyTwb6xj_U_Jla_2XP8kw\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=99.739235\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "235-ha-huy-tap-hoa-khe-thanh-khe-da-nang-viet-nam-thanh-khe",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=9b-kd5Bi7Lr3uhJq15gYqQ\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=142.20955\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "quan-bida-hoa-cuong",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=Ylb36Mn7EyAj9xnKezjw4w\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=264.8107\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    },
+    {
+      "id": "cho-ngoi-lam-viec-ca-phe-thuy-hoa-khanh",
+      "url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=jPQelz2KIiI3hN_fCpWC0w\u0026cb_client=search.gws-prod.grass\u0026w=80\u0026h=92\u0026yaw=44.439476\u0026pitch=0\u0026thumbfov=100",
+      "reason": "status 403"
+    }
+  ]
+}

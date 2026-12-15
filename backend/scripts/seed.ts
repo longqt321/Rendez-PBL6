@@ -1,15 +1,4 @@
-/**
- * Seed idempotent tách biệt rõ 3 chế độ `SEED_MODE=dev | prod | test`:
- * - `prod` (hoặc `NODE_ENV=production` khi chưa đặt `SEED_MODE`):
- *   Chỉ thêm mới địa điểm chưa có và bổ sung các trường đang trống;
- *   TUYỆT ĐỐI KHÔNG ghi đè chỉnh sửa của Admin hay xoá địa điểm đang tồn tại trên Prod.
- *   Không tạo user/review/post ảo; tự động chạy `pickDailyPicks()` cho ngày hôm nay.
- * - `dev` (mặc định khi chạy local):
- *   Đồng bộ catalog F&B chuẩn (có ảnh thật & mức giá hợp lý), dọn bản ghi cũ,
- *   và nạp bộ Dev Fixtures (3 tài khoản mẫu đã xác thực + đánh giá + bài viết + bộ sưu tập + Daily Picks).
- * - `test` (hoặc `NODE_ENV=test`):
- *   Giữ nguyên hành vi seed catalog sạch phục vụ integration tests (`0` bài viết/user/review sẵn).
- */
+
 import { join } from "node:path"
 import { hashPassword } from "better-auth/crypto"
 import type { PlaceCategory, PlaceStatus } from "@rendez/schema"
@@ -59,10 +48,7 @@ interface ColdStartPlace {
   status: string
   tags?: string[]
   vibes?: string[]
-  /**
-   * Giá trong dataset thô là CHUỖI VNĐ (`"1-100.000 ₫"`) chứ không phải số 1–3 —
-   * `parsePriceLevel()` là nơi duy nhất chuyển đổi sang hợp đồng API.
-   */
+
   priceLevel?: string | number | null
 }
 
@@ -71,10 +57,7 @@ interface ColdStartDataset {
   places: ColdStartPlace[]
 }
 
-/**
- * Một dòng `places` dạng giá trị thuần (không phải input Prisma) — dùng để gom lô
- * `createMany`/`update` mà không phải dựng lại object cho từng place.
- */
+
 interface PlaceRow {
   createdAt: Date
   name: string
@@ -101,10 +84,7 @@ interface PlaceRow {
   publishedAt: Date | null
 }
 
-/**
- * Bảng ánh xạ danh mục F&B & Nightlife thuần tuý -> 6 nhóm chuẩn của frontend.
- * Khớp với `frontend/src/mocks/fixtures/cold-start-places.ts`.
- */
+
 const CATEGORY_MAP: Record<string, PlaceCategory> = {
   restaurant: "restaurant",
   bakery: "bakery",
@@ -206,19 +186,13 @@ function publishedAtFor(id: string): Date {
   return new Date(PUBLISHED_AT.getTime() - daysAgo * 24 * 60 * 60 * 1_000)
 }
 
-/** Ngưỡng giá VNĐ → mức 1–3 (khớp cách người dùng đọc menu: <100k, <200k, cao hơn). */
+
 const PRICE_TIER_MAX_VND: readonly [1 | 2 | 3, number][] = [
   [1, 100_000],
   [2, 200_000],
 ]
 
-/**
- * chuỗi giá VNĐ của dataset thô → mức 1–3 của hợp đồng API.
- *
- * Dataset chứa dạng dải `"1-100.000 ₫"` (số đầu là chỉ số mức giá của nguồn, không
- * phải số tiền) nên chỉ các số tiền ≥ 10.000 ₫ mới được coi là mốc giá. Chuỗi
- * không có mốc giá nào đọc được → `null`, KHÔNG đoán bừa.
- */
+
 export function parsePriceLevel(raw: unknown): 1 | 2 | 3 | null {
   if (raw === 1 || raw === 2 || raw === 3) return raw
   if (typeof raw !== "string") return null
@@ -250,11 +224,11 @@ export function parsePriceLevel(raw: unknown): 1 | 2 | 3 | null {
 export function priceLevelFor(raw: unknown, mode: SeedMode): 1 | 2 | 3 | null {
   const parsed = parsePriceLevel(
     raw && typeof raw === "object" && "priceLevel" in raw
-      ? (raw as { priceLevel: unknown }).priceLevel
+      ? (raw).priceLevel
       : undefined,
   )
   if (parsed !== null) return parsed
-  // Test fixtures cần một mức giá để kiểm bộ lọc; dataset thật không được đoán.
+
   return mode === "test" ? 1 : null
 }
 
@@ -265,13 +239,13 @@ function seedRank(place: ColdStartPlace): number {
   return place.tier === "osm" ? 2 : 1
 }
 
-const PLACES_PATH = join(import.meta.dir, "../data/places.json")
+const PLACES_PATH = join(import.meta.dir, "../../data/places.json")
 
 function toStatus(raw: string): PlaceStatus {
   return raw === "open" || raw === "closed" ? raw : "unknown"
 }
 
-/** Gộp `tags` + `vibes`, trim và khử trùng theo tên đã trim (khoá của bảng `tags`). */
+
 function mergeTags(tags: string[], vibes: string[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
@@ -288,7 +262,7 @@ function uniqueNames(values: readonly (string | null | undefined)[]): string[] {
   return [...new Set(values.map((value) => value?.trim() ?? "").filter(Boolean))]
 }
 
-/** Chia lô để giữ câu lệnh dưới giới hạn tham số của Postgres (65.535). */
+
 function chunk<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = []
   for (let index = 0; index < items.length; index += size) {
@@ -300,10 +274,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 const WRITE_CHUNK = 2_000
 const CONCURRENT_UPDATES = 25
 
-/**
- * Nạp sẵn id cho mọi tag/source của dataset bằng 2 câu lệnh cho mỗi bảng thay vì
- * `upsert` tuần tự cho từng place (~512 × N round-trip + 1 transaction mỗi lần).
- */
+
 async function loadTagIds(names: readonly string[]): Promise<Map<string, string>> {
   if (names.length === 0) return new Map()
   await prisma.tag.createMany({
@@ -330,7 +301,7 @@ async function loadSourceIds(names: readonly string[]): Promise<Map<string, stri
   return new Map(rows.map((row) => [row.name, row.id]))
 }
 
-/** So sánh `Date` theo mốc thời gian, còn lại so sánh tham chiếu — đủ để phát hiện no-op. */
+
 function sameValue(current: unknown, next: unknown): boolean {
   if (current instanceof Date || next instanceof Date) {
     return (
@@ -450,7 +421,7 @@ async function seedDevFixtures(
     },
   ]
 
-  // Seed đánh giá mẫu cho top 6 quán có ảnh thật (chỉ thêm khi cặp user-place chưa có)
+
   for (const [idx, place] of publishedImagePlaces.slice(0, 6).entries()) {
     const reviewerA = DEV_USERS[(idx % 2) + 1]!
     const reviewerB = DEV_USERS[((idx + 1) % 2) + 1]!
@@ -475,7 +446,7 @@ async function seedDevFixtures(
     }
   }
 
-  // Chỉ tạo bài viết & bộ sưu tập mẫu khi bảng còn trống (tránh nhân bản khi chạy lại)
+
   const existingPostCount = await prisma.post.count()
   if (existingPostCount === 0 && publishedImagePlaces.length >= 3) {
     const postSpecs = [
@@ -646,11 +617,11 @@ async function main(): Promise<void> {
   const places = [...dataset.places].sort((a, b) => seedRank(a) - seedRank(b))
   const datasetIds = places.map((place) => place.id)
   const imagesInDataset = new Set<string>()
-  // Trong Production KHÔNG ẩn bất kỳ quán thật nào.
+
   const unpublishedIds = mode === "prod" ? new Set<string>() : pickUnpublishedIds(places)
 
-  // Dựng toàn bộ giá trị trong RAM trước, rồi ghi theo lô: 512 place × ~9 round-trip
-  // tuần tự trước đây là nguyên nhân seed mất > 30 s (timeout của `resilience.test.ts`).
+
+
   const prepared = places.map((raw, position) => {
     const mappedCategory = CATEGORY_MAP[raw.category] ?? "restaurant"
     const data: PlaceRow = {
@@ -683,7 +654,7 @@ async function main(): Promise<void> {
     const mediaKind: PrismaPlaceMediaKind =
       raw.imageKind === "dish_real" || raw.imageKind === "menu_price" ? raw.imageKind : "venue"
     const images = paths.map((path, imagePosition) => {
-      const url = `/data/cold-start/${path}`
+      const url = `/${path}`
       const key = `${raw.id}\u0000${url}`
       imagesInDataset.add(key)
       return {
@@ -756,10 +727,10 @@ async function main(): Promise<void> {
     .map((row) => {
       const existing = existingPlaces.get(row.raw.id)!
       if (mode !== "prod") {
-        return { id: row.raw.id, data: { ...row.data } as PlaceUpdateData, existing }
+        return { id: row.raw.id, data: { ...row.data }, existing }
       }
-      // Production: An toàn tuyệt đối (Non-destructive). Chỉ cập nhật metadata nguồn
-      // và vá các trường đang TRỐNG — không ghi đè dữ liệu Admin đã biên tập.
+
+
       const data: PlaceUpdateData = {
         geoSource: row.data.geoSource,
         geoPrecision: row.data.geoPrecision,
@@ -786,7 +757,7 @@ async function main(): Promise<void> {
     ),
   )
 
-  // place_tags: dev/test đồng bộ lại toàn bộ; prod chỉ điền khi đang rỗng (không phá tag Admin thêm).
+
   const tagTargets =
     mode === "prod"
       ? prepared.filter(
@@ -814,8 +785,8 @@ async function main(): Promise<void> {
   )
 
   const sourceTargets = prepared.filter((row) => row.sources.length > 0)
-  // Xoá cho MỌI place đã tồn tại (không chỉ place còn source) để place vừa mất hết
-  // source trong dataset không giữ lại `place_sources` cũ.
+
+
   for (const batch of chunk([...existingPlaces.keys()], WRITE_CHUNK)) {
     await prisma.placeSource.deleteMany({ where: { placeId: { in: batch } } })
   }
@@ -857,7 +828,7 @@ async function main(): Promise<void> {
   )
   const images = newImages.length
 
-  // CHỈ dọn dẹp bản ghi ngoài dataset khi ở chế độ dev/test; Production tuyệt đối giữ nguyên mọi place do Admin/User tạo.
+
   if (mode !== "prod") {
     await prisma.dailyPick.deleteMany({
       where: { placeId: { notIn: datasetIds } },
@@ -881,8 +852,8 @@ async function main(): Promise<void> {
     }
   }
 
-  // Ảnh không còn trong dataset phải dọn để seed vẫn idempotent khi đổi/ bỏ ảnh.
-  // Chỉ dev/test: Production giữ nguyên ảnh Admin đã tải lên.
+
+
   if (mode !== "prod") {
     const staleImages = [...existingImages.values()].filter(
       (image) => !imagesInDataset.has(`${image.placeId}\u0000${image.url}`),

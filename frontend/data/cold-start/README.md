@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Thư mục này là archive, không phải nguồn dữ liệu hiện hành.** Nguồn chuẩn duy nhất là
-> [`backend/data/places.json`](../../../backend/data/places.json) (512 địa điểm);
+> [`data/places.json`](../../../data/places.json) (1.729 địa điểm);
 > backend seed và frontend mock cùng đọc file đó. Các số liệu lịch sử bên dưới mô tả đợt dữ liệu cũ,
 > không dùng để báo cáo quy mô hiện tại.
 >
@@ -115,12 +115,12 @@
 ## ⚠️ Trạng thái: ARCHIVE
 
 `places.json` (487 địa điểm) chỉ còn là snapshot cũ; không dùng làm nguồn seed hoặc frontend mock.
-Nguồn chuẩn duy nhất là `backend/data/places.json` (512 địa điểm). Các script pipeline cũ
+Nguồn chuẩn duy nhất là `data/places.json` (1.729 địa điểm). Các script pipeline cũ
 trong `frontend/scripts/cold-start/` chỉ dành cho archive này, không dùng để cập nhật catalog hiện hành.
 
 Duyệt dữ liệu hiện hành bằng đường dẫn tường minh:
 
 ```sh
 cd frontend
-node scripts/cold-start/review-server.mjs --data ../backend/data/places.json --port 5199
+node scripts/cold-start/review-server.mjs --data ../data/places.json --port 5199
 ```

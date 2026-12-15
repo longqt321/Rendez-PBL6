@@ -64,13 +64,11 @@ export function ClusteredPlaceMarkers({
     zoom: map.getZoom(),
   }))
 
-  // Chỉ tính lại cụm khi pan/zoom xong — không tính trong lúc đang kéo.
   const syncViewport = useCallback(() => {
     setViewport({ bounds: map.getBounds(), zoom: map.getZoom() })
   }, [map])
   useMapEvents({ moveend: syncViewport, zoomend: syncViewport })
 
-  // Chỉ mục cụm dựng lại khi tập pin đổi (đổi vùng xem/bộ lọc).
   const index = useMemo(() => {
     const supercluster = new Supercluster<ClusterPointProps>({
       radius: CLUSTER_RADIUS,
@@ -95,7 +93,6 @@ export function ClusteredPlaceMarkers({
     )
   }, [index, viewport])
 
-  // Mở popup khi selectedPlaceId thay đổi (nếu pin đang tách rời).
   useEffect(() => {
     if (!selectedPlaceId) return
     const marker = markerRefs.current[selectedPlaceId]
@@ -141,11 +138,6 @@ export function ClusteredPlaceMarkers({
     return out
   }, [clusters, map])
 
-  /**
-   * Tập quán được hiện tên — declutter theo thứ tự ưu tiên (đang chọn → điểm
-   * cao → nhiều đánh giá). Chỉ xét các cụm và pin lá ĐANG HIỂN THỊ (không để pin
-   * ẩn trong cụm chặn nhãn của pin đang tách rời).
-   */
   const labeledIds = useMemo(() => {
     const candidates = renderedLeaves
       .filter(
@@ -211,7 +203,6 @@ export function ClusteredPlaceMarkers({
 
         const { cluster_id: clusterId, point_count: pointCount } = props
         const expandCluster = () => {
-          // Phóng tới đúng mức zoom mà cụm này tách ra (chuẩn supercluster).
           const expansionZoom = Math.min(index.getClusterExpansionZoom(clusterId), 18)
           map.flyTo([lat, lng], expansionZoom, { duration: 0.5 })
         }
@@ -277,7 +268,6 @@ export function ClusteredPlaceMarkers({
             }}
           >
             <Popup className="place-popup" closeButton={false} autoPan={false}>
-              {/* Ngoại lệ có chủ đích: popup Leaflet tự quản khung/overflow nên dùng `div`, không bọc `Card` (ring + overflow-hidden phá layout popup). Xem docs/CONVENTIONS.md. */}
               <div className="flex max-w-65 min-w-55 flex-col gap-2 p-1">
                 <div className="relative h-28 w-full overflow-hidden rounded-md bg-muted">
                   <CoverImage

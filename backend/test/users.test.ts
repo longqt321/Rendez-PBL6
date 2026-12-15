@@ -3,9 +3,7 @@ import { pageSchema, userProfileSchema, userSuggestionsSchema } from "@rendez/sc
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test T2.6 — `GET /users?q=` tìm không dấu, trả `Page<UserProfile>`.
- */
+
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -27,7 +25,7 @@ afterAll(async () => {
 
 const userPageSchema = pageSchema(userProfileSchema)
 
-/** Hậu tố ngẫu nhiên — các file test dùng chung một container. */
+
 const suffix = Math.random().toString(36).slice(2, 8)
 
 describe("GET /users", () => {
@@ -50,7 +48,7 @@ describe("GET /users", () => {
   })
 
   test("tìm không dấu khớp tên có dấu", async () => {
-    // Tạo user có tên có dấu để tìm.
+
     await app.request("/api/v1/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -108,7 +106,7 @@ describe("GET /users", () => {
   })
 
   test("cursor keyset: trang sau chỉ gồm người cũ hơn mốc cursor", async () => {
-    // Dựng cursor từ dữ liệu thật (không tạo thêm user — route đăng ký có rate limit).
+
     const rows = await prisma.$queryRaw<{ id: string; created_at: Date }[]>`
       SELECT id, created_at FROM users ORDER BY created_at DESC, id DESC LIMIT 5
     `
@@ -132,7 +130,7 @@ describe("GET /users", () => {
   })
 
   test("đăng nhập rồi tìm: isMe đúng cho chính mình", async () => {
-    // IP riêng để không đụng rate limit đăng ký của các test trước.
+
     const { cookie } = await registerVerifiedUser(app, prisma, {
       name: "Tôi Tìm Kiếm",
       email: `me_search_${suffix}@rendez.test`,
@@ -149,13 +147,7 @@ describe("GET /users", () => {
   })
 })
 
-/**
- * `GET /users/suggestions` — integration trên Postgres thật.
- *
- * Kiểm: 401 guest, header CHÍNH XÁC `Cache-Control: no-store`, shape khớp
- * schema, loại chính mình/người đã follow/người đã xoá mềm, `reason` đúng và
- * **`post_saves` không được tính** vào "Cùng quan tâm" (BLOCKER B1).
- */
+
 describe("GET /users/suggestions", () => {
   let viewer: { cookie: string; id: string }
   let shared: { cookie: string; id: string }
@@ -163,7 +155,7 @@ describe("GET /users/suggestions", () => {
   let followed: { cookie: string; id: string }
   let removed: { cookie: string; id: string }
 
-  /** IP riêng cho mỗi lần đăng ký — né rate limit đăng ký dùng chung container. */
+
   const ip = (index: number) => ({ "X-Forwarded-For": `10.88.0.${index}` })
 
   beforeAll(async () => {
@@ -193,7 +185,7 @@ describe("GET /users/suggestions", () => {
       headers: ip(5),
     })
 
-    // Tín hiệu công khai: viewer + `shared` cùng review một quán đã publish.
+
     const place = await prisma.place.findFirst({
       where: { publishedAt: { not: null }, deletedAt: null },
       select: { id: true },
@@ -207,7 +199,7 @@ describe("GET /users/suggestions", () => {
       data: { placeId, authorId: shared.id, tier: "good", content: "Ổn" },
     })
 
-    // Tín hiệu RIÊNG TƯ: cả hai cùng lưu một bài — không được tính vào quán chung.
+
     const post = await prisma.post.findFirst({
       where: { deletedAt: null },
       select: { id: true },
@@ -223,7 +215,7 @@ describe("GET /users/suggestions", () => {
       })
     }
 
-    // viewer → followed → mutual: `mutual` có 1 người theo dõi chung.
+
     await prisma.follow.createMany({
       data: [
         { followerId: viewer.id, followingId: followed.id },
@@ -232,7 +224,7 @@ describe("GET /users/suggestions", () => {
       skipDuplicates: true,
     })
 
-    // `removed` có tín hiệu mạnh nhưng đã xoá mềm → phải bị loại.
+
     await prisma.review.create({
       data: { placeId, authorId: removed.id, tier: "ok", content: "Tạm" },
     })
@@ -265,7 +257,7 @@ describe("GET /users/suggestions", () => {
     expect(body.next).toBeNull()
     expect(Number.isInteger(body.meta.tookMs)).toBe(true)
     expect(body.meta.tookMs).toBeGreaterThanOrEqual(0)
-    // Không có cache ứng dụng cho gợi ý người → false, không bịa.
+
     expect(body.meta.cacheHit).toBe(false)
     expect(body.meta.totalResults).toBe(body.items.length)
   })
@@ -295,8 +287,8 @@ describe("GET /users/suggestions", () => {
     }
     const reasonById = new Map(body.items.map((item) => [item.user.id, item.reason]))
 
-    // `shared` chỉ có 1 quán chung công khai — post_save chung KHÔNG được cộng
-    // thành 2 (BLOCKER B1: hành vi lưu là riêng tư).
+
+
     expect(reasonById.get(shared.id)).toBe("Cùng quan tâm 1 quán")
     expect(reasonById.get(mutual.id)).toBe("Có 1 người theo dõi chung")
   })

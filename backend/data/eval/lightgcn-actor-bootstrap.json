@@ -1,0 +1,91 @@
+{
+  "protocol": "paired bootstrap over test actors; per-actor metric vectors averaged across 5 seeds; relation weights fixed to the validation-selected grid point recorded in hetero-lightgcn.json",
+  "baseline": "lightgcn",
+  "winner": "hetero-geo-lightgcn",
+  "nBoot": 10000,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "comparisons": {
+    "lightgcn+ia+idf": {
+      "ndcg10": {
+        "delta": 0.017235825807724425,
+        "ci95": [
+          -0.00025892860979971654,
+          0.03558072276016805
+        ],
+        "p": 0.0536,
+        "nActors": 213,
+        "wins": 41,
+        "losses": 32,
+        "ties": 140
+      },
+      "r10": {
+        "delta": 0.035680751173708926,
+        "ci95": [
+          0.004694835680751174,
+          0.06854460093896714
+        ],
+        "p": 0.026,
+        "nActors": 213,
+        "wins": 40,
+        "losses": 27,
+        "ties": 146
+      },
+      "mrr": {
+        "delta": 0.012509169027512021,
+        "ci95": [
+          -0.0019768978861870014,
+          0.02752480725659228
+        ],
+        "p": 0.091,
+        "nActors": 213,
+        "wins": 118,
+        "losses": 95,
+        "ties": 0
+      }
+    },
+    "hetero-geo-lightgcn": {
+      "ndcg10": {
+        "delta": 0.011886198570197392,
+        "ci95": [
+          -0.004458542804770671,
+          0.028583116931967485
+        ],
+        "p": 0.1562,
+        "nActors": 213,
+        "wins": 40,
+        "losses": 32,
+        "ties": 141
+      },
+      "r10": {
+        "delta": 0.02535211267605634,
+        "ci95": [
+          -0.003755868544600936,
+          0.054460093896713614
+        ],
+        "p": 0.083,
+        "nActors": 213,
+        "wins": 38,
+        "losses": 26,
+        "ties": 149
+      },
+      "mrr": {
+        "delta": 0.009382414155278919,
+        "ci95": [
+          -0.004579910514794561,
+          0.023335854770827457
+        ],
+        "p": 0.1834,
+        "nActors": 213,
+        "wins": 120,
+        "losses": 93,
+        "ties": 0
+      }
+    }
+  }
+}

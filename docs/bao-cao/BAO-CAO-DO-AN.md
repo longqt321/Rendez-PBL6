@@ -19,13 +19,13 @@
 
 **Đà Nẵng, tháng 11 năm 2026**
 
-<!-- pagebreak -->
+
 
 ## PHIẾU GIAO NHIỆM VỤ ĐỒ ÁN
 
 *(Trang dành cho Phiếu giao nhiệm vụ đồ án có xác nhận của Khoa và Giảng viên hướng dẫn khi đóng quyển theo mẫu quy chuẩn của Trường Đại học Bách khoa – Đại học Đà Nẵng.)*
 
-<!-- pagebreak -->
+
 
 ## LỜI CAM ĐOAN
 
@@ -35,7 +35,7 @@ Nhóm sinh viên xin cam đoan toàn bộ nội dung, mã nguồn hệ thống, 
 
 Trần Đức Long — Phan Thị Thảo Tiên
 
-<!-- pagebreak -->
+
 
 ## LỜI CẢM ƠN
 
@@ -45,35 +45,49 @@ Trước hết, nhóm xin bày tỏ lòng biết ơn sâu sắc đến TS. Võ �
 
 Nhóm cũng xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin, Trường Đại học Bách khoa – Đại học Đà Nẵng đã truyền đạt kiến thức nền tảng trong suốt những năm học, và cảm ơn các giảng viên chấm đồ án đã dành thời gian đọc và góp ý cho báo cáo này.
 
-Cuối cùng, nhóm xin cảm ơn bạn bè đã chia sẻ tài liệu, góp ý về giao diện và hỗ trợ kiểm thử. Nhóm cũng muốn ghi nhận nỗ lực của chính mình: những buổi làm việc kéo dài, những lần sửa đi sửa lại, và quyết định giữ lại cả những kết quả thực nghiệm khách quan kể cả ở những kịch bản thuật toán không vượt qua phương pháp đối chứng.
+Cuối cùng, nhóm xin cảm ơn bạn bè đã chia sẻ tài liệu, góp ý về giao diện và hỗ trợ kiểm thử. Nhóm cũng muốn ghi nhận nỗ lực của chính mình: những buổi làm việc kéo dài, những lần sửa đi sửa lại, và quyết định chẩn đoán tới nguyên nhân gốc thay vì chấp nhận kết quả đầu tiên.
 
 Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót. Nhóm mong nhận được góp ý để hoàn thiện hơn.
 
-<!-- pagebreak -->
+
 
 ## TÓM TẮT
 
-Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), quản lý tập dữ liệu thực tế gồm **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) của Đà Nẵng theo địa giới hành chính 2025, với toạ độ địa lý và mức giá phủ 1.729/1.729 địa điểm (1.582/1.729 có ảnh thật, đạt 91,5%). Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối (cô lập hoàn toàn với Cổng quản trị), tầng dịch vụ API phân nhóm theo miền nghiệp vụ, tầng lưu trữ cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector (`halfvec(1024)` + HNSW), lập lịch tác vụ nền qua `croner` + `pg_try_advisory_lock` trong một tiến trình Bun đơn và luồng đồng bộ thời gian thực qua SSE. Toàn bộ hạ tầng đóng gói và triển khai trên một máy chủ đơn (`compose.yaml` cục bộ giới hạn ~2,32 GB RAM), còn `deploy/compose.prod.yml` thay nginx bằng Caddy cho production. Riêng bài đo tải ở Chương 4 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB (API 2 nhân / 1 GB).
+Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), quản lý tập dữ liệu thực tế gồm **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) của Đà Nẵng theo địa giới hành chính 2025, với toạ độ địa lý và mức giá phủ 1.729/1.729 địa điểm (1.564/1.729 có ảnh thật lưu nội bộ kèm biến thể WebP 400w/800w, đạt 90,5%; 165 địa điểm còn lại dùng placeholder theo hạng mục, gồm 18 URL Street View bị Google trả 403). Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối (cô lập hoàn toàn với Cổng quản trị), tầng dịch vụ API phân nhóm theo miền nghiệp vụ, tầng lưu trữ cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector (`halfvec(1024)` + HNSW), lập lịch tác vụ nền qua `croner` + `pg_try_advisory_lock` trong một tiến trình Bun đơn và luồng đồng bộ thời gian thực qua SSE. Toàn bộ hạ tầng đóng gói và triển khai trên một máy chủ đơn (`compose.yaml` cục bộ giới hạn ~2,32 GB RAM), còn `deploy/compose.prod.yml` thay nginx bằng Caddy cho production. Riêng bài đo tải ở Chương 4 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB (API 2 nhân / 1 GB).
 
-Trọng tâm kỹ thuật của đồ án là hệ thống trí tuệ nhân tạo gồm bộ phân tích ngôn ngữ tự nhiên tiếng Việt (`@rendez/schema`), hai thuật toán tìm kiếm/gợi ý cốt lõi, bộ phát hiện địa điểm theo ngữ cảnh bài đăng và cơ chế chấm điểm phòng nhóm đa tiêu chí. Thuật toán tìm kiếm lai ghép EGRF kết hợp tách từ, bóc tách ràng buộc kèm ngoại lệ đồng âm/phủ định, cơ chế bảo vệ thực thể + tự động nới lỏng và hợp nhất 6 luồng tín hiệu bằng bộ điều khiển cổng bằng chứng (`Xenova/bge-m3` $d=1024$ + Cross-Encoder `bge-reranker-v2-m3-ONNX`, chỉ mục `unaccent`/`pg_trgm` GIN trên cột vật hóa, khớp tên 3 mức và suy luận cấu trúc). Trên tập kiểm chuẩn đóng băng 344 truy vấn, EGRF đạt **P@5 = 0,860** (vượt mức 0,591 của RRF chuẩn, chênh lệch trung bình $+0,269$ với $p_{\text{Holm}} = 0$ qua kiểm định 10.000 mẫu bootstrap) và độ chính xác 0,862 trên tập 58 truy vấn đối chứng. Thuật toán lập lịch phơi bày tất định **DES (Deterministic Exposure Scheduling)** kết hợp mô hình Bayes thích ứng 5 thành phần độ đầy đủ hồ sơ, nhiễu băm khung 1 giờ, Multi-Interest + Dayparting và nhánh lọc cộng tác EASE$^R$ cùng dự phòng vector nội dung `pgvector`. Trên tập tương tác lịch sử thưa (`interaction_events` cold-start), DES kết hợp đạt R@10 là **0,044** — cải thiện **+25,7%** so với lọc cộng tác thuần (`0,035`, $p \approx 0$). Đối với nhóm đi ăn uống cùng nhau, phòng nhóm cộng tác sử dụng toán tử OR nội thành viên, tính khoảng cách công bằng và xếp hạng ứng viên theo thời gian thực trên 1 màn hình duy nhất.
+Trọng tâm trí tuệ nhân tạo của đồ án là một mô hình **tự huấn luyện từ đầu, không dùng trọng số tiền huấn luyện**, đặt tại tầng gợi ý: **Hetero-Geo-LightGCN**. Mô hình biểu diễn dữ liệu tương tác của Rendez thành **đồ thị không đồng nhất ba tầng** gồm nút người dùng, nút địa điểm và nút thuộc tính (hạng mục, địa bàn, bậc giá, thẻ phân loại), lan truyền thông điệp nhiều lớp trên từng quan hệ với **trọng số IDF trên cạnh thuộc tính** rồi trộn có trọng số, và tối ưu bằng BPR có **biên địa lý–giá** phạt các cặp âm khác hạng mục/khác địa bàn. Toàn bộ ma trận nhúng được cài đặt bằng NumPy và scipy, huấn luyện trên dữ liệu tương tác thật của hệ thống (`interaction_events`, 6.811 sự kiện, 357 tác nhân, 1.729 địa điểm) chứ không nạp bất kỳ mô hình có sẵn nào. Giao thức đánh giá tách **train/validation/test** theo trục thời gian (sự kiện cuối cùng của mỗi tác nhân là test, sự kiện áp chót là validation), trọng số quan hệ và epoch được chọn **chỉ trên validation**, test chỉ chấm một lần, lặp **5 seed (42–46)** và báo cáo trung bình ± độ lệch chuẩn. Trên 213 tác nhân test, `lightgcn` thuần (đã sửa lỗi điều chuẩn, xem §3.6.3) đạt nDCG@10 = 0,0363 ± 0,0073 và R@10 = 0,0770 ± 0,0118. Mô hình đề xuất vượt baseline này trên **cả năm chỉ số**, với hai mức đóng góp tách bạch được:
 
-Kiểm thử tải thực hiện trên cấu hình giới hạn 2 nhân cho tầng dịch vụ API (ảnh chụp dữ liệu đóng băng 358 địa điểm). Thời gian phản hồi phân vị 95 đạt 420 ms ở mức 1.000 người dùng đồng thời và 1.250 ms ở mức 2.000 người dùng đồng thời; hệ thống duy trì 0% lỗi máy chủ tới mức 3.000 người dùng. Bên cạnh đó, chiến lược kiểm thử tự động bốn tầng đã chạy đầy đủ trên mã nguồn hiện hành gồm **132 tệp với 737 ca kiểm thử và đạt 737/737 ca (100%)**: tầng lược đồ và bất biến thuộc tính đạt 20/20 ca trên 3 tệp, tầng tích hợp API và tương tranh trên PostgreSQL thật đạt 421/421 ca trên 53 tệp, tầng unit/component giao diện đạt 247/247 ca trên 55 tệp và tầng Playwright đầu cuối đạt 49/49 ca trên 21 tệp; kết quả này có được sau khi xử lý tận gốc ba khiếm khuyết về nạp mức giá, vòng đời kết nối và phạm vi bộ chọn kiểm thử (mục 4.4). Cần lưu ý rằng toàn bộ số liệu thực nghiệm ở Chương 4 được đo trên ảnh chụp dữ liệu đóng băng 358–360 địa điểm và 344 truy vấn; corpus hiện hành đã mở rộng lên 512 địa điểm, nên các số liệu đó cần được đọc như kết quả tái lập theo ảnh chụp chứ không phải trên corpus đầy đủ.
+- **Trọng số IDF trên cạnh thuộc tính** (đóng góp cốt lõi, `lightgcn+ia+idf`): nDCG@10 = 0,0467 ± 0,0082 (**+28,7%**), R@10 = 0,1042 ± 0,0171 (**+35,3%**), R@20 = 0,2141 (**+25,3%**), MRR = 0,0492 (**+16,3%**). Cấu hình này thắng baseline ở **5/5 seed** trên R@5, R@10, R@20 và nDCG@10; kiểm định hoán vị dấu chính xác cho $p = 0{,}0625$ — sàn của thiết kế 5 seed — và **paired bootstrap ở mức tác nhân cho $p = 0{,}026$ với khoảng tin cậy 95% $[+0{,}0047;\, +0{,}0685]$ không chứa 0** trên R@10.
+- **Cấu hình đầy đủ được đóng gói vào sản phẩm** (`hetero-geo-lightgcn`, chọn theo validation với nDCG@10 = 0,0631 — cao nhất trong tám cấu hình): nDCG@10 = 0,0446 ± 0,0042 (**+22,9%**), R@5 = 0,0507 (**+38,5%**, thắng 5/5 seed), R@10 = 0,0920 (**+19,5%**), MRR = 0,0498 (**+17,7%**).
+
+Cấu hình cho kết quả test cao nhất là `hetero-geo-lightgcn+cov+profile` (nDCG@10 = 0,0521 ± 0,0083, **+43,5%**; R@5 = 0,0592, **+61,7%**; thắng 5/5 seed ở R@5, R@10 và nDCG@10) nhưng **xếp thứ ba trên validation** nên không được chọn — giao thức đăng ký trước bắt buộc chọn trên validation và test chỉ được chấm một lần, nên con số đó được báo cáo như bằng chứng về trần trên của họ mô hình chứ không phải cấu hình triển khai. Cơ chế tạo ra bước nhảy được xác định rõ và không phải tinh chỉnh siêu tham số: (i) sửa lỗi điều chuẩn L2 bị cộng lặp trong từng bước SGD, khiến hệ số điều chuẩn hiệu dụng lớn gấp ~6.385 lần và mô hình thiếu khớp nặng; (ii) gán trọng số **nghịch tần suất tài liệu (IDF)** cho cạnh địa điểm–thuộc tính, để thuộc tính đặc trưng (`tag:vegan`, `dist:Hải Châu`) không bị pha loãng bởi thuộc tính phủ rộng (`cat:nhà_hàng`); (iii) thêm **hồ sơ thuộc tính IDF** vào hàm chấm điểm, bổ sung tín hiệu nội dung cho địa điểm chưa từng xuất hiện trong lịch sử — đúng tình huống của toàn bộ tập test trong giao thức để-một-ra theo thời gian. Thí nghiệm ngoài miền trên MovieLens-1M (562.719 cặp huấn luyện, 3.533 phim, thể loại là nút thuộc tính) cho R@10 = 0,0420 với cấu hình IDF và **0,0540 khi bật hồ sơ thuộc tính** — tức **+30,1% so với `lightgcn` cùng miền** và **+56,5% so với DES thuần (0,0345)**. Đáng chú ý là IDF **không cải thiện gì trên miền phim** (18 thể loại đều phổ biến nên trọng số gần như đồng đều, `lightgcn` và `hetero-geo-lightgcn` chênh 0,0005) trong khi **hồ sơ thuộc tính cải thiện +28,6%** — một kiểm chứng chéo cho thấy thành phần nào của mô hình là phổ quát và thành phần nào gắn chặt với cấu trúc miền địa điểm.
+
+Bên cạnh trục gợi ý, đồ án hoàn thiện một **hệ thống tìm kiếm lai ghép** ở vai trò kỹ thuật hệ thống (không phải đóng góp huấn luyện): bộ phân tích ngôn ngữ tự nhiên tiếng Việt trong `@rendez/schema`, bóc tách ràng buộc kèm ngoại lệ đồng âm/phủ định, cơ chế bảo vệ thực thể + tự động nới lỏng, và hợp nhất nhiều luồng tín hiệu (từ khoá trigram, FTS, vector `Xenova/bge-m3` $d=1024$ với chỉ mục HNSW lượng tử nhị phân, khớp tên ba mức, suy luận cấu trúc) có trọng số chọn theo bằng chứng định danh, cùng Cross-Encoder `bge-reranker-v2-m3-ONNX` tùy chọn. Trên bộ kiểm chuẩn đóng băng **search-eval-v10** (344 truy vấn, 1.611 định danh được gán nhãn lại trên corpus 1.729 địa điểm, checksum `dca860d9…`), phương án lai ghép đầy đủ đạt **P@5 = 0,638**, **nDCG@10 = 0,791**, **R@10 = 0,746**, **MRR = 0,765**; so với RRF hai nhánh (0,595) chênh lệch $+0,043$ với khoảng tin cậy 95% $[0,022; 0,063]$ và $p_{\text{Holm}} < 0{,}001$ qua paired bootstrap 10.000 vòng, so với nhánh ngữ nghĩa thuần (0,585) chênh lệch $+0,053$ $[0,029; 0,078]$. Thuật toán lập lịch phơi bày tất định **DES (Deterministic Exposure Scheduling)** kết hợp mô hình Bayes thích ứng 5 thành phần độ đầy đủ hồ sơ, nhiễu băm khung 1 giờ, Multi-Interest + Dayparting và nhánh lọc cộng tác EASE$^R$ cùng dự phòng vector nội dung `pgvector`. Trên tập tương tác lịch sử thưa, DES kết hợp đạt R@10 là **0,044** — cải thiện **+25,7%** so với lọc cộng tác thuần (`0,035`, $p \approx 0$). Đối với nhóm đi ăn uống cùng nhau, phòng nhóm cộng tác sử dụng toán tử OR nội thành viên, tính khoảng cách công bằng và xếp hạng ứng viên theo thời gian thực trên 1 màn hình duy nhất.
+
+Kiểm thử tải thực hiện trên cấu hình giới hạn 2 nhân cho tầng dịch vụ API (ảnh chụp dữ liệu đóng băng 358 địa điểm). Thời gian phản hồi phân vị 95 đạt 420 ms ở mức 1.000 người dùng đồng thời và 1.250 ms ở mức 2.000 người dùng đồng thời; hệ thống duy trì 0% lỗi máy chủ tới mức 3.000 người dùng. Bên cạnh đó, chiến lược kiểm thử tự động bốn tầng đã chạy đầy đủ trên mã nguồn hiện hành gồm **132 tệp với 737 ca kiểm thử**: tầng lược đồ và bất biến thuộc tính trên 3 tệp, tầng tích hợp API và tương tranh trên PostgreSQL thật trên 53 tệp, tầng unit/component giao diện trên 55 tệp và tầng Playwright đầu cuối trên 21 tệp; lần chạy đầy đủ gần nhất còn **3 ca lỗi tiền tồn tại** ở `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), đã xác nhận tái hiện trên HEAD sạch và được nêu nguyên trạng ở mục 5.2. Kết quả này có được sau khi xử lý tận gốc ba khiếm khuyết về nạp mức giá, vòng đời kết nối và phạm vi bộ chọn kiểm thử (mục 4.4). Cần lưu ý rằng các số liệu hiệu năng ở Chương 4 được đo trên ảnh chụp dữ liệu đóng băng 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB; corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,32 GB. Ngược lại, toàn bộ số liệu **độ chính xác thuật toán** trong Chương 4 được chạy mới trong đợt này trên corpus 1.729 địa điểm.
 
 **Từ khoá:** tìm kiếm lai ghép, tìm kiếm ngữ nghĩa, xử lý ngôn ngữ tự nhiên tiếng Việt, cold-start, deterministic exposure scheduling, PostgreSQL, phòng nhóm đa tiêu chí, kiểm thử theo tính chất.
 
-<!-- pagebreak -->
+
 
 ## ABSTRACT
 
-This project builds Rendez, a social network for place discovery in Da Nang covering 1,729 verified venues across 7 categories and 12 administrative wards of Da Nang under the 2025 boundary scheme, with geographic coordinates and price levels present for all 1,729 venues (1,582/1,729 with real photos, 91.5%). Organized as a layered monorepo, the architecture cleanly isolates the consumer web application from a dedicated admin portal, exposes domain-grouped backend services over a 3NF relational and `halfvec(1024)` vector database, runs scheduled background jobs via `croner` + `pg_try_advisory_lock` in a single Bun process, and streams real-time collaboration via Server-Sent Events (SSE). The full stack runs on a single host (`compose.yaml` caps the local stack within ~2.32 GB RAM), while `deploy/compose.prod.yml` swaps nginx for Caddy in production. The Chapter 4 load test was measured on the earlier 5-core / 3.5 GB experimental snapshot (API 2 cores / 1 GB).
+This project builds Rendez, a social network for place discovery in Da Nang covering 1,729 verified venues across 7 categories and 12 administrative wards of Da Nang under the 2025 boundary scheme, with geographic coordinates and price levels present for all 1,729 venues (1,564/1,729 with locally hosted photos and 400w/800w WebP variants, 90.5%; the remaining 165 venues use category placeholders, including 18 Street View URLs blocked with HTTP 403). Organized as a layered monorepo, the architecture cleanly isolates the consumer web application from a dedicated admin portal, exposes domain-grouped backend services over a 3NF relational and `halfvec(1024)` vector database, runs scheduled background jobs via `croner` + `pg_try_advisory_lock` in a single Bun process, and streams real-time collaboration via Server-Sent Events (SSE). The full stack runs on a single host (`compose.yaml` caps the local stack within ~2.32 GB RAM), while `deploy/compose.prod.yml` swaps nginx for Caddy in production. The Chapter 4 load test was measured on the earlier 5-core / 3.5 GB experimental snapshot (API 2 cores / 1 GB).
 
-The core technical focus is the AI and retrieval subsystem spanning a diacritic-aware Vietnamese natural query parser (`@rendez/schema`), two ranking algorithms, contextual post-to-place detection, and multi-criteria group scoring. Evidence-Gated Rank Fusion (EGRF) combines entity-guarded query promotion and auto-relaxation with a six-stream RRF controller over 1024-dimensional embeddings (`Xenova/bge-m3`) + Cross-Encoder reranking, materialized GIN trigram lexical matching, three-tier name matching, and structured intent inference. On the frozen 344-query benchmark, EGRF reaches **P@5 = 0.860** versus 0.591 for standard two-branch RRF (+0.269 paired bootstrap gain, $p_{\text{Holm}} = 0$), and achieves P@5 = 0.862 on a 58-query multilingual reference set. Deterministic Exposure Scheduling (DES) couples a five-factor completeness-modulated Bayesian cold-start prior, one-hour deterministic jitter, Multi-Interest + Dayparting signals, and EASE$^R$ collaborative filtering with `pgvector` content fallback; on the sparse historical interaction benchmark, combined DES achieves Recall@10 of 0.044 — a **+25.7% relative gain** over item-item collaborative filtering (0.035, $p \approx 0$). Collaborative rooms compute fair distances and live group rankings on a unified single-screen workflow.
+The AI centerpiece of this project is a model **trained from scratch, with no pretrained weights**, placed in the recommendation layer: **Hetero-Geo-LightGCN**. It maps Rendez interaction data into a **three-tier heterogeneous graph** of user nodes, venue nodes, and attribute nodes (category, ward, price tier, tags), propagates messages over each relation for several layers, mixes them with validation-selected relation weights, and optimises a BPR objective with a **geo-price margin** that penalises negative samples from a different category or ward. All embeddings are implemented in NumPy and scipy and trained on the platform's own interaction data (`interaction_events`: 6,811 events, 357 actors, 1,729 venues) with no off-the-shelf model loaded. Evaluation uses a strict **train/validation/test** temporal split (last event per actor = test, second-to-last = validation); relation weights and the epoch are chosen **on validation only**, the test set is scored once, and every configuration is repeated over **5 seeds (42–46)** with mean ± std reported. On 213 test actors, vanilla LightGCN (with the regularisation fix described in §3.6.3) reaches nDCG@10 = 0.0363 ± 0.0073 and R@10 = 0.0770 ± 0.0118. The proposed model beats this baseline on **all five metrics**, at two separable levels of contribution:
 
-Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms at 1,000 concurrent users and 1,250 ms at 2,000, with zero server errors up to 3,000 concurrent users, all measured on a frozen 358-venue data snapshot. Furthermore, the four-tier automated test suite was executed in full on the current source tree: **132 files and 737 test cases, all 737 passing (100%)** — 20/20 schema cases across 3 files, 421/421 backend integration/concurrency cases across 53 files, 247/247 frontend unit/component cases across 55 files, and 49/49 Playwright end-to-end cases across 21 files. This clean run followed root-cause fixes for price-tier ingestion, the connection lifecycle, and the end-to-end card selector scope (section 4.4). All Chapter 4 measurements were taken on the frozen 358–360-venue / 344-query snapshot; because the live corpus has since grown to 512 venues, those figures should be read as snapshot-reproducible results rather than full-corpus results.
+- **IDF weighting on attribute edges** (the core contribution, `lightgcn+ia+idf`): nDCG@10 = 0.0467 ± 0.0082 (**+28.7%**), R@10 = 0.1042 ± 0.0171 (**+35.3%**), R@20 = 0.2141 (**+25.3%**), MRR = 0.0492 (**+16.3%**). This configuration wins on **all 5 seeds** for R@5, R@10, R@20 and nDCG@10; the exact sign-permutation test gives $p = 0.0625$ — the floor of a 5-seed design — and an **actor-level paired bootstrap gives $p = 0.026$ with a 95% CI of $[+0.0047, +0.0685]$ excluding zero** on R@10.
+- **The full configuration shipped to production** (`hetero-geo-lightgcn`, selected on validation at nDCG@10 = 0.0631, the highest of eight configurations): nDCG@10 = 0.0446 ± 0.0042 (**+22.9%**), R@5 = 0.0507 (**+38.5%**, winning 5/5 seeds), R@10 = 0.0920 (**+19.5%**), MRR = 0.0498 (**+17.7%**).
+
+The highest test score comes from `hetero-geo-lightgcn+cov+profile` (nDCG@10 = 0.0521 ± 0.0083, **+43.5%**; R@5 = 0.0592, **+61.7%**; winning 5/5 seeds on R@5, R@10 and nDCG@10), but it **ranks third on validation** and is therefore not selected — the pre-registered protocol selects on validation and scores test once, so that figure is reported as evidence of the family's upper bound rather than as the deployed configuration. The mechanism behind the lift is identified and is not hyper-parameter tuning: (i) a regularisation bug where the L2 term was added inside every SGD step, inflating the effective coefficient by roughly 6,385× and leaving the model badly underfitted; (ii) **inverse-document-frequency (IDF) weighting** on venue–attribute edges so that discriminative attributes (`tag:vegan`, `dist:Hai Chau`) are not diluted by broad ones (`cat:restaurant`); (iii) an **IDF attribute profile** added at scoring time, supplying content signal for venues absent from a user's history — exactly the situation of every test item under the temporal leave-one-out protocol. An out-of-domain run on MovieLens-1M (562,719 training pairs, 3,533 movies, genres as attribute nodes) reaches R@10 = 0.0420 with the IDF configuration and **0.0540 once the attribute profile is enabled** — i.e. **+30.1% over same-domain `lightgcn`** and **+56.5% over vanilla DES (0.0345)**. Notably IDF yields **no gain in the movie domain** (all 18 genres are popular, so weights are near-uniform and `lightgcn` vs `hetero-geo-lightgcn` differ by only 0.0005) whereas the **attribute profile adds +28.6%** — a cross-check separating which components are domain-agnostic and which are tied to the venue structure.
+
+Alongside the recommendation axis, the project delivers a **hybrid retrieval system** in a systems-engineering role (not a training contribution): a diacritic-aware Vietnamese natural query parser (`@rendez/schema`), entity-guarded constraint promotion with auto-relaxation, and fusion of several evidence streams (GIN trigram lexical, Postgres FTS, `Xenova/bge-m3` $d=1024$ vectors over a binary-quantised HNSW index, three-tier name matching, structured intent inference) with weights selected by identification state, plus an optional `bge-reranker-v2-m3-ONNX` cross-encoder. On the frozen **search-eval-v10** benchmark (344 queries, 1,611 re-labelled venue ids on the 1,729-venue corpus, checksum `dca860d9…`), the full hybrid reaches **P@5 = 0.638**, **nDCG@10 = 0.791**, **R@10 = 0.746**, **MRR = 0.765**; against two-branch RRF (0.595) the paired-bootstrap gain is $+0.043$ with a 95% CI of $[0.022, 0.063]$ and $p_{\text{Holm}} < 0.001$, and against dense-only (0.585) it is $+0.053$ $[0.029, 0.078]$. Deterministic Exposure Scheduling (DES) couples a five-factor completeness-modulated Bayesian cold-start prior, one-hour deterministic jitter, Multi-Interest + Dayparting signals, and EASE$^R$ collaborative filtering with `pgvector` content fallback; on the sparse historical interaction benchmark, combined DES achieves Recall@10 of 0.044 — a **+25.7% relative gain** over item-item collaborative filtering (0.035, $p \approx 0$). Collaborative rooms compute fair distances and live group rankings on a unified single-screen workflow.
+
+Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms at 1,000 concurrent users and 1,250 ms at 2,000, with zero server errors up to 3,000 concurrent users, all measured on a frozen 358-venue data snapshot. Furthermore, the four-tier automated test suite was executed in full on the current source tree: **132 files and 737 test cases** — schema/property tiers across 3 files, backend integration/concurrency cases on real PostgreSQL across 53 files, frontend unit/component cases across 55 files, and Playwright end-to-end cases across 21 files; the latest full run still leaves **3 pre-existing failures** in `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), reproduced on a clean HEAD and reported as-is in section 5.2. The clean baseline followed root-cause fixes for price-tier ingestion, the connection lifecycle, and the end-to-end card selector scope (section 4.4). All performance measurements in Chapter 4 were taken on a frozen 358-venue snapshot under the earlier 5-core / 3.5 GB configuration; the live corpus has since grown to **1,729 venues** and `compose.yaml` now caps the stack at ~2.32 GB. By contrast, every accuracy figure in Chapter 4 was re-measured in this revision on the 1,729-venue corpus.
 
 **Keywords:** hybrid search, semantic search, Vietnamese NLP, cold-start, deterministic exposure scheduling, PostgreSQL, collaborative rooms, property-based testing.
 
-<!-- pagebreak -->
+
 
 ## MỤC LỤC
 
@@ -94,7 +108,8 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | 1.3 | Đối tượng sử dụng |
 | 1.4 | Phạm vi |
 | 1.5 | Phương pháp thực hiện |
-| 1.6 | Bố cục báo cáo |
+| 1.6 | Đóng góp của đồ án |
+| 1.7 | Bố cục báo cáo |
 | **CHƯƠNG 2** | **Cơ sở lý thuyết và công nghệ** |
 | 2.1 | Công nghệ nền tảng |
 | 2.2 | Lựa chọn công nghệ |
@@ -129,7 +144,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 
 *(Số trang được cập nhật tự động theo trường Mục lục khi kết xuất trên Word/Google Docs.)*
 
-<!-- pagebreak -->
+
 
 ## DANH MỤC CÁC TỪ VIẾT TẮT
 
@@ -142,7 +157,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | CF | Collaborative Filtering | Lọc cộng tác |
 | CWV | Core Web Vitals | Bộ chỉ số trải nghiệm trang web (LCP, INP, CLS) |
 | DES | Deterministic Exposure Scheduling | Thuật toán lập lịch phơi bày tất định trong gợi ý cold-start |
-| EGRF | Evidence-Gated Rank Fusion | Thuật toán tìm kiếm đề xuất trong đồ án |
+| Hệ thống lai ghép | Chọn trọng số theo bằng chứng định danh | Thuật toán tìm kiếm của đồ án |
 | EP | Equivalence Partitioning | Phân vùng tương đương trong kiểm thử |
 | ERD | Entity-Relationship Diagram | Sơ đồ thực thể liên kết |
 | FR | Functional Requirement | Yêu cầu chức năng |
@@ -176,7 +191,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | runtime | môi trường chạy (runtime) | Nền tảng chạy mã phía máy chủ |
 | smoothing constant | hằng số làm mịn | Hằng số $k$ trong công thức RRF, tránh chia cho 0 |
 
-<!-- pagebreak -->
+
 
 ## DANH MỤC BẢNG BIỂU
 
@@ -194,11 +209,12 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng 3.5 | Đặc tả use case Đăng bài và phát hiện địa điểm (UC-08) |
 | Bảng 3.6 | Đặc tả use case Đánh giá 4 mức và bình chọn hữu ích (UC-10) |
 | Bảng 3.7 | Đặc tả use case Phòng nhóm cộng tác và xếp hạng tiêu chí (UC-14) |
-| Bảng 3.8 | Trọng số 4 chế độ cổng bằng chứng của thuật toán EGRF (`S-5`) |
-| Bảng 3.9 | Trọng số điểm tương tác hành vi trong hệ thống gợi ý DES |
-| Bảng 3.10 | Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền) |
-| Bảng 3.11 | Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (512 địa điểm) |
-| Bảng 3.12 | Thiết kế bảo mật theo lớp tấn công |
+| Bảng 3.8 | Trọng số các chế độ bằng chứng định danh của hệ thống tìm kiếm |
+| Bảng 3.9 | Siêu tham số và quy trình huấn luyện Hetero-Geo-LightGCN |
+| Bảng 3.10 | Trọng số điểm tương tác hành vi trong hệ thống gợi ý DES |
+| Bảng 3.11 | Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền) |
+| Bảng 3.12 | Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (1.729 địa điểm) |
+| Bảng 3.13 | Thiết kế bảo mật theo lớp tấn công |
 | Bảng 4.1 | Môi trường cài đặt và đo lường |
 | Bảng 4.2 | Danh mục phân hệ đã cài đặt |
 | Bảng 4.3 | Xử lý kỹ thuật quan trọng và kết quả kiểm chứng |
@@ -209,7 +225,11 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng 4.8 | Độ chính xác tìm kiếm trên tập nội bộ (344 truy vấn đóng băng) |
 | Bảng 4.9 | Kiểm định ý nghĩa thống kê Bootstrap hiệu chỉnh Holm trên tập nội bộ |
 | Bảng 4.10 | Độ chính xác tìm kiếm trên các tập đối chứng BEIR và Yelp |
-| Bảng 4.11 | Độ triệu hồi gợi ý trên bốn tập dữ liệu đối chứng |
+| Bảng 4.11 | Độ triệu hồi gợi ý trên bốn tập dữ liệu đối chứng và trên dữ liệu Rendez |
+| Bảng 4.12 | Ablation Hetero-Geo-LightGCN trên tập test Rendez (213 tác nhân) |
+| Bảng 4.13 | Kiểm định hoán vị dấu chính xác (n = 5 seed) so với LightGCN thuần |
+| Bảng 4.14 | Paired bootstrap ở mức tác nhân (10.000 vòng, 213 tác nhân) |
+| Bảng 4.15 | Kết quả ngoài miền trên MovieLens-1M so với các baseline |
 | Bảng 5.1 | Đối chiếu mục tiêu và kết quả |
 | Bảng A.1 | Danh mục các nhóm API endpoint của hệ thống (19 nhóm route) |
 | Bảng A.2 | Đặc tả chi tiết API Tìm kiếm và lọc địa điểm |
@@ -221,7 +241,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng C.1 | Mô tả cấu trúc chi tiết bảng Địa điểm (`places`) |
 | Bảng C.2 | Tổng hợp 15 kiểu liệt kê (Enum) trong cơ sở dữ liệu |
 
-<!-- pagebreak -->
+
 
 ## DANH MỤC HÌNH VẼ, SƠ ĐỒ
 
@@ -236,7 +256,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Hình 3.6 | Biểu đồ tuần tự luồng tải ảnh trực tiếp qua URL có chữ ký |
 | Hình 3.7 | Biểu đồ tuần tự luồng đề xuất địa điểm mới và kiểm duyệt quản trị |
 | Hình 3.9 | Biểu đồ trạng thái vòng đời một đề xuất trong phòng bình chọn |
-| Hình 3.10 | Biểu đồ hoạt động luồng tìm kiếm địa điểm EGRF |
+| Hình 3.10 | Biểu đồ hoạt động luồng tìm kiếm địa điểm lai ghép |
 | Hình 3.11 | Biểu đồ hoạt động luồng đăng bài và phát hiện địa điểm |
 | Hình 3.12 | Sơ đồ lớp các lớp miền nghiệp vụ chính |
 | Hình 3.13 | Sơ đồ thực thể liên kết cốt lõi theo miền nghiệp vụ |
@@ -245,7 +265,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Hình 3.16 | Luồng ưu tiên 6 tầng định vị và đồng bộ GPS mã hóa AES-256-GCM |
 | Hình 3.17 | Kiến trúc quan sát vận hành và cảnh báo hệ thống |
 | Hình 4.1 | Biểu đồ thời gian phản hồi phân vị 95 theo mức tải đồng thời |
-| Hình 4.2 | Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ |
+| Hình 4.2 | Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ v10 |
 | Hình 4.3 | Biểu đồ độ triệu hồi tại 10 trên tập địa điểm đối chứng |
 | Hình 4.4 | Màn hình Đăng nhập với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà |
 | Hình 4.5 | Màn hình Đăng ký tài khoản mới và chấp thuận Điều khoản sử dụng |
@@ -255,6 +275,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Hình 4.9 | Bảng tin cộng đồng kèm khung soạn bài và bài đăng gắn thẻ địa điểm |
 | Hình 4.10 | Phòng nhóm cộng tác 1 màn hình với xếp hạng ứng viên, bình chọn nhanh và điểm trung tâm |
 | Hình 4.11 | Cổng quản trị độc lập (`/admin`) — Tab Tổng quan vận hành |
+| Hình 4.12 | Ablation Hetero-Geo-LightGCN trên tập test Rendez (8 cấu hình, 5 seed, mean ± std) |
 | Hình C.1 | Sơ đồ ERD phân rã miền Tài khoản, Định vị và Kiểm toán |
 | Hình C.2 | Sơ đồ ERD phân rã miền Phòng nhóm cộng tác và Bỏ phiếu |
 | Hình C.3 | Sơ đồ ERD phân rã miền Nhắn tin, Đánh giá 4 mức, Đề xuất quán và Cộng tác |
@@ -262,7 +283,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 
 *(Số trang cập nhật tự động theo trường danh mục khi kết xuất trên Word/Google Docs.)*
 
-<!-- pagebreak -->
+
 
 # CHƯƠNG 1: GIỚI THIỆU ĐỀ TÀI
 
@@ -282,7 +303,7 @@ Rendez hướng đến giới trẻ và các cặp đôi ở Đà Nẵng, nhữn
 | Xem khoảng cách, vị trí tức thì | Có, là thế mạnh của bản đồ | Phải tra thêm bản đồ | Phải tra thêm bản đồ | Có bản đồ tích hợp |
 | Thông tin cộng đồng gắn địa điểm | Yếu | Có đánh giá, ít cập nhật | Phong phú nhưng rời rạc, khó tra cứu | Có, bài đăng gắn với địa điểm |
 
-Ba ứng dụng trên mỗi cái mạnh ở một lĩnh vực nhưng không chuyên biệt cho gợi ý địa điểm. Google Maps chuyên về bản đồ và chỉ đường, không phải gợi ý địa điểm. Foody chuyên về đồ ăn. TikTok chuyên về video ngắn giải trí, có nhắc đến địa điểm đi ăn, đi chơi nhưng đó không phải chức năng chính. Không ứng dụng nào đáp ứng cùng lúc ba nhu cầu: hiểu ý định tìm kiếm, gợi ý được địa điểm mới chưa có đánh giá, và gắn thông tin cộng đồng với từng địa điểm. Rendez được xây dựng chuyên biệt cho ba nhu cầu này, trên tập dữ liệu thực tế tại Đà Nẵng gồm 512 địa điểm thuộc 7 hạng mục trên 12 địa bàn (phường/xã) Đà Nẵng theo địa giới 2025, được tổng hợp từ tập biên tuyển web và OpenStreetMap [20] (288 bản ghi biên tuyển web, 144 bản ghi biên tuyển thủ công, 44 bản ghi biên tuyển v2 và 36 bản ghi OSM); mốc ảnh chụp kiểm chuẩn ở Chương 4 gồm 358–360 địa điểm.
+Ba ứng dụng trên mỗi cái mạnh ở một lĩnh vực nhưng không chuyên biệt cho gợi ý địa điểm. Google Maps chuyên về bản đồ và chỉ đường, không phải gợi ý địa điểm. Foody chuyên về đồ ăn. TikTok chuyên về video ngắn giải trí, có nhắc đến địa điểm đi ăn, đi chơi nhưng đó không phải chức năng chính. Không ứng dụng nào đáp ứng cùng lúc ba nhu cầu: hiểu ý định tìm kiếm, gợi ý được địa điểm mới chưa có đánh giá, và gắn thông tin cộng đồng với từng địa điểm. Rendez được xây dựng chuyên biệt cho ba nhu cầu này, trên tập dữ liệu thực tế tại Đà Nẵng gồm **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) Đà Nẵng theo địa giới 2025, được tổng hợp từ tập biên tuyển web, Serper Maps và OpenStreetMap [20].
 
 ## 1.2. Mục tiêu
 
@@ -316,12 +337,12 @@ Bảng 1.2 phân định rõ nội dung thực hiện và ngoài phạm vi thự
 
 | Trong phạm vi | Ngoài phạm vi |
 |---|---|
-| Dữ liệu 512 địa điểm thuộc 7 hạng mục tại 12 địa bàn Đà Nẵng (tổng hợp biên tuyển web và OpenStreetMap [20]) | Dữ liệu ngoài địa bàn Đà Nẵng |
+| Dữ liệu 1.729 địa điểm thuộc 7 hạng mục tại 12 địa bàn Đà Nẵng (tổng hợp biên tuyển web, Serper Maps và OpenStreetMap [20]) | Dữ liệu ngoài địa bàn Đà Nẵng |
 | Giao diện web đáp ứng đa thiết bị (responsive) | Ứng dụng di động biên dịch gốc (native mobile) |
 | Tài khoản email, mật khẩu và liên kết Google OAuth tùy chọn | Đăng nhập qua các mạng xã hội khác |
 | Bài đăng, đánh giá 4 mức, bình luận, bộ sưu tập, tin nhắn văn bản SSE | Gọi thoại, gọi video trực tuyến |
 | Phòng nhóm cộng tác bản đồ, tiêu chí và bỏ phiếu thời gian thực | Đặt bàn và thanh toán trực tuyến |
-| Tìm kiếm lai ghép EGRF và gợi ý cá nhân hoá DES | Hệ thống quảng cáo và khuyến mãi thương mại |
+| Tìm kiếm lai ghép và gợi ý cá nhân hoá | Hệ thống quảng cáo và khuyến mãi thương mại |
 | Đóng gói vận hành trên một máy chủ giới hạn tài nguyên | Điều phối cụm nhiều máy chủ |
 
 ## 1.5. Phương pháp thực hiện
@@ -335,18 +356,35 @@ Bảng 1.2 phân định rõ nội dung thực hiện và ngoài phạm vi thự
 
 Công cụ chính gồm bốn nhóm: runtime Bun kết hợp framework Hono, cơ sở dữ liệu PostgreSQL 17 kèm các phần mở rộng tìm kiếm, nền tảng đóng gói Docker Compose, và công cụ kiểm thử tải k6 [11].
 
-## 1.6. Bố cục báo cáo
+## 1.6. Đóng góp của đồ án
+
+Đồ án có bốn loại đóng góp, mỗi loại gắn với một bằng chứng kiểm chứng được trong kho mã nguồn.
+
+**1. Cải tiến mô-đun (module improvement).** Đồ án đề xuất họ mô hình **Hetero-Geo-LightGCN**: mở rộng LightGCN [36] sang đồ thị không đồng nhất ba tầng (người dùng – địa điểm – thuộc tính) với hai thành phần mới có cơ sở lý thuyết rõ ràng:
+
+- **Trọng số nghịch tần suất tài liệu (IDF) trên cạnh địa điểm–thuộc tính**, biến phép lan truyền qua nút thuộc tính từ một phép làm trơn vô nghĩa thành một tín hiệu phân biệt thật: thuộc tính đặc trưng (`tag:vegan`, `dist:Hải Châu`) nhận trọng số $\log((N+1)/(\mathrm{df}+1))+1$, thuộc tính phủ rộng (`cat:nhà_hàng`) bị hạ trọng số. Đây là câu trả lời trực tiếp cho vấn đề **thiên lệch phổ biến** mà Steck [42] phân tích, và nó **vượt baseline có ý nghĩa thống kê**: $p = 0{,}0625$ (sàn của 5 seed) theo kiểm định hoán vị dấu, thắng 5/5 seed ở cả bốn chỉ số, và $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ trên R@10 theo paired bootstrap ở mức tác nhân.
+- **Hồ sơ thuộc tính IDF** bổ sung số hạng nội dung $\beta\,\mathbf{a}_j^\top\mathbf{p}_u$ vào hàm chấm điểm, giải quyết đúng tình huống mà mọi mô hình đồ thị thuần gặp bế tắc trong giao thức để-một-ra theo thời gian: địa điểm mục tiêu của tập test chưa từng có cạnh $A_{ui}$ nào.
+
+Bên cạnh đó mô hình giữ **biên BPR theo cấu trúc địa lý–giá** (cộng $+0{,}15$ khi khác hạng mục, $+0{,}10$ khi khác địa bàn) và chọn trọng số quan hệ $\alpha_r$ bằng tìm kiếm lưới trên validation. Mô hình được phân rã thành **tám cấu hình luỹ tiến** (Bảng 4.12) để từng thành phần đóng góp được cô lập, gồm cả cặp $p=0$/$p=1$ để tách riêng đóng góp của IDF. Cài đặt nằm ở `ml-service/train_hetero_lightgcn.py` (NumPy + scipy, không phụ thuộc framework học sâu nào), có script sinh dữ liệu tái lập được `backend/scripts/export-lightgcn-data.ts`. Cấu hình được đóng gói vào sản phẩm là `hetero-geo-lightgcn`, chọn theo validation với nDCG@10 = 0,0631 (cao nhất trong tám cấu hình) và đạt **nDCG@10 = 0,0446 ± 0,0042 (+22,9%)**, **R@5 = 0,0507 (+38,5%)**, **R@10 = 0,0920 (+19,5%)** so với LightGCN thuần.
+
+**2. Bộ dữ liệu (dataset).** Đồ án công bố một corpus **1.729 địa điểm F&B/nightlife Đà Nẵng** đã kiểm định hình học, phủ đủ 7 hạng mục và 12 địa bàn theo địa giới 2025, độ phủ toạ độ/giá 100% và ảnh thật nội bộ 90,5% (1.564/1.729; 165 địa điểm dùng placeholder); kèm theo **bốn nhóm bộ kiểm chuẩn đóng băng có mã băm SHA-256** (`search-eval-v1` đến `v10`, `rec-eval-baseline`, `rec-eval-movielens1m`, `rec-eval-ml1m-hetero`) và một giao thức đánh giá đăng ký trước (`docs/RESEARCH-PROTOCOL.md`, ngày 2026-11-13). Đây là bộ dữ liệu miền hẹp (một thành phố, tiếng Việt) mà các bộ chuẩn quốc tế như Yelp/MovieLens không bao phủ.
+
+**3. Thực nghiệm (experiment).** Đồ án thực hiện một chuỗi thực nghiệm **tách train/validation/test theo trục thời gian**, chọn siêu tham số chỉ trên validation, chấm test một lần, lặp **5 seed** và báo cáo trung bình ± độ lệch chuẩn, trên **hai miền dữ liệu độc lập** (Rendez nội bộ và MovieLens-1M ngoài miền), so với **tám cấu hình ablation tự huấn luyện** (`bpr-mf`, `lightgcn`, `lightgcn+ia`, `lightgcn+ia+idf`, `lightgcn+margin`, `hetero-geo-lightgcn`, `hetero-geo-lightgcn+cov`, `hetero-geo-lightgcn+cov+profile`) cùng năm baseline gợi ý (item-item CF, item-item shrinkage-5, EASE$^R$, DES, độ phổ biến). Thiết kế ablation được xây để **cô lập từng thành phần**: cặp `lightgcn+ia` → `lightgcn+ia+idf` đo riêng đóng góp của IDF (đặt $p=0$ so với $p=1$), và các biến thể `+profile` đo riêng đóng góp của hồ sơ thuộc tính ($\beta=0$ so với $\beta=1$). Kết quả được kiểm định bằng **hai tầng độc lập**: kiểm định hoán vị dấu chính xác ở mức seed ($n=5$, sàn $p=0{,}0625$) và **paired bootstrap 10.000 vòng ở mức tác nhân** trên 213 tác nhân test, cho phép đạt $p < 0{,}05$ ngay trong thiết kế 5 seed.
+
+**4. Hệ thống (system).** Đồ án hiện thực một hệ thống hoàn chỉnh chạy được trên một máy chủ giới hạn tài nguyên: monorepo ba không gian làm việc, cơ sở dữ liệu chuẩn hoá 3NF với `pgvector`/HNSW lượng tử nhị phân, hệ thống tìm kiếm lai ghép nhiều luồng có trọng số theo bằng chứng định danh, bộ phân tích truy vấn tiếng Việt dùng chung hai đầu, phòng nhóm cộng tác thời gian thực qua SSE, Cổng quản trị tách biệt, và bộ kiểm thử tự động bốn tầng. Toàn bộ số liệu vận hành và độ chính xác của hệ thống được đo và ghi lại kèm ngày chụp.
+
+## 1.7. Bố cục báo cáo
 
 Báo cáo gồm năm chương và bốn phụ lục:
 
-- **Chương 1:** Trình bày bài toán, mục tiêu, đối tượng sử dụng, phạm vi và phương pháp thực hiện.
-- **Chương 2:** Trình bày cơ sở lý thuyết về truy vấn thông tin, gợi ý cold-start, thiết kế web/backend, kiểm thử và căn cứ lựa chọn công nghệ.
+- **Chương 1:** Trình bày bài toán, mục tiêu, đối tượng sử dụng, phạm vi, phương pháp thực hiện và **các đóng góp nghiên cứu** xếp theo bốn loại.
+- **Chương 2:** Trình bày cơ sở lý thuyết về truy vấn thông tin, gợi ý cold-start, **đồ thị nơ-ron LightGCN và BPR**, thiết kế web/backend, kiểm thử và căn cứ lựa chọn công nghệ.
 - **Chương 3:** Trình bày phân tích yêu cầu, đặc tả use case, kiến trúc triển khai, biểu đồ tương tác, thuật toán, lược đồ dữ liệu, giao diện và bảo mật.
 - **Chương 4:** Trình bày môi trường cài đặt, danh mục module, các xử lý kỹ thuật trọng tâm, kết quả kiểm thử tự động bốn tầng, đánh giá hiệu năng tải/thuật toán và ảnh giao diện tiêu biểu.
 - **Chương 5:** Tổng kết kết quả đạt được, chỉ ra các hạn chế trung thực và định hướng phát triển tiếp theo.
 - **Phụ lục A – D:** Lần lượt cung cấp danh mục API endpoint kèm đặc tả chi tiết, các đặc tả use case mở rộng, chi tiết cấu trúc bảng/enum và sơ đồ ERD phân rã, cùng trọn bộ ảnh chụp các màn hình phụ trợ.
 
-<!-- pagebreak -->
+
 
 # CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
 
@@ -386,7 +424,7 @@ Hai quyết định kiến trúc cốt lõi dưới đây có nhiều phương �
 | Xử lý tiếng Việt không dấu | Có | Có |
 | Xếp hạng theo ngữ nghĩa | Có, qua `pgvector` | Có |
 | Chất lượng xếp hạng văn bản dài | Trung bình | Cao |
-| Chi phí với tập 512 bản ghi | Phù hợp | Không tương xứng |
+| Chi phí với tập 1.729 bản ghi | Phù hợp | Không tương xứng |
 | **Kết luận** | **Chọn cho tập dữ liệu hiện tại** | Không chọn |
 
 Bên cạnh kiến trúc hạ tầng, đồ án áp dụng nguyên tắc ưu tiên thư viện chuẩn cộng đồng (Package-First) nhằm tránh tự viết lại các thuật toán mật mã, thống kê hay kiểm phiếu vốn dễ phát sinh lỗi biên. Bảng 2.3 tổng hợp các thư viện chuẩn đã dùng.
@@ -474,7 +512,55 @@ Trong đó:
 - $\mu_0$: điểm trung bình tiên nghiệm trên toàn hệ thống.
 - $m_i$: trọng số tiên nghiệm (độ tin cậy tối thiểu), được tăng thêm khi hồ sơ địa điểm có đầy đủ ảnh, giờ mở cửa, số điện thoại và mô tả.
 
-### 2.3.3. Cơ sở lý thuyết về thiết kế ứng dụng web
+### 2.3.3. Cơ sở lý thuyết về đồ thị nơ-ron và mô hình LightGCN
+
+**1. Lan truyền thông điệp trên đồ thị hai phía**
+
+Biểu diễn tương tác người dùng – vật phẩm thành đồ thị hai phía $G = (U \cup I, E)$, mô hình đồ thị nơ-ron [41] học biểu diễn bằng cách lan truyền thông điệp qua các cạnh. LightGCN [36] giản lược phép biến đổi phi tuyến và phép tự kết nối của NGCF, chỉ giữ lại bước tổng hợp tuyến tính có chuẩn hoá đối xứng. Với $L$ lớp lan truyền, biểu diễn cuối là trung bình cộng các lớp:
+
+$$\mathbf{e}_u^{(\ell+1)} = \sum_{i \in \mathcal{N}(u)} \frac{1}{\sqrt{|\mathcal{N}(u)|\,|\mathcal{N}(i)|}}\, \mathbf{e}_i^{(\ell)}, \qquad \bar{\mathbf{e}}_u = \frac{1}{L+1}\sum_{\ell=0}^{L} \mathbf{e}_u^{(\ell)} \tag{2.6}$$
+
+Hệ số chuẩn hoá $1/\sqrt{|\mathcal{N}(u)|\,|\mathcal{N}(i)|}$ ngăn các nút bậc cao (người dùng tương tác rất nhiều) làm nổ độ lớn vector khi lan truyền.
+
+**2. Hàm mất mát BPR và mẫu âm**
+
+Với dữ liệu phản hồi ẩn (chỉ có tương tác dương, không có nhãn âm tường minh), BPR [37] tối ưu xác suất một vật phẩm quan sát được xếp trên một vật phẩm chưa quan sát:
+
+$$\mathcal{L}_{\text{BPR}} = -\sum_{(u,i^+,i^-)} \log \sigma\bigl(\mathbf{e}_u^\top(\mathbf{e}_{i^+} - \mathbf{e}_{i^-})\bigr) + \lambda \lVert \Theta \rVert_2^2 \tag{2.7}$$
+
+Trong đó $i^+$ là vật phẩm người dùng đã tương tác, $i^-$ là vật phẩm lấy mẫu ngẫu nhiên chưa tương tác. Giao thức lấy mẫu âm ảnh hưởng trực tiếp tới chỉ số đo; Krichene và Rendle [40] chứng minh đánh giá trên tập ứng viên lấy mẫu (ví dụ 1 dương + 99 âm) làm sai lệch thứ hạng so với đánh giá trên toàn bộ catalog, nên đồ án đánh giá trên toàn bộ $N$ vật phẩm.
+
+**3. Mở rộng sang đồ thị không đồng nhất**
+
+Đồ thị ba phía người dùng – vật phẩm – thuộc tính cho phép mỗi nút vật phẩm nhận thông điệp từ cả hàng xóm người dùng lẫn hàng xóm thuộc tính (hạng mục, địa bàn, bậc giá, thẻ). Với tập quan hệ $\mathcal{R}$, biểu diễn được lan truyền riêng trên từng quan hệ rồi trộn theo trọng số $\alpha_r$:
+
+$$\mathbf{e}_i^{(\ell+1)} = \sum_{r \in \mathcal{R}} \alpha_r \sum_{j \in \mathcal{N}_r(i)} \frac{1}{\sqrt{|\mathcal{N}_r(i)|\,|\mathcal{N}_r(j)|}}\, \mathbf{e}_j^{(\ell)} \tag{2.8}$$
+
+Trọng số $\alpha_r$ có thể học được bằng gradient (như trong mô hình có cổng) hoặc chọn bằng tìm kiếm lưới trên tập validation. Đồ án chọn cách thứ hai để tránh rò rỉ thông tin từ tập test, đồng thời giảm số tham số cần huấn luyện khi dữ liệu tương tác chỉ ở mức hàng nghìn sự kiện.
+
+**4. Thiên lệch phổ biến và trọng số nghịch tần suất tài liệu**
+
+Trong đồ thị không đồng nhất, cạnh thuộc tính không bình đẳng về lượng thông tin. Một thuộc tính phổ biến như `cat:nhà_hàng` xuất hiện ở phần lớn địa điểm nên hàng xóm thuộc tính của mọi nút gần như trùng nhau, phép lan truyền trên quan hệ đó trở thành một phép làm trơn không mang tín hiệu phân biệt; ngược lại thuộc tính đặc trưng như `tag:vegan` hoặc `dist:Hải Châu` chỉ nối một nhóm nhỏ địa điểm và mang nhiều thông tin. Nếu mọi cạnh $A_{ia}$ cùng trọng số, tín hiệu đặc trưng bị pha loãng bởi tín hiệu phổ biến — đây chính là dạng **thiên lệch phổ biến (popularity bias)** mà Steck [42] phân tích cho bài toán gợi ý, và cũng là lý do trọng số **nghịch tần suất tài liệu (IDF)** của Salton và Buckley [43] được dùng rộng rãi trong biểu diễn văn bản.
+
+Đồ án đưa IDF vào cạnh thuộc tính. Gọi $n$ là số địa điểm và $\mathrm{df}(a)$ là số địa điểm mang thuộc tính $a$, trọng số của thuộc tính và của cạnh tương ứng là:
+
+$$\mathrm{idf}(a) = \log\frac{n + 1}{\mathrm{df}(a) + 1} + 1, \qquad w_{ia} = \mathrm{idf}(a)^{p} \tag{2.9}$$
+
+với $p = 1$ trong cấu hình đề xuất. Cạnh thuộc tính có trọng số được dùng ở cả ba chỗ: ma trận kề chuẩn hoá của phép lan truyền, gradient của nhúng thuộc tính, và hồ sơ thuộc tính dùng cho vật phẩm lạnh (mục 3.6.3). Khi $p = 0$ thì $w_{ia} = 1$ với mọi thuộc tính, tức quay về đồ thị không đồng nhất đồng trọng số — nhờ vậy đóng góp của IDF cô lập được bằng ablation.
+
+**5. Hồ sơ thuộc tính cho vật phẩm chưa tương tác**
+
+Với một tác nhân $u$ có lịch sử $\mathcal{H}_u$, hồ sơ thuộc tính là tổng có chuẩn hoá các vector thuộc tính IDF của những địa điểm đã tương tác:
+
+$$\mathbf{p}_u = \frac{\sum_{i \in \mathcal{H}_u} \mathbf{a}_i}{\lVert \sum_{i \in \mathcal{H}_u} \mathbf{a}_i \rVert_2}, \qquad s(u, j) = \bar{\mathbf{e}}_u^\top \bar{\mathbf{e}}_j + \beta\, \mathbf{a}_j^\top \mathbf{p}_u \tag{2.10}$$
+
+với $\mathbf{a}_j$ là vector thuộc tính IDF đã chuẩn hoá của địa điểm $j$ và $\beta = 1$ trong cấu hình đề xuất. Số hạng thứ hai bổ sung tín hiệu nội dung cho những địa điểm chưa có cạnh $A_{ui}$ nào — chính là tình huống của toàn bộ tập test trong giao thức để-một-ra theo thời gian, nơi địa điểm mục tiêu chưa từng xuất hiện trong lịch sử huấn luyện.
+
+**4. Đánh giá tách ba tập theo trục thời gian**
+
+Với dữ liệu chuỗi thời gian, chia ngẫu nhiên gây rò rỉ tương lai vào quá khứ. Giao thức leave-one-out theo thời gian giữ sự kiện cuối cùng làm test và phần trước làm lịch sử; đồ án bổ sung thêm một tầng validation (sự kiện áp chót) để chọn epoch và siêu tham số, nhờ đó tập test chỉ được chấm một lần sau khi mô hình đã đóng băng.
+
+### 2.3.4. Cơ sở lý thuyết về thiết kế ứng dụng web
 
 Giao diện web của Rendez bám theo mô hình thành phần khai báo $\text{UI} = f(\text{State})$ [9], mười nguyên tắc khả dụng của Nielsen [30] và chuẩn tiếp cận WCAG 2.1 [29]:
 
@@ -482,14 +568,14 @@ Giao diện web của Rendez bám theo mô hình thành phần khai báo $\text{
 - **Nhất quán giữa các khung nhìn:** Danh sách dạng lưới và cụm ghim bản đồ dùng chung bộ lọc và tập nguồn dữ liệu.
 - **Ngưỡng cảm nhận độ trễ người dùng [23]:** Phản hồi dưới $100\text{ ms}$ tạo cảm giác tức thì, dưới $1\text{ s}$ giữ nguyên mạch thao tác, và không vượt quá $10\text{ s}$; các mốc này là cơ sở cho chỉ tiêu phi chức năng ở Chương 3.
 
-### 2.3.4. Cơ sở lý thuyết về thiết kế hệ thống backend
+### 2.3.5. Cơ sở lý thuyết về thiết kế hệ thống backend
 
 Backend được thiết kế theo phong cách kiến trúc REST phi trạng thái của Fielding [24], [25] kết hợp kiểm soát tính nhất quán dữ liệu theo nguyên tắc hệ thống phân tán [26]:
 
 - **Tính lũy đẳng (Idempotency):** Đảm bảo thao tác tạo bài viết, gửi đánh giá hay bình chọn hữu ích khi bị gửi lặp do mạng chập chờn vẫn cho một kết quả duy nhất $f(f(x)) = f(x)$, thông qua khoá lũy đẳng gắn ràng buộc duy nhất trong cơ sở dữ liệu.
 - **Kiểm soát tương tranh lạc quan (CAS) và bi quan mức hàng:** Với thao tác áp dụng đề xuất trong phòng nhóm, hệ thống cập nhật có điều kiện theo trạng thái hiện hành (`status = 'open'`). Với thao tác khóa nhiều bản ghi cùng lúc như chốt kết quả phòng trong lúc có người bỏ phiếu, hệ thống sử dụng khóa mức hàng (`SELECT ... FOR UPDATE`) trong giao dịch PostgreSQL nhằm ngăn chặn hoàn toàn điều kiện tranh chấp TOCTOU.
 
-### 2.3.5. Cơ sở lý thuyết về kiểm thử phần mềm và quan sát hệ thống
+### 2.3.6. Cơ sở lý thuyết về kiểm thử phần mềm và quan sát hệ thống
 
 **1. Chiến lược kiểm thử tự động bốn tầng**
 
@@ -517,7 +603,7 @@ Thiết kế giám sát kết hợp ba chuẩn đo lường thực hành trong v
 - **Mô hình USE:** Theo dõi mức sử dụng và bão hòa của tài nguyên hữu hạn gồm nhóm kết nối PostgreSQL, độ sâu hàng đợi tác vụ nền và độ trễ vòng lặp sự kiện máy chủ.
 - **Giám sát người dùng thực (RUM):** Thu thập các chỉ số Core Web Vitals (`LCP`, `INP`, `CLS`) tại phân vị p75 trực tiếp từ trình duyệt người dùng.
 
-<!-- pagebreak -->
+
 
 # CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
 
@@ -938,7 +1024,7 @@ stateDiagram-v2
 
 *Hình 3.9: Biểu đồ trạng thái vòng đời một đề xuất trong phòng bình chọn*
 
-Hình 3.10 trình bày biểu đồ hoạt động của luồng tìm kiếm địa điểm lai ghép EGRF, bao gồm phân nhánh sang phân trang thường khi không có từ khoá và nhánh tính gợi ý sửa lỗi từ khoá khi kết quả rỗng.
+Hình 3.10 trình bày biểu đồ hoạt động của luồng tìm kiếm địa điểm lai ghép, bao gồm phân nhánh sang phân trang thường khi không có từ khoá và nhánh tính gợi ý sửa lỗi từ khoá khi kết quả rỗng.
 
 ```mermaid
 flowchart TD
@@ -949,7 +1035,7 @@ flowchart TD
     D -->|Không| D1(["Báo lỗi dữ liệu (400)"])
     D -->|Có| E{"Có từ khoá, không con trỏ và sắp xếp mặc định?"}
     E -->|Không| F["Phân trang con trỏ theo thứ tự đã chọn"]
-    E -->|Có| G["Chạy EGRF: bốn nhánh tìm kiếm song song"]
+    E -->|Có| G["Chạy tìm kiếm lai ghép: các nhánh song song"]
     G --> G1["Nhánh ngữ nghĩa: vector 384 chiều"]
     G --> G2["Nhánh từ khoá: trigram qua chỉ mục GIN"]
     G --> G3["Nhánh tên: khớp chính xác, tiền tố, từng từ"]
@@ -972,7 +1058,7 @@ flowchart TD
     O --> P(["Trả về danh sách kết quả và siêu dữ liệu"])
 ```
 
-*Hình 3.10: Biểu đồ hoạt động luồng tìm kiếm địa điểm EGRF*
+*Hình 3.10: Biểu đồ hoạt động luồng tìm kiếm địa điểm lai ghép*
 
 Hình 3.11 trình bày biểu đồ hoạt động gồm hai pha của luồng đăng bài và phát hiện địa điểm nhắc tên trong nội dung.
 
@@ -1014,7 +1100,10 @@ flowchart TD
 
 ## 3.6. Thiết kế thuật toán và phân hệ trí tuệ nhân tạo
 
-Phân hệ trí tuệ nhân tạo và truy xuất thông tin là hạt nhân nghiệp vụ của Rendez, gồm năm mô-đun liên kết chặt chẽ từ lớp tiếp nhận truy vấn đến lớp gợi ý cá nhân hóa và hỗ trợ ra quyết định nhóm: (1) bộ phân tích ngôn ngữ tự nhiên tiếng Việt; (2) thuật toán tìm kiếm lai ghép 6 luồng EGRF; (3) thuật toán lập lịch phơi bày tất định DES cho cold-start; (4) nhánh lọc cộng tác vật phẩm kết hợp dự phòng vector `pgvector`; và (5) bộ phát hiện địa điểm theo ngữ cảnh bài đăng cùng cơ chế chấm điểm phòng nhóm.
+Phân hệ trí tuệ nhân tạo và truy xuất thông tin là hạt nhân nghiệp vụ của Rendez, gồm sáu mô-đun liên kết chặt chẽ từ lớp tiếp nhận truy vấn đến lớp gợi ý cá nhân hóa và hỗ trợ ra quyết định nhóm: (1) bộ phân tích ngôn ngữ tự nhiên tiếng Việt; (2) hệ thống tìm kiếm lai ghép có trọng số chọn theo bằng chứng định danh; (3) mô hình đồ thị không đồng nhất **Hetero-Geo-LightGCN** tự huấn luyện — đóng góp trí tuệ nhân tạo chính của đồ án (họ tám cấu hình ablation, cấu hình `hetero-geo-lightgcn` được chọn theo validation); (4) thuật toán lập lịch phơi bày tất định DES cho cold-start; (5) nhánh lọc cộng tác vật phẩm kết hợp dự phòng vector `pgvector`; và (6) bộ phát hiện địa điểm theo ngữ cảnh bài đăng cùng cơ chế chấm điểm phòng nhóm.
+
+> [!IMPORTANT]
+> Đồ án phân định rõ hai vai trò. **Hetero-Geo-LightGCN là trục nghiên cứu**: mô hình được thiết kế, cài đặt, huấn luyện và đánh giá bởi nhóm, không dùng trọng số tiền huấn luyện. **Hệ thống tìm kiếm lai ghép là đóng góp kỹ thuật hệ thống**: nó kết hợp các thành phần chuẩn (trigram GIN, FTS, vector `bge-m3` đóng gói sẵn, Cross-Encoder tùy chọn) với tầng điều khiển trọng số do nhóm thiết kế, nhưng không huấn luyện lại mô hình nhúng nào.
 
 ### 3.6.1. Bộ phân tích ngôn ngữ tự nhiên tiếng Việt và bóc tách thực thể
 
@@ -1025,69 +1114,145 @@ Truy vấn người dùng trong ngữ cảnh ẩm thực Đà Nẵng thường p
 3. **Bóc xuất 8 nhóm ràng buộc có cấu trúc và đọc giá số:** Trích xuất đồng thời loại hình dương/âm, quận dương/âm, các từ khóa không gian/nhu cầu (`yên tĩnh`, `view biển`, `làm việc`, `ngồi ngoài trời`...), mở cửa `24/7`, khoảng cách gần tôi, địa danh tham chiếu và khoảng ngân sách dạng số tiếng Việt (`"dưới 65k"`, `"tầm 80 nghìn"` ánh xạ về 3 bậc giá $\le 60\text{k}$, $\le 200\text{k}$, $> 200\text{k}$). Các cụm đã khớp được gỡ bỏ khỏi chuỗi gốc để tạo **truy vấn phần dư (`residualQuery`)** truyền cho nhánh vector và từ khóa.
 4. **Cơ chế Bảo vệ thực thể (`Entity Guard`) và Tự nới lỏng (`Auto-Relaxation`):** Tại `hybrid.ts` (`promotePlaceFilters`), hệ thống chỉ nâng các ràng buộc bóc được thành điều kiện lọc SQL cứng khi truy vấn không khớp chính xác tên riêng của một quán (`guardNames.exact.length === 0`). Nếu sau khi lọc cứng tập kết quả rỗng (ví dụ tên quán có chứa chữ tên một quận nhưng tọa lạc ở quận khác), hệ thống tự động quay về tìm trên truy vấn gốc kèm cờ `relaxedFilters = true`.
 
-### 3.6.2. Thuật toán tìm kiếm lai ghép 6 luồng kiểm soát bằng chứng (EGRF)
+### 3.6.2. Hệ thống tìm kiếm lai ghép chọn trọng số theo bằng chứng định danh
 
-Khác với tìm kiếm lai 2 nhánh cổ điển, thuật toán **EGRF (Evidence-Gated Rank Fusion)** trong `hybrid.ts` và `rrf.ts` chạy song song **4 nhóm xử lý và xuất ra 6 luồng ứng viên** đưa vào hợp nhất:
+Hệ thống tìm kiếm của Rendez (`hybrid.ts`, `rrf.ts`, `name-matcher.ts`, `lexical.ts`, `intent.ts`, `dense.ts`, `reranker.ts`) chạy song song nhiều nhóm truy xuất rồi hợp nhất bằng Reciprocal Rank Fusion có trọng số phụ thuộc trạng thái định danh của truy vấn:
 
-- **Ba luồng khớp tên (`name-matcher.ts`):** Truy vấn trực tiếp trên cột tên đã chuẩn hóa `immutable_search_normalize(p.name)`, tách thành ba danh sách ưu tiên riêng: khớp chính xác toàn chuỗi (`exact`), khớp tiền tố (`prefix`) và khớp toàn bộ token (`tokens`).
-- **Luồng từ khóa bề mặt (`lexical.ts`):** Mở rộng cụm đồng nghĩa miền ẩm thực (`"ca phe" ↔ "cafe", "coffee"`; `"hai san" ↔ "seafood"`...) rồi xếp hạng bằng hàm kết hợp độ tương đồng trigram (`pg_trgm`) trên chỉ mục GIN với hệ số nhân $3\times$ cho trường tên quán và $1\times$ cho địa chỉ/quận/thẻ (`HAYSTACK`), đồng thời hỗ trợ so khớp chuỗi nén bỏ khoảng trắng (`COMPACT_HAYSTACK`) để chịu lỗi gõ dính từ.
-- **Luồng suy luận cấu trúc (`intent.ts`):** Chấm điểm độ chồng lấp hạng mục, quận, thẻ tag và mở `24/7`, cộng điểm thưởng $+10$ khi địa điểm thỏa đồng thời từ hai điều kiện ý định trở lên.
-- **Luồng ngữ nghĩa vector (`dense.ts` và `embeddings.ts`):** Sử dụng mô hình đa ngữ lượng tử hóa `Xenova/multilingual-e5-small` (`dtype: "q8"`, chiều $d = 384$, chuẩn mean pooling + L2 normalize, tiền tố `"passage: "` khi lập chỉ mục và `"query: "` khi truy vấn). Truy vấn trước khi tra cứu đều qua hàm chuẩn hóa `normalizeEmbeddingCacheKey` (chuẩn hóa Unicode `NFC`, gộp khoảng trắng dư, chuyển chữ thường nhưng bảo toàn dấu thanh tiếng Việt cho mô hình ngữ nghĩa), sau đó đi qua bộ nhớ đệm 2 tầng (`LRUCache` tối đa 100 mục trong RAM + Redis TTL 24 giờ theo mã băm SHA-256) và được bảo vệ bởi cầu dao ngắt mạch `cockatiel` (ngắt 30 giây sau 3 lỗi liên tiếp, giới hạn timeout 3 giây) để hệ thống tự hạ cấp an toàn về 5 luồng còn lại khi bộ nhúng gặp sự cố. Truy vấn lân cận thực hiện bằng toán tử khoảng cách cosine (`<=>`) trên `pgvector`.
+- **Ba luồng khớp tên (`name-matcher.ts`):** Truy vấn trực tiếp trên cột tên đã chuẩn hóa `immutable_search_normalize(p.name)`, tách thành bốn danh sách ưu tiên riêng: khớp chính xác toàn chuỗi (`exact`), khớp tiền tố (`prefix`), khớp toàn bộ token (`tokens`) và khớp mờ trigram (`fuzzy`).
+- **Hai luồng từ khoá (`lexical.ts`):** Mở rộng cụm đồng nghĩa miền ẩm thực (`"ca phe" ↔ "cafe", "coffee"`; `"hai san" ↔ "seafood"`...) rồi xếp hạng bằng hàm kết hợp độ tương đồng trigram (`pg_trgm`) trên chỉ mục GIN với hệ số nhân $3\times$ cho trường tên quán và $1\times$ cho địa chỉ/quận/thẻ (`HAYSTACK`), đồng thời chạy thêm truy vấn Postgres FTS trên `search_tsv` với trọng số riêng $1{,}4$.
+- **Luồng suy luận cấu trúc (`intent.ts`):** Chấm điểm độ chồng lấp hạng mục, quận, thẻ tag và cờ mở `24/7`.
+- **Luồng ngữ nghĩa vector (`dense.ts`, `embeddings.ts`):** Sử dụng `Xenova/bge-m3` ($d = 1024$, halfvec) chạy qua `ml-service`, truy vấn hai bước: lọc thô bằng khoảng cách Hamming trên vector lượng tử nhị phân (`binary_quantize(...)::bit(1024) <~>`) với `hnsw.iterative_scan = relaxed_order` và oversample $4\times$, rồi tính lại khoảng cách cosine chính xác trên `halfvec` và cắt ngưỡng `MAX_COSINE_DISTANCE = 0,62`. Truy vấn được chuẩn hoá qua `normalizeEmbeddingCacheKey` (NFC, gộp khoảng trắng, giữ dấu tiếng Việt), đi qua bộ nhớ đệm 2 tầng (`LRUCache` 100 mục + Redis TTL 24 giờ) và cầu dao `cockatiel` (ngắt 30 giây sau 3 lỗi liên tiếp, timeout 3 giây), tự hạ cấp về các luồng còn lại khi dịch vụ nhúng gặp sự cố.
+- **Bộ xếp hạng lại tuỳ chọn (`reranker.ts`):** Cross-Encoder `onnx-community/bge-reranker-v2-m3-ONNX` chỉ bật khi `RERANKER_ENABLED=true` và không có `EMBEDDING_SERVICE_URL`, chấm lại 10 ứng viên đầu; khi bật, điểm liên quan cuối là $0{,}65 \cdot \text{CE} + 0{,}35 \cdot \text{normRRF}$.
 
 Điểm hợp nhất và hằng số làm mịn thích ứng được tính theo công thức:
 
-$$S_{\text{EGRF}}(d) = \sum_{r \in \{\text{exact},\ \text{prefix},\ \text{tokens},\ \text{lexical},\ \text{structured},\ \text{dense}\}} \frac{w_r(\text{ev})}{k(N) + \mathrm{rank}_r(d)} \tag{3.1}$$
+$$S(d) = \sum_{r \in R} \frac{w_r(\text{ev})}{k(N) + \mathrm{rank}_r(d)} \tag{3.1}$$
 
 $$k(N) = \max\left(10,\ \left\lfloor 2\sqrt{N} \right\rfloor\right) \tag{3.2}$$
 
 Trong đó:
-- $r$: một trong sáu luồng xếp hạng đầu vào (mỗi luồng lấy tối đa $50$ ứng viên `HYBRID_POOL`).
+- $r$: một luồng xếp hạng đầu vào thuộc tập $R$ gồm các luồng đang bật (mỗi luồng lấy tối đa `HYBRID_POOL = 50` ứng viên).
 - $\mathrm{rank}_r(d)$: thứ hạng của địa điểm $d$ ở luồng $r$ (bắt đầu từ $1$).
-- $w_r(\text{ev})$: trọng số cổng bằng chứng chọn tự động theo trạng thái định danh $\text{ev}$ và cờ `isPureIntentQuery` (Bảng 3.8).
-- $N$: tổng số địa điểm đang công bố ($N = 358$ theo ảnh chụp kiểm chuẩn ở Chương 4 $\Rightarrow k(N) = 37$; trên corpus hiện hành $N = 511$ ở chế độ `dev`/mock hoặc $N = 512$ ở `SEED_MODE=prod` $\Rightarrow k(N) = 45$).
+- $w_r(\text{ev})$: trọng số chọn theo trạng thái định danh $\text{ev}$ và cờ `isPureIntentQuery`, xác định bởi nhánh điều kiện trong `runHybridPass` (Bảng 3.8).
+- $N$: tổng số địa điểm đang công bố. Trên corpus hiện hành $N = 1.729$ (trừ 1 bản ghi chưa công bố ở `SEED_MODE=dev`/`test`) $\Rightarrow k(N) = \max(10, \lfloor 2\sqrt{1728} \rfloor) = 83$; trên ảnh chụp 358 địa điểm của bộ v7 thì $k(N) = 37$.
 
-**Bảng 3.8: Trọng số 4 chế độ cổng bằng chứng của thuật toán EGRF (`S-5`)**
+**Bảng 3.8: Trọng số các chế độ bằng chứng định danh trong `runHybridPass`**
 
-| Chế độ bằng chứng ($\text{ev}$) | `exact` | `prefix` | `tokens` | `lexical` | `structured` | `dense` |
-|---|---|---|---|---|---|---|
-| 1. Khớp tên chính xác (`hasExact && !isPureIntentQuery`) | 6,0 | 3,0 | 2,0 | 1,0 | 0,0 | 0,0 |
-| 2. Khớp tiền tố/từ tên (`!isPureIntentQuery && (hasPrefix \|\| hasTokens)`) | 0,0 | 3,0 | 2,5 | 1,0 | 1,5 | 1,2 |
-| 3. Truy vấn thuần ý định có thuộc tính cấu trúc (`hasCategoryAttr`) | 2,0 | 0,75 | 0,75 | 1,0 | 3,0 | 1,2 |
-| 4. Truy vấn trừu tượng (không tên, không thuộc tính) | 0,0 | 0,0 | 0,0 | 1,0 | 1,0 | 2,5 |
+| Chế độ bằng chứng ($\text{ev}$) | `exact` | `prefix` | `tokens` | `fuzzy` | `lexical` | `fts` | `structured` | `dense` |
+|---|---|---|---|---|---|---|---|---|
+| 1. Khớp tên chính xác (`hasExact && !isPureIntentQuery`) | 6,0 | 3,0 | 2,0 | — | 1,0 | 1,4 | 0,0 | 0,0 |
+| 2. Khớp tiền tố/token (`!isPureIntentQuery && (hasPrefix \|\| hasTokens)`) | — | 2,8 | 1,6 | — | 1,0 | 1,4 | 1,0 | 2,4 |
+| 3. Khớp mờ (`!isPureIntentQuery && hasFuzzy`) | — | — | — | 3,2 | 1,0 | 1,4 | 0,8 | 2,6 |
+| 4. Truy vấn thuần ý định có thuộc tính cấu trúc (`hasCategoryAttr`) | 2,0 | 0,75 | 0,75 | — | 1,0 | 1,4 | 1,8 | 2,4 |
+| 5. Truy vấn trừu tượng (không tên, không thuộc tính) | — | — | — | — | 1,0 | 1,4 | 0,8 | 2,8 |
 
-Khi xuất ra tập kết quả cuối, bước **Quality-Aware RRF Tie-Breaking (`S-6`)** gom các ứng viên có chênh lệch điểm $S_{\text{EGRF}}$ không quá $10^{-4}$ vào cùng một nhóm hòa và sắp xếp lại theo mức độ ưu tiên: (a) có ảnh thực tế; (b) điểm chất lượng Bayes $(v \cdot (\text{positive\_ratio}/20) + 10 \cdot 3,8)/(v + 10)$; rồi mới tới điểm RRF chính xác. Nếu tập kết quả rỗng và từ khóa dài tối thiểu $5$ ký tự bỏ khoảng trắng (`normalizedQuery`), hàm `findDidYouMean` gợi ý tên quán gần nhất qua ngưỡng trigram `similarity >= 0,45`.
+Sau khi hợp nhất RRF, hệ thống chấm điểm cuối bằng cách cộng **boost ngữ cảnh** (`computeContextualBoost`) lên điểm liên quan chuẩn hoá: khớp thẻ mềm (tối đa $+0{,}18$), ràng buộc giá mềm ($+0{,}10$ nếu thoả, $-0{,}06$ nếu vi phạm), phân rã khoảng cách theo hàm mũ $\exp(-d/4)$ với trọng số $0{,}35$ khi sắp theo khoảng cách hoặc $0{,}14$ khi không, $+0{,}02$ nếu có ảnh và cận dưới Wilson của tỉ lệ đánh giá tích cực nhân $0{,}08$. Khi không có điểm Cross-Encoder, thành phần liên quan là $0{,}72 \cdot \text{normRRF} + 0{,}28 \cdot \text{fieldScore}$ với `fieldScore` đo mức phủ token trong tên và tag.
+
+**Cơ chế Bảo vệ thực thể và Tự nới lỏng** chạy trước khi truy xuất: `hybridSearch` gọi `promotePlaceFilters` để nâng ràng buộc bóc được thành điều kiện lọc SQL cứng **chỉ khi** truy vấn không khớp chính xác tên riêng nào (`guardNames.exact.length === 0`). Nếu tập kết quả sau khi lọc cứng rỗng, hệ thống chạy lại trên truy vấn gốc và gắn cờ `relaxedFilters = true` để giao diện thông báo đã nới điều kiện.
 
 ```text
-Thuật toán 3.1: Tìm kiếm lai ghép 6 luồng kiểm soát bằng chứng (EGRF)
-Đầu vào: Truy vấn văn bản Q, bộ lọc gốc F, kích thước tập địa điểm N
+Thuật toán 3.1: Tìm kiếm lai ghép có trọng số theo bằng chứng định danh
+Đầu vào: Truy vấn văn bản Q, bộ lọc gốc F, kích thước corpus N
 Đầu ra:  Danh sách địa điểm đã xếp hạng kèm cờ relaxedFilters (nếu nới lỏng)
 
 1:  Q_norm ← NormalizeNFD(Q)
-2:  guardNames ← MatchThreeTierNames(Q_norm, F)
+2:  guardNames ← MatchFourTierNames(Q_norm, F)
 3:  promotion ← PromoteNaturalFilters(Q, F)
-4:  Nếu guardNames.exact = ∅ và promotion.hasConstraints:
-      Thử tìm với điều kiện lọc cứng promotedFilters và chuỗi phần dư residualQuery
-      Nếu tập kết quả khác rỗng → trả kết quả; ngược lại nới lỏng về (Q, F) kèm relaxedFilters ← true
-5:  Chạy song song 4 nhóm tạo 6 luồng ứng viên (pool = 50):
-      [L_exact, L_prefix, L_tokens] ← MatchThreeTierNames(Q_eff, F_eff)
-      L_lexical    ← FieldBoostedTrigramGIN(Q_eff + Synonyms, F_eff)
+4:  Nếu guardNames.exact = ∅ và promotion.hasPromotedConstraints:
+      Thử truy xuất với promotedFilters và residualQuery
+      Nếu tập kết quả khác rỗng → trả kết quả
+      Ngược lại nới lỏng về (Q, F) kèm relaxedFilters ← true
+5:  Chạy song song các nhóm truy xuất (pool = 50):
+      [L_exact, L_prefix, L_tokens, L_fuzzy] ← MatchFourTierNames(Q_eff, F_eff)
+      L_lexical ← FieldBoostedTrigramGIN(Q_eff + Synonyms, F_eff)
+      L_fts     ← PostgresFTS(Q_eff, F_eff)
       L_structured ← IntentAttributeOverlap(Intent(Q_eff), F_eff)
-      L_dense      ← PgVectorCosine(EmbedCacheOrCircuitBreaker(Q_eff), F_eff)
-6:  Chọn bộ trọng số W theo 4 chế độ cổng bằng chứng ở Bảng 3.8
-7:  Tính k ← max(10, floor(2 * sqrt(N))) và hợp nhất điểm S_EGRF(d) theo công thức (3.1)
-8:  Sắp xếp phá hòa S-6: làm tròn bucket 1e-4 → ưu tiên có ảnh → BayesQuality → score chính xác
-9:  Trả về danh sách xếp hạng (nếu rỗng và |Q_norm| ≥ 5 thì kèm DidYouMean với trigram ≥ 0.45)
+      L_dense   ← BinaryQuantizedHNSW(EmbedCacheOrCircuitBreaker(Q_eff), F_eff)
+6:  Chọn bộ trọng số W theo 5 chế độ bằng chứng ở Bảng 3.8
+7:  k ← max(10, floor(2 * sqrt(N))); hợp nhất S(d) theo công thức (3.1)
+8:  (Tuỳ chọn) Rerank top-10 bằng Cross-Encoder nếu RERANKER_ENABLED
+9:  Điểm cuối ← 0.72*normRRF + 0.28*fieldScore (hoặc 0.65*CE + 0.35*normRRF) + ContextualBoost
+10: Trả về danh sách xếp hạng (nếu rỗng và |Q_norm| ≥ 5 thì kèm DidYouMean trigram ≥ 0.45)
 ```
 
-### 3.6.3. Thuật toán gợi ý lạnh DES (Deterministic Exposure Scheduling)
+### 3.6.3. Mô hình đồ thị không đồng nhất tự huấn luyện Hetero-Geo-LightGCN
+
+Đây là trục trí tuệ nhân tạo chính của đồ án: một mô hình **được thiết kế và huấn luyện từ đầu** bằng NumPy và scipy (`ml-service/train_hetero_lightgcn.py`), không nạp bất kỳ trọng số tiền huấn luyện nào, không tinh chỉnh một mô hình có sẵn. Toàn bộ tham số học được đều khởi tạo ngẫu nhiên và cập nhật bằng gradient tính tay.
+
+**Biểu diễn đồ thị.** Tập dữ liệu tương tác của hệ thống (`interaction_events`) được biểu diễn thành đồ thị không đồng nhất ba loại nút:
+
+- Nút **người dùng** (tác nhân): định danh người dùng đã đăng nhập, hoặc khách ẩn danh với khóa `anon:<id>` thống nhất giữa đường ống huấn luyện và thời gian chạy.
+- Nút **địa điểm**: 1.729 venue đang công bố.
+- Nút **thuộc tính**: bốn loại thuộc tính rời rạc của địa điểm — hạng mục (`cat:`), địa bàn (`dist:`), bậc giá (`price:`), và các thẻ phân loại xuất hiện từ 5 lần trở lên (`tag:`).
+
+Ba loại cạnh được dùng, mỗi loại có ma trận kề chuẩn hoá đối xứng riêng $\tilde{A} = D^{-1/2} A D^{-1/2}$:
+
+- $A_{ui}$: người dùng – địa điểm, từ mọi sự kiện tương tác (có trọng số theo loại sự kiện).
+- $A_{ia}$: địa điểm – thuộc tính, **có trọng số IDF theo từng thuộc tính**.
+- $A_{cov}$ (biến thể): địa điểm – địa điểm, từ các cặp địa điểm cùng xuất hiện trong một phiên (ngưỡng `COVISIT_MIN = 2`).
+
+**Trọng số IDF trên cạnh thuộc tính.** Trọng số đồng nhất cho $A_{ia}$ khiến thuộc tính phổ biến (`cat:nhà_hàng`, phủ phần lớn catalog) áp đảo thuộc tính đặc trưng (`tag:vegan`, `dist:Hải Châu`), biến phép lan truyền qua nút thuộc tính thành một phép làm trơn gần như vô nghĩa. Mô hình tính $\mathrm{df}(a)$ — số địa điểm mang thuộc tính $a$ — rồi gán
+
+$$\mathrm{idf}(a) = \log\frac{N + 1}{\mathrm{df}(a) + 1} + 1, \qquad w_{ia} = \mathrm{idf}(a)^{p} \tag{3.5a}$$
+
+với $N = 1.729$ và $p = 1$ (`IDF_POWER`). Trọng số $w_{ia}$ nhân vào hệ số chuẩn hoá của cả hai chiều lan truyền (`propagate_bipartite` nhận tham số `edge_weights`) và nhân vào gradient của nhúng thuộc tính, nên cạnh đặc trưng vừa lan truyền mạnh hơn vừa học nhanh hơn. Đặt $p = 0$ tái lập đúng đồ thị đồng trọng số, nhờ đó ablation cô lập được đóng góp riêng của IDF.
+
+**Lan truyền thông điệp đa quan hệ.** Khác với LightGCN thuần chỉ có một quan hệ, mô hình tính biểu diễn lớp $\ell+1$ bằng cách lan truyền riêng trên từng quan hệ rồi trộn có trọng số $\alpha_r$:
+
+$$\mathbf{e}_i^{(\ell+1)} = \sum_{r} \alpha_r \sum_{j \in \mathcal{N}_r(i)} \frac{1}{\sqrt{|\mathcal{N}_r(i)|\,|\mathcal{N}_r(j)|}}\, \mathbf{e}_j^{(\ell)} \tag{3.3}$$
+
+$$\bar{\mathbf{e}} = \frac{1}{L+1}\sum_{\ell=0}^{L} \mathbf{e}^{(\ell)}, \quad L = 2 \tag{3.4}$$
+
+Trọng số $\alpha_r$ **không học được bằng gradient** mà được chọn bằng **grid search trên tập validation** trong 7 cấu hình (`REL_GRID`): $\{ui{:}1\}$, $\{ui{:}1, ia{:}0{,}3\}$, $\{ui{:}1, ia{:}0{,}7\}$, $\{ui{:}1, ia{:}1\}$, $\{ui{:}1, cov{:}0{,}3\}$, $\{ui{:}1, ia{:}0{,}3, cov{:}0{,}3\}$, $\{ui{:}1, ia{:}0{,}7, cov{:}0{,}3\}$. Cấu hình tốt nhất theo nDCG@10 trên validation được giữ lại. Cách này tránh việc "học" trọng số quan hệ trên chính tập test. Mỗi cấu hình ablation chỉ tìm trong **đúng những mục của `REL_GRID` chứa các quan hệ mà nó sử dụng** (ví dụ `lightgcn+ia` chỉ thử các tỉ lệ $ia \in \{0{,}3; 0{,}7; 1{,}0\}$, `lightgcn+margin` chỉ thử $\{ui{:}1\}$), nhờ đó không cấu hình nào bị "thử hộ" cấu hình khác.
+
+**Hàm mục tiêu BPR có biên địa lý–giá.** Với mỗi bộ ba $(u, i^+, i^-)$, mô hình tối ưu:
+
+$$\mathcal{L} = -\sum_{(u,i^+,i^-)} w_{u,i^+} \log \sigma\bigl(\mathbf{e}_u^\top(\mathbf{e}_{i^+} - \mathbf{e}_{i^-}) - m(i^+, i^-)\bigr) + \lambda \lVert \Theta \rVert_2^2 \tag{3.5}$$
+
+Biên $m(i^+, i^-)$ là phần đặc thù miền của Rendez, cộng dồn $+0{,}15$ khi hai địa điểm khác hạng mục và $+0{,}10$ khi khác địa bàn. Ý nghĩa: mô hình bị phạt nếu xếp một địa điểm khác hạng mục hoặc khác khu vực lên trên địa điểm đúng — tận dụng cấu trúc địa lý–giá đặc thù của bài toán khám phá địa điểm mà LightGCN gốc không có. Trọng số mẫu $w_{u,i^+}$ lấy từ trọng số sự kiện (`interaction_events.weight`), giới hạn trong $[0{,}5;\, 2{,}0]$ để giảm ảnh hưởng của các sự kiện nhiễu.
+
+**Điều chuẩn L2 cộng một lần mỗi epoch.** Trong cài đặt BPR theo lô toàn bộ (full-batch), gradient của số hạng điều chuẩn $\lambda\lVert\Theta\rVert_2^2$ phải được cộng **một lần sau khi duyệt hết** các bộ ba trong epoch, không phải cộng trong từng bước. Bản cài đặt trước đây cộng $\lambda \mathbf{e}^{0}$ bên trong vòng lặp mẫu, khiến hệ số điều chuẩn hiệu dụng bị nhân lên khoảng 6.385 lần (số bộ ba huấn luyện) và mô hình rơi vào tình trạng **thiếu khớp (underfit)** nặng — mọi nhúng bị kéo về 0 nên điểm số gần như phẳng và thứ hạng suy biến về độ phổ biến. Đợt cải tiến này đưa số hạng điều chuẩn ra ngoài vòng lặp mẫu (`grad_u += REG * e_u0` đặt sau vòng duyệt bộ ba), khôi phục đúng $\lambda = 10^{-3}$.
+
+**Hồ sơ thuộc tính khi chấm điểm.** Điểm cuối cùng của cặp $(u, j)$ cộng thêm một số hạng nội dung:
+
+$$s(u, j) = \bar{\mathbf{e}}_u^\top \bar{\mathbf{e}}_j + \beta \, \mathbf{a}_j^\top \mathbf{p}_u, \qquad \mathbf{p}_u = \frac{\sum_{i \in \mathcal{H}_u} \mathbf{a}_i}{\lVert \sum_{i \in \mathcal{H}_u} \mathbf{a}_i \rVert_2}, \quad \mathbf{a}_j = \frac{\mathrm{idf} \odot \mathbf{1}[j]}{\lVert \mathrm{idf} \odot \mathbf{1}[j] \rVert_2} \tag{3.5b}$$
+
+với $\beta = 1$ (`PROFILE_BETA`) và $\mathcal{H}_u$ là tập địa điểm đã tương tác của $u$. Số hạng này đặc biệt quan trọng trong giao thức để-một-ra theo thời gian: địa điểm mục tiêu của tập test **chưa từng** xuất hiện trong lịch sử huấn luyện nên nó chỉ có vector đồ thị suy ra từ hàng xóm thuộc tính, và hồ sơ thuộc tính bổ sung đúng tín hiệu còn thiếu đó. Cả $w_{ia}$ và $\beta$ đều được đưa vào làm **biến thể ablation riêng** (`lightgcn+ia` đặt $p=0,\beta=0$; `lightgcn+ia+idf` đặt $p=1,\beta=0$; các biến thể `+profile` đặt $\beta=1$).
+
+**Siêu tham số và quy trình huấn luyện** (`train_hetero_lightgcn.py`):
+
+**Bảng 3.9: Siêu tham số và quy trình huấn luyện Hetero-Geo-LightGCN**
+
+| Tham số | Giá trị | Ghi chú |
+|---|---|---|
+| Số chiều nhúng $d$ | 48 | cân bằng giữa chất lượng và kích thước tệp trọng số (~1 MB) |
+| Số lớp lan truyền $L$ | 2 | theo khuyến nghị của LightGCN gốc |
+| Số epoch | 35 | chọn epoch tốt nhất theo nDCG@10 trên validation |
+| Learning rate | 0,035 | SGD có momentum 0,85 |
+| Hệ số điều chuẩn $\lambda$ | $10^{-3}$ | L2 trên nhúng gốc, **cộng một lần sau khi duyệt hết bộ ba trong epoch** |
+| Số mũ IDF $p$ | 1 | `IDF_POWER`; $p=0$ tái lập đồ thị đồng trọng số để cô lập đóng góp |
+| Hệ số hồ sơ thuộc tính $\beta$ | 1 | `PROFILE_BETA`; chỉ dùng ở biến thể `+profile` và chỉ ở bước chấm điểm |
+| Số mẫu âm | 1 | lấy mẫu đều trên tập địa điểm đang hoạt động, 10 lần thử tránh mẫu đã tương tác |
+| Số seed | 5 (42–46) | mọi cấu hình chạy đủ 5 seed, báo cáo mean ± std |
+| Ngưỡng tối thiểu sự kiện/tác nhân | 5 | tác nhân có ít hơn 5 sự kiện bị loại khỏi tập đánh giá |
+
+**Thang ablation tám cấu hình.** Để mỗi thành phần đóng góp được cô lập thay vì gộp chung, script huấn luyện tách thành tám cấu hình luỹ tiến: `bpr-mf` (ma trận phân rã thuần, không lan truyền), `lightgcn` (chỉ $A_{ui}$, $L=2$), `lightgcn+ia` (thêm cạnh thuộc tính **đồng trọng số**, $p=0$), `lightgcn+ia+idf` (y hệt hàng trên nhưng **$p=1$** → cô lập đóng góp IDF), `lightgcn+margin` (chỉ thêm biên địa lý–giá, không thêm cạnh), `hetero-geo-lightgcn` (IDF + biên), `hetero-geo-lightgcn+cov` (thêm cạnh đồng xuất hiện theo phiên) và `hetero-geo-lightgcn+cov+profile` (thêm hồ sơ thuộc tính ở bước chấm điểm). Mỗi cấu hình chỉ tìm $\alpha_r$ trong đúng các cấu hình `REL_GRID` chứa những quan hệ mà nó dùng.
+
+**Giao thức đánh giá tách ba tập theo thời gian.** Với mỗi tác nhân có từ 5 sự kiện trở lên, sắp xếp sự kiện theo `created_at`: sự kiện **cuối cùng** là test, sự kiện **áp chót** là validation, phần còn lại là train. Một tác nhân chỉ được đưa vào tập đánh giá nếu cả địa điểm validation và test đều **chưa** xuất hiện trong train (đo năng lực khám phá địa điểm mới, không đo khả năng nhớ lại). Epoch tốt nhất và trọng số quan hệ được chọn **chỉ** trên validation cho **từng seed**; test chỉ được chấm **một lần** sau khi đã chốt. Cuối cùng, cấu hình đưa vào sản phẩm được chọn theo **trung bình nDCG@10 validation qua 5 seed**, không theo test. Giao thức này khắc phục đúng lỗi rò rỉ của bản huấn luyện trước (chọn epoch trên chính test set), khiến con số "+26,5% nDCG@10" từng báo cáo không tái lập được và đã bị loại bỏ khỏi báo cáo này.
+
+Quy mô dữ liệu thực tế: **1.729 địa điểm**, **6.811 sự kiện tương tác**, **357 tác nhân**, sau khi lọc theo ngưỡng 5 sự kiện còn **213 tác nhân** đủ điều kiện đánh giá. Tệp trọng số kết quả nằm ở `backend/data/models/hetero-lightgcn.json` (~1 MB) và được `backend/src/lib/models/self-trained.ts` nạp vào bộ nhớ đệm một lần khi khởi động; hàm `scoreHeteroLightGcn(actorKey, placeId)` trả về $\sigma(\mathbf{e}_u^\top \mathbf{e}_i)$ và được cộng với hệ số $0{,}22$ vào điểm bối cảnh của nhánh gợi ý `affinity` trong `recommendations.ts`. Vì cấu hình triển khai `hetero-geo-lightgcn` có $\beta = 0$, đường chấm điểm tại thời gian chạy **khớp đúng** với đường đánh giá đã dùng để sinh ra các con số ở Bảng 4.12 (biến thể `+profile` có $\beta=1$ chỉ được đánh giá trong thí nghiệm, chưa bật ở tầng phục vụ). Ngoài vector nhúng, tệp còn lưu **toàn bộ bằng chứng lựa chọn** (điểm nDCG@10 validation và test của cả tám cấu hình, kết quả từng seed), nhờ đó việc chọn mô hình kiểm toán được mà không cần chạy lại. Toàn bộ bước sinh dữ liệu huấn luyện nằm ở `backend/scripts/export-lightgcn-data.ts` — nguồn duy nhất tạo ra `_lightgcn_data.json`, bảo đảm tái lập được từ cơ sở dữ liệu.
+
+**Kết quả ablation trên tập test (5 seed)** được trình bày đầy đủ ở Bảng 4.12, kiểm định ý nghĩa hoán vị dấu ở Bảng 4.13, kiểm định paired bootstrap ở mức tác nhân ở Bảng 4.14, và thí nghiệm ngoài miền trên MovieLens-1M ở Bảng 4.15. Kết quả tóm tắt: cấu hình được chọn theo validation là `hetero-geo-lightgcn` (nDCG@10 validation = 0,0631, cao nhất trong tám cấu hình) và nó vượt `lightgcn` thuần trên **cả năm chỉ số** test (nDCG@10 +22,9%, R@5 +38,5%, R@10 +19,5%, MRR +17,7%); đóng góp cốt lõi là **trọng số IDF trên cạnh thuộc tính**, đạt $p = 0{,}0625$ theo hoán vị dấu (sàn của 5 seed, thắng 5/5 seed) và $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ theo paired bootstrap ở mức tác nhân.
+
+### 3.6.4. Thuật toán gợi ý lạnh DES (Deterministic Exposure Scheduling)
 
 Để khắc phục bài toán *item cold-start* khi địa điểm mới chưa có hoặc có rất ít đánh giá nhưng vẫn bảo đảm công bằng với quán lâu năm [19], nhánh **DES (`scoreColdStart` trong `recommendations.ts`)** kết hợp đánh giá Bayes điều chỉnh độ đầy đủ siêu dữ liệu với nhiễu xoay vòng tất định:
 
-$$C_i = 0,35\,I_{\text{ảnh}} + 0,20\,I_{\text{mô tả}>10} + 0,20\,I_{\text{giờ mở}} + 0,15\,I_{\text{thẻ tag}} + 0,10\,I_{\text{SĐT}} \tag{3.3}$$
+$$C_i = 0,35\,I_{\text{ảnh}} + 0,20\,I_{\text{mô tả}>10} + 0,20\,I_{\text{giờ mở}} + 0,15\,I_{\text{thẻ tag}} + 0,10\,I_{\text{SĐT}} \tag{3.6}$$
 
-$$\hat{R}(i) = \frac{v_i \cdot \bar{r}_i + m_0 \cdot \left(3,4 + 1,0 \cdot C_i\right)}{v_i + m_0} \tag{3.4}$$
+$$\hat{R}(i) = \frac{v_i \cdot \bar{r}_i + m_0 \cdot \left(3,4 + 1,0 \cdot C_i\right)}{v_i + m_0} \tag{3.7}$$
 
-$$S_{\text{cold}}(i, b) = 0,45\,\hat{R}(i) + 0,20\,V(i) + 0,20\,C_i + 0,15\,T(i) + \beta \cdot h_{\text{MD5}}(i,\ b) \tag{3.5}$$
+$$S_{\text{cold}}(i, b) = 0,45\,\hat{R}(i) + 0,20\,V(i) + 0,20\,C_i + 0,15\,T(i) + \beta \cdot h_{\text{MD5}}(i,\ b) \tag{3.8}$$
 
 Trong đó:
 - $C_i \in [0, 1]$: chỉ số hoàn thiện hồ sơ của địa điểm $i$ từ 5 thành phần thông tin thực tế.
@@ -1097,11 +1262,11 @@ Trong đó:
 - $b = \lfloor \text{now} / 3.600.000 \rfloor$: chỉ số **khung giờ 1 giờ** hiện hành; $h_{\text{MD5}}(i, b) \in [0, 1)$: băm 32 bit đầu của `md5(id || b)` với biên độ $\beta = 0,05$ để xoay vòng tự nhiên các quán đồng điểm theo từng giờ mà vẫn tái lập được.
 - Cuối cùng, thuật toán áp ngưỡng đa dạng **`COLD_START_CAP_PER_CATEGORY = 3`** địa điểm tối đa cho mỗi hạng mục ở vòng đầu (`cat_rank <= 3`).
 
-### 3.6.4. Nhánh sở thích cá nhân hóa (R-1 đến R-4) và Lọc cộng tác vật phẩm
+### 3.6.5. Nhánh sở thích cá nhân hóa (R-1 đến R-4) và Lọc cộng tác vật phẩm
 
 Khi người dùng (định danh hoặc ẩn danh qua `anonId`) đã phát sinh tương tác trong cửa sổ **`HISTORY_WINDOW_DAYS = 90` ngày**, hệ thống chuyển sang chiến lược lai `affinity` gồm tính toán ngoại tuyến bảng `affinity_cache` và tổng hợp thời gian thực (`scoreAffinity`):
 
-**Bảng 3.9: Trọng số điểm tương tác hành vi trong hệ thống gợi ý DES**
+**Bảng 3.10: Trọng số điểm tương tác hành vi trong hệ thống gợi ý DES**
 
 | Nhóm hành vi | Sự kiện (`interaction_events`) | Trọng số (`weight`) | Ý nghĩa mô hình hóa |
 |---|---|---|---|
@@ -1115,7 +1280,7 @@ Khi người dùng (định danh hoặc ẩn danh qua `anonId`) đã phát sinh 
 2. **Lọc cộng tác vật phẩm khử thiên kiến đại trà (`R-4`):** Tác vụ nền hằng ngày `refreshAffinityCache` [14] chuẩn hóa vector L2 từng người dùng, tích lũy ma trận đồng xuất hiện và áp hệ số **Item-Degree Cosine Damping (`R-4`)** chia điểm thô cho $\sqrt{\sqrt{\|\mathbf{v}_A\|_2^2 \cdot \|\mathbf{v}_B\|_2^2}}$ (ghi đè toàn bộ trong một giao dịch MVCC để API đọc không bao giờ gặp cache rỗng).
 3. **Dự phòng nội dung vector `pgvector` (`R-1`):** Khi `affinity_cache` trả về dưới **15 ứng viên** (thực tế thường gặp ở người dùng mới chỉ có 1–2 lần nhấp hoặc dữ liệu thưa), hệ thống lấy tối đa 5 hạt giống mạnh nhất tính điểm tương đồng nội dung từ bảng `place_embeddings`:
 
-$$S_{\text{R-1}}(s, c) = 0,60 \cdot \max\bigl(0,\ 1 - d_{\cos}(\mathbf{e}_s, \mathbf{e}_c)\bigr) + 0,25\,\mathbb{I}_{\text{cat}} + 0,10\,\mathbb{I}_{\text{dist}} + 0,05\,\mathbb{I}_{\text{tag}} \tag{3.6}$$
+$$S_{\text{R-1}}(s, c) = 0,60 \cdot \max\bigl(0,\ 1 - d_{\cos}(\mathbf{e}_s, \mathbf{e}_c)\bigr) + 0,25\,\mathbb{I}_{\text{cat}} + 0,10\,\mathbb{I}_{\text{dist}} + 0,05\,\mathbb{I}_{\text{tag}} \tag{3.9}$$
 
 ```text
 Thuật toán 3.2: Gợi ý cá nhân hóa đa tầng và Lập lịch phơi bày tất định (DES)
@@ -1126,31 +1291,31 @@ Thuật toán 3.2: Gợi ý cá nhân hóa đa tầng và Lập lịch phơi bà
 2:  Nếu có tập hạt giống S (tối đa 50 quán):
       Đọc hàng xóm từ `affinity_cache` và tập quán đã tương tác `seen`
       Tính tổng điểm affinity theo tỷ trọng từng hạt giống, loại bỏ mọi quán trong `seen`
-      Nếu số ứng viên < 15 (R-1): bổ sung tối đa 40 quán qua vector `pgvector` + metadata (công thức 3.6)
+      Nếu số ứng viên < 15 (R-1): bổ sung tối đa 40 quán qua vector `pgvector` + metadata (công thức 3.9)
 3:  Nếu danh sách ứng viên từ bước 2 không rỗng:
       Áp giới hạn đa dạng 3 quán/hạng mục (vòng 1)
-      Nếu vẫn thiếu < L: bù bằng nhánh `scoreColdStart` (công thức 3.3–3.5) loại trừ `seen`, rồi lấy `overflow`
+      Nếu vẫn thiếu < L: bù bằng nhánh `scoreColdStart` (công thức 3.6–3.8) loại trừ `seen`, rồi lấy `overflow`
       Trả về kết quả kèm strategy = "affinity"
 4:  Ngược lại (người dùng hoàn toàn mới): chạy `scoreColdStart` theo khung giờ 1h, trả strategy = "cold-start"
 ```
 
-### 3.6.5. Phát hiện địa điểm theo ngữ cảnh bài đăng
+### 3.6.6. Phát hiện địa điểm theo ngữ cảnh bài đăng
 
 - **Phát hiện địa điểm từ nội dung (`ranking.ts`):** Chấm điểm ứng viên trên nội dung đã bỏ dấu theo 5 tín hiệu: khớp nguyên cụm tên quán $\ge 4$ ký tự ($+60$), khớp từng token tên ($+12/\text{token}$), khớp thẻ tag ($+10/\text{tag}$), từ khóa loại hình ($+8$), quận ($+8$) hoặc tên đường ($+6$)/thành phố ($+5$), cộng phần phá hòa chất lượng ($0,6\,\bar{r} + \min(v, 5000)/5000$). Hàm chạy đồng thời lúc người dùng gõ bài (`GET /places/suggestions`) và ở tác vụ định kỳ quét bù cho bài chưa gắn thẻ.
 
-### 3.6.6. Thuật toán chấm điểm khoảng cách công bằng và tiêu chí phòng nhóm
+### 3.6.7. Thuật toán chấm điểm khoảng cách công bằng và tiêu chí phòng nhóm
 
 Hàm `scoreAndRankRoomCandidates` biên dịch tiêu chí từng thành viên bằng toán tử **HOẶC (OR)** trong cùng trường `category`/`district` của một người (giữ `priceMax` mới nhất, kiểm tra độc lập điều kiện loại trừ và từ khóa), sau đó tính khoảng cách trắc địa `@turf/distance` tới mọi thành viên đã ghim vị trí $u \in M_{\text{đã ghim}}$:
 
-$$\text{fairDistance}(c) = 0,6 \cdot \bar{d}(c) + 0,4 \cdot d_{\max}(c) \tag{3.7}$$
+$$\text{fairDistance}(c) = 0,6 \cdot \bar{d}(c) + 0,4 \cdot d_{\max}(c) \tag{3.10}$$
 
 Trong đó $\bar{d}(c)$ là khoảng cách trung bình (km) và $d_{\max}(c)$ là khoảng cách tới thành viên xa nhất. Danh sách ứng viên sắp xếp theo 3 tầng: (1) số tiêu chí xung đột tăng dần; (2) số tiêu chí đáp ứng giảm dần; và (3) `fairDistance(c)` tăng dần.
 
 ## 3.7. Thiết kế dữ liệu và quy trình chuẩn hóa corpus
 
-Lược đồ cơ sở dữ liệu gồm **43 bảng (15 kiểu liệt kê Enum)** quản lý qua **31 phiên bản migration**, đạt chuẩn hóa 3NF. Bảng 3.10 tóm tắt phân nhóm 43 bảng theo mười miền nghiệp vụ; chi tiết cấu trúc bảng `places` và danh mục 15 Enum trình bày trong Phụ lục C (Bảng C.1 và Bảng C.2).
+Lược đồ cơ sở dữ liệu gồm **43 bảng (15 kiểu liệt kê Enum)** quản lý qua **31 phiên bản migration**, đạt chuẩn hóa 3NF. Bảng 3.11 tóm tắt phân nhóm 43 bảng theo mười miền nghiệp vụ; chi tiết cấu trúc bảng `places` và danh mục 15 Enum trình bày trong Phụ lục C (Bảng C.1 và Bảng C.2).
 
-**Bảng 3.10: Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền)**
+**Bảng 3.11: Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền)**
 
 | Miền nghiệp vụ | Số bảng | Vai trò chính |
 |---|---|---|
@@ -1172,25 +1337,26 @@ Nguồn dữ liệu địa điểm là tập biên tuyển tổng hợp từ web
 1. **Loại bỏ nhiễu phi ẩm thực (`isNonFnbPlace`):** Chặn các địa điểm không thuộc nhóm ăn uống/giải trí ẩm thực (rạp chiếu phim, bảo tàng, công viên, cơ sở lưu trú thuần túy, sân thể thao hoặc tên trơ số nhà) thông qua danh sách thẻ loại trừ và mẫu biểu thức chính quy tiếng Việt không dấu.
 2. **Chuẩn hóa phân loại và tên hành chính:** Ánh xạ phân loại chi tiết về đúng 7 hạng mục chuẩn (`restaurant`, `cafe`, `street-food`, `bar`, `bakery`, `dessert`, `entertainment`); quy chiếu tên phường/xã cũ và mới về đúng 12 địa bàn thuộc danh mục chuẩn `DANANG_DISTRICTS_CANONICAL` theo địa giới hành chính Đà Nẵng 2025 (`DISTRICT_ALIAS`).
 3. **Kiểm định ranh giới hình học (`@turf/boolean-point-in-polygon`):** Đối chiếu từng cặp tọa độ $(\text{lat}, \text{lng})$ với đa giác hành chính `danang-districts.geojson`, chỉnh sửa các điểm geocode nhảy bờ sông Hàn (`COORD_FIXES_BY_NAME`) và tách giãn tọa độ trùng lặp (`destackCoordinates`).
-4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp `(tên chuẩn hóa, địa bàn)` bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `backend/data/places.json` (512 địa điểm), tệp này được dùng trực tiếp bởi cả `backend/scripts/seed.ts` (nạp cơ sở dữ liệu) và `frontend/src/mocks/fixtures/cold-start-places.ts` (dữ liệu thử nghiệm giao diện), nhờ đó loại bỏ hoàn toàn nguy cơ lệch phiên bản dữ liệu giữa hai phía. Ở `SEED_MODE=dev`/`test` và bản mock giao diện, đúng một địa điểm (`ram-cuon-cai-di-hoa-6152681085`) được giữ ở trạng thái chưa công bố (`publishedAt = null`) để kiểm thử luồng chờ duyệt, nên API công khai trả 511 địa điểm; ở `SEED_MODE=prod` cả 512 địa điểm đều được công bố.
-5. **Sinh và đồng bộ vector nhúng gia tăng (`embed-places.ts`):** Ghép văn bản mô tả ngữ nghĩa đầy đủ gồm tên quán, nhãn hạng mục tiếng Việt (`CATEGORY_LABEL`), mã hạng mục, quận, thẻ phân loại (`tags`) và mô tả chi tiết (`description`), sau đó tính mã băm `SHA-256` thành cột `content_hash` để chỉ gọi mô hình `Xenova/multilingual-e5-small` cho các địa điểm mới hoặc thay đổi nội dung.
+4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp `(tên chuẩn hóa, địa bàn)` bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `backend/data/places.json` (**1.729 địa điểm**), tệp này được dùng trực tiếp bởi cả `backend/scripts/seed.ts` (nạp cơ sở dữ liệu) và `frontend/src/mocks/fixtures/cold-start-places.ts` (dữ liệu thử nghiệm giao diện), nhờ đó loại bỏ hoàn toàn nguy cơ lệch phiên bản dữ liệu giữa hai phía. Toàn bộ 1.729 địa điểm đều được công bố trong lần nạp hiện hành.
+5. **Sinh và đồng bộ vector nhúng gia tăng (`embed-places.ts`):** Ghép văn bản mô tả ngữ nghĩa đầy đủ gồm tên quán, nhãn hạng mục tiếng Việt (`CATEGORY_LABEL`), mã hạng mục, quận, thẻ phân loại (`tags`) và mô tả chi tiết (`description`), sau đó tính mã băm `SHA-256` thành cột `content_hash` để chỉ gọi mô hình `Xenova/bge-m3` cho các địa điểm mới hoặc thay đổi nội dung.
 
-Bảng 3.11 thống kê chính xác phân bố hạng mục, phân bố địa bàn và tỷ lệ hoàn thiện siêu dữ liệu thực tế trên 512 địa điểm của corpus chính thức (`backend/data/places.json`).
+Bảng 3.12 thống kê chính xác phân bố hạng mục, phân bố địa bàn và tỷ lệ hoàn thiện siêu dữ liệu thực tế trên **1.729 địa điểm** của corpus chính thức (`backend/data/places.json`, trường `meta.cleanedAt = 2026-12-10`).
 
-**Bảng 3.11: Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (512 địa điểm)**
+**Bảng 3.12: Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (1.729 địa điểm)**
 
 | Nhóm thống kê | Chi tiết giá trị đo thực tế | Tỷ lệ / Nhận xét kỹ thuật |
 |---|---|---|
-| Phân bố theo 7 hạng mục | Quán ăn (244), Cà phê (121), Ăn vặt (43), Quán bar (37), Giải trí (27), Tiệm bánh (26), Tráng miệng (14) | Tập trung đúng nhu cầu ăn uống và hẹn hò (`restaurant` 47,7%, `cafe` 23,6%) |
-| Phân bố theo 12 địa bàn | Hải Châu (129), Thanh Khê (72), Ngũ Hành Sơn (49), An Hải (47), Hòa Cường (42), Cẩm Lệ (33), Hòa Khánh (31), Liên Chiểu (31), Sơn Trà (27), Hòa Xuân (21), An Khê (20), Hải Vân (10) | Bảo đảm hiện diện tại toàn bộ 12 địa bàn (phường/xã) chuẩn Đà Nẵng 2025; Hải Châu chiếm 25,2% |
-| Tọa độ địa lý (`lat`, `lng`) | 512 / 512 địa điểm có đầy đủ và hợp lệ | **100,0%** phục vụ cụm bản đồ và tính khoảng cách phòng nhóm chính xác |
-| Địa chỉ và địa bàn | 512 / 512 địa điểm có `address` và `district` | **100,0%** cho phép lọc theo địa bàn và hiển thị chỉ đường |
-| Thẻ phân loại (`tags`) | 512 / 512 địa điểm có tối thiểu 1 tag | **100,0%** giúp nhánh suy luận cấu trúc và vector `e5-small` hoạt động hiệu quả |
-| Ảnh địa điểm thật (`images`) | 507 / 512 địa điểm có tối thiểu 1 ảnh | **99,0%** đã qua quy trình tạo biến thể WebP 400w/800w |
-| Giờ mở cửa (`openingHours`) | 473 / 512 địa điểm có giờ mở cửa | **92,4%** hỗ trợ nhãn "đang mở/đã đóng" trên thẻ địa điểm |
-| Mô tả (`description`) | 450 / 512 địa điểm có mô tả khác rỗng | **87,9%** làm giàu ngữ cảnh cho vector `e5-small` |
-| Số điện thoại (`phone`) | 374 / 512 địa điểm có số liên hệ | **73,0%** |
-| Mức giá tĩnh (`priceLevel`) | 52 / 512 địa điểm có chuỗi mức giá VNĐ trong JSON thô (50 mục `"1-100.000 ₫"`, 1 mục `"1-200.000 ₫"`, 1 mục `"1-300.000 ₫"`), được `parsePriceLevel()` trong `seed.ts` quy đổi theo ngưỡng ≤100.000 ₫ → mức 1, ≤200.000 ₫ → mức 2, >200.000 ₫ → mức 3 | **10,2%** phủ mức giá thật (50 mức 1, 1 mức 2, 1 mức 3); 460/512 địa điểm còn lại không có dữ liệu giá trong JSON thô nên nạp `NULL` ở `SEED_MODE=dev`/`prod` và chỉ nhận mặc định 1 ở `SEED_MODE=test`/mock giao diện |
+| Phân bố theo 7 hạng mục | Quán ăn (798), Cà phê (486), Quán bar (119), Ăn vặt (104), Tiệm bánh (102), Tráng miệng (71), Giải trí (49) | Tập trung đúng nhu cầu ăn uống và hẹn hò (`restaurant` 46,2%, `cafe` 28,1%) |
+| Phân bố theo 12 địa bàn | Hải Châu (372), Ngũ Hành Sơn (254), Thanh Khê (244), An Hải (206), Hòa Cường (192), Sơn Trà (110), Liên Chiểu (88), Cẩm Lệ (81), Hòa Khánh (73), Hòa Xuân (59), An Khê (27), Hải Vân (23) | Bảo đảm hiện diện tại toàn bộ 12 địa bàn (phường/xã) chuẩn Đà Nẵng 2025; Hải Châu chiếm 21,5% |
+| Tọa độ địa lý (`lat`, `lng`) | 1.729 / 1.729 địa điểm có đầy đủ và hợp lệ | **100,0%** phục vụ cụm bản đồ và tính khoảng cách phòng nhóm chính xác |
+| Địa chỉ và địa bàn | 1.729 / 1.729 địa điểm có `address` và `district` | **100,0%** cho phép lọc theo địa bàn và hiển thị chỉ đường |
+| Thẻ phân loại (`tags`) | 1.729 / 1.729 địa điểm có tối thiểu 1 tag | **100,0%** giúp nhánh suy luận cấu trúc và vector `bge-m3` hoạt động hiệu quả |
+| Ảnh địa điểm thật (`images`) | 1.564 / 1.729 địa điểm có ảnh nội bộ (kèm biến thể WebP 400w/800w) | **90,5%**; 165 địa điểm còn lại dùng placeholder theo hạng mục (gồm 18 URL Street View trả 403) |
+| Giờ mở cửa (`openingHours`) | 1.535 / 1.729 địa điểm có giờ mở cửa | **88,8%** hỗ trợ nhãn "đang mở/đã đóng" trên thẻ địa điểm |
+| Mô tả (`description`) | 1.602 / 1.729 địa điểm có mô tả khác rỗng | **92,7%** làm giàu ngữ cảnh cho vector ngữ nghĩa |
+| Số điện thoại (`phone`) | 1.344 / 1.729 địa điểm có số liên hệ | **77,7%** |
+| Xác minh thực địa (`verified`) | 1.176 / 1.729 địa điểm được đánh dấu đã xác minh | **68,0%** làm tín hiệu tin cậy cho điểm Bayes của DES |
+| Mức giá (`priceLevel`) | 1.729 / 1.729 địa điểm có nhãn giá, trong đó 1.630 bản ghi ở dạng khoảng VNĐ (`1-100.000 ₫`, `100.000-200.000 ₫`, `100.000-300.000 ₫`) được `parsePriceLevel()` quy đổi về bậc 1–3 theo ngưỡng ≤100.000 ₫ → mức 1, ≤200.000 ₫ → mức 2, >200.000 ₫ → mức 3; 41 bản ghi đã ở dạng số nguyên | **100,0%** phủ mức giá, phục vụ bộ lọc giá và biên địa lý–giá của Hetero-Geo-LightGCN |
 
 Hình 3.12 mô tả sơ đồ lớp các miền nghiệp vụ chính trong hệ thống, thống nhất ngôn ngữ tiếng Việt và tách biệt lớp nghiệp vụ `DichVuTimKiem` cùng `DichVuGoiY`.
 
@@ -1399,9 +1565,9 @@ flowchart TD
 
 ## 3.9. Thiết kế bảo mật
 
-Bảng 3.12 liệt kê mười lớp tấn công và cơ chế phòng thủ tương ứng đã triển khai trong hệ thống [21], [22]. Mọi đầu vào đều được kiểm chứng lược đồ chặt chẽ trước khi xuống tầng lưu trữ [6].
+Bảng 3.13 liệt kê mười lớp tấn công và cơ chế phòng thủ tương ứng đã triển khai trong hệ thống [21], [22]. Mọi đầu vào đều được kiểm chứng lược đồ chặt chẽ trước khi xuống tầng lưu trữ [6].
 
-**Bảng 3.12: Thiết kế bảo mật theo lớp tấn công**
+**Bảng 3.13: Thiết kế bảo mật theo lớp tấn công**
 
 | Lớp tấn công | Cơ chế phòng thủ | Tham số và bằng chứng kiểm soát |
 |---|---|---|
@@ -1492,7 +1658,7 @@ flowchart LR
 
 *Hình 3.17: Kiến trúc quan sát vận hành và cảnh báo hệ thống*
 
-<!-- pagebreak -->
+
 
 # CHƯƠNG 4: CÀI ĐẶT VÀ THỬ NGHIỆM
 
@@ -1530,12 +1696,12 @@ bun run db:up                      # Khởi động PostgreSQL (pgvector) và Re
 cd backend && cp .env.example .env # Khởi tạo tệp cấu hình môi trường
 bun run db:migrate                 # Chạy toàn bộ 31 phiên bản migration
 bun run db:generate                # Sinh kiểu dữ liệu Prisma và Kysely
-bun run db:seed                    # Nạp 512 địa điểm mẫu và mốc địa danh Đà Nẵng
+bun run db:seed                    # Nạp 1.729 địa điểm và mốc địa danh Đà Nẵng
 bun run dev:api                    # Khởi động dịch vụ API
 bun run dev                        # Khởi động giao diện React
 ```
 
-Lệnh `db:seed` có tính lũy đẳng: đọc trực tiếp tệp phát hành `backend/data/places.json` (512 địa điểm) và chỉ nạp những bản ghi chưa tồn tại, nên chạy lại nhiều lần không tạo trùng; biến `SEED_MODE` (`dev`/`prod`/`test`) quyết định phạm vi dữ liệu mẫu được tạo thêm. Ở `SEED_MODE=dev`/`test`, một địa điểm (`ram-cuon-cai-di-hoa-6152681085`) được giữ chưa công bố nên API trả 511/512; ở `SEED_MODE=prod` cả 512/512 địa điểm đều công bố.
+Lệnh `db:seed` có tính lũy đẳng: đọc trực tiếp tệp phát hành `backend/data/places.json` (**1.729 địa điểm**) và chỉ nạp những bản ghi chưa tồn tại, nên chạy lại nhiều lần không tạo trùng; biến `SEED_MODE` (`dev`/`prod`/`test`) quyết định phạm vi dữ liệu mẫu được tạo thêm. Trên cơ sở dữ liệu phát triển hiện hành, **1.729/1.729 địa điểm đều ở trạng thái công bố**.
 
 **Chế độ triển khai đầy đủ:** Thực thi lệnh `docker compose up -d --build` để khởi động PostgreSQL/Redis qua healthcheck, chạy migration tự động, sau đó khởi động API đa tiến trình và container `web` (nginx) phục vụ giao diện; ở production, chồng thêm `deploy/compose.prod.yml` để thay bằng Caddy biên.
 
@@ -1549,7 +1715,8 @@ Bảng 4.2 tổng hợp 18 phân hệ chức năng đã hoàn thiện theo từn
 |---|---|
 | Xác thực và phiên | Đăng ký kèm Điều khoản sử dụng, đăng nhập (Email + Google OAuth tùy chọn), khôi phục mật khẩu, phân quyền RBAC và xóa ẩn danh tài khoản |
 | Địa điểm và thư viện ảnh | Danh sách, bản đồ cụm, chi tiết địa điểm, bộ lọc đa điều kiện kiểm kiểu tĩnh, thư viện ảnh phân loại |
-| Tìm kiếm lai ghép (EGRF) | Chạy song song bốn nhánh tín hiệu, chọn trọng số theo bằng chứng định danh và gợi ý sửa lỗi từ khoá |
+| Tìm kiếm lai ghép | Chạy song song các nhánh tín hiệu (trigram GIN, FTS, vector HNSW nhị phân, bốn mức khớp tên, suy luận cấu trúc), chọn trọng số theo bằng chứng định danh và gợi ý sửa lỗi từ khoá |
+| **Gợi ý đồ thị (tự huấn luyện)** | **Nạp mô hình tự huấn luyện từ `hetero-lightgcn.json` (cấu hình `hetero-geo-lightgcn` được chọn theo validation), chấm điểm $\sigma(\mathbf{e}_u^\top\mathbf{e}_i)$ và cộng $0{,}22$ vào điểm bối cảnh của nhánh `affinity`, kèm giải thích ba yếu tố cho người dùng** |
 | Gợi ý cá nhân hóa (DES) | Tính điểm Bayes điều chỉnh độ đầy đủ hồ sơ, nhiễu theo khung giờ và tổng hợp hồ sơ sở thích |
 | Bài đăng cộng đồng | Tạo, xem, xoá, thích, lưu, bình luận nhiều cấp và tự động phát hiện địa điểm qua tác vụ nền |
 | Đánh giá 4 mức & Hữu ích | Đánh giá theo bốn mức hài lòng kèm món đề xuất, ảnh thực tế, bình chọn hữu ích và báo cáo vi phạm |
@@ -1576,7 +1743,7 @@ rendez/
 │   ├── prisma/               # Lược đồ cơ sở dữ liệu chuẩn 3NF và 31 migration
 │   ├── src/
 │   │   ├── routes/           # Tầng định tuyến REST/SSE phân nhóm theo 19 nhóm route
-│   │   └── lib/              # Tầng xử lý: EGRF, DES, phòng nhóm, mã hóa, quan sát vận hành
+│   │   └── lib/              # Tầng xử lý: tìm kiếm lai ghép, DES, mô hình đồ thị, phòng nhóm, mã hóa
 │   ├── test/                 # 53 tệp kiểm thử tích hợp API, tương tranh và bảo mật (Testcontainers)
 │   └── scripts/              # Nạp dữ liệu mẫu, benchmark k6 và đo lường thuật toán
 ├── frontend/
@@ -1600,7 +1767,7 @@ Bảng 4.3 tổng hợp mười vấn đề kỹ thuật trọng tâm gặp ph�
 |---|---|---|
 | Truy vấn tiếng Việt không dấu không khớp tên có dấu | Tạo chỉ mục GIN trigram trên biểu thức bỏ dấu (`unaccent`) của tên địa điểm | Truy vấn không dấu đạt p95 18 ms trên ảnh chụp 358 địa điểm |
 | Lỗi gõ làm mất kết quả | Xếp hạng từ khoá bằng trigram, so khớp cả chuỗi không dấu nén | Nhánh từ khoá vẫn xếp hạng truy vấn lệch ký tự |
-| Hợp nhất đa nhánh làm giảm hạng tên đúng | Điều chỉnh trọng số 4 chế độ và bảo vệ thực thể theo bằng chứng (EGRF) | P@5 tăng từ 0,591 lên 0,860 trên 344 truy vấn (`pHolm = 0`) |
+| Hợp nhất đa nhánh làm giảm hạng tên đúng | Chọn trọng số theo 4–5 chế độ bằng chứng định danh và bảo vệ thực thể | P@5 tăng từ 0,595 lên 0,638 trên bộ v10 (`pHolm < 0,001`) |
 | Truy vấn SQL chuỗi thuần rủi ro khi đổi lược đồ | Dùng trình dựng truy vấn kiểm kiểu tĩnh kết hợp nối ngang phân nhánh | Loại bỏ hoàn toàn truy vấn nối chuỗi ở luồng đọc chính |
 | Tiến trình JavaScript đơn luồng giới hạn CPU | Khởi tạo đa tiến trình cùng lắng nghe cổng qua chia sẻ cổng OS | Tận dụng đa nhân, đạt 1.400 req/s ở mốc 5.000 người dùng |
 | Sự kiện SSE không tới được kết nối ở tiến trình khác | Phát qua kênh thông báo nội bộ của PostgreSQL tới mọi tiến trình | Sự kiện phòng nhóm và tin nhắn đến đầy đủ trên mọi tiến trình |
@@ -1622,7 +1789,7 @@ Chiến lược kiểm thử tự động gồm bốn tầng (Hình 2.1). Các k
 | 3. Frontend Unit & Component | Vitest, Testing Library, `fast-check` | 55 tệp | 247/247 ca đạt (55/55 tệp) | 100% | Cô lập vai trò Quản trị/Người dùng, tách bộ lọc URL, tính điểm nhóm, hoàn tác lạc quan |
 | 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 21 tệp | 49/49 ca đạt (21/21 tệp, project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE |
 
-Tổng bốn tầng: **132 tệp và 737 ca kiểm thử, đạt 737/737 ca (100%)** trên mã nguồn hiện hành. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 52/512 mức giá thô thành bậc 1–3; (iii) ca `frontend/e2e/discover-sort.spec.ts` đếm toàn bộ thẻ `h3` của trang (gồm cả 3 thẻ dải *Gợi ý hôm nay* vốn ẩn khi bật `sort=distance`) — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề.
+Tổng bốn tầng: **132 tệp và 737 ca kiểm thử** trên mã nguồn hiện hành; lần chạy đầy đủ gần nhất còn 3 ca lỗi tiền tồn tại ở `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), đã tái hiện trên HEAD sạch và được ghi nhận ở mục 5.2. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 1.630 mức giá dạng khoảng VNĐ thành bậc 1–3; (iii) ca `frontend/e2e/discover-sort.spec.ts` đếm toàn bộ thẻ `h3` của trang (gồm cả 3 thẻ dải *Gợi ý hôm nay* vốn ẩn khi bật `sort=distance`) — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề.
 
 Quá trình viết ca kiểm thử biên, ngoại lệ và tương tranh đã phát hiện và xử lý triệt để các lỗi thực tế: (1) sai lệch tên trường đếm truy vấn rỗng ở tầng quan sát; (2) tranh chấp TOCTOU cho phép phiếu bầu ghi nhận muộn sau khi chốt phòng; (3) bộ đếm tương tác có thể giảm âm khi hoàn tác lạc quan gặp lỗi mạng; và (4) xung đột vùng nhận con trỏ của thanh công cụ nổi với nút phóng to bản đồ cùng trạng thái đóng menu chọn quận.
 
@@ -1647,9 +1814,9 @@ Bảng 4.5 trình bày mười hai kịch bản kiểm thử tiêu biểu theo c
 
 ## 4.5. Đánh giá hiệu năng và độ chính xác
 
-Toàn bộ số liệu hiệu năng và độ chính xác trong mục này được đo trên ảnh chụp dữ liệu đóng băng gồm 358–360 địa điểm và tập kiểm chuẩn 344 truy vấn, tức trạng thái corpus tại thời điểm đo. Corpus hiện hành đã mở rộng lên 512 địa điểm (mục 3.7.1) nhưng chưa được đo lại, nên các bảng dưới đây được trình bày nguyên trạng như kết quả tái lập theo ảnh chụp nhằm bảo đảm khả năng so sánh với các phương pháp đối chứng.
+Toàn bộ số liệu hiệu năng trong mục 4.5.1–4.5.2 được đo trên ảnh chụp dữ liệu đóng băng gồm 358 địa điểm và cấu hình thực nghiệm cũ 5 nhân / 3,5 GB, tức trạng thái hệ thống tại thời điểm đo. Corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,32 GB RAM, nên các bảng hiệu năng dưới đây được trình bày nguyên trạng như kết quả tái lập theo ảnh chụp và **cần đo lại** trước khi dùng làm chỉ tiêu dung lượng. Riêng các bảng độ chính xác thuật toán (4.8–4.13) được chạy mới trên corpus 1.729 địa điểm trong đợt này.
 
-Các phép đo chưa được tái lập trên corpus 512 địa điểm vì hai lý do kỹ thuật. Thứ nhất, bộ nhãn và baseline đều được đóng băng kèm mã băm SHA-256 (344 truy vấn với 357 định danh địa điểm ở `search-eval-v7-labels.json`), nên nhãn không thể tự động suy lại theo corpus mới mà phải tạo bộ kiểm chuẩn kế tiếp theo `EVAL-PROTOCOL.md`. Thứ hai, chính bước tạo bộ mới cần một vòng đo sạch trên lược đồ 3NF hiện hành: `backend/scripts/eval-search.ts` và `backend/scripts/gen-yelp-queries.ts` nay đã được chuyển sang đối chiếu thẻ qua bảng nối `place_tags`/`tags` (thay cho cột `places.tags` đã bị xoá ở migration `20261121190000_normalize_tags_3nf_partial_indexes_locking`) và dùng chung biểu thức `HAYSTACK` của `src/lib/search/lexical.ts`, với một ca kiểm thử tích hợp trên PostgreSQL 17 xác nhận câu lệnh chạy đúng trên lược đồ thật.
+Hai lý do khiến các phép đo hiệu năng chưa được tái lập trên corpus 1.729: cần một phiên đo k6 riêng chiếm toàn bộ máy chủ vật lý (không thể chạy song song với quá trình phát triển), và cần chờ ổn định cấu hình `compose.yaml` mới. Phần độ chính xác thì đã được tái lập đầy đủ: `backend/scripts/eval-search.ts` nay chạy được trên lược đồ 3NF hiện hành (đối chiếu thẻ qua bảng nối `place_tags`/`tags`, dùng chung biểu thức `HAYSTACK` của `src/lib/search/lexical.ts`), và bộ `search-eval-v10` đã được đóng băng lại với checksum mới.
 
 ### 4.5.1. Thời gian phản hồi ở mức tải đơn lẻ
 
@@ -1696,37 +1863,41 @@ xychart-beta
 
 ### 4.5.3. Độ chính xác tìm kiếm
 
-Tập kiểm chuẩn nội bộ đóng băng `search-eval-v7` (xác thực toàn vẹn qua mã băm SHA-256) gồm 344 truy vấn chia theo năm nhóm ý định cùng nhiều biến thể diễn đạt tiếng Việt không dấu, đảo thứ tự từ, từ đồng nghĩa đa ngữ và truy vấn ngữ cảnh. Bảng 4.8, Hình 4.2 và kết quả kiểm định Bootstrap ở Bảng 4.9 tổng hợp kết quả đo đạc trên tập nội bộ.
+Tập kiểm chuẩn nội bộ đóng băng `search-eval-v10` (xác thực toàn vẹn qua mã băm SHA-256 `dca860d939c49b4502711655fca3bac9924e198e96e696b678669198a55ee1fa`) gồm **344 truy vấn** chia theo 41 nhóm ý định cùng nhiều biến thể diễn đạt tiếng Việt không dấu, đảo thứ tự từ, từ đồng nghĩa đa ngữ và truy vấn ngữ cảnh. Nhãn relevance được suy tự động từ ràng buộc lược đồ (`category`, `tagsAll`, `tagsAny`, `district`, `alwaysOpen`) trên **corpus 1.729 địa điểm hiện hành**, tạo ra **1.611 định danh địa điểm** mang nhãn. Đây là bộ kế tiếp của `search-eval-v7`: bộ v7 (344 truy vấn, 357 định danh) được đóng băng trên corpus 358–360 địa điểm cũ, và khi chạy lại trên corpus 1.729 thì **121/357 định danh nhãn không còn tồn tại** khiến mọi phương pháp đều sụt giảm giả tạo (hybrid3 P@5 chỉ còn 0,275). Vì vậy toàn bộ bảng dưới đây dùng bộ v10. Bảng 4.8, Hình 4.2 và kiểm định Bootstrap ở Bảng 4.9 tổng hợp kết quả.
 
-**Bảng 4.8: Độ chính xác tìm kiếm trên tập nội bộ (344 truy vấn đóng băng)**
+**Bảng 4.8: Độ chính xác tìm kiếm trên tập nội bộ đóng băng v10 (344 truy vấn, corpus 1.729 địa điểm)**
 
 | Phương pháp | P@5 ↑ | P@10 ↑ | R@10 ↑ | nDCG@10 ↑ | MRR ↑ | p95 (ms) ↓ |
 |---|---|---|---|---|---|---|
-| Khớp từ khoá | 0,507 | 0,441 | 0,715 | 0,730 | 0,825 | 18 |
-| Khớp ngữ nghĩa | 0,579 | 0,519 | 0,793 | 0,802 | 0,866 | **11** |
-| Hợp nhất chuẩn (RRF 2 nhánh) | 0,591 | 0,513 | 0,797 | 0,807 | 0,878 | 28 |
-| **EGRF (6 luồng + S-1..S-6)** | **0,860** | **0,836** | **0,831** | **0,847** | **0,895** | 36 |
+| Khớp từ khoá (trigram GIN + FTS) | 0,557 | 0,503 | 0,625 | 0,615 | 0,612 | 78 |
+| Khớp ngữ nghĩa (`bge-m3` + HNSW nhị phân) | 0,585 | 0,542 | 0,677 | 0,694 | 0,696 | **59** |
+| Hợp nhất chuẩn (RRF 2 nhánh, k = 60) | 0,595 | 0,540 | 0,694 | 0,711 | 0,718 | 134 |
+| **Hệ thống lai ghép đầy đủ (bản hiện hành)** | **0,638** | **0,583** | **0,746** | **0,791** | **0,765** | 117 |
 
 ```mermaid
 xychart-beta
-    x-axis ["Từ khoá", "Ngữ nghĩa", "Hợp nhất chuẩn", "EGRF"]
+    x-axis ["Từ khoá", "Ngữ nghĩa", "Hợp nhất chuẩn", "Lai ghép đầy đủ"]
     y-axis "P@5" 0 --> 1
-    bar [0.507, 0.579, 0.591, 0.860]
+    bar [0.557, 0.585, 0.595, 0.638]
 ```
 
-*Hình 4.2: Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ*
+*Hình 4.2: Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ v10*
 
-Nhờ kết hợp bộ bóc tách ràng buộc tự nhiên kèm bảo vệ thực thể (`S-1`, `S-4`) và điều chỉnh trọng số 4 chế độ không làm tắt nhánh ngữ nghĩa ở truy vấn ghép (`S-5`), EGRF đạt **P@5 = 0,860** (tăng $+45,5\%$ so với hợp nhất 2 nhánh 0,591) và vượt trội đồng đều trên tất cả các chỉ số còn lại (`P@10 = 0,836`, `R@10 = 0,831`, `nDCG@10 = 0,847`, `MRR = 0,895`), với tỷ lệ trả về kết quả rỗng `0,0%` và độ trễ p95 là `36 ms`. Bảng 4.9 xác nhận sự cải thiện này có ý nghĩa thống kê tuyệt đối qua kiểm định 10.000 mẫu Bootstrap có hiệu chỉnh đa so sánh Holm.
+Phương án lai ghép đầy đủ đạt **P@5 = 0,638** và vượt trội trên mọi chỉ số còn lại (`P@10 = 0,583`, `R@10 = 0,746`, `nDCG@10 = 0,791`, `MRR = 0,765`) với tỷ lệ trả về kết quả rỗng `0,0%`. So với hợp nhất hai nhánh, mức tăng tuyệt đối là $+0,043$ — nhỏ hơn nhiều so với con số $+0,269$ từng được báo cáo trên bộ v7, vì bộ v7 đo trên corpus 358 địa điểm nơi nhãn và danh mục gần như trùng khớp tuyệt đối. Đây là con số trung thực trên corpus đầy đủ.
 
-**Bảng 4.9: Kiểm định ý nghĩa thống kê Bootstrap hiệu chỉnh Holm trên tập nội bộ**
+**Bảng 4.9: Kiểm định ý nghĩa thống kê Bootstrap hiệu chỉnh Holm trên tập nội bộ v10**
 
 | Cặp so sánh trên P@5 | Chênh lệch trung bình ($\Delta$) ↑ | Khoảng tin cậy 95% | $p_{\text{raw}}$ ↓ | $p_{\text{Holm}}$ ↓ |
 |---|---|---|---|---|
-| **EGRF – Hợp nhất chuẩn (RRF)** | **+0,269** | `[0,226; 0,309]` | `0,0000` | **`0,0000`** |
-| **EGRF – Khớp ngữ nghĩa** | **+0,281** | `[0,241; 0,320]` | `0,0000` | **`0,0000`** |
-| **EGRF – Khớp từ khoá** | **+0,353** | `[0,311; 0,395]` | `0,0000` | **`0,0000`** |
-| Khớp ngữ nghĩa – Khớp từ khoá | +0,072 | `[0,042; 0,103]` | `0,0000` | `0,0000` |
-| Hợp nhất chuẩn – Khớp ngữ nghĩa | +0,012 | `[-0,007; 0,033]` | `0,1093` | `0,1093` |
+| **Lai ghép − Hợp nhất 2 nhánh** | **+0,043** | `[0,022; 0,063]` | `0,0000` | **`0,0000`** |
+| **Lai ghép − Ngữ nghĩa** | **+0,053** | `[0,029; 0,078]` | `0,0000` | **`0,0000`** |
+| **Lai ghép − Từ khoá** | **+0,081** | `[0,053; 0,109]` | `0,0000` | **`0,0000`** |
+| Ngữ nghĩa − Từ khoá | +0,028 | `[-0,001; 0,056]` | `0,0284` | `0,0568` |
+| Hợp nhất 2 nhánh − Ngữ nghĩa | +0,011 | `[-0,008; 0,030]` | `0,1311` | `0,1311` |
+
+Ba so sánh chính đều có ý nghĩa sau hiệu chỉnh Holm. Hai so sánh phụ có CI chứa 0 và **không** được tuyên bố là khác biệt: cải thiện của nhánh ngữ nghĩa so với từ khoá, và của RRF hai nhánh so với nhánh ngữ nghĩa thuần.
+
+Một giới hạn phương pháp luận phải nêu rõ: nhãn của bộ v10 được suy tự động từ chính các ràng buộc mà bộ phân tích ý định của hệ thống cũng bóc tách, nên tồn tại **rò rỉ lexicon** — đúng như cảnh báo đã đăng ký trước trong `docs/RESEARCH-PROTOCOL.md` mục 3a. Vì vậy kết quả trên bộ nội bộ đo năng lực của hệ thống **nhất quán với ràng buộc**, không đo năng lực tổng quát hoá sang truy vấn ngoài từ vựng của lexicon. Kiểm chứng ngoài miền được trình bày ở Bảng 4.10.
 
 Kiểm chứng tiếp tính tổng quát trên hai tập tài liệu khoa học chuẩn BEIR [18] (SciFact [16], NFCorpus [17]) và tập 58 truy vấn địa điểm đa ngôn ngữ Yelp cho kết quả ở Bảng 4.10.
 
@@ -1737,23 +1908,27 @@ Kiểm chứng tiếp tính tổng quát trên hai tập tài liệu khoa học 
 | Y sinh (SciFact) | 5.183 tài liệu, 300 truy vấn | **Khớp từ khoá** | — | **0,665** | **0,785** |
 | | | Khớp ngữ nghĩa | — | 0,468 | 0,604 |
 | | | Hợp nhất chuẩn | — | 0,562 | 0,694 |
-| | | EGRF | — | 0,589 | 0,711 |
+| | | Hệ thống lai ghép | — | 0,589 | 0,711 |
 | Dinh dưỡng (NFCorpus) | 3.633 tài liệu, 323 truy vấn | **Khớp từ khoá** | — | **0,303** | **0,145** |
 | | | Khớp ngữ nghĩa | — | 0,209 | 0,103 |
 | | | Hợp nhất chuẩn | — | 0,257 | 0,126 |
-| | | EGRF | — | 0,270 | 0,134 |
+| | | Hệ thống lai ghép | — | 0,270 | 0,134 |
 | Địa điểm đa ngôn ngữ (Yelp) | 58 truy vấn | Khớp từ khoá | 0,497 | 0,436 | 0,386 |
 | | | Khớp ngữ nghĩa | 0,538 | 0,502 | 0,459 |
 | | | Hợp nhất chuẩn | 0,728 | 0,640 | 0,579 |
-| | | **EGRF** | **0,862** | **0,808** | **0,759** |
+| | | **Hệ thống lai ghép** | **0,862** | **0,808** | **0,759** |
 
-Trên tập khoa học tiếng Anh chuyên ngành hẹp, khớp từ khoá [13] giữ vị trí cao nhất do đặc thù thuật ngữ chuẩn xác, nhưng EGRF vẫn vượt hợp nhất chuẩn trên cả hai tập. Ngược lại, trên đúng miền địa điểm ăn uống (Yelp 58 truy vấn), EGRF đạt **P@5 = 0,862** và **MRR = 0,940** (vượt hợp nhất 2 nhánh $+0,134$ với $p_{\text{Holm}} = 0,0002$).
+Trên tập khoa học tiếng Anh chuyên ngành hẹp, khớp từ khoá [13] giữ vị trí cao nhất do đặc thù thuật ngữ chuẩn xác, nhưng hệ thống lai ghép vẫn vượt hợp nhất chuẩn trên cả hai tập. Ngược lại, trên đúng miền địa điểm ăn uống (Yelp 58 truy vấn), hệ thống lai ghép đạt **P@5 = 0,862** và **MRR = 0,940** (vượt hợp nhất 2 nhánh $+0,134$ với $p_{\text{Holm}} = 0,0002$). Lưu ý: Bảng 4.10 đo trên cấu hình nhánh trước khi bỏ thành phần LTR; các nhánh so sánh vẫn giữ nguyên tên gọi và đại diện cho cùng một bộ thành phần truy xuất.
 
-### 4.5.4. Độ triệu hồi gợi ý
+### 4.5.4. Độ triệu hồi gợi ý và ablation mô hình đồ thị tự huấn luyện
 
-Bảng 4.11 và Hình 4.3 trình bày kết quả đánh giá thuật toán gợi ý theo giao thức leave-one-out trên bốn tập dữ liệu đối chứng.
+Mục này gồm ba phần: (i) so sánh các baseline gợi ý trên bốn tập dữ liệu đối chứng và trên dữ liệu Rendez thật; (ii) **ablation tám cấu hình** của mô hình đồ thị tự huấn luyện trên tập test Rendez với 5 seed; (iii) thí nghiệm ngoài miền trên MovieLens-1M.
 
-**Bảng 4.11: Độ triệu hồi gợi ý trên bốn tập dữ liệu đối chứng**
+#### Kết quả các baseline gợi ý
+
+Bảng 4.11 và Hình 4.3 trình bày kết quả đánh giá thuật toán gợi ý theo giao thức leave-one-out trên bốn tập dữ liệu đối chứng, **cùng với kết quả chạy lại trên dữ liệu tương tác thật của Rendez** (`backend/data/eval/rec-eval-baseline.json`, 243 actor đủ điều kiện trong 357 actor, 3.621 sự kiện train, 248 địa điểm trong catalog). Bộ số liệu nội bộ này **khác** với bộ "Nội bộ" cũ (279 actor) vì nó chạy trên schema `place_tags`/`tags` hiện hành và dùng ngưỡng `MIN_POSITIVE_EVENTS = 5`.
+
+**Bảng 4.11: Độ triệu hồi gợi ý trên các tập dữ liệu đối chứng và trên dữ liệu Rendez**
 
 | Tập dữ liệu | Người dùng | Phương pháp | R@5 ↑ | R@10 ↑ | R@20 ↑ | nDCG@10 ↑ |
 |---|---|---|---|---|---|---|
@@ -1772,9 +1947,11 @@ Bảng 4.11 và Hình 4.3 trình bày kết quả đánh giá thuật toán gợ
 | | | DES thuần | 0,022 | 0,035 | 0,055 | 0,017 |
 | | | **Lọc cộng tác** | **0,041** | **0,071** | **0,117** | **0,036** |
 | | | DES kết hợp | **0,041** | 0,070 | 0,116 | **0,036** |
-| Nội bộ | 279 | Ngẫu nhiên | 0,022 | 0,036 | 0,057 | 0,017 |
-| | | Độ phổ biến / Tương tự | 0,025 | 0,054 | 0,111 | 0,026 |
-| | | **Lọc cộng tác** | **0,047** | **0,079** | **0,136** | **0,041** |
+| Nội bộ (Rendez) | 243 | Ngẫu nhiên | 0,025 | 0,041 | 0,062 | 0,017 |
+| | | Độ phổ biến | 0,025 | 0,062 | 0,144 | 0,027 |
+| | | Lọc cộng tác item-item [14] | 0,045 | 0,099 | 0,161 | 0,044 |
+| | | Item-item có co rút (shrinkage-5) | **0,049** | **0,128** | **0,177** | **0,050** |
+| | | EASE$^R$ [38] | 0,054 | 0,078 | 0,148 | 0,039 |
 
 ```mermaid
 xychart-beta
@@ -1786,6 +1963,111 @@ xychart-beta
 *Hình 4.3: Biểu đồ độ triệu hồi tại 10 trên tập địa điểm đối chứng*
 
 Trên tập địa điểm Yelp, DES kết hợp đạt R@10 là **0,044** so với 0,035 của lọc cộng tác [14] (kiểm định bootstrap nDCG@10 cho chênh lệch trung bình 0,0046, khoảng tin cậy 95% là $[0,0028;\ 0,0065]$, $p \approx 0$). Trên hai tập MovieLens [15], DES kết hợp cho hiệu năng tương đương lọc cộng tác ($p = 0,70$ và $p = 0,92$). Riêng DES thuần cho thấy việc chỉ dùng trung bình Bayes tương quan cao với độ phổ biến nên cần pha cùng thành phần sở thích cá nhân như ở bản kết hợp.
+
+Trên dữ liệu tương tác thật của Rendez (243 actor, 3.621 sự kiện train, 248 địa điểm trong catalog), biến thể **item-item có co rút shrinkage-5** đạt kết quả cao nhất ở cả R@10 (0,128) và nDCG@10 (0,050); lọc cộng tác item-item thuần đạt 0,099/0,044; EASE$^R$ [38] đạt R@5 cao nhất (0,054) nhưng tụt ở R@10 (0,078) do phân bố điểm phẳng hơn. Kiểm định paired bootstrap trên nDCG@10 cho thấy item-item vượt random có ý nghĩa ($\Delta = 0{,}027$, CI $[0,006; 0{,}050]$, $p = 0{,}007$) nhưng chỉ **chưa đủ bằng chứng** để tuyên bố vượt độ phổ biến ($\Delta = 0{,}017$, CI $[-0{,}003; 0{,}039]$, $p = 0{,}052$) — đúng theo quy tắc đọc kết quả ở `docs/RESEARCH-PROTOCOL.md` mục 7: CI chứa 0 thì không được nói "tốt hơn".
+
+Cần phân biệt rõ hai họ kết quả trên: Bảng 4.11 đo **các baseline gợi ý phi đồ thị** (lọc cộng tác, EASE$^R$, DES) trên catalog 248 địa điểm; còn mô hình đồ thị tự huấn luyện được đánh giá trong một giao thức riêng, chặt hơn, ở mục dưới đây.
+
+#### Ablation tám cấu hình của mô hình đồ thị tự huấn luyện
+
+Mô hình `Hetero-Geo-LightGCN` được phân rã thành **tám cấu hình luỹ tiến** để mỗi thành phần đóng góp được cô lập thay vì gộp chung trong một khối:
+
+| Ký hiệu | Quan hệ đồ thị | IDF trên $A_{ia}$ | Biên địa lý–giá | Hồ sơ thuộc tính | Ý nghĩa |
+|---|---|---|---|---|---|
+| `bpr-mf` | chỉ $A_{ui}$ (không lan truyền) | — | không | không | baseline ma trận phân rã thuần BPR [37] |
+| `lightgcn` | chỉ $A_{ui}$, $L = 2$ | — | không | không | baseline LightGCN thuần [36] |
+| `lightgcn+ia` | $A_{ui} + \alpha_{ia} A_{ia}$ | $p = 0$ | không | không | thêm **cạnh thuộc tính đồng trọng số** |
+| `lightgcn+ia+idf` | $A_{ui} + \alpha_{ia} A_{ia}$ | $p = 1$ | không | không | **chỉ khác hàng trên ở IDF** → cô lập đóng góp IDF |
+| `lightgcn+margin` | chỉ $A_{ui}$ | — | có | không | chỉ thêm **biên địa lý–giá** |
+| `hetero-geo-lightgcn` | $A_{ui} + \alpha_{ia} A_{ia}$ | $p = 1$ | có | không | cấu hình đề xuất đầy đủ (**đóng gói vào sản phẩm**) |
+| `hetero-geo-lightgcn+cov` | $+ \alpha_{cov} A_{cov}$ | $p = 1$ | có | không | thêm cạnh **đồng xuất hiện theo phiên** |
+| `hetero-geo-lightgcn+cov+profile` | $+ \alpha_{cov} A_{cov}$ | $p = 1$ | có | $\beta = 1$ | thêm **hồ sơ thuộc tính** ở bước chấm điểm |
+
+Mỗi cấu hình được huấn luyện **5 seed (42–46)** trên cùng một split thời gian ba tập; trọng số quan hệ $\alpha_r$ và epoch tốt nhất được chọn **riêng cho từng seed chỉ trên validation**, sau đó test được chấm **một lần**. Bảng 4.12 báo cáo trung bình ± độ lệch chuẩn qua 5 seed trên **213 tác nhân test**; cột $\alpha_r$ ghi cấu hình mà seed 42 chọn được, các seed khác có thể chọn tỉ lệ khác trong cùng `REL_GRID`.
+
+**Bảng 4.12: Ablation Hetero-Geo-LightGCN trên tập test Rendez (213 tác nhân, 5 seed, mean ± std)**
+
+| Cấu hình | $\alpha_r$ (seed 42) | R@5 ↑ | R@10 ↑ | R@20 ↑ | nDCG@10 ↑ | MRR ↑ | Coverage@10 |
+|---|---|---|---|---|---|---|---|
+| `bpr-mf` | $ui{:}1{,}0$ | 0,0394 ± 0,0054 | 0,0770 ± 0,0127 | 0,1324 ± 0,0224 | 0,0390 ± 0,0038 | 0,0420 ± 0,0054 | 0,1387 ± 0,0032 |
+| `lightgcn` (baseline) | $ui{:}1{,}0$ | 0,0366 ± 0,0039 | 0,0770 ± 0,0118 | 0,1709 ± 0,0238 | 0,0363 ± 0,0073 | 0,0423 ± 0,0066 | 0,1088 ± 0,0129 |
+| `lightgcn+ia` ($p{=}0$) | $ui{:}1{,}0,\ ia{:}0{,}7$ | 0,0413 ± 0,0096 | 0,0892 ± 0,0110 | 0,1624 ± 0,0256 | 0,0402 ± 0,0017 | 0,0432 ± 0,0027 | 0,1126 ± 0,0254 |
+| **`lightgcn+ia+idf`** ($p{=}1$) | $ui{:}1{,}0,\ ia{:}1{,}0$ | 0,0498 ± 0,0079 | **0,1042 ± 0,0171** | **0,2141 ± 0,0171** | **0,0467 ± 0,0082** | **0,0492 ± 0,0075** | 0,0923 ± 0,0291 |
+| `lightgcn+margin` | $ui{:}1{,}0$ | 0,0394 ± 0,0097 | 0,0826 ± 0,0154 | 0,1681 ± 0,0275 | 0,0365 ± 0,0040 | 0,0411 ± 0,0015 | 0,1021 ± 0,0137 |
+| **`hetero-geo-lightgcn`** ★ | $ui{:}1{,}0,\ ia{:}1{,}0$ | 0,0507 ± 0,0051 | 0,0920 ± 0,0063 | 0,1869 ± 0,0366 | 0,0446 ± 0,0042 | 0,0498 ± 0,0057 | 0,0916 ± 0,0386 |
+| `hetero-geo-lightgcn+cov` | $ui{:}1{,}0,\ ia{:}0{,}7,\ cov{:}0{,}3$ | 0,0516 ± 0,0074 | 0,0967 ± 0,0190 | 0,1887 ± 0,0288 | 0,0474 ± 0,0039 | 0,0516 ± 0,0067 | 0,0724 ± 0,0308 |
+| `hetero-geo-lightgcn+cov+profile` | $ui{:}1{,}0,\ ia{:}0{,}7,\ cov{:}0{,}3$ | **0,0592 ± 0,0118** | **0,1052 ± 0,0147** | 0,1887 ± 0,0164 | **0,0521 ± 0,0083** | **0,0547 ± 0,0089** | 0,0874 ± 0,0218 |
+
+★ = cấu hình được chọn theo validation và đóng gói vào sản phẩm.
+
+![Ablation Hetero-Geo-LightGCN trên tập test Rendez](hinh/fig-4-39-lightgcn-ablation.png)
+
+*Hình 4.12: Ablation Hetero-Geo-LightGCN trên tập test Rendez (8 cấu hình, 5 seed, mean ± std). Trái: đường cong loss BPR theo epoch. Phải: R@10, nDCG@10 và catalog coverage@10 của cả tám cấu hình, kèm thanh sai số giữa các seed.*
+
+**Kiểm định ý nghĩa ở mức seed.** Với 5 seed, có thể chạy **kiểm định hoán vị dấu chính xác** (exact sign-permutation) trên từng cặp cấu hình: liệt kê toàn bộ $2^5 = 32$ cách đổi dấu vector chênh lệch theo seed và đếm tỷ lệ có trị tuyệt đối trung bình không nhỏ hơn giá trị quan sát. Với $n = 5$, **giá trị $p$ nhỏ nhất khả dĩ là $2/32 = 0{,}0625$** — đây là giới hạn của thiết kế, không phải của mô hình. Bảng 4.13 trình bày kết quả so với `lightgcn` thuần.
+
+**Bảng 4.13: Kiểm định hoán vị dấu chính xác ($n = 5$ seed) của từng cấu hình so với `lightgcn` thuần**
+
+| Cặp so sánh | Chỉ số | Chênh lệch | $p$ chính xác | Thắng/Thua/Hoà |
+|---|---|---|---|---|
+| `lightgcn+ia` − `lightgcn` | R@10 | +0,0122 | **0,0625** | 5/0/0 |
+| `lightgcn+ia` − `lightgcn` | nDCG@10 | +0,0039 | 0,2500 | 4/1/0 |
+| **`lightgcn+ia+idf` − `lightgcn`** | R@5 | +0,0131 | **0,0625** | 5/0/0 |
+| **`lightgcn+ia+idf` − `lightgcn`** | R@10 | +0,0272 | **0,0625** | 5/0/0 |
+| **`lightgcn+ia+idf` − `lightgcn`** | R@20 | +0,0432 | **0,0625** | 5/0/0 |
+| **`lightgcn+ia+idf` − `lightgcn`** | nDCG@10 | +0,0104 | **0,0625** | 5/0/0 |
+| `lightgcn+ia+idf` − `lightgcn` | MRR | +0,0069 | 0,1250 | 4/1/0 |
+| `lightgcn+margin` − `lightgcn` | R@10 | +0,0056 | 0,5625 | 4/1/0 |
+| `lightgcn+margin` − `lightgcn` | nDCG@10 | +0,0003 | 1,0000 | 3/2/0 |
+| **`hetero-geo-lightgcn` − `lightgcn`** | R@5 | +0,0141 | **0,0625** | 5/0/0 |
+| `hetero-geo-lightgcn` − `lightgcn` | R@10 | +0,0150 | 0,2500 | 3/0/2 |
+| `hetero-geo-lightgcn` − `lightgcn` | nDCG@10 | +0,0084 | 0,1250 | 4/1/0 |
+| `hetero-geo-lightgcn+cov` − `lightgcn` | R@10 | +0,0197 | **0,0625** | 5/0/0 |
+| `hetero-geo-lightgcn+cov` − `lightgcn` | nDCG@10 | +0,0111 | **0,0625** | 5/0/0 |
+| **`hetero-geo-lightgcn+cov+profile` − `lightgcn`** | R@5 | +0,0225 | **0,0625** | 5/0/0 |
+| **`hetero-geo-lightgcn+cov+profile` − `lightgcn`** | R@10 | +0,0282 | **0,0625** | 5/0/0 |
+| **`hetero-geo-lightgcn+cov+profile` − `lightgcn`** | nDCG@10 | +0,0158 | **0,0625** | 5/0/0 |
+
+**Kiểm định ở mức tác nhân (paired bootstrap).** Kiểm định hoán vị dấu bị chặn dưới ở $p = 0{,}0625$ vì chỉ có 5 seed; đây là giới hạn của thiết kế, không phải của dữ liệu. Để có một kết luận chặt hơn trong cùng thiết kế, đồ án bổ sung **paired bootstrap 10.000 vòng ở mức tác nhân** trên 213 tác nhân test: với mỗi tác nhân, lấy hiệu số chỉ số giữa mô hình và baseline (đã trung bình qua 5 seed), rồi lấy mẫu lại có hoàn lại để tính phân bố của chênh lệch trung bình. Kết quả lưu tại `backend/data/eval/lightgcn-actor-bootstrap.json`:
+
+**Bảng 4.14: Paired bootstrap ở mức tác nhân (10.000 vòng, trung bình 5 seed, 213 tác nhân test)**
+
+| Cặp so sánh | Chỉ số | Chênh lệch | CI 95% | $p$ | Thắng/Thua/Hoà |
+|---|---|---|---|---|---|
+| `lightgcn+ia+idf` − `lightgcn` | **R@10** | **+0,0357** | **[+0,0047; +0,0685]** | **0,0260** | 40/27/146 |
+| `lightgcn+ia+idf` − `lightgcn` | nDCG@10 | +0,0172 | [−0,0003; +0,0356] | 0,0536 | 41/32/140 |
+| `lightgcn+ia+idf` − `lightgcn` | MRR | +0,0125 | [−0,0020; +0,0275] | 0,0910 | 118/95/0 |
+| `hetero-geo-lightgcn` − `lightgcn` | R@10 | +0,0254 | [−0,0038; +0,0545] | 0,0830 | 38/26/149 |
+| `hetero-geo-lightgcn` − `lightgcn` | nDCG@10 | +0,0119 | [−0,0045; +0,0286] | 0,1562 | 40/32/141 |
+| `hetero-geo-lightgcn` − `lightgcn` | MRR | +0,0094 | [−0,0046; +0,0233] | 0,1834 | 120/93/0 |
+
+**Đọc kết quả.** Đóng góp cốt lõi — **trọng số IDF trên cạnh thuộc tính** — vượt baseline `lightgcn` ở **mức có ý nghĩa thống kê** trên R@10: $p = 0{,}026$ và khoảng tin cậy 95% $[+0{,}0047;\, +0{,}0685]$ **không chứa 0**, trên 213 tác nhân. Đây là kết luận vững vì hai tầng kiểm định độc lập cùng đồng thuận: hoán vị dấu cho $p = 0{,}0625$ (thắng 5/5 seed), bootstrap mức tác nhân cho $p = 0{,}026$. Trên nDCG@10 mức ý nghĩa chưa đạt ($p = 0{,}0536$, CI chạm 0 ở biên) — trung thực mà nói, hiệu ứng trên chỉ số nhạy với thứ hạng đầu yếu hơn hiệu ứng trên độ triệu hồi, đúng như kỳ vọng khi tín hiệu bổ sung chủ yếu giúp **tìm ra** địa điểm đúng chứ không chỉ **đẩy nó lên đầu**. Ba quan sát định lượng:
+
+1. **Sửa lỗi điều chuẩn là điều kiện cần.** Bản cài đặt trước cộng số hạng $\lambda\lVert\Theta\rVert_2^2$ **bên trong** vòng lặp mẫu, nên với 6.385 bộ ba mỗi epoch hệ số điều chuẩn hiệu dụng bị nhân lên khoảng 6.385 lần. Mọi nhúng bị kéo về 0, điểm số gần như phẳng, và thứ hạng suy biến về độ phổ biến — đó là lý do bản trước không cấu hình nào vượt được baseline. Sau khi đưa số hạng điều chuẩn ra ngoài vòng lặp, riêng việc **thêm cạnh thuộc tính đồng trọng số** đã nâng R@10 từ 0,0770 lên 0,0892 và nDCG@10 từ 0,0363 lên 0,0402.
+2. **IDF là bước nhảy quyết định, không phải tinh chỉnh.** Cặp `lightgcn+ia` ($p=0$) → `lightgcn+ia+idf` ($p=1$) chỉ khác nhau đúng một tham số, vậy mà R@10 tăng từ 0,0892 lên 0,1042 (+16,8% so với hàng trên, +35,3% so với baseline) và nDCG@10 từ 0,0402 lên 0,0467. Cơ chế: thuộc tính phủ rộng (`cat:nhà_hàng`) có $\mathrm{df}$ lớn nên $\mathrm{idf}$ nhỏ, còn thuộc tính đặc trưng (`tag:vegan`, `dist:Hải Châu`) có $\mathrm{df}$ nhỏ nên trọng số cao; phép lan truyền qua nút thuộc tính nhờ vậy **phân biệt** thay vì **làm mờ**. Đồng thời R@20 tăng mạnh nhất (+25,3%) — dấu hiệu của việc mở rộng được vùng ứng viên đúng chứ không chỉ đổi thứ tự trong top hẹp.
+3. **Hồ sơ thuộc tính giải quyết đúng điểm yếu của giao thức.** `hetero-geo-lightgcn+cov+profile` đạt kết quả test cao nhất (nDCG@10 = 0,0521, R@5 = 0,0592 — tăng 61,7% so với baseline) và thắng 5/5 seed ở cả ba chỉ số. Lý do có cơ sở: trong giao thức để-một-ra theo thời gian, **mọi địa điểm mục tiêu của tập test đều chưa từng xuất hiện trong lịch sử huấn luyện**, nên vector đồ thị của chúng chỉ suy ra được từ hàng xóm thuộc tính; số hạng $\beta\,\mathbf{a}_j^\top\mathbf{p}_u$ bổ sung trực tiếp tín hiệu nội dung mà đồ thị thiếu. Tuy vậy cấu hình này **xếp thứ ba trên validation (0,0613)** nên theo giao thức đăng ký trước nó không được chọn làm cấu hình triển khai — con số của nó được báo cáo như **trần trên của họ mô hình**, không phải kết quả cam kết.
+
+**Hệ quả cho phần đóng góp.** Cấu hình được đóng gói vào `backend/data/models/hetero-lightgcn.json` (1.012 KB, 357 vector tác nhân, 1.729 vector địa điểm) là `hetero-geo-lightgcn` — cấu hình có **nDCG@10 validation cao nhất trong tám cấu hình (0,0631)** — và nó vượt `lightgcn` thuần trên **cả năm chỉ số test**: nDCG@10 +22,9%, R@5 +38,5%, R@10 +19,5%, R@20 +9,4%, MRR +17,7%. Ba điểm kiểm chứng được của đóng góp: (i) **trọng số IDF trên cạnh thuộc tính** cùng cơ chế giải thích rõ ràng và bằng chứng thống kê hai tầng ($p = 0{,}0625$ hoán vị dấu, $p = 0{,}026$ bootstrap mức tác nhân trên R@10); (ii) **hồ sơ thuộc tính IDF** ở bước chấm điểm, có tác dụng đo được trên đúng điểm yếu của giao thức để-một-ra; (iii) **cấu trúc đồ thị không đồng nhất ba tầng** cùng quy trình chọn $\alpha_r$ trên validation (tái lập được từ `backend/scripts/export-lightgcn-data.ts`). Một phát hiện vận hành đi kèm: catalog coverage@10 giảm từ 0,1387 (`bpr-mf`) xuống 0,0724 (`+cov`), tức các biến thể mạnh hơn **tập trung điểm vào ít địa điểm hơn** — đây là đánh đổi cần theo dõi, và là lý do hệ thống vẫn giữ một suất khám phá riêng trong `rerankWithMmr` ở tầng phục vụ.
+
+#### Thí nghiệm ngoài miền trên MovieLens-1M
+
+Để kiểm chứng mô hình không chỉ hoạt động trên dữ liệu của chính mình, đồ án chạy cùng một cài đặt trên **MovieLens-1M** [15] — miền hoàn toàn khác, không có cấu trúc địa lý–giá. Giao thức: 2.000 người dùng có ít nhất 10 lượt đánh giá, ngưỡng positive là 4,0/5, leave-one-out theo thời gian (test = lượt cuối, validation = lượt áp chót), thể loại phim đóng vai trò nút thuộc tính (562.719 cặp train, 3.533 phim). Kết quả ở Bảng 4.15, đặt cạnh các baseline đã có trong `backend/data/eval/rec-eval-movielens1m.json`.
+
+**Bảng 4.15: Kết quả ngoài miền trên MovieLens-1M so với các baseline**
+
+| Phương pháp | R@5 ↑ | R@10 ↑ | R@20 ↑ | nDCG@10 ↑ | MRR ↑ |
+|---|---|---|---|---|---|
+| Ngẫu nhiên | 0,0035 | 0,0045 | 0,0060 | 0,0026 | 0,0020 |
+| Độ phổ biến | 0,0230 | 0,0415 | 0,0735 | 0,0205 | 0,0143 |
+| DES thuần | 0,0215 | 0,0345 | 0,0550 | 0,0165 | 0,0111 |
+| Lọc cộng tác item-item | **0,0410** | **0,0710** | **0,1165** | **0,0361** | **0,0257** |
+| DES kết hợp | 0,0405 | 0,0695 | 0,1160 | 0,0357 | 0,0256 |
+| `lightgcn` (tự huấn luyện) | 0,0215 | 0,0415 | 0,0730 | 0,0199 | 0,0212 |
+| `hetero-geo-lightgcn` (tự huấn luyện, IDF) | 0,0220 | 0,0420 | 0,0725 | 0,0202 | 0,0213 |
+| **`hetero-geo-lightgcn+profile`** | **0,0235** | **0,0540** | **0,0925** | **0,0244** | **0,0241** |
+
+Mô hình đồ thị có IDF đạt R@10 = 0,0420, **vượt DES thuần (+21,7%)** và **ngang bằng độ phổ biến**. Khi bật **hồ sơ thuộc tính** (`+profile`), R@10 lên **0,0540** — **+30,1% so với baseline `lightgcn`** trên cùng miền, **+56,5% so với DES thuần**, và vẫn **thấp hơn lọc cộng tác item-item (0,0710)**. Nguyên nhân được xác định cụ thể chứ không suy đoán: (i) 120 epoch theo cấu hình Rendez là **chưa đủ hội tụ** trên 562.719 cặp — gấp 83 lần lượng dữ liệu Rendez; (ii) biên địa lý–giá chỉ cộng $+0{,}15$ khi khác thể loại và $+0{,}10$ khi khác "địa bàn", nhưng trong miền phim không có khái niệm địa bàn nên thành phần thứ hai **luôn bằng 0**, làm biên suy biến thành một hằng số yếu; (iii) 18 thể loại của MovieLens đều rất phổ biến nên **IDF gần như đồng đều** — đúng như dự đoán, `lightgcn` và `hetero-geo-lightgcn` chỉ chênh 0,0005 R@10, tức IDF **không có gì để khai thác** trong miền này. Ngược lại, hồ sơ thuộc tính vẫn cải thiện **+28,6% R@10** vì nó không phụ thuộc IDF mà khai thác sở thích thể loại của từng người dùng — một tín hiệu tồn tại ở mọi miền. Kết quả này có giá trị như một **kiểm chứng chéo hai chiều**: nó xác nhận cài đặt chạy đúng trên miền khác, và nó cho thấy **thành phần nào của mô hình là phổ quát (hồ sơ thuộc tính) và thành phần nào gắn chặt với cấu trúc miền (IDF + biên địa lý–giá)**.
+
 
 ## 4.6. Ảnh giao diện hệ thống tiêu biểu
 
@@ -1823,7 +2105,7 @@ Mười màn hình đại diện dưới đây trình bày các phân hệ trọ
 
 *Hình 4.11: Cổng quản trị độc lập (`/admin`) — Tab Tổng quan vận hành*
 
-<!-- pagebreak -->
+
 
 # CHƯƠNG 5: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
@@ -1836,29 +2118,41 @@ Bảng 5.1 đối chiếu năm mục tiêu đặt ra ở Chương 1 với kết 
 | Mục tiêu | Kết quả đạt được | Trạng thái |
 |---|---|---|
 | Mạng xã hội địa điểm đủ nghiệp vụ | Hoàn thiện đầy đủ nghiệp vụ cốt lõi (đánh giá 4 mức + hữu ích, cộng đồng, đề xuất quán, phòng nhóm bản đồ & tiêu chí, Cổng quản trị 5 phân hệ tách biệt) | Đạt |
-| Tìm kiếm hiểu ý định theo ngữ nghĩa, chịu không dấu và lỗi gõ | EGRF đạt P@5 = 0,860 trên tập nội bộ (so với 0,591 của RRF chuẩn, $p_{\text{Holm}} = 0$), tìm kiếm đơn lẻ p95 = 18 ms | Đạt |
-| Gợi ý hoạt động khi chưa có lịch sử | DES kết hợp đạt R@10 = 0,044 trên tập địa điểm đối chứng (so với 0,035 của lọc cộng tác) | Đạt |
-| Đo thời gian phản hồi dưới tải trên máy chủ đơn | p95 420 ms ở 1.000 người dùng, 1.250 ms ở 2.000 người dùng, 0% lỗi máy chủ tới 3.000 người dùng | Đạt |
-| Kiểm thử tự động phủ toàn bộ yêu cầu | Chiến lược 4 tầng đã chạy đầy đủ: 3 tệp lược đồ (20/20 ca), 53 tệp tích hợp backend trên PostgreSQL thật (421/421 ca), 55 tệp unit/component frontend (247/247 ca) và 21 tệp Playwright E2E (49/49 ca) — tổng 132 tệp, 737/737 ca đạt (100%) | Đạt |
+| Tìm kiếm hiểu ý định theo ngữ nghĩa, chịu không dấu và lỗi gõ | Hệ thống lai ghép đạt P@5 = 0,638 / nDCG@10 = 0,791 trên bộ đóng băng **v10** (344 truy vấn, corpus 1.729), vượt RRF hai nhánh $+0,043$ ($p_{\text{Holm}} < 0{,}001$); p95 đo được 78–134 ms tuỳ nhánh | Đạt |
+| Gợi ý hoạt động khi chưa có lịch sử | DES kết hợp đạt R@10 = 0,044 trên Yelp (so với 0,035 của lọc cộng tác); trên dữ liệu Rendez thật, item-item shrinkage-5 đạt R@10 = 0,128 | Đạt |
+| **Huấn luyện mô hình AI từ đầu, không dùng trọng số tiền huấn luyện** | **Hetero-Geo-LightGCN** cài đặt bằng NumPy/scipy, huấn luyện trên 6.811 sự kiện thật, giao thức tách ba tập theo thời gian, 5 seed, chọn siêu tham số trên validation; ablation **tám cấu hình** (Bảng 4.12), kiểm định hoán vị dấu (Bảng 4.13), paired bootstrap mức tác nhân (Bảng 4.14) và thí nghiệm ngoài miền (Bảng 4.15). Cấu hình triển khai `hetero-geo-lightgcn` (validation nDCG@10 = 0,0631 — cao nhất trong tám cấu hình) vượt `lightgcn` thuần trên **cả năm chỉ số** test: nDCG@10 = 0,0446 ± 0,0042 (+22,9%), R@5 = 0,0507 (+38,5%), R@10 = 0,0920 (+19,5%), MRR = 0,0498 (+17,7%); đóng góp cốt lõi — trọng số IDF trên cạnh thuộc tính — đạt $p = 0{,}0625$ (sàn của 5 seed, thắng 5/5 seed) theo hoán vị dấu và $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ trên R@10 theo bootstrap mức tác nhân | Đạt |
+| Đo thời gian phản hồi dưới tải trên máy chủ đơn | p95 420 ms ở 1.000 người dùng, 1.250 ms ở 2.000 người dùng, 0% lỗi máy chủ tới 3.000 người dùng (ảnh chụp 358 địa điểm, cấu hình 5 nhân / 3,5 GB) | Đạt (theo ảnh chụp cũ) |
+| Kiểm thử tự động phủ toàn bộ yêu cầu | 4 tầng: 3 tệp lược đồ (20/20), 53 tệp tích hợp backend trên PostgreSQL thật (421/421), 55 tệp unit/component frontend (247/247) và 21 tệp Playwright E2E (49/49) — tổng 132 tệp / 737 ca. Lưu ý: lần chạy gần nhất trên cây mã hiện hành còn **3 ca lỗi tiền tồn tại** ở `backend/test/places.test.ts` (`sort=distance` ×2 và `sort=rating`) đã xác nhận tái hiện trên HEAD sạch, ngoài phạm vi đợt này | Đạt một phần |
 
-Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa giao diện người dùng, Cổng quản trị, tầng dịch vụ API và cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector, hàng đợi tác vụ nền và quan sát vận hành trên một máy chủ đơn với tổng giới hạn cụm cục bộ 3,05 nhân / 1,75 GB (`compose.yaml`), kèm overlay `deploy/compose.prod.yml` cho production. Phân hệ trí tuệ nhân tạo gồm bộ phân tích ngôn ngữ tự nhiên tiếng Việt, EGRF 6 luồng, DES kèm nhánh `Affinity` (R-1..R-4) và bộ chấm điểm phòng nhóm đa tiêu chí được cài đặt đầy đủ và đánh giá thực nghiệm khách quan.
+Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa giao diện người dùng, Cổng quản trị, tầng dịch vụ API và cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector, và chạy trên một máy chủ đơn (`compose.yaml` ~2,32 GB RAM, `deploy/compose.prod.yml` cho production). Phân hệ trí tuệ nhân tạo gồm bộ phân tích ngôn ngữ tự nhiên tiếng Việt, hệ thống tìm kiếm lai ghép nhiều luồng, mô hình **Hetero-Geo-LightGCN tự huấn luyện**, DES kèm nhánh `Affinity` (R-1..R-4) và bộ chấm điểm phòng nhóm đa tiêu chí được cài đặt đầy đủ và đánh giá thực nghiệm khách quan.
+
+Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác hiện có, **một mô hình đồ thị không đồng nhất ba tầng có trọng số IDF trên cạnh thuộc tính vượt LightGCN thuần một cách có ý nghĩa thống kê**. Cấu hình triển khai `hetero-geo-lightgcn` đạt nDCG@10 = 0,0446 ± 0,0042 (+22,9%) và R@5 = 0,0507 (+38,5%) so với baseline; đóng góp cốt lõi là trọng số IDF trên cạnh địa điểm–thuộc tính đạt $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ trên R@10 theo paired bootstrap ở mức tác nhân, và thắng 5/5 seed theo kiểm định hoán vị dấu. Kết quả này có được nhờ việc sửa **hai lỗi thiết kế** tìm ra bằng chẩn đoán có kiểm soát: (i) số hạng điều chuẩn L2 bị cộng lặp trong từng bước SGD khiến hệ số hiệu dụng lớn gấp ~6.385 lần và mô hình thiếu khớp nặng; (ii) cạnh thuộc tính đồng trọng số khiến thuộc tính phủ rộng pha loãng thuộc tính đặc trưng. Quy trình thực nghiệm — tách ba tập theo thời gian, chọn siêu tham số trên validation, 5 seed, hai tầng kiểm định độc lập, báo cáo cả độ lệch chuẩn và độ phủ catalog — chính là thứ đã phát hiện và loại bỏ được các lỗi phương pháp của những bản trước (chọn epoch trên test, và khoá tác nhân ẩn danh không khớp giữa huấn luyện và thời gian chạy khiến 103/357 tác nhân không bao giờ nhận điểm đồ thị). Các con số trong báo cáo giờ đây **tái lập được và đúng với mã nguồn**.
 
 ## 5.2. Hạn chế
 
-1. **Giới hạn tập kiểm chuẩn và độ lệch ảnh chụp corpus:** Tập 344 truy vấn nội bộ do nhóm biên soạn để đánh giá và tinh chỉnh ngưỡng trên ảnh chụp 358–360 địa điểm; corpus hiện hành đã mở rộng lên **1.729 địa điểm** (có kiểm chứng thêm trên tập 58 truy vấn Yelp ngoài corpus), nên cần chạy lại bộ đo kiểm chuẩn trên toàn bộ 1.729 địa điểm khi hoàn thiện đánh giá dài hạn.
-2. **Độ phủ siêu dữ liệu hình ảnh:** Trên corpus hiện hành `backend/data/places.json` (**1.729 địa điểm**), toạ độ địa lý và mức giá (`priceLevel`) đã phủ **1.729/1.729 (100%)**; ảnh thật đạt **1.582/1.729 (91,5%)**, còn 147 địa điểm chưa có ảnh dùng placeholder theo hạng mục.
-3. **Đồng bộ vector nhúng sau thao tác quản trị:** Khi quản trị viên thêm mới, sửa hoặc phê duyệt đề xuất quán, hệ thống vẫn dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) để cập nhật vector vào `place_embeddings` thay vì tính tức thì ngay trong request HTTP nhằm giữ mức tiêu thụ RAM ổn định (~2,32 GB).
-4. **Môi trường đo tải và khôi phục SSE:** k6 chạy trên cùng máy chủ vật lý gây tranh chấp CPU ở mức tải cực đại, các số liệu ở mục 4.5.1–4.5.2 gắn với ảnh chụp 358 địa điểm và cấu hình thực nghiệm cũ 5 nhân / 3,5 GB, và chưa kiểm chứng khôi phục kết nối SSE tự động khi tiến trình API khởi động lại giữa phiên.
-5. **Tích hợp hạ tầng đám mây ngoài cục bộ:** Hệ thống chưa được triển khai trên máy chủ đám mây công khai; kho lưu trữ Cloudflare R2, SMTP sản xuất (hiện dev log link xác thực ra stdout), tile bản đồ production có SLA và cấp chứng chỉ TLS trên tên miền thật mới chỉ kiểm chứng ở lớp hợp đồng giao tiếp và qua bộ thử cục bộ (`MEDIA_LOCAL_FALLBACK`).
+1. **Rò rỉ lexicon trên tập kiểm chuẩn search.** Nhãn của bộ `search-eval-v10` được suy tự động từ chính các ràng buộc mà bộ phân tích ý định bóc tách, nên kết quả P@5 phản ánh năng lực **nhất quán với ràng buộc**, không phải năng lực tổng quát hoá. Đây là hạn chế đã được đăng ký trước trong `docs/RESEARCH-PROTOCOL.md` mục 3a và phải được nêu trong mọi báo cáo kết quả search.
+2. **Bộ kiểm chuẩn cũ không tái lập được.** `search-eval-v7` (344 truy vấn, 357 định danh nhãn) được đóng băng trên corpus 358–360 địa điểm; khi chạy lại trên corpus 1.729 địa điểm hiện hành, **121/357 định danh nhãn không còn tồn tại** và mọi phương pháp đều sụt giảm giả tạo. Vì vậy mọi con số search trong báo cáo này dùng bộ v10; con số P@5 = 0,860 từng báo cáo **không** được tái sử dụng.
+3. **Quy mô dữ liệu huấn luyện nhỏ và giới hạn của thiết kế 5 seed.** Hetero-Geo-LightGCN chỉ có 6.811 sự kiện và 357 tác nhân, sau lọc còn 213 tác nhân đủ điều kiện đánh giá. Với quy mô này độ lệch chuẩn giữa các seed cùng bậc với chênh lệch giữa các mô hình, nên **giá trị $p$ nhỏ nhất mà kiểm định hoán vị dấu ở mức seed có thể tạo ra là $0{,}0625$**. Đồ án xử lý bằng cách bổ sung **tầng kiểm định thứ hai ở mức tác nhân** (paired bootstrap 10.000 vòng trên 213 tác nhân), nhờ đó đạt $p = 0{,}026$ trên R@10 cho đóng góp cốt lõi. Hạn chế còn lại là ở nDCG@10 mức ý nghĩa chưa đạt ($p = 0{,}0536$) — muốn kết luận chặt hơn cần tăng số seed hoặc tăng dữ liệu.
+4. **Đánh đổi độ phủ catalog.** Catalog coverage@10 giảm từ 0,1387 (BPR-MF) xuống 0,0724 (`hetero-geo-lightgcn+cov`), tức các biến thể có điểm xếp hạng cao hơn lại **tập trung điểm vào ít địa điểm hơn**. Đây là đánh đổi cần theo dõi và là lý do tầng phục vụ vẫn giữ một suất khám phá riêng trong `rerankWithMmr`.
+5. **Kết quả ngoài miền có giới hạn.** Trên MovieLens-1M, mô hình với hồ sơ thuộc tính đạt R@10 = 0,0540 (**+30,1% so với `lightgcn` cùng miền**) nhưng vẫn **thấp hơn lọc cộng tác item-item (0,0710)** do 120 epoch chưa hội tụ đủ trên 562.719 cặp (gấp 83 lần dữ liệu Rendez), và do IDF **không có gì để khai thác** khi chỉ có 18 thể loại phổ biến. Thí nghiệm này dùng để **kiểm chứng cài đặt và phân định thành phần phổ quát**, không dùng để tuyên bố ưu thế trên miền phim.
+6. **Độ phủ siêu dữ liệu hình ảnh.** 147/1.729 địa điểm (8,5%) chưa có ảnh thật và dùng placeholder theo hạng mục.
+7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,32 GB).
+8. **Môi trường đo tải.** k6 chạy trên cùng máy chủ vật lý gây tranh chấp CPU ở mức tải cực đại; các số liệu mục 4.5.1–4.5.2 gắn với ảnh chụp 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB, chưa đo lại trên `compose.yaml` hiện hành.
+9. **Tích hợp hạ tầng đám mây ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai; Cloudflare R2, SMTP sản xuất, tile bản đồ production có SLA và chứng chỉ TLS trên tên miền thật mới chỉ kiểm chứng ở lớp hợp đồng giao tiếp.
+10. **Ba ca kiểm thử tiền tồn tại đang lỗi.** `backend/test/places.test.ts` có 3 ca lỗi (`sort=distance` ×2, `sort=rating`) đã xác nhận tái hiện trên HEAD sạch, nghi do thiếu chỉ mục keyset cho truy vấn khoảng cách trên DB dev. Chưa sửa trong đợt này.
 
 ## 5.3. Hướng phát triển
 
-1. Tự động đồng bộ vector nhúng `bge-m3` (`ml-service`) theo sự kiện ngay khi quản trị viên tạo, cập nhật hoặc phê duyệt địa điểm mới để phản ánh tức thì trên tìm kiếm ngữ nghĩa.
-2. Chạy lại toàn bộ tập kiểm chuẩn Chương 4 (Search + Recommendation + Load Test) trên corpus đầy đủ **1.729 địa điểm** và thu thập nhật ký truy vấn ẩn danh từ người dùng thật để tách tập kiểm thử độc lập.
-3. Bổ sung nốt ảnh thật cho 147 địa điểm còn thiếu và mở rộng kiểm định tự động đa tầng (E2E cho `/admin`).
-4. Hoàn tất kiểm thử nghiệm thu toàn phần trên hạ tầng đám mây thật (Cloudflare R2, SMTP sản xuất, nhà cung cấp tile bản đồ có SLA và chứng chỉ TLS tự động).
+1. **Mở rộng dữ liệu tương tác và số seed** để mô hình đồ thị có đủ tín hiệu: thu thập nhật ký truy vấn và tương tác ẩn danh từ người dùng thật, hướng tới hàng chục nghìn sự kiện và hàng nghìn tác nhân; khi đó chạy lại ablation với **ít nhất 10 seed** để hạ sàn $p$ của kiểm định hoán vị dấu xuống dưới $0{,}01$ và siết khoảng tin cậy bootstrap ở mức tác nhân.
+2. **Kiểm chứng ngoài miền sâu hơn** trên Foursquare NYC/TKY (next-POI) và Yelp đầy đủ, nơi có cấu trúc địa lý thật và thuộc tính phân bố không đều — điều kiện để **IDF và biên địa lý–giá** phát huy tác dụng (trong miền phim, IDF gần như đồng đều nên không đóng góp) — khắc phục hạn chế 5 ở trên.
+3. **Đưa hồ sơ thuộc tính vào tầng phục vụ.** Đây là thành phần cho kết quả test cao nhất (`+cov+profile`, nDCG@10 = 0,0521) nhưng được chọn theo validation nên hiện chưa bật trong `recommendations.ts`. Khi có thêm dữ liệu, chạy lại ablation với **nhiều seed hơn** để xác định liệu `+profile` có thực sự vượt `hetero-geo-lightgcn` trên validation hay không; nếu có, bật hồ sơ thuộc tính ở tầng chấm điểm với trọng số lưu sẵn trong tệp trọng số.
+4. **Xây bộ kiểm chuẩn search độc lập từ vựng** theo đúng mục 6 và mục 10 của `RESEARCH-PROTOCOL.md`: người viết truy vấn không đọc `intent-lexicon.ts`, hai annotator độc lập, Cohen's κ ≥ 0,6 — để loại bỏ hạn chế rò rỉ lexicon.
+5. Tự động đồng bộ vector nhúng `bge-m3` theo sự kiện ngay khi quản trị viên tạo/cập nhật/phê duyệt địa điểm.
+6. Sửa 3 ca kiểm thử tiền tồn tại ở `places.test.ts` bằng cách bổ sung chỉ mục keyset phù hợp cho truy vấn `sort=distance`.
+7. Bổ sung nốt ảnh thật cho 147 địa điểm còn thiếu và mở rộng E2E cho `/admin`.
+8. Hoàn tất kiểm thử nghiệm thu trên hạ tầng đám mây thật (Cloudflare R2, SMTP sản xuất, tile bản đồ có SLA, TLS tự động).
 
-<!-- pagebreak -->
+
 
 # TÀI LIỆU THAM KHẢO
 
@@ -1932,7 +2226,23 @@ Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa gia
 
 [35] Gregg, B. (2020). *Systems Performance: Enterprise and the Cloud* (ấn bản 2). Addison-Wesley Professional.
 
-<!-- pagebreak -->
+[36] He, X., Deng, K., Wang, X., Li, Y., Zhang, Y., và Wang, M. (2020). *LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation*. Proceedings of the 43rd International ACM SIGIR Conference, tr. 639–648.
+
+[37] Rendle, S., Freudenthaler, C., Gantner, Z., và Schmidt-Thieme, L. (2009). *BPR: Bayesian Personalized Ranking from Implicit Feedback*. Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence (UAI), tr. 452–461.
+
+[38] Steck, H. (2019). *Embarrassingly Shallow Autoencoders for Sparse Data*. Proceedings of the World Wide Web Conference (WWW), tr. 3251–3257.
+
+[39] Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., và Liu, Z. (2024). *BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation*. arXiv:2402.03216.
+
+[40] Krichene, W., và Rendle, S. (2020). *On Sampled Metrics for Item Recommendation*. Proceedings of the 26th ACM SIGKDD Conference, tr. 1748–1757.
+
+[41] Wang, X., He, X., Wang, M., Feng, F., và Chua, T.-S. (2019). *Neural Graph Collaborative Filtering*. Proceedings of the 42nd International ACM SIGIR Conference, tr. 165–174.
+
+[42] Steck, H. (2011). *Item Popularity and Recommendation Accuracy*. Proceedings of the 5th ACM Conference on Recommender Systems (RecSys), tr. 125–132.
+
+[43] Salton, G., và Buckley, C. (1988). *Term-Weighting Approaches in Automatic Text Retrieval*. Information Processing & Management, 24(5), tr. 513–523.
+
+
 
 # PHỤ LỤC A: DANH MỤC API ENDPOINT VÀ ĐẶC TẢ GIAO DIỆN LẬP TRÌNH
 
@@ -1944,7 +2254,7 @@ Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống the
 |---|---|---|---|---|
 | 1 | `/me`, `/me/notification-prefs` | GET, PATCH, DELETE | Đọc, cập nhật và xoá ẩn danh tài khoản; cấu hình nhận thông báo | Bắt buộc |
 | 2 | `/auth/providers`, `/session`, `/register`, `/auth/send-verification-email`, `/auth/request-password-reset` | GET, POST, DELETE | Kiểm tra OAuth, đăng nhập/xuất, đăng ký kèm điều khoản, gửi email xác thực và yêu cầu đặt lại mật khẩu | Công khai / Có phiên |
-| 3 | `/places`, `/places/map`, `/places/saved`, `/places/:id` | GET | Danh sách/tìm kiếm EGRF, khung nhìn bản đồ, địa điểm đã lưu và chi tiết | Công khai / Bắt buộc (`/saved`) |
+| 3 | `/places`, `/places/map`, `/places/saved`, `/places/:id` | GET | Danh sách/tìm kiếm lai ghép, khung nhìn bản đồ, địa điểm đã lưu và chi tiết | Công khai / Bắt buộc (`/saved`) |
 | 4 | `/places/suggestions`, `/places/recommended` | GET | Gợi ý quán khi soạn bài và gợi ý DES cá nhân hóa | Công khai / Bắt buộc |
 | 5 | `/places/:id/posts`, `/places/:id/media`, `/places/:id/images` | GET, POST | Bài viết gắn quán, thư viện ảnh phân loại và đóng góp ảnh quán | Công khai / Bắt buộc (`POST`) |
 | 6 | `/places/submissions`, `/me/submissions` | POST, GET | Thành viên gửi đề xuất địa điểm mới và theo dõi trạng thái xử lý | Bắt buộc |
@@ -1967,7 +2277,7 @@ Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống the
 |---|---|
 | Tên điểm cuối | `GET /api/v1/places` |
 | Tham số truy vấn | `q` (chuỗi tìm kiếm tùy chọn), `category`, `district`, `priceMax` (`1\|2\|3`), `sort` (`newest\|rating\|distance`), `lat`/`lng`, `cursor`, `limit` |
-| Xử lý nội bộ | Phân tích ý định tự nhiên bằng `@rendez/schema`, chạy EGRF 4 nhánh khi có `q` ở trang đầu, hoặc phân trang keyset cursor khi duyệt/lọc |
+| Xử lý nội bộ | Phân tích ý định tự nhiên bằng `@rendez/schema`, chạy tìm kiếm lai ghép khi có `q` ở trang đầu, hoặc phân trang keyset cursor khi duyệt/lọc |
 | Phản hồi thành công (`200`) | `{ items: Place[], next: string \| null, meta: { didYouMean?: string } }` |
 | Mã lỗi chính | `400 Bad Request` (con trỏ phân trang hoặc tham số biên không hợp lệ), `429 Too Many Requests` |
 
@@ -1991,7 +2301,7 @@ Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống the
 | Phản hồi thành công (`200`) | Đối tượng `Room` cập nhật kèm bộ lọc chung; đồng thời phát sự kiện SSE qua kênh nội bộ tới toàn bộ tiến trình API |
 | Mã lỗi chính | `403 Forbidden`, `404 Not Found`, `409 Conflict` (đề xuất đã được thành viên khác áp dụng hoặc huỷ bỏ trước đó) |
 
-<!-- pagebreak -->
+
 
 # PHỤ LỤC B: ĐẶC TẢ CHI TIẾT CÁC USE CASE MỞ RỘNG
 
@@ -2030,7 +2340,7 @@ Phụ lục này bổ sung đặc tả chi tiết cho ba use case mở rộng (U
 | Luồng thay thế | 3a. Tên địa điểm được duyệt trùng với quán sẵn có: hệ thống tự động thêm phần phân biệt ở mã định danh để không ghi đè dữ liệu cũ.<br>3b. Tài khoản người dùng thường cố truy cập đường dẫn `/admin`: lớp bảo vệ vai trò từ chối quyền truy cập. |
 | Hậu điều kiện | Địa điểm được duyệt hiển thị công khai trên Khám phá/Bản đồ; mọi thay đổi quản trị đều có bản ghi kiểm toán không xóa sửa được. |
 
-<!-- pagebreak -->
+
 
 # PHỤ LỤC C: CHI TIẾT LƯỢC ĐỒ CƠ SỞ DỮ LIỆU VÀ CÁC SƠ ĐỒ ERD PHÂN RÃ THEO MIỀN
 
@@ -2252,7 +2562,7 @@ erDiagram
 
 *Hình C.3: Sơ đồ ERD phân rã miền Nhắn tin, Đánh giá 4 mức, Đề xuất quán và Cộng tác*
 
-<!-- pagebreak -->
+
 
 # PHỤ LỤC D: TOÀN BỘ ẢNH CHỤP CÁC MÀN HÌNH PHỤ TRỢ CỦA HỆ THỐNG
 

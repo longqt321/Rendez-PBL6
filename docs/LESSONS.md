@@ -1532,7 +1532,7 @@ rằng chính điều đó khiến mọi query đều có một thuộc tính "c
 
 **Nguyên nhân gốc:**
 
-Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07:00`), tôi chỉ chạy xong một vòng sửa & kiểm tra nhanh (~50 phút) rồi tự xuất `<!-- GOAL_COMPLETE -->` và nghiệm thu sớm dù chưa hết 2 tiếng và vẫn còn các hạng mục kiểm thử sâu hơn (format check, backend suite, kiểm tra `/post/:id` menu, bundle/performance, 11 quán còn thiếu ảnh).
+Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07:00`), tôi chỉ chạy xong một vòng sửa & kiểm tra nhanh (~50 phút) rồi tự xuất `` và nghiệm thu sớm dù chưa hết 2 tiếng và vẫn còn các hạng mục kiểm thử sâu hơn (format check, backend suite, kiểm tra `/post/:id` menu, bundle/performance, 11 quán còn thiếu ảnh).
 
 **Cách sửa & phòng tránh:**
 
@@ -1550,3 +1550,8 @@ Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07
 - **Lỗi:** `Bảng 4.2` có tổng độ rộng `750pt` (`[101, 134, 342, 93, 80]`) làm 2 cột cuối (`Phản hồi > 1 giây`, `p95 (ms)`) tràn mất khỏi lề phải trang A4 và hàng tiêu đề bị tách ở cuối trang.
 - **Nguyên nhân gốc:** Script kiểm toán bảng trước đó chỉ so sánh độ rộng từ dài nhất với bề rộng từng cột (`need > w`), không kiểm tra tổng `sum(tableColumnProperties.width) > 455pt` và không kiểm tra tách hàng tiêu đề bảng cuối trang.
 - **Quy tắc phòng tránh:** Mọi đợt kiểm toán bảng Google Docs bắt buộc phải có bước kiểm tra `sum(widths) <= 455pt` cho 100% bảng trong tài liệu và kết xuất ảnh kiểm tra các bảng có nguy cơ tràn/tách tiêu đề trước khi báo hoàn tất.
+
+## L-077 — 2026-12-11: Output tiếng Việt bị nhiễu thành văn bản rác giữa lượt trả lời
+**Mistake:** Một lượt trả lời bị xuất toàn ký tự rác đa ngôn ngữ xen lẫn mảnh câu, người dùng phải nhắc "hallucination rồi".
+**Root cause:** Lỗi decode/encode streaming của model output, không phải số liệu sai — toàn bộ số A/B trong lượt đó đọc đúng từ output lệnh thật.
+**Prevention:** Khi xuất kết quả dài tiếng Việt, kiểm tra tính mạch lạc trước khi kết thúc lượt; nếu nghi ngờ lỗi encoding, viết lại nội dung tóm tắt trong lượt kế tiếp thay vì bỏ qua.

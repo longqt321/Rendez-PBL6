@@ -3,14 +3,14 @@
     "frozenAt": "2026-12-11T01:32:47.641Z",
     "queries": 36,
     "lexical": {
-      "p5": 0.444,
-      "p10": 0.433,
-      "recall10": 0.414,
-      "ndcg10": 0.404,
-      "mrr": 0.364,
+      "p5": 0.439,
+      "p10": 0.431,
+      "recall10": 0.411,
+      "ndcg10": 0.397,
+      "mrr": 0.35,
       "zeroRate": 0,
-      "latencyP50Ms": 42,
-      "latencyP95Ms": 69
+      "latencyP50Ms": 60,
+      "latencyP95Ms": 113
     },
     "dense": {
       "p5": 0.606,
@@ -19,28 +19,28 @@
       "ndcg10": 0.676,
       "mrr": 0.639,
       "zeroRate": 0,
-      "latencyP50Ms": 39,
-      "latencyP95Ms": 112
+      "latencyP50Ms": 56,
+      "latencyP95Ms": 84
     },
     "hybrid2": {
-      "p5": 0.578,
-      "p10": 0.492,
-      "recall10": 0.578,
-      "ndcg10": 0.571,
+      "p5": 0.572,
+      "p10": 0.486,
+      "recall10": 0.575,
+      "ndcg10": 0.568,
       "mrr": 0.533,
       "zeroRate": 0,
-      "latencyP50Ms": 88,
-      "latencyP95Ms": 151
+      "latencyP50Ms": 120,
+      "latencyP95Ms": 180
     },
     "hybrid3": {
-      "p5": 0.639,
+      "p5": 0.628,
       "p10": 0.564,
-      "recall10": 0.669,
+      "recall10": 0.672,
       "ndcg10": 0.707,
-      "mrr": 0.665,
+      "mrr": 0.664,
       "zeroRate": 0,
-      "latencyP50Ms": 68,
-      "latencyP95Ms": 110
+      "latencyP50Ms": 81,
+      "latencyP95Ms": 197
     }
   },
   "byGroup": {
@@ -83,7 +83,7 @@
       "n": 2,
       "lexicalP5": 0.8,
       "denseP5": 1,
-      "hybrid2P5": 0.8,
+      "hybrid2P5": 0.7,
       "hybrid3P5": 1
     },
     "typo_fuzzy": {
@@ -95,17 +95,17 @@
     },
     "cross_lingual": {
       "n": 3,
-      "lexicalP5": 0.933,
+      "lexicalP5": 0.867,
       "denseP5": 1,
       "hybrid2P5": 1,
-      "hybrid3P5": 0.933
+      "hybrid3P5": 0.867
     },
     "local_specialty": {
       "n": 3,
       "lexicalP5": 0.4,
       "denseP5": 0.333,
       "hybrid2P5": 0.733,
-      "hybrid3P5": 0.733
+      "hybrid3P5": 0.667
     },
     "bakery": {
       "n": 1,
@@ -190,7 +190,7 @@
       "n": 1,
       "lexicalP5": 0.8,
       "denseP5": 1,
-      "hybrid2P5": 0.6,
+      "hybrid2P5": 0.4,
       "hybrid3P5": 1
     },
     "open_247": {
@@ -216,10 +216,10 @@
     },
     "english_food": {
       "n": 2,
-      "lexicalP5": 0.9,
+      "lexicalP5": 0.8,
       "denseP5": 1,
       "hybrid2P5": 1,
-      "hybrid3P5": 0.9
+      "hybrid3P5": 0.8
     },
     "english_bar": {
       "n": 1,
@@ -233,7 +233,7 @@
       "lexicalP5": 0.4,
       "denseP5": 0.333,
       "hybrid2P5": 0.733,
-      "hybrid3P5": 0.733
+      "hybrid3P5": 0.667
     },
     "specific_food": {
       "n": 1,
@@ -246,38 +246,38 @@
   "significance": [
     {
       "comparison": "hybrid3 - hybrid2",
-      "meanDelta": 0.061,
-      "ci95": "[0.006, 0.133]",
-      "pRaw": 0.0083,
-      "pHolm": 0.0249
+      "meanDelta": 0.056,
+      "ci95": "[-0.011, 0.133]",
+      "pRaw": 0.0656,
+      "pHolm": 0.1968
     },
     {
       "comparison": "hybrid3 - dense",
-      "meanDelta": 0.033,
-      "ci95": "[-0.033, 0.106]",
-      "pRaw": 0.1573,
-      "pHolm": 0.3146
+      "meanDelta": 0.022,
+      "ci95": "[-0.044, 0.089]",
+      "pRaw": 0.2612,
+      "pHolm": 0.5224
     },
     {
       "comparison": "hybrid3 - lexical",
-      "meanDelta": 0.194,
-      "ci95": "[0.117, 0.283]",
+      "meanDelta": 0.189,
+      "ci95": "[0.117, 0.272]",
       "pRaw": 0,
       "pHolm": 0
     },
     {
       "comparison": "dense - lexical",
-      "meanDelta": 0.161,
-      "ci95": "[0.083, 0.244]",
+      "meanDelta": 0.167,
+      "ci95": "[0.089, 0.250]",
       "pRaw": 0,
       "pHolm": 0
     },
     {
       "comparison": "hybrid2 - dense",
-      "meanDelta": -0.028,
-      "ci95": "[-0.106, 0.050]",
-      "pRaw": 0.7577,
-      "pHolm": 0.7577
+      "meanDelta": -0.033,
+      "ci95": "[-0.111, 0.050]",
+      "pRaw": 0.7822,
+      "pHolm": 0.7822
     }
   ],
   "perQuery": [
@@ -960,7 +960,7 @@
         "p5": 0.8,
         "p10": 0.9,
         "recall10": 0.5,
-        "ndcg10": 0.6475383121383435,
+        "ndcg10": 0.6441820808854666,
         "mrr": 1,
         "zeroRate": 0
       }
@@ -1150,7 +1150,7 @@
         "p5": 1,
         "p10": 1,
         "recall10": 0.2,
-        "ndcg10": 0.5323266901845036,
+        "ndcg10": 0.5289704589316268,
         "mrr": 1,
         "zeroRate": 0
       }
@@ -1238,10 +1238,10 @@
       "query": "quán ăn mở khuya đà nẵng",
       "lexical": {
         "p5": 0.8,
-        "p10": 0.9,
-        "recall10": 0.9,
-        "ndcg10": 0.914856882358379,
-        "mrr": 1,
+        "p10": 0.8,
+        "recall10": 0.8,
+        "ndcg10": 0.7015099647232445,
+        "mrr": 0.5,
         "zeroRate": 0
       },
       "dense": {
@@ -1253,10 +1253,10 @@
         "zeroRate": 0
       },
       "hybrid2": {
-        "p5": 0.6,
-        "p10": 0.8,
-        "recall10": 0.8,
-        "ndcg10": 0.6698623505528797,
+        "p5": 0.4,
+        "p10": 0.7,
+        "recall10": 0.7,
+        "ndcg10": 0.5847192329112587,
         "mrr": 0.5,
         "zeroRate": 0
       },
@@ -1389,11 +1389,11 @@
       "variant": "english_food",
       "query": "korean fried chicken da nang",
       "lexical": {
-        "p5": 0.8,
+        "p5": 0.6,
         "p10": 0.7,
         "recall10": 0.1,
-        "ndcg10": 0.29964718302372456,
-        "mrr": 0.125,
+        "ndcg10": 0.278412283488907,
+        "mrr": 0.1111111111111111,
         "zeroRate": 0
       },
       "dense": {
@@ -1406,18 +1406,18 @@
       },
       "hybrid2": {
         "p5": 1,
-        "p10": 0.9,
+        "p10": 0.8,
         "recall10": 0.4,
-        "ndcg10": 0.5273860079179629,
+        "ndcg10": 0.5061790785183123,
         "mrr": 0.25,
         "zeroRate": 0
       },
       "hybrid3": {
-        "p5": 0.8,
+        "p5": 0.6,
         "p10": 0.8,
-        "recall10": 0.2,
-        "ndcg10": 0.37014267799210904,
-        "mrr": 0.14285714285714285,
+        "recall10": 0.3,
+        "ndcg10": 0.40622699505635473,
+        "mrr": 0.125,
         "zeroRate": 0
       }
     },
@@ -1603,10 +1603,10 @@
         "zeroRate": 0
       },
       "hybrid3": {
-        "p5": 0.8,
+        "p5": 0.6,
         "p10": 0.8,
         "recall10": 0.8,
-        "ndcg10": 0.7136540102475307,
+        "ndcg10": 0.6947651160602988,
         "mrr": 0.5,
         "zeroRate": 0
       }
@@ -1644,7 +1644,7 @@
         "p5": 1,
         "p10": 0.8,
         "recall10": 0.8,
-        "ndcg10": 0.8701249883466592,
+        "ndcg10": 0.8643145546088337,
         "mrr": 1,
         "zeroRate": 0
       }

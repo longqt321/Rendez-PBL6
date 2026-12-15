@@ -2,19 +2,7 @@ import http from "k6/http"
 import { check, sleep } from "k6"
 import { Rate, Trend } from "k6/metrics"
 
-/**
- * Kịch bản benchmark & stress test tổng hợp cho Rendez API.
- *
- * Profiles:
- *   - smoke:            50 VUs (25s)
- *   - benchmark:        100 → 500 → 1000 → 2000 → 3000 → 4000 → 5000 → 6000 → 8000 VUs (đa kịch bản, RPS cao)
- *   - high_vu_low_rps:  1000 → 3000 → 5000 → 8000 → 10000 → 15000 → 20000 → 25000 → 30000 → 35000 VUs (RPS thấp, giữ nhiều kết nối đồng thời để tìm ngưỡng VUs)
- *   - extreme:          500 → 1000 → 2000 → 3000 → 5000 VUs
- *
- * Cách chạy lại:
- *   k6 run backend/scripts/k6-benchmark-suite.js
- *   k6 run -e PROFILE=high_vu_low_rps backend/scripts/k6-benchmark-suite.js
- */
+
 
 const BASE_URL = __ENV.BASE_URL || "http://127.0.0.1:8000"
 const PROFILE = __ENV.PROFILE || "benchmark"
@@ -79,8 +67,8 @@ const eventsLatency = new Trend("rendez_events_batch_ms", true)
 const telemetryLatency = new Trend("rendez_telemetry_ms", true)
 
 const errorRate = new Rate("user_error_rate")
-const degradedRate = new Rate("user_degraded_rate") // > 1000ms
-const rateLimitedRate = new Rate("user_rate_limited_rate") // 429
+const degradedRate = new Rate("user_degraded_rate")
+const rateLimitedRate = new Rate("user_rate_limited_rate")
 
 const SEARCH_QUERIES = [
   "cafe",
@@ -147,7 +135,7 @@ export default function () {
   let expectedStatuses = [200]
 
   if (r < 0.22) {
-    // Tìm kiếm hybrid + lọc thuộc tính
+
     const url =
       Math.random() < 0.65
         ? `${BASE_URL}/api/v1/places?q=${encodeURIComponent(randomItem(SEARCH_QUERIES))}&limit=10`
@@ -155,26 +143,26 @@ export default function () {
     res = http.get(url, { headers })
     bucketTrend = searchLatency
   } else if (r < 0.36) {
-    // Gợi ý nhanh & Daily Picks
+
     const path = Math.random() < 0.5 ? "/api/v1/places/suggestions" : "/api/v1/places/daily-picks"
     res = http.get(`${BASE_URL}${path}`, { headers })
     bucketTrend = feedLatency
   } else if (r < 0.5) {
-    // Bản đồ bounding box
+
     res = http.get(`${BASE_URL}/api/v1/places/map?bbox=${randomItem(MAP_BBOXES)}`, { headers })
     bucketTrend = mapLatency
   } else if (r < 0.62) {
-    // Chi tiết địa điểm
+
     res = http.get(`${BASE_URL}/api/v1/places/${randomItem(PLACE_IDS)}`, { headers })
     bucketTrend = detailLatency
   } else if (r < 0.72) {
-    // Gợi ý cá nhân hoá DES (cold-start anonId)
+
     res = http.get(`${BASE_URL}/api/v1/places/recommended?anonId=k6-anon-${vuId}&limit=6`, {
       headers,
     })
     bucketTrend = recLatency
   } else if (r < 0.82) {
-    // Cộng đồng: feed bài đăng, bình luận địa điểm, gợi ý người dùng
+
     const sub = Math.random()
     const path =
       sub < 0.5
@@ -185,13 +173,13 @@ export default function () {
     res = http.get(`${BASE_URL}${path}`, { headers })
     bucketTrend = socialLatency
   } else if (r < 0.88) {
-    // Open Graph bot preview HTML
+
     res = http.get(`${BASE_URL}/api/v1/og/place/${randomItem(PLACE_IDS)}`, {
       headers: { ...headers, Accept: "text/html" },
     })
     bucketTrend = ogLatency
   } else if (r < 0.95) {
-    // Batch interaction_events (bulk unnest INSERT + Redis dedupe)
+
     const batch = [
       {
         eventId: fakeUuid(vuId, iter, 1),
@@ -212,7 +200,7 @@ export default function () {
     bucketTrend = eventsLatency
     expectedStatuses = [202]
   } else {
-    // Telemetry RUM (Web Vitals)
+
     const items = [
       {
         kind: "web-vital",
@@ -238,10 +226,10 @@ export default function () {
   errorRate.add(ok ? 0 : 1)
 
   if (PROFILE === "high_vu_low_rps") {
-    // Giữ nhiều VU sống đồng thời nhưng tần suất request thấp (5–9s/lần) để tìm ngưỡng kết nối/RAM/FD
+
     sleep(5 + Math.random() * 4)
   } else {
-    // Kịch bản benchmark: tăng mật độ request/giây
+
     sleep(0.15 + Math.random() * 0.25)
   }
 }
