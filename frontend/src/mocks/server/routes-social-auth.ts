@@ -54,7 +54,6 @@ export const socialAuthMockRoutes: Route[] = [
         if (filter === "mine" && post.author.id !== CURRENT_USER.id) return false
         if (filter === "saved" && !post.savedByMe) return false
         if (filter === "following") {
-          // Chưa đăng nhập hoặc chưa theo dõi ai → feed rỗng (khớp backend).
           if (!db.authenticated) return false
           const author = db.users[post.author.id]
           if (!author?.followedByMe) return false
@@ -67,7 +66,7 @@ export const socialAuthMockRoutes: Route[] = [
   },
   {
     method: "post",
-    // Khớp backend thật: `POST /media` trả 201.
+
     pattern: /^\/media$/,
     status: 201,
     handler: (config) => createMediaTicket(config),
@@ -79,7 +78,7 @@ export const socialAuthMockRoutes: Route[] = [
   },
   {
     method: "get",
-    // Chỉ khớp đúng `/posts/:id` — không nuốt `/posts/:id/comments` vì `[^/]+` loại dấu `/`.
+
     pattern: /^\/posts\/([^/]+)$/,
     handler: (config, [postId]) => {
       const post = db.posts.find((item) => item.id === postId)
@@ -161,7 +160,7 @@ export const socialAuthMockRoutes: Route[] = [
     handler: (config, [commentId]) => {
       const comment = findComment(commentId)
       if (!comment || comment.deleted) notFound(config, "Không tìm thấy bình luận")
-      // Chỉ tác giả mới xoá được — trước đây thiếu kiểm tra này nên ai cũng xoá được.
+
       if (comment.author.id !== CURRENT_USER.id) {
         forbidden(config, "Không phải bình luận của bạn")
       }
@@ -183,9 +182,7 @@ export const socialAuthMockRoutes: Route[] = [
     method: "get",
     pattern: /^\/me$/,
     handler: (config) => {
-      // Dev có thể tắt bypass auth (`VITE_DEV_BYPASS_AUTH=false`) hoặc đăng xuất
-      // (`DELETE /session`) để thấy đúng trạng thái chưa đăng nhập; prod không
-      // nạp file này nên luôn đi backend.
+      if (db.sessionEnded) unauthorized(config, "Chưa đăng nhập")
       if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
       return { ...db.me }
     },
@@ -199,17 +196,16 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
-    /** Đăng xuất: tắt phiên mock. Client xoá cache và quay về trạng thái chưa đăng nhập. */
     method: "delete",
     pattern: /^\/session$/,
     handler: (config) => {
-      if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
+      if (db.sessionEnded || !db.authenticated) unauthorized(config, "Chưa đăng nhập")
       db.authenticated = false
+      db.sessionEnded = true
       return { loggedOut: true }
     },
   },
   {
-    /** Đăng nhập email + password — so khớp tài khoản mock (xem `MOCK_EMAIL`). */
     method: "post",
     pattern: /^\/session$/,
     handler: (config) => {
@@ -221,8 +217,7 @@ export const socialAuthMockRoutes: Route[] = [
       if (!account || db.deletedUserIds.has(account.userId)) {
         unauthorized(config, "Email hoặc mật khẩu không đúng")
       }
-      // Bắt buộc xác thực email (khớp backend thật): chưa verified → 403 riêng,
-      // không lẫn vào "Email hoặc mật khẩu không đúng".
+
       if (!account.verified) {
         forbidden(
           config,
@@ -233,14 +228,11 @@ export const socialAuthMockRoutes: Route[] = [
       if (!user) unauthorized(config, "Email hoặc mật khẩu không đúng")
       db.me = { ...user }
       db.authenticated = true
+      db.sessionEnded = false
       return { ...db.me }
     },
   },
   {
-    /**
-     * Đăng ký — tạo tài khoản CHƯA xác thực email (khớp backend thật từ
-     * 2026-11-12): không mở phiên, trả `{requiresVerification:true}` (201).
-     */
     method: "post",
     pattern: /^\/register$/,
     handler: (config) => {
@@ -261,8 +253,7 @@ export const socialAuthMockRoutes: Route[] = [
       if (body.acceptTerms !== true) {
         badRequest(config, "Bạn cần đồng ý với Điều khoản sử dụng để đăng ký tài khoản")
       }
-      // Trùng email: backend thật trả "generic" 201 như đăng ký mới (không lộ
-      // email tồn tại) — mock giữ đúng hợp đồng đó.
+
       if (db.accounts.some((account) => account.email === email)) {
         return created(config, { requiresVerification: true })
       }
@@ -294,14 +285,6 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
-    /**
-     * Gửi lại mail xác thực.
-     *
-     * Mock không có hộp thư thật: coi thao tác này là "người dùng đã mở link
-     * xác thực" và đánh dấu tài khoản đã xác thực — nhờ vậy e2e mock đi được
-     * trọn luồng đăng ký → chưa xác thực bị chặn → xác thực → đăng nhập được.
-     * Luôn trả `{status:true}` như backend (không lộ email tồn tại).
-     */
     method: "post",
     pattern: /^\/auth\/send-verification-email$/,
     handler: (config) => {
@@ -313,7 +296,6 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
-    /** Quên mật khẩu — luôn thành công để không lộ email có tồn tại. */
     method: "post",
     pattern: /^\/auth\/request-password-reset$/,
     handler: () => ({
@@ -322,7 +304,6 @@ export const socialAuthMockRoutes: Route[] = [
     }),
   },
   {
-    /** Đặt lại mật khẩu — mock không có token thật, chỉ kiểm đầu vào tối thiểu. */
     method: "post",
     pattern: /^\/auth\/reset-password$/,
     handler: (config) => {
@@ -335,7 +316,6 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
-    /** Xoá tài khoản — đánh dấu đã xoá, tắt phiên (khớp xoá mềm của backend). */
     method: "delete",
     pattern: /^\/me$/,
     handler: (config) => {

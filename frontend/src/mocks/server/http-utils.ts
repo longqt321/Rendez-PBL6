@@ -11,11 +11,6 @@ import { db } from "./db-core"
 
 export const RESPONSE_DELAY_MS = 320
 
-/**
- * Kịch bản lỗi đọc MỘT LẦN lúc khởi tạo module (`VITE_MOCK_SCENARIO`).
- * Đổi giá trị cần restart dev server — đủ dùng cho việc thử UI, và tránh phải
- * đọc biến môi trường trên mỗi request.
- */
 export const scenario = resolveScenario(env.mockScenario)
 
 declare global {
@@ -24,14 +19,12 @@ declare global {
   }
 }
 
-// Cho phép E2E / dev test ghi đè kịch bản động trên window mà không cần restart server
 if (typeof window !== "undefined") {
   window.__setMockScenario = (name: string) => {
     Object.assign(scenario, resolveScenario(name))
   }
 }
 
-/** Route GET trả danh sách — dùng để áp kịch bản `empty`. */
 export const LIST_ROUTES: readonly RegExp[] = [
   /^\/places$/,
   /^\/places\/recommended$/,
@@ -78,7 +71,6 @@ export function ok<T>(config: InternalAxiosRequestConfig, data: T): AxiosRespons
   }
 }
 
-/** 201 cho `POST /register` — giữ đúng mã trạng thái của backend thật. */
 export function created<T>(config: InternalAxiosRequestConfig, data: T): AxiosResponse<T> {
   return { ...ok(config, data), status: 201, statusText: "Created" }
 }
@@ -113,7 +105,6 @@ export function forbidden(config: InternalAxiosRequestConfig, message: string): 
   })
 }
 
-/** 409 — trùng email/handle khi đăng ký (khớp backend thật). */
 export function conflict(config: InternalAxiosRequestConfig, message: string): never {
   throw new AxiosError(message, "ERR_BAD_REQUEST", config, undefined, {
     data: { detail: message },
@@ -134,7 +125,6 @@ export function unauthorized(config: InternalAxiosRequestConfig, message: string
   })
 }
 
-/** Lỗi máy chủ 500 — dùng cho kịch bản `server-error`. */
 export function serverError(config: InternalAxiosRequestConfig, message: string): never {
   throw new AxiosError(message, "ERR_BAD_RESPONSE", config, undefined, {
     data: { detail: message },
@@ -145,12 +135,10 @@ export function serverError(config: InternalAxiosRequestConfig, message: string)
   })
 }
 
-/** Lỗi mạng (status 0, không response) — dùng cho kịch bản `offline`. */
 export function networkError(config: InternalAxiosRequestConfig, message: string): never {
   throw new AxiosError(message, AxiosError.ERR_NETWORK, config)
 }
 
-/** 503 — tính năng chưa được cấu hình phía server (kịch bản `media-unavailable`). */
 export function serviceUnavailable(config: InternalAxiosRequestConfig, message: string): never {
   throw new AxiosError(message, "ERR_BAD_RESPONSE", config, undefined, {
     data: { detail: message },
@@ -177,14 +165,6 @@ export function query(config: InternalAxiosRequestConfig): Record<string, string
   return result
 }
 
-/**
- * `PATCH /me` — cập nhật hồ sơ.
- *
- * Validate trùng quy tắc của form `/settings` (dùng chung `lib/constants`).
- * Chỉ nhận đúng các trường trong hợp đồng; trường lạ bị bỏ qua để client không
- * thể ghi đè dữ liệu server không cho sửa.
- */
-/** Ảnh hồ sơ: `null` = xoá, chuỗi = URL mới, khác = 400 — khớp hợp đồng `PATCH /me`. */
 export function normalizeProfileImageUrl(
   value: unknown,
   config: InternalAxiosRequestConfig,
@@ -216,8 +196,6 @@ export function updateMe(config: InternalAxiosRequestConfig): typeof db.me {
     badRequest(config, "Trường riêng tư phải là boolean")
   }
 
-  // Ảnh hồ sơ: `null` = xoá, bỏ trống = giữ nguyên. Mock không kiểm prefix R2
-  // (không có bucket thật) nhưng vẫn giữ đúng kiểu dữ liệu của hợp đồng.
   const avatarUrl = normalizeProfileImageUrl(body.avatarUrl, config)
   const coverUrl = normalizeProfileImageUrl(body.coverUrl, config)
 
@@ -254,14 +232,10 @@ export interface Route {
   method: string
   pattern: RegExp
   handler: Handler
-  /** Mã trạng thái trả về — mặc định 200 (201 dùng `created`). */
+
   status?: 201
 }
 
-/**
- * Bộ đếm request của mock cho trang `/system` (demo vận hành). Đây là số liệu
- * CỦA PHIÊN mock — không phải số liệu backend thật; trang ghi rõ điều đó.
- */
 export const mockMetrics = {
   startedAt: Date.now(),
   routes: new Map<string, number>(),

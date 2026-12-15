@@ -1,18 +1,5 @@
 #!/usr/bin/env node
-/**
- * Áp dụng kết quả duyệt tay (D-048) vào pipeline cold-start.
- *
- * Đọc `review-state.json` (overlay do review-server ghi) và sinh:
- * 1. `wrong-image`     → thêm URL nguồn ảnh vào `.cache/image-blocklist.json`
- *                        (diversify-images.mjs sẽ không tải lại ảnh rác).
- * 2. `not-exists`      → đặt `status: "closed"` trong places.json (kèm nguồn
- *                        "manual-review" — an toàn hơn xoá, có thể hoàn tác).
- * 3. `duplicate`       → ghi `.cache/review-duplicates.json` để xử lý tay.
- * 4. `wrong-address`   → ghi `.cache/review-wrong-address.json` (cần sửa toạ độ tay).
- *
- * Mặc định chỉ BÁO CÁO; dùng `--apply` để ghi thay đổi thật.
- * Chạy: node scripts/cold-start/apply-review.mjs [--apply]
- */
+
 import { readFile, writeFile, rename } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -21,7 +8,7 @@ import { fileURLToPath } from "node:url"
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..")
 const dataDir = join(root, "data/cold-start")
 const cacheDir = join(dataDir, ".cache")
-const placesFile = join(root, "../backend/data/places.json")
+const placesFile = join(root, "../data/places.json")
 const stateFile = `${placesFile}.review-state.json`
 const apply = process.argv.includes("--apply")
 
@@ -35,7 +22,6 @@ const dataset = JSON.parse(await readFile(placesFile, "utf8"))
 const places = dataset.places
 const byId = new Map(places.map((p) => [p.id, p]))
 
-/** file ảnh → URL nguồn Commons (diversify-images.mjs ghi khi tải). */
 const sourcesPath = join(cacheDir, "dish-sources.json")
 const dishSources = existsSync(sourcesPath) ? JSON.parse(await readFile(sourcesPath, "utf8")) : {}
 
@@ -54,7 +40,6 @@ for (const [id, decision] of Object.entries(state.decisions)) {
   }
 
   if (decision.verdict === "wrong-image") {
-    // Ảnh chính + mọi ảnh trong gallery đều block (cùng nguồn rác thường cả bộ).
     for (const img of [place.image, ...(place.images ?? [])]) {
       const url = img && dishSources[img]
       if (url) newBlocklist.add(url)

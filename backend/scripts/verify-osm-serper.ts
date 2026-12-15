@@ -1,9 +1,3 @@
-/**
- * Xác thực lại 517 quán `osm-verified` (loại bỏ quán OSM cũ 2012–2023 không tìm thấy trên Google Maps)
- * và bổ sung truy vấn Serper `/maps` để đạt >= 1.500 quán Đà Nẵng có độ tin cậy cao & ảnh thật.
- *
- * Chạy: cd backend && bun run scripts/verify-osm-serper.ts
- */
 import { join } from "node:path"
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon"
 import { point, polygon } from "@turf/helpers"
@@ -80,7 +74,7 @@ interface SerperPlace {
 }
 
 const ROOT_DIR = join(import.meta.dir, "../..")
-const PLACES_PATH = join(ROOT_DIR, "backend/data/places.json")
+const PLACES_PATH = join(ROOT_DIR, "data/places.json")
 const GEOJSON_PATH = join(ROOT_DIR, "backend/data/danang-districts.geojson")
 const SERPER_CACHE_PATH = join(ROOT_DIR, "backend/data/raw/serper-danang-cache.json")
 const OSM_L6_PATH = join(ROOT_DIR, "backend/data/raw/osm-L6-20261111-164505.json")
@@ -316,7 +310,6 @@ async function main() {
     if (el.timestamp) tsByOsmId.set(`${el.type}/${el.id}`, el.timestamp)
   }
 
-  // Bổ sung thêm truy vấn Serper để bù cho các quán OSM cũ sẽ bị loại
   console.log(`[verify-osm] Gọi thêm ${EXTRA_QUERIES.length} truy vấn Serper /maps...`)
   for (const q of EXTRA_QUERIES) {
     for (const page of [1, 2]) {
@@ -327,8 +320,6 @@ async function main() {
   }
   await Bun.write(SERPER_CACHE_PATH, JSON.stringify(serperCache, null, 2))
 
-  // Lọc các quán cũ: giữ toàn bộ 553 quán curated + 830 quán serper-verified;
-  // với 517 quán osm-verified, CHỈ giữ nếu khớp với Google Maps Serper hoặc có cập nhật OSM >= 2024.
   const keptPlaces: PlaceRecord[] = []
   let osmKeptFresh = 0
   let osmDroppedStale = 0

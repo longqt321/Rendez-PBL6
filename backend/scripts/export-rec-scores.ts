@@ -1,15 +1,3 @@
-/**
- * Export ma trận điểm gợi ý cho mọi cặp (user, place) — offline, phục vụ phân
- * tích/đối chiếu với luồng gợi ý thật.
- *
- * Điểm được lấy trực tiếp từ `scoreAffinity` / `scoreColdStart` trong
- * `src/lib/recommendations.ts` (cùng nguồn với `getRecommendedPlaces`), không
- * nhân bản công thức. Place đã từng tương tác vẫn có row nhưng `seen=1`,
- * `rank` để trống vì luồng gợi ý loại chúng.
- *
- * Chạy: cd backend && bun run scripts/export-rec-scores.ts
- *       [--out <dir>] [--active-only] [--max-users <n>]
- */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Prisma } from "../generated/prisma/client"

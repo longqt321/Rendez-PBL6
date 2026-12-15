@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-/**
- * Pha E — sinh lại README.md + CREDITS cho dataset sau tái sinh.
- *
- * README: quy mô, phân bố theo quận, cách hiểu trường, việc còn lại.
- * CREDITS: chỉ mục ảnh THẬT của quán — ảnh món đã bị loại hẳn khỏi dataset (D-049).
- *
- * Chạy: node scripts/cold-start/update-docs.mjs
- */
+
 import { readFile, writeFile } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -108,8 +101,6 @@ ${categoryRows}
 
 await writeFile(join(dataDir, "README.md"), readme)
 
-// CREDITS: sinh lại từ dataset — nguồn từng ảnh nằm trong trường `imageCredit`
-// (điền 1 lần khi tải ảnh, không đoán lại từ tên file).
 const creditsPath = join(dataDir, "CREDITS.md")
 const withImage = places.filter((p) => p.image)
 

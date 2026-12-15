@@ -50,7 +50,7 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
   test("parsePriceLevel đọc đúng chuỗi giá VNĐ của dataset và priceLevelFor giữ nguyên mức Admin đặt", async () => {
     const { parsePriceLevel, priceLevelFor } = await import("../scripts/seed")
 
-    // Dạng dải trong data/places.json: số đầu là chỉ số mức của nguồn, không phải số tiền.
+
     expect(parsePriceLevel("1-100.000\u00a0₫")).toBe(1)
     expect(parsePriceLevel("1-200.000\u00a0₫")).toBe(2)
     expect(parsePriceLevel("1-300.000\u00a0₫")).toBe(3)
@@ -62,7 +62,7 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
     expect(parsePriceLevel("")).toBeNull()
     expect(parsePriceLevel("Liên hệ")).toBeNull()
 
-    // Chỉ dataset THIẾU giá mới rơi về mặc định, và chỉ ở chế độ test.
+
     expect(priceLevelFor({ priceLevel: null }, "dev")).toBeNull()
     expect(priceLevelFor({ priceLevel: null }, "prod")).toBeNull()
     expect(priceLevelFor({ priceLevel: null }, "test")).toBe(1)
@@ -70,8 +70,8 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
   })
 
   test("SEED_MODE=prod không xoá place tự tạo và không ghi đè chỉnh sửa của Admin", async () => {
-    // Place có giá dạng chuỗi trong dataset (`1-300.000 ₫`) nhưng DB đang trống giá:
-    // prod seed phải VÁ mức giá đã parse chứ không bỏ qua.
+
+
     const priceBackfillId = "quan-lanh-1109-nguyen-tat-thanh-xuan-ha-thanh-khe"
 
     const existing = await prisma.place.findFirstOrThrow({
@@ -97,8 +97,8 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
       },
     })
 
-    // Place có giá dạng chuỗi trong dataset (`1-300.000 ₫`) nhưng DB đang trống giá:
-    // prod seed phải VÁ mức giá đã parse chứ không bỏ qua.
+
+
     await prisma.place.update({
       where: { id: priceBackfillId },
       data: { priceLevel: null },
@@ -133,7 +133,7 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
     })
     expect(preservedCustom?.id).toBe(customId)
 
-    // Trường đang trống được vá từ dataset, nhưng tên Admin đã sửa vẫn giữ nguyên.
+
     const backfilled = await prisma.place.findUnique({
       where: { id: priceBackfillId },
       select: { priceLevel: true },
@@ -173,7 +173,14 @@ describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
     expect(ticket.publicUrl).toContain("/api/v1/media/files/")
 
     const uploadPath = new URL(ticket.uploadUrl).pathname + new URL(ticket.uploadUrl).search
-    const pngBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])
+    const sharp = (await import("sharp")).default
+    const pngBytes = new Uint8Array(
+      await sharp({
+        create: { width: 1, height: 1, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 1 } },
+      })
+        .png()
+        .toBuffer(),
+    )
     const putRes = await app.request(uploadPath, {
       method: "PUT",
       headers: { "Content-Type": "image/png" },
@@ -208,9 +215,10 @@ describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
     expect(badRes.status).toBe(400)
 
     const originalFetch = globalThis.fetch
-    globalThis.fetch = (async () => {
-      throw new Error("Simulated network outage")
-    }) as unknown as typeof fetch
+    globalThis.fetch = Object.assign(
+      () => Promise.reject(new Error("Simulated network outage")),
+      { preconnect: originalFetch.preconnect },
+    )
 
     try {
       const tileRes = await app.request("/api/v1/tiles/19/419712/231840.png")

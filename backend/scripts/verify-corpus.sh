@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# verify-corpus.sh — kiểm tra corpus sau build-corpus / crosscheck / seed.
-# Chạy: bash backend/scripts/verify-corpus.sh
-#
-# Mục đích: mọi con số báo cáo phải sinh từ script, không đọc bằng mắt (H6).
-# Không sửa dữ liệu, chỉ đọc.
+
+
+
+
+
 set -euo pipefail
 
-FILE="${1:-backend/data/places.json}"
+FILE="${1:-data/places.json}"
 
 if [ ! -f "$FILE" ]; then
   echo "Không tìm thấy $FILE" >&2

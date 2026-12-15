@@ -1,9 +1,3 @@
-/**
- * Cấp/đổi vai trò người dùng (`admin`, `moderator`, `user`).
- *
- * Chạy:
- *   cd backend && bun run scripts/set-admin.ts <email-hoac-handle> [--role admin|moderator|user]
- */
 import type { UserRole } from "@rendez/schema"
 import { prisma } from "../src/lib/prisma"
 

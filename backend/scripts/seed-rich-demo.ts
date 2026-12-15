@@ -1,11 +1,3 @@
-/**
- * Bổ sung dữ liệu demo phong phú cho `SEED_MODE=dev` (idempotent):
- * - 32 tài khoản persona Đà Nẵng (+ 3 DEV_USERS = 35 users) + đồ thị follow
- * - ~180 đánh giá (must_try / good / ok) trên các quán có ảnh thật
- * - ~48 bài viết cộng đồng kèm ảnh quán, thích, bình luận
- * - 8 bộ sưu tập Food Tour mẫu
- * - ~2.800 interaction_events chuẩn `EVENT_TO_KIND`
- */
 import { EVENT_TO_KIND, INTERACTION_WEIGHTS } from "../src/lib/interaction-weights"
 import { prisma } from "../src/lib/prisma"
 
@@ -131,7 +123,6 @@ export async function seedRichDemoData(
   const rng = seededRng(20261211)
   const personaIds: string[] = []
 
-  // 1. Tạo 32 tài khoản persona
   for (let i = 0; i < DEMO_NAMES.length; i += 1) {
     const idx = i + 1
     const id = `00000000-0000-4000-8000-000000000${String(100 + idx)}`
@@ -169,7 +160,6 @@ export async function seedRichDemoData(
 
   const allUserIds = [...baseUserIds, ...personaIds]
 
-  // 2. Đồ thị follow (~180 edges)
   const followRows: { followerId: string; followingId: string }[] = []
   for (const followerId of allUserIds) {
     for (let k = 0; k < 5; k += 1) {
@@ -181,7 +171,6 @@ export async function seedRichDemoData(
   }
   await prisma.follow.createMany({ data: followRows, skipDuplicates: true })
 
-  // 3. Reviews (~180 reviews trên 90 quán có ảnh)
   const withImg = places.filter((p) => Boolean(p.image) || (p.images?.length ?? 0) > 0)
   const pool = withImg.length > 0 ? withImg : places
   const targetReviewPlaces = pool.slice(0, Math.min(90, pool.length))
@@ -206,7 +195,6 @@ export async function seedRichDemoData(
     }
   }
 
-  // 4. Posts (~45 posts trên /social + comments + likes)
   const postPool = targetReviewPlaces.slice(0, Math.min(45, targetReviewPlaces.length))
   for (let i = 0; i < postPool.length; i += 1) {
     const place = postPool[i]!
@@ -249,7 +237,6 @@ export async function seedRichDemoData(
     })
   }
 
-  // 5. 8 Food Tour Collections mẫu
   for (let i = 0; i < FOOD_TOUR_THEMES.length; i += 1) {
     const theme = FOOD_TOUR_THEMES[i]!
     const ownerId = allUserIds[i % allUserIds.length]!
@@ -277,15 +264,13 @@ export async function seedRichDemoData(
     })
   }
 
-  // 6. ~2.800 interaction_events chuẩn EVENT_TO_KIND cho Gợi ý cho bạn & EASE^R
-  const eventTypes = [
-    "place_impression",
-    "place_detail_view",
-    "place_click",
-    "place_save",
-    "place_share",
-    "review_created",
-  ] as const
+  type DemoEventType =
+    | "place_impression"
+    | "place_detail_view"
+    | "place_click"
+    | "place_save"
+    | "place_share"
+    | "review_created"
 
   const eventsData: {
     userId: string
@@ -297,11 +282,11 @@ export async function seedRichDemoData(
 
   const eventPlacePool = pool.slice(0, Math.min(200, pool.length))
   for (const uid of allUserIds) {
-    const count = 75 + Math.floor(rng() * 15) // ~80 events/user * 35 users ≈ 2.800 events
+    const count = 75 + Math.floor(rng() * 15)
     for (let k = 0; k < count; k += 1) {
       const place = eventPlacePool[Math.floor(rng() * eventPlacePool.length)]!
       const roll = rng()
-      let evType: (typeof eventTypes)[number] = "place_impression"
+      let evType: DemoEventType = "place_impression"
       if (roll > 0.92) evType = "review_created"
       else if (roll > 0.85) evType = "place_share"
       else if (roll > 0.74) evType = "place_save"

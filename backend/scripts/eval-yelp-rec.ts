@@ -1,12 +1,3 @@
-/**
- * Benchmark RecSys trên Yelp Challenge Dataset (Reviews + Businesses).
- * So sánh:
- * - random: Uniform random
- * - popularity: Tần suất ghé thăm & điểm sao
- * - item-item: Item-Item Cosine CF
- * - des: Deterministic Exposure Scheduling (Bayesian Shrinkage m_i = m_0*(1+0.5*C_i) + Time Jitter)
- * - des-hybrid: Kết hợp CF relevance + DES Quality Prior
- */
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { mulberry32, pairedBootstrap, score } from "../src/lib/eval-metrics"
@@ -79,7 +70,15 @@ function loadYelpBusinesses(bizPath: string): Map<string, BusinessMeta> {
   for (const line of rawBiz) {
     if (!line) continue
     try {
-      const b = JSON.parse(line)
+      const b = JSON.parse(line) as {
+        business_id: string
+        name: string
+        city: string
+        stars?: number
+        review_count?: number
+        categories?: string
+        hours?: unknown
+      }
       bizMap.set(b.business_id, {
         id: b.business_id,
         name: b.name,
@@ -90,7 +89,9 @@ function loadYelpBusinesses(bizPath: string): Map<string, BusinessMeta> {
         hasHours: !!b.hours,
         isVerified: true,
       })
-    } catch {}
+    } catch {
+      continue
+    }
   }
   return bizMap
 }
@@ -101,8 +102,13 @@ function loadYelpReviews(reviewPath: string, bizMap: Map<string, BusinessMeta>):
   for (const line of rawReviews) {
     if (!line) continue
     try {
-      const r = JSON.parse(line)
-      // Positive feedback: stars >= 3.5
+      const r = JSON.parse(line) as {
+        user_id: string
+        business_id: string
+        stars: number
+        date: string
+      }
+
       if (r.stars >= 3.5 && bizMap.has(r.business_id)) {
         reviews.push({
           userId: r.user_id,
@@ -111,7 +117,9 @@ function loadYelpReviews(reviewPath: string, bizMap: Map<string, BusinessMeta>):
           date: r.date,
         })
       }
-    } catch {}
+    } catch {
+      continue
+    }
   }
   return reviews
 }
@@ -207,7 +215,7 @@ function computeYelpDesScores(
     const meta = bizMap.get(bId)
     const catCount = meta ? meta.categories.length : 0
     const hasHours = meta && meta.hasHours ? 1.0 : 0.0
-    // C_i metadata completeness
+
     const c_i =
       0.4 * hasHours + 0.3 * Math.min(1.0, catCount / 3.0) + 0.3 * (meta?.isVerified ? 1.0 : 0.5)
 
@@ -224,7 +232,7 @@ function computeYelpDesScores(
   return desScores
 }
 
-async function main() {
+function main() {
   const reviewPath = join(
     import.meta.dir,
     "..",
@@ -254,10 +262,8 @@ async function main() {
   console.log(`  Train reviews              : ${trainReviews.length}`)
   console.log(`  Test reviews               : ${testByUser.size}`)
 
-  // 1 & 2. Baselines (Popularity, Item-Item CF)
   const { bizCounts, bizStarSum, popularityRanked, coOccur } = buildYelpCooccurrence(trainReviews)
 
-  // 3. DES Model: Completeness-Conditioned Bayesian Quality Scorer
   const beta = 0.05
   const desScores = computeYelpDesScores(catalog, bizMap, bizCounts, bizStarSum)
 
@@ -281,7 +287,6 @@ async function main() {
     const relevant = testByUser.get(userId)!
     const seen = seenByUser.get(userId)!
 
-    // Random
     const randRng = mulberry32(SEED + fnv1a(userId))
     const randRanked = seededShuffle(
       catalog.filter((id) => !seen.has(id)),
@@ -289,11 +294,9 @@ async function main() {
     )
     results.random.set(userId, metricsFor(randRanked, relevant))
 
-    // Popularity
     const popRanked = popularityRanked.filter((id) => !seen.has(id))
     results.popularity.set(userId, metricsFor(popRanked, relevant))
 
-    // Item-Item CF
     const cfScores = new Map<string, number>()
     for (const item of seen) {
       const neighbors = coOccur.get(item)
@@ -310,7 +313,6 @@ async function main() {
     const cfWithFallback = [...cfRanked, ...popRanked.filter((id) => !cfScores.has(id))]
     results["item-item"].set(userId, metricsFor(cfWithFallback, relevant))
 
-    // DES độc lập
     const userSeed = fnv1a(`${userId}_bucket`)
     const desRanked = catalog
       .filter((id) => !seen.has(id))
@@ -323,7 +325,6 @@ async function main() {
       .map((x) => x.id)
     results.des.set(userId, metricsFor(desRanked, relevant))
 
-    // DES-Hybrid
     const hybridScores = new Map<string, number>()
     for (const cand of catalog) {
       if (seen.has(cand)) continue
@@ -350,7 +351,6 @@ async function main() {
     )
   }
 
-  // Paired bootstrap DES-Hybrid vs Item-Item
   console.log("\n=== Paired Bootstrap Test: DES-Hybrid vs Item-Item (NDCG@10) ===")
   const diffs = evalUsers.map(
     (u) => results["des-hybrid"].get(u)!.ndcg10 - results["item-item"].get(u)!.ndcg10,
@@ -395,4 +395,4 @@ async function main() {
   console.log(`\nĐã ghi báo cáo: ${outPath}`)
 }
 
-await main()
+main()

@@ -1,24 +1,13 @@
 #!/usr/bin/env node
-/**
- * Chép ảnh địa điểm cold-start (ảnh venue thật + biến thể WebP 400w/800w) từ
- * `data/cold-start/images/` sang `public/data/cold-start/images/`.
- *
- * Vite chỉ phục vụ file tĩnh trong `public/`, nên ảnh phải có mặt ở đó thì dev và
- * bản build mới hiển thị được mà không cần backend. Bản sao KHÔNG commit
- * (xem `.gitignore`) — nguồn sự thật vẫn là `data/cold-start/`.
- *
- * Chạy tự động qua `predev` / `prebuild`. Idempotent: chỉ chép file thiếu hoặc
- * khác kích thước/sửa đổi gần nhất, và xoá file cũ không còn ở nguồn.
- */
+
 import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises"
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const source = join(root, "data/cold-start/images")
-const target = join(root, "public/data/cold-start/images")
+const source = join(root, "../data/images")
+const target = join(root, "public/data/images")
 
-/** Liệt kê đệ quy mọi file trong `dir` (`dir` chưa tồn tại → []). */
 async function walk(dir) {
   let entries
   try {
@@ -36,7 +25,6 @@ async function walk(dir) {
   return files
 }
 
-/** File đích đã mới bằng file nguồn chưa? */
 async function isUpToDate(from, to) {
   try {
     const [a, b] = await Promise.all([stat(from), stat(to)])
@@ -58,8 +46,6 @@ async function main() {
     copied += 1
   }
 
-  // Xoá file đích không còn ở nguồn (ảnh đã bị loại khỏi dataset) — đồng bộ
-  // một chiều, tránh public/ tích tụ ảnh cũ không bao giờ được dùng lại.
   const sourceRel = new Set(files.map((from) => relative(source, from)))
   let removed = 0
   for (const to of await walk(target)) {
@@ -72,7 +58,7 @@ async function main() {
   console.log(
     copied === 0 && removed === 0
       ? `[cold-start] Ảnh đã đồng bộ (${files.length} file).`
-      : `[cold-start] Đã chép ${copied}/${files.length} ảnh, xoá ${removed} file cũ ở public/data/cold-start/images.`,
+      : `[cold-start] Đã chép ${copied}/${files.length} ảnh, xoá ${removed} file cũ ở public/data/images.`,
   )
 }
 

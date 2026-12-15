@@ -83,7 +83,7 @@ func main() {
 func runReview(args []string) {
 	fs := flag.NewFlagSet("review", flag.ExitOnError)
 	datasetPath := fs.String("dataset", "../../data/places.json", "places.json path")
-	imagesRoot := fs.String("images", "../../../frontend/data/cold-start/images", "root directory for catalog image paths")
+	imagesRoot := fs.String("images", "../../../data/images", "root directory for catalog image paths")
 	outDir := fs.String("out", "/tmp/rendez-image-review", "review sheet output directory")
 	perSheet := fs.Int("per-sheet", 16, "images per contact sheet")
 	cols := fs.Int("cols", 4, "columns per sheet")
@@ -368,7 +368,7 @@ func runApply(args []string) {
 	fs := flag.NewFlagSet("apply", flag.ExitOnError)
 	datasetPath := fs.String("dataset", "../../data/places.json", "places.json path")
 	candDir := fs.String("candidates", "../../data/place-image-candidates", "candidates dir")
-	venuesDir := fs.String("venues", "../../../frontend/data/cold-start/images/venues", "venues output dir")
+	venuesDir := fs.String("venues", "../../../data/images/venues", "venues output dir")
 	inputPath := fs.String("in", "", "decisions JSON path")
 	_ = fs.Parse(args)
 

@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { allSynonyms, normalizeSearchText, synonymVariants } from "../src/lib/search-synonyms"
 
-/**
- * Test thuần cho map từ đồng nghĩa — không DB. Quy tắc chuẩn hoá phải trùng
- * `immutable_search_normalize()` của Postgres (migration 20261111090000), vì
- * map chỉ tra được khi khoá và truy vấn cùng một dạng chuẩn hoá.
- */
+
 describe("normalizeSearchText", () => {
   test("bỏ dấu, đ→d, lowercase, dấu câu → khoảng trắng, gộp space", () => {
     expect(normalizeSearchText("Cà Phê Trung")).toBe("ca phe trung")

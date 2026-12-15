@@ -2,7 +2,7 @@
 
 CLI nhỏ tìm ứng viên ảnh theo tên địa điểm từ Wikimedia Commons, tải ảnh vào vùng staging và ghi manifest gồm nguồn, license/creator/attribution, MIME và SHA-256.
 
-> Ảnh tải về **chưa được gắn** vào catalog. Cần duyệt ảnh có đúng địa điểm không và kiểm tra điều kiện license/attribution trên trang nguồn trước khi đưa vào sử dụng. Tool không sửa `backend/data/places.json`.
+> Ảnh tải về **chưa được gắn** vào catalog. Cần duyệt ảnh có đúng địa điểm không và kiểm tra điều kiện license/attribution trên trang nguồn trước khi đưa vào sử dụng. Tool không sửa `data/places.json`.
 
 ## Build và chạy
 

@@ -2,9 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser, type TestUser } from "./helpers/auth"
 
-/**
- * Integration test IDOR & BVA cho /me/anchors và /me/location (mã hoá AES-GCM theo userId).
- */
+
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let userA: TestUser
@@ -39,7 +37,7 @@ afterAll(async () => {
 
 describe("Synced Location — Isolation & Boundary Cases", () => {
   test("BVA: /me/location PUT/GET/DELETE cô lập hoàn toàn giữa User A và User B, chặn tọa độ & accuracy ngoài biên", async () => {
-    // Tọa độ ngoài biên và accuracy ngoài biên (0, 5001) -> 400
+
     expect(
       (
         await req(
@@ -59,7 +57,7 @@ describe("Synced Location — Isolation & Boundary Cases", () => {
       ).status,
     ).toBe(400)
 
-    // User A lưu vị trí hợp lệ
+
     const putA = await req(
       "/api/v1/me/location",
       { method: "PUT", body: JSON.stringify({ lat: 16.061, lng: 108.221, accuracy: 25 }) },
@@ -67,7 +65,7 @@ describe("Synced Location — Isolation & Boundary Cases", () => {
     )
     expect(putA.status).toBe(200)
 
-    // User A đọc lại đúng tọa độ; User B không thấy tọa độ của A
+
     const getA = await req("/api/v1/me/location", {}, userA.cookie)
     expect(getA.status).toBe(200)
     const locA = (await getA.json()) as { location: { lat: number; lng: number } | null }
@@ -78,7 +76,7 @@ describe("Synced Location — Isolation & Boundary Cases", () => {
     const locB = (await getB.json()) as { location: unknown }
     expect(locB.location).toBeNull()
 
-    // Xóa vị trí của A -> GET trả null
+
     expect((await req("/api/v1/me/location", { method: "DELETE" }, userA.cookie)).status).toBe(200)
     const getAfterDel = await req("/api/v1/me/location", {}, userA.cookie)
     const afterDelBody = (await getAfterDel.json()) as { location: unknown }

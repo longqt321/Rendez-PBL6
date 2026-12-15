@@ -24,8 +24,7 @@ const CATEGORY_TO_PRISMA: Record<PlaceCategory, string> = {
 const CATEGORY_TO_API: Record<string, PlaceCategory> = {
   cafe: "cafe",
   restaurant: "restaurant",
-  // DB lưu `street-food` (gạch nối, do `@map` của enum); nhận cả dạng gạch dưới
-  // để không vỡ nếu có dữ liệu cũ ghi theo tên member TS.
+
   street_food: "street-food",
   "street-food": "street-food",
   bakery: "bakery",
@@ -40,23 +39,16 @@ export function toApiCategory(value: string): PlaceCategory {
   return mapped
 }
 
-/**
- * Đọc giá trị từ query string — nhận cả tên API lẫn tên Prisma; trả `null`
- * (thay vì throw) khi không phải loại hình đã biết để bộ lọc bỏ qua giá trị rác
- * thay vì 500 khi cast `::place_category` ở SQL thô.
- */
 export function parseApiCategory(value: string): PlaceCategory | null {
   return CATEGORY_TO_API[value] ?? null
 }
 
-/** Nhãn loại hình tiếng Việt — dẫn xuất 1 nguồn duy nhất từ `@rendez/schema`. */
 export const CATEGORY_LABEL: Record<PlaceCategory, string> = PLACE_CATEGORY_LABELS
 
 export function toPrismaCategory(value: PlaceCategory): string {
   return CATEGORY_TO_PRISMA[value]
 }
 
-/** API `wrong-info` ↔ Prisma `wrong_info` (DB lưu `wrong-info` qua `@map`). */
 const REPORT_REASON_TO_PRISMA: Record<PlaceReportReason, ReportReason> = {
   closed: "closed",
   "wrong-info": "wrong_info",
@@ -70,7 +62,6 @@ export function toPrismaReportReason(reason: PlaceReportReason): ReportReason {
   return REPORT_REASON_TO_PRISMA[reason]
 }
 
-/** DB `wrong_info` / `wrong-info` ↔ API `wrong-info` — bảng tường minh, nhận cả 2 dạng từ $queryRaw và Prisma ORM. */
 const REPORT_REASON_TO_API: Record<string, PlaceReportReason> = {
   closed: "closed",
   wrong_info: "wrong-info",
@@ -89,7 +80,6 @@ export function toApiReportReason(reason: string): PlaceReportReason {
   return mapped
 }
 
-/** API `place-suggestion` ↔ Prisma `place_suggestion`. */
 const NOTIFICATION_TO_PRISMA: Record<NotificationKind, NotificationType> = {
   "place-suggestion": "place_suggestion",
   like: "like",
@@ -104,10 +94,6 @@ export function toPrismaNotificationType(kind: NotificationKind): NotificationTy
   return NOTIFICATION_TO_PRISMA[kind]
 }
 
-/**
- * Giá trị DB → kind API. DB lưu `place-suggestion` (gạch nối, do `@map`) nên
- * chuẩn hoá về gạch dưới trước khi so khớp — nhận cả hai dạng cho an toàn.
- */
 export function toApiNotificationType(value: string): NotificationKind {
   const normalized = value.replaceAll("-", "_")
   if (normalized === "place_suggestion") return "place-suggestion"
@@ -124,7 +110,6 @@ export function toApiNotificationType(value: string): NotificationKind {
   throw new Error(`Loại thông báo không rõ: ${value}`)
 }
 
-/** API `priceMax` ↔ Prisma `price_max` — bảng tường minh hai chiều. */
 const PROPOSAL_FIELD_TO_PRISMA: Record<RoomProposalField, PrismaProposalField> = {
   category: "category",
   district: "district",

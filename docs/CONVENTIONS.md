@@ -160,25 +160,13 @@ Không bao giờ spread `{...form.register("x")}` vào `Switch`, `RadioGroup`, `
 
 ## 10. Cổng kiểm tra trước khi báo xong
 
-Các quy tắc bên dưới đã được tự động kiểm tra tại `PreToolUse` bởi `~/.local/bin/agy-hooks`
-(chặn ngay khi `edit_file`/`write_file` vi phạm). Trước khi báo hoàn thành, vẫn chạy đủ:
+Toàn bộ quy ước ở §1–§9 và §11 được kiểm tra tự động bằng ESLint (`frontend/eslint.config.js`, `frontend/eslint.backend.config.js`), `ruff`, `shellcheck`, và `scripts/check-banned-phrases.ts`. Trước khi báo hoàn thành, chạy lệnh tổng:
 
 ```bash
-bun run typecheck
-bun run lint
-cd frontend && bun run format:check
+bun run check
 ```
 
-Và đảm bảo các lệnh `rg` sau **không còn kết quả** trong phần mã feature/layout/backend vừa sửa:
-
-```bash
-rg -n "rounded-\[|text-\[10px\]|text-\[11px\]" frontend/src/features frontend/src/components/layout
-rg -n "toFixed\(|toLocaleString\(|toLocaleDateString\(" frontend/src/features frontend/src/components/layout
-rg -n "amber-|emerald-|blue-[0-9]|bg-white|text-white|border-white" frontend/src/features frontend/src/components/layout
-rg -n "new ResizeObserver|navigator\.clipboard\.writeText|JSON\.stringify\([^)]+\)\s*===?\s*JSON\.stringify" frontend/src
-rg -n "document\.getElementById|document\.querySelector" frontend/src/features
-rg -n "as unknown as" frontend/src backend/src
-```
+Hoặc từng cổng riêng lẻ: `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun run check:banned`, `bun run lint:py`, `bun run lint:sh`.
 
 ## 11. Backend & Package-First (`backend/src/` & `packages/schema/`)
 
@@ -189,7 +177,7 @@ viện chuẩn cài sẵn trong dự án:
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
 | CRUD đơn giản                          | **Prisma Client Native** (`prisma.*`)                                                 |
 | CTE, `DISTINCT ON`, `LATERAL JOIN`     | **Kysely** type-safe (`db`, `sql` từ `backend/src/lib/kysely.ts`)                     |
-| SQL đặc thù PostgreSQL bắt buộc        | Chỉ `FOR UPDATE`, `pgvector <=>`, `pg_trgm`, `generate_series`, `pg_stat_statements` (kèm comment `agy-allow-raw-sql` ghi rõ lý do) |
+| SQL đặc thù PostgreSQL bắt buộc        | Chỉ `FOR UPDATE`, `pgvector <=>`, `pg_trgm`, `generate_series`, `pg_stat_statements` (tách riêng hàm đặt tên tường minh) |
 | Cache bộ nhớ                           | `LRUCache` (`lru-cache`) — cấm `new Map()` tự evict                                   |
 | Khoảng cách / hình học địa lý          | `@turf/distance`, `@turf/boolean-point-in-polygon` — cấm tự viết Haversine           |
 | Giờ mở cửa / ngày giờ                  | `isOpenNow` (`@rendez/schema`, dùng `opening_hours` + `Asia/Ho_Chi_Minh`), `date-fns` |

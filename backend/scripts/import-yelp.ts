@@ -1,43 +1,3 @@
-/**
- * Import Yelp Open Dataset (JSON Lines) vào Postgres — phục vụ bench/nghiên cứu
- * (xem docs/RESEARCH-PROTOCOL.md mục 3b), KHÔNG dùng cho dữ liệu sản phẩm.
- *
- * Nguồn: `business.json` + `review.json` của Yelp Open Dataset, mỗi dòng một
- * object JSON. Thư mục dữ liệu lấy từ env `YELP_DATA_DIR` (mặc định
- * `backend/data/yelp`); có thể truyền đường dẫn file cụ thể qua tham số dòng
- * lệnh — tiện chạy thử với file mẫu:
- *
- *   bun run scripts/import-yelp.ts                       # business.json + review.json
- *   bun run scripts/import-yelp.ts data/yelp/sample.jsonl # file trộn cả 2 loại
- *
- * Phân loại dòng theo hình dạng record: có `review_id` → review; có
- * `business_id` (không có `review_id`) → business. Nhờ vậy một file trộn vẫn
- * đọc được, và thứ tự business-trước-review của dataset gốc được giữ nguyên.
- *
- * Quy ước map (chốt trong đề bài, không tự mở rộng):
- * - `business_id` → `places.id` với tiền tố `yelp-`.
- * - `categories` (chuỗi phân tách bằng ",") → `tags`; `attributes` (WiFi,
- *   OutdoorSeating, Takeout…) → thêm tag tiếng Anh tương ứng.
- * - `hours` → `opening_hours` dạng OSM rút gọn: `Mo 10:00-22:00; Tu …`.
- * - Category không khớp bảng map → BỎ QUA business (không đoán nhóm).
- * - Review chỉ lấy `stars >= 4`, ghi vào `interaction_events` với
- *   `event_type = 'review'` và trọng số lấy từ `INTERACTION_WEIGHTS` (một
- *   nguồn duy nhất, không hardcode số ở đây).
- *
- * Hai điểm cần biết khi đọc kết quả:
- * - `interaction_events.user_id` là FK tới `users`, còn `user_id` của Yelp
- *   không phải UUID. Script suy ra UUID tất định (sha256 → UUID v5) và tạo
- *   user đại diện `yelp-<hash>` để FK hợp lệ — đây là user giả lập phục vụ
- *   huấn luyện/đo, không phải người dùng thật của Rendez.
- * - `places.published_at` để NULL: bản import này không tự đưa dữ liệu Yelp
- *   vào danh sách công khai của app.
- *
- * Idempotent: places upsert theo `id`; review chống trùng bằng
- * `context->>'yelp_review_id'` (bảng `interaction_events` không có unique key
- * nghiệp vụ nên phải tự kiểm trước khi insert).
- *
- * Ghi theo lô 1000 dòng/lượt để không phình bộ nhớ với `review.json` (~5 GB).
- */
 import { createHash } from "node:crypto"
 import { createReadStream, existsSync } from "node:fs"
 import { join } from "node:path"
@@ -48,14 +8,9 @@ import { prisma } from "../src/lib/prisma"
 
 const BATCH_SIZE = 1000
 
-/** Giá trị enum `place_category` trong Postgres (Prisma map `street_food` → `street-food`). */
 type DbPlaceCategory = "cafe" | "restaurant" | "street-food" | "bakery" | "bar"
 type DbPlaceStatus = "open" | "closed" | "unknown"
 
-/**
- * Bảng map category, xét theo thứ tự. `Food Stands`/`Street Vendors` phải đứng
- * TRƯỚC `Food` — nếu không, tiền tố "Food" sẽ nuốt mất nhóm street-food.
- */
 const CATEGORY_RULES: readonly (readonly [string, DbPlaceCategory])[] = [
   ["Coffee", "cafe"],
   ["Restaurants", "restaurant"],
@@ -66,7 +21,6 @@ const CATEGORY_RULES: readonly (readonly [string, DbPlaceCategory])[] = [
   ["Food", "restaurant"],
 ]
 
-/** Thuộc tính Yelp → tag tiếng Anh. Nhiều key cùng một tag thì dedup ở `buildTags`. */
 const ATTRIBUTE_TAGS: readonly (readonly [string, string])[] = [
   ["WiFi", "Wifi"],
   ["OutdoorSeating", "Outdoor Seating"],
@@ -129,7 +83,6 @@ function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null
 }
 
-/** Yelp ghi boolean dưới nhiều dạng: `true`, `"True"`, `"u'true'"`, `"free"`, `"no"`. */
 function isAffirmative(value: unknown): boolean {
   if (typeof value === "boolean") return value
   if (typeof value === "number") return value !== 0
@@ -146,7 +99,6 @@ function mapCategory(categories: string | null): DbPlaceCategory | null {
   return null
 }
 
-/** `categories` tách bằng "," + tag từ `attributes`, giữ thứ tự, bỏ trùng. */
 function buildTags(
   categories: string | null,
   attributes: Record<string, unknown> | null,
@@ -162,7 +114,6 @@ function buildTags(
   return tags
 }
 
-/** `7:0-17:0` → `07:00-17:00`; `0:0-0:0` (đóng cửa) → `off`; sai định dạng → null. */
 function formatTimeRange(range: string): string | null {
   const match = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(range.trim())
   if (!match) return null
@@ -175,7 +126,6 @@ function formatTimeRange(range: string): string | null {
   return `${open}-${close}`
 }
 
-/** `hours` của Yelp → chuỗi OSM rút gọn `Mo 10:00-22:00; Tu 10:00-22:00`. */
 function formatHours(hours: Record<string, unknown> | null): string | null {
   if (!hours) return null
   const parts: string[] = []
@@ -192,7 +142,6 @@ function formatHours(hours: Record<string, unknown> | null): string | null {
   return parts.length > 0 ? parts.join("; ") : null
 }
 
-/** `user_id` của Yelp → UUID tất định (sha256, dạng UUID v5) để làm FK `users.id`. */
 function yelpUserToUuid(yelpUserId: string): string {
   const hex = createHash("sha256").update(`yelp:user:${yelpUserId}`).digest("hex")
   const variant = ((parseInt(hex.slice(16, 18), 16) & 0x3f) | 0x80).toString(16).padStart(2, "0")
@@ -211,7 +160,7 @@ function toPlaceRow(record: Record<string, unknown>): PlaceRow | null {
   if (!businessId || !name) return null
 
   const category = mapCategory(asString(record["categories"]))
-  // Không khớp nhóm nào → bỏ, không đoán (dữ liệu rác làm hỏng eval).
+
   if (!category) return null
 
   const attributes = isRecord(record["attributes"]) ? record["attributes"] : null
@@ -336,7 +285,6 @@ async function main() {
   }
 
   async function flushReviews(): Promise<void> {
-    // Place phải vào DB trước: `interaction_events.place_id` là FK thật.
     await flushPlaces()
     if (reviewBatch.length === 0) return
     const batch = reviewBatch
@@ -354,7 +302,6 @@ async function main() {
     stats.reviewSkippedDuplicate += batch.length - fresh.length
     if (fresh.length === 0) return
 
-    // User đại diện cho tác giả review — FK `interaction_events.user_id` → `users.id`.
     const users = new Map<string, { id: string; name: string; handle: string; email: string }>()
     for (const review of fresh) {
       if (users.has(review.userId)) continue

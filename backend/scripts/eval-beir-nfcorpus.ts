@@ -1,8 +1,3 @@
-/**
- * Benchmark Thông tin Tìm kiếm trên BEIR NFCorpus (Nutrition Facts Corpus - Boleslavsky et al.).
- * Lĩnh vực: Y tế / Dinh dưỡng / Thực phẩm đời thực (3,633 tài liệu, 323 test queries).
- * Kiểm tra tính tổng quát của EGRF trên miền tài liệu dinh dưỡng đời sống.
- */
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { score } from "../src/lib/eval-metrics"
@@ -44,7 +39,7 @@ function loadCorpus(corpusPath: string): {
 
   for (const line of corpusLines) {
     if (!line) continue
-    const obj = JSON.parse(line)
+    const obj = JSON.parse(line) as { _id: string; title: string; text: string }
     const tokens = tokenize(`${obj.title} ${obj.text}`)
     docs.set(obj._id, {
       id: obj._id,
@@ -86,7 +81,7 @@ function loadQueries(queriesPath: string, qrels: Map<string, Map<string, number>
   const evalQueries: Query[] = []
   for (const line of queryLines) {
     if (!line) continue
-    const obj = JSON.parse(line)
+    const obj = JSON.parse(line) as { _id: string; text: string }
     if (qrels.has(obj._id)) {
       evalQueries.push({
         id: obj._id,
@@ -98,7 +93,7 @@ function loadQueries(queriesPath: string, qrels: Map<string, Map<string, number>
   return evalQueries
 }
 
-async function main() {
+function main() {
   const corpusPath = join(
     import.meta.dir,
     "..",
@@ -133,10 +128,8 @@ async function main() {
   const N = docs.size
   console.log(`  Corpus documents: ${N}`)
 
-  // Qrels
   const qrels = loadQrels(qrelsPath)
 
-  // Queries
   const evalQueries = loadQueries(queriesPath, qrels)
   console.log(`  Queries test có ground-truth: ${evalQueries.length}`)
 
@@ -160,13 +153,12 @@ async function main() {
   }
 
   const docList = [...docs.values()]
-  const dynamicK = Math.max(10, Math.floor(2 * Math.sqrt(N))) // k(3633) = 120
+  const dynamicK = Math.max(10, Math.floor(2 * Math.sqrt(N)))
 
   for (const q of evalQueries) {
     const groundTruth = qrels.get(q.id)!
     const gtSet = new Set(groundTruth.keys())
 
-    // 1. BM25
     const bm25Scores: { id: string; score: number }[] = []
     const qTokenSet = new Set(q.tokens)
 
@@ -195,7 +187,6 @@ async function main() {
     bm25Scores.sort((a, b) => b.score - a.score)
     const bm25Ranked = bm25Scores.map((x) => x.id)
 
-    // 2. Simulated Dense
     const denseScores: { id: string; score: number }[] = []
     for (const doc of docList) {
       let match = 0
@@ -210,7 +201,6 @@ async function main() {
     denseScores.sort((a, b) => b.score - a.score)
     const denseRanked = denseScores.map((x) => x.id)
 
-    // 3. Standard RRF (k=60)
     const rrfScores = new Map<string, number>()
     bm25Ranked.slice(0, 100).forEach((id, rank) => {
       rrfScores.set(id, (rrfScores.get(id) ?? 0) + 1 / (60 + rank + 1))
@@ -220,7 +210,6 @@ async function main() {
     })
     const standardRrfRanked = [...rrfScores.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0])
 
-    // 4. EGRF (Dynamic k(N) + Gating)
     const topBm25Score = bm25Scores[0]?.score ?? 0
     const wLexical = topBm25Score > 8.0 ? 1.4 : 1.0
     const wDense = topBm25Score > 8.0 ? 0.7 : 1.0
@@ -289,4 +278,4 @@ async function main() {
   console.log(`\nĐã ghi báo cáo: ${outPath}`)
 }
 
-await main()
+main()

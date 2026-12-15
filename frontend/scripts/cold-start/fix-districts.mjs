@@ -1,14 +1,5 @@
 #!/usr/bin/env node
-/**
- * Sửa `district` của ứng viên nghiên cứu theo `displayName` Nominatim trả về.
- *
- * Agent nghiên cứu gán quận theo cảm nhận từ snippet nên có thể lệch (ví dụ
- * "Nia café 3/12 Phan Thành Tài" bị gán Cẩm Lệ nhưng thực tế ở Hải Châu).
- * Nominatim trả `display_name` chứa phường/quận thật — đối chiếu với danh sách
- * đơn vị hành chính đang dùng trong dataset và ghi đè khi tìm thấy.
- *
- * Chạy: node scripts/cold-start/fix-districts.mjs
- */
+
 import { readFile, writeFile, readdir } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -18,10 +9,9 @@ const dataDir = join(root, "data/cold-start")
 const researchDir = join(dataDir, "research")
 
 const data = JSON.parse(await readFile(join(dataDir, "places.json"), "utf8"))
-/** Đơn vị hành chính đang dùng trong dataset (phường/xã theo OSM 2025). */
+
 const DISTRICTS = Object.keys(data.stats.byDistrict)
 
-/** Tìm tên đơn vị hành chính xuất hiện trong display_name (bỏ dấu để so). */
 function districtFromDisplayName(displayName) {
   if (!displayName) return null
   const normalized = displayName

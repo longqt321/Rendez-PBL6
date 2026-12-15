@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test"
 
-/**
- * Cài đặt hồ sơ: sửa tên → lưu → server (mock) xác nhận.
- *
- * Mock giữ dữ liệu trong bộ nhớ nên reload trang sẽ reset; test chỉ kiểm trong
- * cùng phiên — đúng hành vi hiện tại của adapter.
- */
 test("lưu cài đặt hồ sơ và thấy toast xác nhận", async ({ page }) => {
   await page.goto("/settings")
 
@@ -16,7 +10,6 @@ test("lưu cài đặt hồ sơ và thấy toast xác nhận", async ({ page }) 
   await page.getByRole("button", { name: "Lưu thay đổi" }).click()
   await expect(page.getByText("Đã lưu thay đổi hồ sơ.")).toBeVisible()
 
-  // Giá trị mới vẫn nằm trong form sau khi server trả về.
   await expect(nameInput).toHaveValue("Minh Anh Test")
 })
 

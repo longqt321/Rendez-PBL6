@@ -1,14 +1,5 @@
 #!/usr/bin/env node
-/**
- * Pha B — geocode ứng viên từ nghiên cứu tinyfish bằng Nominatim.
- *
- * Đọc các file JSON trong `data/cold-start/research/`, truy Nominatim
- * (`<địa chỉ>, Đà Nẵng`) để lấy toạ độ; chỉ giữ kết quả nằm trong địa giới
- * TP Đà Nẵng (bounding box kiểm tra ở rebuild). Nominatim yêu cầu tối đa
- * 1 request/giây — script tự giữ nhịp và cache kết quả.
- *
- * Chạy: node scripts/cold-start/geocode-nominatim.mjs
- */
+
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -21,11 +12,9 @@ const USER_AGENT = "danang-food-map/1.0 (cold-start data pipeline)"
 
 const cache = existsSync(cacheFile) ? JSON.parse(await readFile(cacheFile, "utf8")) : {}
 
-/** Geocode 1 địa chỉ; trả {lat, lng, displayName, precision} hoặc null. */
 async function geocode(address, name) {
   if (address in cache) return cache[address]
-  // Thử lần lượt: địa chỉ đầy đủ → "số nhà + đường" (bỏ phường/quận) → chỉ tên
-  // đường → tên quán (POI có thể có trong OSM dù địa chỉ viết khác).
+
   const parts = address.split(",").map((p) => p.trim())
   const variants = [
     { query: address, precision: "address" },
@@ -50,7 +39,6 @@ async function geocode(address, name) {
   return null
 }
 
-/** Một lần gọi Nominatim cho 1 chuỗi địa chỉ. */
 async function queryNominatim(address) {
   const url = new URL("https://nominatim.openstreetmap.org/search")
   url.searchParams.set("q", `${address}, Đà Nẵng`)
@@ -63,7 +51,7 @@ async function queryNominatim(address) {
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const [hit] = await res.json()
-  await new Promise((resolve) => setTimeout(resolve, 1100)) // 1 req/s của Nominatim
+  await new Promise((resolve) => setTimeout(resolve, 1100))
   return hit ?? null
 }
 

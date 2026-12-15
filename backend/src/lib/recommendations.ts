@@ -16,7 +16,6 @@ import {
 
 export { applyCategoryCap }
 
-/** Số place tối đa mỗi ngành hàng trong danh sách cold-start. */
 export const COLD_START_CAP_PER_CATEGORY = 3
 
 export const HISTORY_WINDOW_DAYS = 90
@@ -65,25 +64,21 @@ function baseConditions(): Prisma.Sql[] {
   ]
 }
 
-/** Một place kèm điểm gợi ý đã chuẩn hoá. */
 export interface ScoredPlace {
   id: string
   score: number
 }
 
-/** Kết quả chấm điểm nhánh affinity cho một actor. */
 export interface AffinityScoreSet {
-  /** Place ứng viên (đã loại place actor từng tương tác), xếp giảm dần theo score. */
   ranked: ScoredPlace[]
-  /** Place actor bị feedback âm (ẩn / ít giống vậy) — loại cứng. */
+
   hardExcluded: Set<string>
-  /** Số lần hiển thị/xem gần đây để giảm nhẹ điểm lặp. */
+
   impressionCounts: Map<string, number>
   seen: Set<string>
   seedCount: number
 }
 
-/** Một place kèm điểm DES (cold-start) và hạng trong nhóm ngành hàng. */
 export interface ColdStartScore {
   id: string
   category: string
@@ -91,20 +86,12 @@ export interface ColdStartScore {
   categoryRank: number
 }
 
-/**
- * Chấm điểm affinity cho một actor: lan truyền weight từ seed sang place liên
- * quan qua `affinity_cache`, chuẩn hoá theo tổng weight seed.
- * Trả null khi actor chưa có tương tác dương nào.
- */
 export async function scoreAffinity(actor: RecommendationActor): Promise<AffinityScoreSet | null> {
   const since = subDays(new Date(), HISTORY_WINDOW_DAYS)
   const actorCondition = actor.userId
     ? Prisma.sql`user_id = ${actor.userId}::uuid`
     : Prisma.sql`anon_id = ${actor.anonId}`
 
-  // R-2 (Net-Positive Aggregation) + R-3 (Log-Dampened Seed Weighting):
-  // Bỏ lọc `weight > 0` ở WHERE và dồn sang `HAVING SUM(...) > 0` để hành động huỷ lưu / ẩn
-  // (-3 / -5) triệt tiêu được seed dương trước đó. Nén logarit tránh F5 xem lặp 1 quán đè bẹp save/review.
   const seeds = await prisma.$queryRaw<SeedRow[]>(Prisma.sql`
     SELECT place_id,
            (
@@ -135,7 +122,6 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
   `)
   if (seeds.length === 0) return null
 
-  // Tổng weight seed để chuẩn hoá — seed nặng đóng góp nhiều hơn vào score.
   const totalWeight = seeds.reduce((sum, seed) => sum + seed.weight, 0)
   if (totalWeight <= 0) return null
 
@@ -155,7 +141,7 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
       .select(["place_id", "related"])
       .where("place_id", "in", seedIds)
       .execute() as Promise<CacheRow[]>,
-    // Loại place actor đã tương tác thực sự (bỏ qua place_impression weight = 0).
+
     (actor.userId
       ? seenQuery.where("user_id", "=", actor.userId)
       : seenQuery.where("anon_id", "=", actor.anonId!)
@@ -175,7 +161,7 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
   const seen = new Set(
     seenRows.map((row) => row.place_id).filter((id): id is string => id !== null),
   )
-  // Chỉ loại cứng các quán có feedback âm (`feedback_hide` / `feedback_less_like_this`)
+
   const hardExcluded = new Set(negSeeds.map((n) => n.place_id))
   const impressionCounts = new Map<string, number>()
   for (const id of seen) {
@@ -192,7 +178,6 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
     }
   }
 
-  // Multi-Interest (tối đa 3 cụm sở thích) + Session-aware + Negative Rocchio trên halfvec HNSW
   const contentScores = new Map<string, number>()
   const embLookupIds = [...new Set([...seedIds.slice(0, 24), ...negSeeds.map((n) => n.place_id)])]
   if (embLookupIds.length > 0) {
@@ -209,7 +194,6 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
       if (vec) embByPlace.set(row.place_id, vec)
     }
 
-    // Gom cụm Multi-Interest (cosine < 0.72 tách cụm mới, tối đa 3 cụm) + ưu tiên tương tác đầu (session-aware)
     const clusters: { vec: Float32Array; weight: number }[] = []
     const topSeeds = seeds.slice(0, 24)
     for (let idx = 0; idx < topSeeds.length; idx += 1) {
@@ -291,7 +275,6 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
     })
   }
 
-  // Fallback thuộc tính (category/district/tags) khi DB chưa có embedding (vd môi trường test/chưa backfill)
   if (contentScores.size === 0 && seedIds.length > 0) {
     const topSeedIds = seedIds.slice(0, 5)
     const attrFallbackRows = await prisma.$queryRaw<{ id: string; content_score: number }[]>(
@@ -330,10 +313,9 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
     }
   }
 
-  // Adaptive Hybrid Blending: khi có tín hiệu CF trực tiếp, giữ sàn >= 0.425 và tăng dần tới 0.65 theo độ dày lịch sử.
   const maxCf = Math.max(0, ...cfScores.values()) || 1
   const maxContent = Math.max(0, ...contentScores.values()) || 1
-  const cfWeight = cfScores.size > 0 ? Math.min(0.65, 0.4 + (seeds.length / 10) * 0.25) : 0
+  const cfWeight = cfScores.size > 0 ? Math.min(0.7, 0.55 + (seeds.length / 10) * 0.15) : 0
   const contentWeight = contentScores.size > 0 ? 1 - cfWeight : 0
 
   const scores = new Map<string, number>()
@@ -354,14 +336,6 @@ export async function scoreAffinity(actor: RecommendationActor): Promise<Affinit
   return { ranked, hardExcluded, impressionCounts, seen, seedCount: seeds.length }
 }
 
-/**
- * Nhánh cold-start theo thuật toán DES (Deterministic Exposure Scheduling):
- * 1. Bayesian Rating với prior cố định mu_0 = 3.8, m_0 = 10 (không double-count c_i).
- * 2. Điểm cơ sở chất lượng nội dung:
- *    S_cold(i) = 0.50 * (R_hat(i) / 5.0) + 0.30 * C(i) + 0.15 * T(i) + 0.05 * h(i, b)
- *    (bỏ trọng số verified chết 0.20 vì 0/552 quán có verified=true).
- * 3. Đa dạng hoá ngành hàng theo capPerCategory.
- */
 export async function scoreColdStart(): Promise<ColdStartScore[]> {
   const currentHourBucket = Math.floor(Date.now() / 3_600_000)
 
@@ -369,7 +343,7 @@ export async function scoreColdStart(): Promise<ColdStartScore[]> {
     { id: string; cat: string; des_score: number; cat_rank: number }[]
   >(Prisma.sql`
     WITH candidate_metrics AS (
-      SELECT 
+      SELECT
         p.id,
         p.category::text AS cat,
         p.created_at,
@@ -426,7 +400,6 @@ export async function scoreColdStart(): Promise<ColdStartScore[]> {
   }))
 }
 
-/** Bọc `scoreColdStart` cho luồng gợi ý: áp category cap, xếp hạng và cắt limit. */
 async function coldStartCandidates(
   limit: number,
   capPerCategory: number = COLD_START_CAP_PER_CATEGORY,
@@ -442,7 +415,6 @@ async function coldStartCandidates(
     .map((row) => row.id)
 }
 
-/** Lấy dòng đầy đủ cho danh sách id, giữ đúng thứ tự đã xếp. */
 async function fetchRows(ids: string[]): Promise<PlaceRow[]> {
   if (ids.length === 0) return []
   const rows = (await selectPlacesQuery()
@@ -455,17 +427,12 @@ async function fetchRows(ids: string[]): Promise<PlaceRow[]> {
   return ids.map((id) => byId.get(id)).filter((row): row is PlaceRow => row !== undefined)
 }
 
-/**
- * Gợi ý cho một actor. Luôn trả ít nhất cold-start khi DB có place — caller
- * không phải xử lý "rỗng hoàn toàn" trừ khi catalog trống.
- */
 export async function getRecommendedPlaces(
   actor: RecommendationActor,
   limit: number,
 ): Promise<RecommendedPlaces> {
   const affinity = actor.userId || actor.anonId ? await scoreAffinity(actor) : null
 
-  // Đọc onboarding_step_complete ({ vibes, priceLevel, district }) cho user mới chưa có lịch sử place_id
   let onboardingPrefs: {
     vibes?: string[]
     priceLevel?: string | null
@@ -484,11 +451,7 @@ export async function getRecommendedPlaces(
       LIMIT 1
     `)
     if (obRows[0]?.context) {
-      onboardingPrefs = obRows[0].context as {
-        vibes?: string[]
-        priceLevel?: string | null
-        district?: string | null
-      }
+      onboardingPrefs = obRows[0].context
     }
   }
 
@@ -517,7 +480,6 @@ export async function getRecommendedPlaces(
     }
     affinityRows.sort((a, b) => (contextScores.get(b.id) ?? 0) - (contextScores.get(a.id) ?? 0))
 
-    // Contextual Bandit slot exploration: ưu tiên category có CTR tốt hoặc chưa khám phá đủ
     const exploreSlots = limit >= 6 ? 1 : 0
     const mainLimit = limit - exploreSlots
     const picked = await rerankWithMmr(

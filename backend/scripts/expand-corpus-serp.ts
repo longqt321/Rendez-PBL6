@@ -1,11 +1,3 @@
-/**
- * Mở rộng & xác thực corpus địa điểm Đà Nẵng lên 1.500–2.000 quán từ:
- * 1. `backend/data/places.json` hiện có (553 quán — giữ nguyên dữ liệu curated & ảnh local)
- * 2. Serper Google Maps API (`SERPER_API_KEY`) theo lưới 12 phường × 7 nhóm F&B/Giải trí
- * 3. Raw OSM (`backend/data/raw/osm-L6-*.json`, `osm-L7-*.json`) cho các quán có tín hiệu rõ ràng
- *
- * Chạy: cd backend && bun run scripts/expand-corpus-serp.ts
- */
 import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon"
@@ -84,7 +76,7 @@ interface SerperPlace {
 }
 
 const ROOT_DIR = join(import.meta.dir, "../..")
-const PLACES_PATH = join(ROOT_DIR, "backend/data/places.json")
+const PLACES_PATH = join(ROOT_DIR, "data/places.json")
 const GEOJSON_PATH = join(ROOT_DIR, "backend/data/danang-districts.geojson")
 const RAW_DIR = join(ROOT_DIR, "backend/data/raw")
 const SERPER_CACHE_PATH = join(ROOT_DIR, "backend/data/raw/serper-danang-cache.json")
@@ -145,7 +137,7 @@ function isNoisePlace(name: string, types: string[]): boolean {
   const fName = fold(name)
   const fTypes = fold(types.join(" "))
   if (!fName || fName.length < 2) return true
-  // Giữ lại nếu tên/type rõ ràng là F&B hoặc giải trí hợp lệ (karaoke, bida, cinema, bowling, arcade)
+
   if (
     NOISE_PATTERN.test(fTypes) &&
     !/\b(cafe|coffee|restaurant|nha hang|bar|pub|bakery|dessert|street food|bida|karaoke|cinema|bowling|arcade)\b/u.test(
@@ -271,9 +263,7 @@ function buildTags(
   return tags
 }
 
-// Lưới truy vấn 12 phường × các nhóm đặc trưng Đà Nẵng
 const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; pages: number }[] = [
-  // Hải Châu (trung tâm dày đặc)
   {
     query: "quán ăn ngon Hải Châu Đà Nẵng",
     fallbackCat: "restaurant",
@@ -311,7 +301,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // Hòa Cường
   {
     query: "quán ăn nhà hàng Hòa Cường Đà Nẵng",
     fallbackCat: "restaurant",
@@ -331,7 +320,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // Thanh Khê
   {
     query: "quán ăn nhà hàng Thanh Khê Đà Nẵng",
     fallbackCat: "restaurant",
@@ -357,7 +345,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // An Hải (ven biển Mỹ Khê - Phạm Văn Đồng - Trần Hưng Đạo)
   {
     query: "hải sản nhà hàng An Hải Sơn Trà Đà Nẵng",
     fallbackCat: "restaurant",
@@ -383,7 +370,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // Sơn Trà (Thọ Quang, Mân Thái, Nại Hiên Đông)
   {
     query: "quán ăn hải sản Thọ Quang Sơn Trà Đà Nẵng",
     fallbackCat: "restaurant",
@@ -397,7 +383,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // Ngũ Hành Sơn (Mỹ An, Khuê Mỹ, Hòa Hải)
   {
     query: "nhà hàng quán ăn Mỹ An Ngũ Hành Sơn Đà Nẵng",
     fallbackCat: "restaurant",
@@ -417,7 +402,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // Liên Chiểu & Hòa Khánh
   {
     query: "quán ăn ngon Hòa Khánh Liên Chiểu Đà Nẵng",
     fallbackCat: "restaurant",
@@ -437,7 +421,6 @@ const QUERIES: { query: string; fallbackCat: CanonicalCategory; ll: string; page
     pages: 1,
   },
 
-  // An Khê, Cẩm Lệ, Hòa Xuân, Hải Vân
   {
     query: "quán ăn cà phê Cẩm Lệ Đà Nẵng",
     fallbackCat: "restaurant",
@@ -519,7 +502,6 @@ async function main() {
   const places: PlaceRecord[] = dataset.places.map((p) => ({ ...p }))
   console.log(`[expand] Khởi đầu: ${places.length} địa điểm hiện có`)
 
-  // Index hiện có để dedup & enrich
   const byFoldName = new Map<string, number[]>()
   const usedIds = new Set<string>(places.map((p) => p.id))
   for (let i = 0; i < places.length; i++) {
@@ -538,7 +520,7 @@ async function main() {
         return idx
       }
     }
-    // Check gần toạ độ < 45m và tên chứa nhau
+
     for (let i = 0; i < places.length; i++) {
       const p = places[i]!
       if (p.lat == null || p.lng == null) continue
@@ -553,7 +535,10 @@ async function main() {
   let serperRaw: { fallbackCat: CanonicalCategory; item: SerperPlace }[] = []
   if (existsSync(SERPER_CACHE_PATH)) {
     console.log(`[expand] Đọc cache Serper từ ${SERPER_CACHE_PATH}`)
-    serperRaw = await Bun.file(SERPER_CACHE_PATH).json()
+    serperRaw = (await Bun.file(SERPER_CACHE_PATH).json()) as {
+      fallbackCat: CanonicalCategory
+      item: SerperPlace
+    }[]
   } else {
     console.log(`[expand] Gọi Serper /maps (${QUERIES.length} cụm truy vấn)...`)
     for (const q of QUERIES) {
@@ -680,7 +665,6 @@ async function main() {
     addedFromSerper += 1
   }
 
-  // Bổ sung thêm từ OSM raw (nếu chưa đủ 1.500 hoặc để đa dạng hoá địa điểm địa phương có tên & toạ độ thật)
   let addedFromOsm = 0
   const osmFiles = existsSync(RAW_DIR)
     ? readdirSync(RAW_DIR).filter((f) => f.startsWith("osm-") && f.endsWith(".json"))
@@ -711,7 +695,6 @@ async function main() {
       )
       if (typeHints.length === 0 || isNoisePlace(name, typeHints)) continue
 
-      // Yêu cầu có ít nhất 1 tín hiệu địa chỉ/giờ mở/sđt/cuisine để đảm bảo chất lượng
       const hasMeta = Boolean(
         tags["addr:street"] ||
         tags.opening_hours ||
@@ -780,7 +763,6 @@ async function main() {
     }
   }
 
-  // Vá priceLevel cho các quán cũ chưa có (đạt >= 85% coverage)
   let priceFilled = 0
   for (const p of places) {
     if (p.priceLevel == null || p.priceLevel === "") {

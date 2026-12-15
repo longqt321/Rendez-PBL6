@@ -1,15 +1,3 @@
-/**
- * Benchmark RecSys trên MovieLens 1M Dataset chuẩn (GroupLens Research).
- * 1 triệu đánh giá từ 6,040 người dùng trên 3,900 bộ phim.
- *
- * Kiểm tra tính tổng quát (Generalization Test) của DES ngoài Yelp và MovieLens 100k.
- * So sánh:
- * - random: Uniform random sàn tham chiếu
- * - popularity: Tần suất và điểm toàn cục
- * - des: Deterministic Exposure Scheduling (Bayesian Shrinkage m_i = m_0*(1+0.5*C_i) + Jitter)
- * - item-item: Item-Item Cosine CF
- * - des-hybrid: Kết hợp CF relevance + DES Bayesian Shrinkage
- */
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { mulberry32, pairedBootstrap, score } from "../src/lib/eval-metrics"
@@ -81,7 +69,7 @@ function loadRatings1M(dataPath: string): Rating[] {
     const [userId, itemId, ratingStr, timestampStr] = line.split("::")
     if (!userId || !itemId || !ratingStr || !timestampStr) continue
     const rating = Number.parseFloat(ratingStr)
-    // Tương tác tích cực: rating >= 4.0 (chuẩn khắt khe của RecSys paper trên ML-1M)
+
     if (rating >= 4.0) {
       ratings.push({
         userId,
@@ -201,7 +189,7 @@ function computeDesScores1M(
   for (const itemId of catalog) {
     const meta = movieMap.get(itemId)
     const genreCount = meta ? meta.genres.length : 0
-    // C_i: hoàn thiện thông tin thể loại & metadata
+
     const c_i = Math.min(1.0, genreCount / 3.0)
 
     const v_i = itemCounts.get(itemId) ?? 0
@@ -217,7 +205,7 @@ function computeDesScores1M(
   return desScores
 }
 
-async function main() {
+function main() {
   const dataPath = join(
     import.meta.dir,
     "..",
@@ -250,10 +238,8 @@ async function main() {
   console.log(`  Catalog items              : ${catalog.length}`)
   console.log(`  Train ratings              : ${trainRatings.length}`)
 
-  // 1 & 2. Baselines (Popularity, Item-Item CF)
   const { itemCounts, itemRatingSum, popularityRanked, coOccur } = buildCooccurrence1M(trainRatings)
 
-  // 3. DES Model: Completeness-Conditioned Bayesian Quality Scorer
   const beta = 0.05
   const desScores = computeDesScores1M(catalog, movieMap, itemCounts, itemRatingSum)
 
@@ -277,7 +263,6 @@ async function main() {
     const relevant = testByUser.get(userId)!
     const seen = seenByUser.get(userId)!
 
-    // Random
     const randRng = mulberry32(SEED + fnv1a(userId))
     const randRanked = seededShuffle(
       catalog.filter((id) => !seen.has(id)),
@@ -285,11 +270,9 @@ async function main() {
     )
     results.random.set(userId, metricsFor(randRanked, relevant))
 
-    // Popularity
     const popRanked = popularityRanked.filter((id) => !seen.has(id))
     results.popularity.set(userId, metricsFor(popRanked, relevant))
 
-    // Item-Item CF
     const cfScores = new Map<string, number>()
     for (const item of seen) {
       const neighbors = coOccur.get(item)
@@ -306,7 +289,6 @@ async function main() {
     const cfWithFallback = [...cfRanked, ...popRanked.filter((id) => !cfScores.has(id))]
     results["item-item"].set(userId, metricsFor(cfWithFallback, relevant))
 
-    // DES độc lập
     const userSeed = fnv1a(`${userId}_bucket`)
     const desRanked = catalog
       .filter((id) => !seen.has(id))
@@ -319,7 +301,6 @@ async function main() {
       .map((x) => x.id)
     results.des.set(userId, metricsFor(desRanked, relevant))
 
-    // DES-Hybrid
     const hybridScores = new Map<string, number>()
     for (const cand of catalog) {
       if (seen.has(cand)) continue
@@ -346,7 +327,6 @@ async function main() {
     )
   }
 
-  // Paired bootstrap DES-Hybrid vs Item-Item
   console.log("\n=== Paired Bootstrap Test: DES-Hybrid vs Item-Item (NDCG@10) ===")
   const diffs = evalUsers.map(
     (u) => results["des-hybrid"].get(u)!.ndcg10 - results["item-item"].get(u)!.ndcg10,
@@ -391,4 +371,4 @@ async function main() {
   console.log(`\nĐã ghi báo cáo: ${outPath}`)
 }
 
-await main()
+main()

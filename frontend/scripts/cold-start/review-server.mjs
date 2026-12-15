@@ -1,18 +1,5 @@
 #!/usr/bin/env node
-/**
- * Công cụ duyệt thủ công cold-start data (D-048) — server nhỏ, không dependency.
- *
- * Vì sao tách khỏi app: MSW chạy trong browser không ghi được file, nên route
- * `/dev/review` trong app sẽ phải thêm Vite middleware. Tool độc lập này chỉ
- * đọc `places.json`, ghi `review-state.json` (overlay), và serve ảnh — không
- * đụng code app, không ảnh hưởng production.
- *
- * Chạy: node scripts/cold-start/review-server.mjs [--port 5198]
- *       node scripts/cold-start/review-server.mjs --data <file> [--state <file>]
- * Mặc định duyệt nguồn chuẩn `../backend/data/places.json`; `--data`
- * chỉ dùng khi cần duyệt dataset archive/khác.
- * Mở:  http://localhost:5198
- */
+
 import { createServer } from "node:http"
 import { readFile, writeFile, rename, stat } from "node:fs/promises"
 import { existsSync } from "node:fs"
@@ -28,22 +15,13 @@ const uiFile = join(scriptDir, "review-ui.html")
 const portArg = process.argv.indexOf("--port")
 const PORT = portArg > -1 ? Number(process.argv[portArg + 1]) : 5198
 
-/**
- * Mặc định mở nguồn chuẩn `backend/data/places.json` (512 địa điểm).
- * Đường dẫn tương đối tính từ thư mục `frontend/` để giữ thói quen chạy cũ.
- *
- * `--state <file>` tương ứng: quyết định của mỗi dataset phải nằm ở overlay
- * riêng, nếu không hai bộ sẽ ghi đè phán quyết lên nhau theo id trùng.
- */
 function argValue(flag) {
   const index = process.argv.indexOf(flag)
   return index > -1 ? process.argv[index + 1] : undefined
 }
 
 const dataArg = argValue("--data")
-const placesFile = dataArg
-  ? resolve(root, dataArg)
-  : resolve(root, "../backend/data/places.json")
+const placesFile = dataArg ? resolve(root, dataArg) : resolve(root, "../data/places.json")
 
 function resolveStateFile() {
   const explicitState = argValue("--state")
@@ -52,7 +30,6 @@ function resolveStateFile() {
 }
 const stateFile = resolveStateFile()
 
-/** Trường client cần để duyệt — bỏ `imageNote`/`collectedAt` cho nhẹ payload. */
 const FIELDS = [
   "id",
   "name",
@@ -88,12 +65,10 @@ const MIME = {
 const dataset = JSON.parse(await readFile(placesFile, "utf8"))
 const places = dataset.places.map((p) => Object.fromEntries(FIELDS.map((k) => [k, p[k]])))
 
-/** Overlay quyết định duyệt — KHÔNG sửa places.json. */
 const emptyState = { version: 1, updatedAt: new Date().toISOString(), decisions: {} }
 let state = existsSync(stateFile) ? JSON.parse(await readFile(stateFile, "utf8")) : emptyState
 state.decisions ??= {}
 
-/** Ghi atomic: file tạm rồi rename — tránh mất dữ liệu nếu tắt giữa chừng. */
 async function saveState() {
   state.updatedAt = new Date().toISOString()
   const tmp = `${stateFile}.tmp`
@@ -131,9 +106,10 @@ function readBody(req) {
   })
 }
 
-/** Chỉ serve file trong `data/cold-start/images` — chặn path traversal. */
 async function serveImage(res, urlPath) {
-  const rel = decodeURIComponent(urlPath.replace(/^\/images\//, ""))
+  const rel = decodeURIComponent(
+    urlPath.startsWith("/images/") ? urlPath.slice("/images/".length) : urlPath,
+  )
   const abs = normalize(join(imagesDir, rel))
   if (!abs.startsWith(imagesDir + sep)) return sendJson(res, 403, { error: "Ngoài thư mục ảnh" })
   try {

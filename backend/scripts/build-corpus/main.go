@@ -1,12 +1,12 @@
-// build-corpus: biến raw Overpass JSON thành corpus POI đã lọc, kèm bảng funnel.
-//
-// Chạy: cd backend/scripts/build-corpus && go build -o build-corpus . && ./build-corpus
-//
-// Đọc mọi file trong ../data/raw/osm-*.json (không ghi đè), lọc 6 tầng, in
-// bảng funnel + phân bố, xuất ../data/places.json theo ĐÚNG shape của
-// frontend/data/cold-start/places.json để seed.ts dùng lại không cần sửa logic.
-//
-// Nguyên tắc: mỗi tầng phải đếm số vào/ra. Không tầng nào lọc im lặng.
+
+
+
+
+
+
+
+
+
 package main
 
 import (
@@ -23,10 +23,10 @@ import (
 	"unicode"
 )
 
-// ---------- Hằng số định danh (S1192) ----------
+
 
 const (
-	// Category slugs
+
 	catCafe             = "cafe"
 	catQuanAn           = "quan-an"
 	catQuanNhau         = "quan-nhau"
@@ -87,7 +87,7 @@ const (
 	catMassage          = "massage"
 	catKhac             = "khac"
 
-	// District names (canonical 6 quận)
+
 	distHaiChau    = "Hải Châu"
 	distThanhKhe   = "Thanh Khê"
 	distSonTra     = "Sơn Trà"
@@ -95,20 +95,20 @@ const (
 	distLienChieu  = "Liên Chiểu"
 	distCamLe      = "Cẩm Lệ"
 
-	// Điểm chất lượng phân khoảng
+
 	bucket0To19   = "0-19"
 	bucket20To39  = "20-39"
 	bucket40To59  = "40-59"
 	bucket60To79  = "60-79"
 	bucket80To100 = "80-100"
 
-	// Giá trị tag OSM phổ biến
+
 	valYes  = "yes"
 	valOnly = "only"
 	valWlan = "wlan"
 	valOsm  = "osm"
 
-	// Tag keys
+
 	tagCuisine         = "cuisine"
 	tagOpeningHours    = "opening_hours"
 	tagPhone           = "phone"
@@ -127,7 +127,7 @@ const (
 	tagAddrStreet      = "addr:street"
 	tagAddrHousenumber = "addr:housenumber"
 
-	// Terms & labels
+
 	termJapanese = "japanese"
 	termKorean   = "korean"
 	termChinese  = "chinese"
@@ -142,14 +142,14 @@ const (
 	labelChay    = "Chay"
 )
 
-// ---------- Kiểu dữ liệu raw OSM ----------
+
 
 type rawElement struct {
 	Type      string   `json:"type"`
 	ID        int64    `json:"id"`
 	Lat       *float64 `json:"lat"`
 	Lon       *float64 `json:"lon"`
-	Timestamp string   `json:"timestamp"` // chỉ có khi query dùng `out meta`
+	Timestamp string   `json:"timestamp"`
 	Version   int      `json:"version"`
 	Center    *struct {
 		Lat float64 `json:"lat"`
@@ -162,7 +162,7 @@ type rawFile struct {
 	Elements []rawElement `json:"elements"`
 }
 
-// ---------- Kiểu dữ liệu xuất ra (khớp ColdStartPlace) ----------
+
 
 type outPlace struct {
 	ID           string   `json:"id"`
@@ -188,23 +188,23 @@ type outPlace struct {
 	CollectedAt  *string  `json:"collectedAt"`
 	Tier         *string  `json:"tier"`
 	Status       string   `json:"status"`
-	// Tags: nhãn tiện ích/ẩm thực sinh từ tag OSM thật (cuisine, diet:vegetarian,
-	// outdoor_seating, takeaway, internet_access). Curated giữ nguyên như cũ.
+
+
 	Tags []string `json:"tags"`
-	// Quality: điểm 0–100 do build-corpus chấm (tên + metadata + độ mới).
-	// Chỉ dùng để CHỌN quán khi cần cắt bớt, không dùng trong ranker.
+
+
 	Quality int `json:"quality"`
-	// Vibes: tối đa 3 nhãn "không khí" sinh từ tín hiệu OSM THẬT (internet_access,
-	// outdoor_seating, takeaway, diet:vegetarian, amenity=bar/pub, category
-	// quan-nhau/karaoke/cinema/arcade). Không suy đoán — place không có tín hiệu
-	// nào thì vibes rỗng (card tự ẩn). Curated luôn rỗng (không có dữ liệu gốc).
+
+
+
+
 	Vibes []string `json:"vibes"`
-	// DistrictApprox=true nghĩa là district là PHỎNG ĐOÁN theo centroid gần
-	// nhất, không phải addr:district thật của OSM. Feature f_district của
-	// ranker phải coi những bản ghi này là "xấp xỉ" (ghi rõ trong báo cáo).
+
+
+
 	DistrictApprox bool `json:"districtApprox,omitempty"`
-	// Cờ metadata NỘI BỘ (không serialize) — thống kê tính SAU khi gộp curated
-	// và cap-cafe để % khớp đúng corpus cuối (L-002).
+
+
 	mHours, mPhone, mCuisine, mWebsite bool
 }
 
@@ -213,7 +213,7 @@ type outDataset struct {
 	Places []outPlace     `json:"places"`
 }
 
-// ---------- Bộ đếm funnel & candidate ----------
+
 
 type funnel struct {
 	Raw, T1, T2, T2b, T3, T4, T4b, T5, T6 int
@@ -224,46 +224,46 @@ type cand struct {
 	name        string
 	lat         float64
 	lng         float64
-	namePenalty int // điểm phạt từ judgeName (âm hoặc 0)
+	namePenalty int
 }
 
-// dropReasons: đếm lý do loại của T2b + T4b để in bảng.
+
 var dropReasons = map[string]int{}
 
-// ---------- Lexicon món ăn (longest-match, khớp TRỌN TỪ) ----------
 
-// Thứ tự quan trọng: dài trước, ngắn sau. Map sang nhãn category của dataset.
-// Mọi term được khớp bằng containsWord (biên từ) — xem chú thích ở đó.
-// Nhãn mới ngoài 34 nhãn gốc: quan-nhau, mart, farm, trung (D-AI-32).
+
+
+
+
 var dishLexicon = []struct {
 	term string
 	cat  string
 }{
-	// --- Nhật (dài trước) ---
+
 	{"nhat ban", catNhat}, {termJapanese, catNhat},
 	{"sashimi", catNhat}, {"yakitori", catNhat}, {"izakaya", catNhat},
 	{"onigiri", catNhat}, {"tempura", catNhat}, {termSushi, catNhat},
 	{termRamen, catNhat}, {"udon", catNhat}, {"soba", catNhat},
 	{"bento", catNhat}, {"matcha", catNhat},
-	// --- Hàn ---
+
 	{"han quoc", catHan}, {termKorean, catHan}, {"korea", catHan},
 	{"samgyeopsal", catHan}, {"bibimbap", catHan}, {"bulgogi", catHan},
 	{"tteokbokki", catHan}, {"tokbokki", catHan}, {"kimchi", catHan},
 	{"gogi", catHan}, {"soju", catHan},
-	// --- Thái ---
+
 	{"thai lan", catThai}, {"pad thai", catThai},
 	{"tom yum", catThai}, {"tom yam", catThai}, {catThai, catThai},
-	// --- Trung (trước đây sai thành `khac`) ---
+
 	{"trung hoa", catTrung}, {"trung quoc", catTrung}, {termChinese, catTrung},
 	{"xiao long bao", catTrung}, {"dim sum", catTrung}, {"dimsun", catTrung},
 	{"dumpling", catTrung},
-	// --- Ấn ---
+
 	{"an do", catAnDo}, {termIndian, catAnDo}, {"biryani", catAnDo},
 	{"masala", catAnDo}, {"naan", catAnDo}, {"curry", catAnDo},
-	// --- Âu / Mỹ ---
+
 	{"spaghetti", catY}, {"pho mai", catY}, {termPizza, catY}, {"pasta", catY},
 	{termBurger, catAnVat}, {"steak", catY},
-	// --- Món Việt dài ---
+
 	{"banh trang thit heo", catBanhTrangThitHeo},
 	{"banh canh ca loc", catBanhCanh},
 	{"bun mam nem", catBunMamNem},
@@ -297,10 +297,10 @@ var dishLexicon = []struct {
 	{"bun rieu", catBun},
 	{"bun thit", catBun},
 	{"quan nhau", catQuanNhau},
-	// "quan an" / "nha hang" ĐÃ BỎ: từ chung chung, đứng trước "chay"/món cụ thể
-	// nên đè nhãn ("Nhà hàng chay" từng ra quan-an thay vì chay — MAJOR 4).
-	// Loại hình này do tag amenity quyết định ở fallback.
-	// --- Món nước / một âm tiết ---
+
+
+
+
 	{catBun, catBun}, {catPho, catPho}, {catChao, catChao}, {catLau, catLau},
 	{catNuong, catNuong}, {"oc", catHaiSan}, {catCom, catCom}, {catChe, catChe},
 	{"kem", catKemBo}, {"bia", catQuanNhau}, {catXoi, catCom},
@@ -309,8 +309,8 @@ var dishLexicon = []struct {
 	{catBanh, catBanh},
 }
 
-// init: sắp dishLexicon theo ĐỘ DÀI term GIẢM DẦN — longest-match đúng nghĩa,
-// không phụ thuộc thứ tự khai báo (MAJOR 4: "bun bo hue" phải thắng "bun").
+
+
 func init() {
 	sort.SliceStable(dishLexicon, func(i, j int) bool {
 		return len(dishLexicon[i].term) > len(dishLexicon[j].term)
@@ -324,8 +324,8 @@ var cuisineMap = map[string]string{
 	termKorean: catHan, "korean_bbq": catHan, "bibimbap": catHan, "kimchi": catHan,
 	catThai: catThai, "thai_food": catThai, "vietnamese_street_food": catVietNam,
 	termIndian: catAnDo, "curry": catAnDo, "biryani": catAnDo,
-	// `chinese` KHÔNG map về `khac` nữa — `khac` là thùng nhiễu bị cảnh báo >20%,
-	// đẩy quán Trung vào đó vừa mất thông tin vừa làm nhiễu chỉ tiêu A7.
+
+
 	termChinese: catTrung, "dim_sum": catTrung, "cantonese": catTrung,
 	"sichuan": catTrung, "taiwanese": catTrung, "hotpot": catLau, "hot_pot": catLau,
 	termSeafood: catHaiSan, "fish": catHaiSan,
@@ -342,8 +342,8 @@ var cuisineMap = map[string]string{
 	"sandwich": catBanhMi, "juice": catSinhTo, "smoothie": catSinhTo,
 }
 
-// tagCuisineMap: cuisine OSM → nhãn tiếng Việt cho trường tags. Cuisine lạ
-// KHÔNG có trong map → bỏ (không dịch máy móc bừa — D-049).
+
+
 var tagCuisineMap = map[string]string{
 	"vietnamese": "Món Việt", "coffee_shop": "Cà phê", termSeafood: "Hải sản",
 	termKorean: "Món Hàn", termJapanese: "Món Nhật", termIndian: "Món Ấn",
@@ -354,8 +354,8 @@ var tagCuisineMap = map[string]string{
 	termChinese: "Món Trung",
 }
 
-// buildTags: sinh tags từ tag OSM thật. Dedup, sort alphabet (thứ tự ổn định),
-// tối đa 6 tag.
+
+
 func buildTags(tags map[string]string) []string {
 	set := map[string]bool{}
 	add := func(l string) {
@@ -393,12 +393,12 @@ func buildTags(tags map[string]string) []string {
 	return out
 }
 
-// buildVibes: sinh nhãn "không khí" từ tín hiệu OSM THẬT, tối đa 3, thứ tự ưu
-// tiên cố định (Làm việc → Ngoài trời → Mang đi → Nhậu nhẹt → Giải trí → Chay).
-//
-// Nguyên tắc: KHÔNG suy đoán. Cafe không khai internet_access thì KHÔNG gán
-// "Làm việc" (nhiều quán có wifi nhưng OSM không ghi — bịa là sai). Place không
-// có tín hiệu nào → mảng rỗng, card tự ẩn khối vibes.
+
+
+
+
+
+
 func isWorkingVibe(tags map[string]string, cat string) bool {
 	if cat != catCafe {
 		return false
@@ -448,16 +448,16 @@ func buildVibes(tags map[string]string, cat string) []string {
 	return out
 }
 
-// ---------- Trọng tâm 6 quận (xấp xỉ — dùng khi thiếu addr:district) ----------
-//
-// Đà Nẵng có 8 đơn vị cấp huyện: 6 quận (Hải Châu, Thanh Khê, Sơn Trà, Ngũ Hành
-// Sơn, Liên Chiểu, Cẩm Lệ) + 2 huyện (Hòa Vang, Hoàng Sa). Ứng dụng CHỈ lọc theo
-// 6 quận — 2 huyện bị loại: Hòa Vang là huyện ngoại thành gần như không có POI
-// ăn uống trong corpus (2/344), Hoàng Sa là huyện đảo không có POI đất liền nào;
-// giữ trong bộ lọc chỉ cho kết quả rỗng, gây hiểu nhầm là app lỗi.
-// LƯU Ý TRUNG THỰC: từ 01/7/2025 Đà Nẵng bãi bỏ cấp quận/huyện (còn phường/xã
-// trực thuộc TP), nên đây là PHÂN NHÓM XẤP XỈ theo quận cũ, không phải đơn vị
-// hành chính hiện hành.
+
+
+
+
+
+
+
+
+
+
 var districtCentroids = map[string][2]float64{
 	distHaiChau:    {16.0678, 108.2208},
 	distThanhKhe:   {16.0450, 108.2050},
@@ -470,23 +470,23 @@ var districtCentroids = map[string][2]float64{
 var (
 	letterRe    = regexp.MustCompile(`\p{L}`)
 	stripPrefix = []string{"quán ", "quan ", "cà phê ", "ca phe ", "cafe ", "tiệm ", "tiem ", "nhà hàng ", "nha hang "}
-	reMenuList  = regexp.MustCompile(`(,\s*){2,}`) // ≥3 món liệt kê liên tiếp
+	reMenuList  = regexp.MustCompile(`(,\s*){2,}`)
 )
 
-// ---------- Từ điển phụ trợ cho việc ĐÁNH GIÁ TÊN ----------
 
-// nonFoodMarkers: tên nói rõ KHÔNG phải quán ăn/giải trí. Gặp là loại ở T2b
-// và không bao giờ được gán nhãn ẩm thực (L-021).
+
+
+
 var nonFoodMarkers = []string{
 	"khach san", "hotel", "resort", "homestay", "nha nghi", "guesthouse",
 	"thu cung", "pet shop", "nobipet", "thu y",
 	"dien thoai", "thegioididong", "fpt shop", "vien thong",
 	"tuong niem", "nghia trang", "bia da", "nha tho", "nghia dia",
 	"ngan hang", "cay xang", "tram xang",
-	// Văn phòng / kho / showroom — không phải điểm đến (audit 2026-11-11:
-	// "Văn phòng Tổng công ty Doticom" → banh-mi, 4× "TaKing Kho" → sieu-thi).
+
+
 	"van phong", "cong ty", "showroom", "kho so", "kho hang", "trung tam bao hanh",
-	// Bán lẻ phi thực phẩm & giải trí/thể thao/tâm linh ngoài phạm vi F&B/Nightlife.
+
 	"noi that", "thiet bi", "dien may", "luu niem", "souvenir",
 	"san bong", "pickleball", "ho boi", "be boi", "boi loi", "the thao",
 	"ban cung", "archery", "climbing", "paintball", "skatepark", "patin",
@@ -496,17 +496,17 @@ var nonFoodMarkers = []string{
 	"coworking", "laundry", "giat say",
 }
 
-// nearMarkers: tên mô tả VỊ TRÍ so với POI khác — không phải tên cơ sở (L-020).
+
 var nearMarkers = []string{"gan", "near", "doi dien", "ke ben", "ben canh", "phia sau", "sau lung"}
 
-// addrMarkers: dấu hiệu tên là ĐỊA CHỈ chứ không phải tên quán.
+
 var addrMarkers = []string{"doi dien", "gan", "kiet", "hem", "ngo", "nga ba", "nga tu", "ben canh", "phia sau"}
 
-// vnGivenNames: âm tiết thường dùng làm TÊN RIÊNG của người Việt (không dấu).
-// Dùng để nhận diện tên trơ kiểu "hường", "nga", "oanh" — KHÔNG dùng để loại
-// "Bà Dưỡng"/"Cô Sáu" (có kính ngữ, 2 từ → chỉ bị phạt nhẹ).
-// Cố ý KHÔNG có: thai, han, nhat, trung, y, mi... vì trùng tên món/quốc gia.
-// "huong" CÓ trong danh sách — "hường"/"hương" là tên người phổ biến nhất lọt corpus.
+
+
+
+
+
 var vnGivenNames = map[string]bool{
 	"an": true, "anh": true, "bach": true, "bang": true, "bao": true,
 	"bich": true, "binh": true, "cam": true, "chau": true, "chi": true,
@@ -532,7 +532,7 @@ var vnGivenNames = map[string]bool{
 	"vinh": true, "vu": true, "vy": true, "xuan": true, "yen": true,
 }
 
-// dishWordSet: từ đơn là TÊN MÓN — không bao giờ coi là tên người.
+
 var dishWordSet = map[string]bool{
 	catCom: true, catBun: true, catPho: true, catChao: true, catChe: true,
 	catKemBo: true, "oc": true, catLau: true, catXoi: true, catBanh: true,
@@ -545,7 +545,7 @@ var dishWordSet = map[string]bool{
 	"cha": true, termPizza: true, termBurger: true, termSushi: true, termRamen: true,
 }
 
-// ---------- Hàm phụ ----------
+
 
 func haversine(lat1, lon1, lat2, lon2 float64) float64 {
 	const R = 6371000.0
@@ -556,7 +556,7 @@ func haversine(lat1, lon1, lat2, lon2 float64) float64 {
 	return 2 * R * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
-// normalizeName: bỏ dấu, lowercase, bỏ tiền tố loại hình, gộp khoảng trắng.
+
 func normalizeName(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	s = removeDiacritics(s)
@@ -570,16 +570,16 @@ func normalizeName(s string) string {
 	return s
 }
 
-// isWordByte: ký tự ASCII chữ/số. Dùng cho biên từ.
+
 func isWordByte(b byte) bool {
 	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
 }
 
-// containsWord: khớp `term` như MỘT TỪ trọn vẹn trong `flat` (đã bỏ dấu).
-//
-// Vì sao không dùng strings.Contains: "Comfort Cafe" chứa "com" (cơm),
-// "Ocean" chứa "oc" (ốc), "Smart Coffee" chứa "mart" (mart), "Phoenix" chứa
-// "pho" (phở) — tất cả đều bị gán nhãn sai. Biên từ là ký tự không phải chữ/số.
+
+
+
+
+
 func containsWord(flat, term string) bool {
 	if term == "" {
 		return false
@@ -602,7 +602,7 @@ func containsWord(flat, term string) bool {
 }
 
 func removeDiacritics(s string) string {
-	// Bảng thay thế tiếng Việt đầy đủ (NFC đã chuẩn hoá ở OSM).
+
 	repl := strings.NewReplacer(
 		"à", "a", "á", "a", "ả", "a", "ã", "a", "ạ", "a",
 		"ă", "a", "ằ", "a", "ắ", "a", "ẳ", "a", "ẵ", "a", "ặ", "a",
@@ -621,12 +621,12 @@ func removeDiacritics(s string) string {
 	return repl.Replace(s)
 }
 
-// ---------- Tập nhãn hợp lệ (chống lệch code ↔ dữ liệu) ----------
 
-// validCategories: TẬP NHÃN DUY NHẤT được phép xuất hiện trong corpus.
-// assignCategory trả nhãn ngoài tập này → build FAIL, không ghi file.
-// Lý do: lần trước code đổi `mart`→`sieu-thi` nhưng JSON trên đĩa vẫn là bản
-// build cũ; mọi phân tích đo trên dữ liệu không khớp code (L-019).
+
+
+
+
+
 var validCategories = map[string]bool{
 	catCafe: true, catQuanAn: true, catQuanNhau: true, catAnVat: true,
 	catVietNam: true, catBanhMi: true, catPho: true, catBun: true, catCom: true,
@@ -646,7 +646,7 @@ var validCategories = map[string]bool{
 	catKhac: true,
 }
 
-// ---------- Đánh giá tên: tên có SEARCHABLE không? ----------
+
 
 type nameVerdict struct {
 	drop    bool
@@ -654,8 +654,8 @@ type nameVerdict struct {
 	reason  string
 }
 
-// longestAlphaRun: chuỗi chữ cái dài nhất liền mạch.
-// "3C"→1, "B&B"→1, "N&M"→1, "F29"→1, "AMP"→3, "K7 burger"→6.
+
+
 func longestAlphaRun(s string) int {
 	best, cur := 0, 0
 	for _, r := range s {
@@ -671,9 +671,9 @@ func longestAlphaRun(s string) int {
 	return best
 }
 
-// isAddressOnly: tên là ĐỊA CHỈ ("43 Hòa Phú 9", "741 Ngô Quyền - Đối diện
-// Vincom Plaza"), không phải tên quán. Giữ lại nếu phần còn lại chứa tên món
-// ("Mì Quảng 1A" — bắt đầu bằng chữ nên không vào đây).
+
+
+
 func isAddressOnly(name string) bool {
 	flat := removeDiacritics(strings.ToLower(strings.TrimSpace(name)))
 	if flat == "" || flat[0] < '0' || flat[0] > '9' {
@@ -696,8 +696,8 @@ func isAddressOnly(name string) bool {
 	return len(strings.Fields(rest)) <= 4
 }
 
-// isBareGivenName: MỘT từ, là âm tiết tên người, không có kính ngữ, không phải
-// tên món ("hường", "nga", "oanh"). KHÔNG chạm "Bà Dưỡng"/"Cô Sáu" (2 từ).
+
+
 func isBareGivenName(name string) bool {
 	flat := removeDiacritics(strings.ToLower(strings.TrimSpace(name)))
 	if flat == "" || strings.Contains(flat, " ") {
@@ -706,8 +706,8 @@ func isBareGivenName(name string) bool {
 	return vnGivenNames[flat] && !dishWordSet[flat]
 }
 
-// allWordsAreGivenNames: mọi từ đều là âm tiết tên người ("Diễm Hồng") —
-// chỉ PHẠT nhẹ, không loại (có thể là tên quán thật).
+
+
 func allWordsAreGivenNames(flat string) bool {
 	fs := strings.Fields(flat)
 	if len(fs) == 0 || len(fs) > 3 {
@@ -721,8 +721,8 @@ func allWordsAreGivenNames(flat string) bool {
 	return true
 }
 
-// isDishOnly: tên CHỈ là tên món, không có thương hiệu ("Bánh cuốn", "Hu Tieu").
-// Chỉ phạt nhẹ — vẫn cần cho query theo món.
+
+
 func isDishOnly(flat string) bool {
 	for _, e := range dishLexicon {
 		if flat == e.term {
@@ -732,8 +732,8 @@ func isDishOnly(flat string) bool {
 	return false
 }
 
-// judgeName: quyết định loại / phạt tên. Chạy TRƯỚC T3 dedup để key dedup
-// không bị tên rác làm bẩn.
+
+
 func judgeName(name string) nameVerdict {
 	flat := removeDiacritics(strings.ToLower(strings.TrimSpace(name)))
 	for _, m := range nonFoodMarkers {
@@ -762,15 +762,15 @@ func judgeName(name string) nameVerdict {
 		p -= 5
 	}
 	if reMenuList.MatchString(name) {
-		p -= 10 // tên là cả thực đơn
+		p -= 10
 	}
 	return nameVerdict{penalty: p, reason: "mem"}
 }
 
-// ---------- Kiểm tra metadata giả (OSM vandalism) ----------
 
-// looksFakePhone: số điện thoại không thể là thật — toàn số giống nhau, quá
-// ngắn/dài, hoặc dãy đếm quen thuộc ("123456789").
+
+
+
 func looksFakePhone(p string) bool {
 	d := strings.Map(func(r rune) rune {
 		if r >= '0' && r <= '9' {
@@ -799,7 +799,7 @@ func looksFakePhone(p string) bool {
 	return false
 }
 
-// looksFakeWebsite: không có dấu chấm, có khoảng trắng, hoặc quá ngắn.
+
 func looksFakeWebsite(w string) bool {
 	w = strings.TrimSpace(w)
 	if w == "" || strings.ContainsAny(w, " \t") {
@@ -833,15 +833,15 @@ func realWebsite(tags map[string]string) string {
 	return w
 }
 
-// ---------- Bộ lọc "địa điểm nổi bật" (D-AI-42) ----------
-//
-// App hướng tới điểm ĐI CHƠI cho giới trẻ, không phải tiện ích Google Maps.
-// Loại hẳn: cửa hàng tiện lợi, tạp hóa, cửa hàng thực phẩm, cửa hàng rượu,
-// nông trại. Giữ: mall + siêu thị lớn (điểm mua sắm thật), chợ nổi tiếng.
 
-// App giữ phạm vi thuần Ẩm thực, Cà phê & Nightlife (F&B):
-// Loại hẳn các nhóm phi F&B (tiện ích bán lẻ, chợ tổng hợp, rạp phim, bida,
-// bowling, arcade, công viên nước, spa/massage, karaoke, nông trại).
+
+
+
+
+
+
+
+
 var dropCategories = map[string]bool{
 	catCuaHangTienLoi:  true,
 	catTapHoa:          true,
@@ -861,15 +861,15 @@ var dropCategories = map[string]bool{
 	catMassage:         true,
 }
 
-// chainNames: chuỗi F&B/giải trí có mặt thật ở ĐN — tín hiệu "kinh doanh thật"
-// dù OSM thiếu phone/website.
+
+
 var chainNames = []string{
 	"highlands", "katinat", "phe la", "the coffee house", "trung nguyen",
 	"passio", "cong ca phe", "starbucks", "phuc long", "milano",
 	"cgv", "lotte cinema", "galaxy cinema", "beta cinemas",
 }
 
-// businessSignals: đếm tín hiệu "cơ sở kinh doanh thật" (0–5).
+
 func businessSignals(tags map[string]string, name string) int {
 	n := 0
 	if realPhone(tags) != "" {
@@ -894,7 +894,7 @@ func businessSignals(tags map[string]string, name string) int {
 	return n
 }
 
-// isNotable: giữ địa điểm? Trả (giữ, lý do loại).
+
 func isNotable(tags map[string]string, name, cat string, minSignals int) (bool, string) {
 	if dropCategories[cat] || cat == catKhac {
 		return false, "loai-hinh-phi-fnb"
@@ -905,8 +905,8 @@ func isNotable(tags map[string]string, name, cat string, minSignals int) (bool, 
 	return false, "thieu-tin-hieu"
 }
 
-// hasNearMarker: tên mô tả VỊ TRÍ so với POI khác ("Gần Vincom Plaza",
-// "Đối diện chợ") — không phải tên cơ sở, không được dùng để gán loại hình.
+
+
 func hasNearMarker(flat string) bool {
 	for _, m := range nearMarkers {
 		if containsWord(flat, m) {
@@ -916,7 +916,7 @@ func hasNearMarker(flat string) bool {
 	return false
 }
 
-// ---------- Phân loại danh mục (S3776 refactoring) ----------
+
 
 func categoryFromPrimaryShop(shop string) string {
 	switch shop {
@@ -929,16 +929,16 @@ func categoryFromPrimaryShop(shop string) string {
 	case "greengrocer", termSeafood, "butcher", "deli", "wholesale":
 		return catCuaHangThucPham
 	case "wine", "alcohol":
-		// Cửa hàng BÁN rượu ≠ quán nhậu (MAJOR 6).
+
 		return catCuaHangRuou
 	case catMassage:
-		// shop=massage ở VN là cơ sở massage, KHÔNG phải wellness spa (MAJOR 5).
+
 		return catMassage
 	case termBakery:
 		return catBanhMi
 	case termCoffee:
-		// shop=coffee = bán hạt/đóng gói, nhưng ở ĐN gần như chắc chắn là cafe
-		// (10 cái; wiki: map quán cà phê thì dùng amenity=cafe).
+
+
 		return catCafe
 	case catFarm:
 		return catFarm
@@ -949,7 +949,7 @@ func categoryFromPrimaryShop(shop string) string {
 func categoryFromPrimaryAmenity(amenity string) string {
 	switch amenity {
 	case "marketplace":
-		// Chợ truyền thống — 48 cái ở ĐN, khác hẳn siêu thị.
+
 		return catCho
 	case "karaoke_box":
 		return catKaraoke
@@ -1008,14 +1008,14 @@ func containsAnyWord(flat string, words []string) bool {
 }
 
 func categoryFromRetailName(flat string) string {
-	// TTTM: phải tự khai "trung tâm thương mại"/"tttm" hoặc là thương hiệu
-	// TTTM thật. "plaza"/"mall" một mình KHÔNG đủ (Crowne Plaza = khách sạn).
+
+
 	if containsAnyWord(flat, mallWords) {
 		return catMall
 	}
-	// Siêu thị: CHỈ thương hiệu lớn (D-AI-44). "Siêu thị X"/"Y Mart" không
-	// có thương hiệu lớn → minimart/tạp hóa → cua-hang-tien-loi (T4b loại).
-	// Audit: 49 sieu-thi chỉ 9 là thương hiệu lớn, còn lại minimart nhỏ.
+
+
+
 	if containsAnyWord(flat, supermarketWords) {
 		return catSieuThi
 	}
@@ -1025,7 +1025,7 @@ func categoryFromRetailName(flat string) string {
 	if containsWord(flat, "tap hoa") {
 		return catTapHoa
 	}
-	// "Chợ X" — chỉ nhận khi "cho" đứng ĐẦU tên, tránh "chỗ"/"chợ" giữa câu.
+
 	if strings.HasPrefix(flat, "cho ") {
 		return catCho
 	}
@@ -1042,7 +1042,7 @@ func categoryFromEntertainmentName(flat string) string {
 	if containsWord(flat, "karaoke") {
 		return catKaraoke
 	}
-	// Music box / nhạc sống / acoustic — quán cà phê hát (rất phổ biến ở Đà Nẵng)
+
 	if containsAnyWord(flat, musicBoxWords) {
 		return catMusicBox
 	}
@@ -1058,8 +1058,8 @@ func categoryFromEntertainmentName(flat string) string {
 	if containsWord(flat, "arcade") {
 		return catArcade
 	}
-	// spa ≠ massage: shop=massage ở VN phần lớn là cơ sở massage, không phải
-	// wellness spa, và nổi tiếng nhiễu nội dung người lớn (MAJOR 5).
+
+
 	if containsWord(flat, "spa") {
 		return catSpa
 	}
@@ -1081,9 +1081,9 @@ func categoryFromName(flat string) string {
 	if cat := categoryFromEntertainmentName(flat); cat != "" {
 		return cat
 	}
-	// Tên món CỤ THỂ thắng cuisine chung chung (audit: "Bánh Bèo Nóng" có
-	// cuisine=vietnamese nên bị gán viet-nam, mất nhãn banh-beo). Lexicon đã
-	// sort dài→ngắn nên "banh beo" thắng "banh".
+
+
+
 	for _, entry := range dishLexicon {
 		if containsWord(flat, entry.term) {
 			return entry.cat
@@ -1131,7 +1131,7 @@ func categoryFromFallbackTags(tags map[string]string) string {
 	if cat := categoryFromFallbackAmenity(tags[tagAmenity]); cat != "" {
 		return cat
 	}
-	// Giải trí — leisure/sport/shop (L7)
+
 	switch tags[tagLeisure] {
 	case "bowling_alley":
 		return catBowling
@@ -1161,42 +1161,42 @@ func categoryFromFallbackTags(tags map[string]string) string {
 	return ""
 }
 
-// assignCategory: tag OSM (đáng tin nhất) → tên → cuisine → fallback → khac.
-//
-// Thứ tự đã sửa sau phản biện độc lập (L-020, L-021):
-//  1. Tên nói rõ KHÔNG phải quán ăn (khách sạn, thú cưng, điện thoại) → khac.
-//  2. TAG quyết định trước tên: shop=supermarket → sieu-thi,
-//     shop=convenience → cua-hang-tien-loi, amenity=marketplace → cho,
-//     shop=mall/department_store → mall. Tên chỉ dùng khi KHÔNG có tag.
-//  3. Từ khoá thương hiệu trong tên bị chặn nếu tên chứa "gần/near/đối diện"
-//     ("Gần Vincom Plaza" là POI lân cận, "Crowne Plaza" là khách sạn).
+
+
+
+
+
+
+
+
+
 func assignCategory(tags map[string]string, name string) string {
 	flat := removeDiacritics(strings.ToLower(strings.TrimSpace(name)))
 
-	// 1. Loại hình KHÔNG thuộc corpus (lọt vào qua tag phụ: khách sạn có
-	// amenity=restaurant, cửa hàng thú cưng tên "Siêu Thị Thú Cưng"...).
+
+
 	for _, m := range nonFoodMarkers {
 		if containsWord(flat, m) {
 			return catKhac
 		}
 	}
 
-	// 2. TAG quyết định — đáng tin hơn tên (OSM wiki: chọn theo tag, không theo tên).
+
 	if cat := categoryFromPrimaryTags(tags); cat != "" {
 		return cat
 	}
 
-	// 3. Tên — chỉ khi tag không nói gì.
+
 	if cat := categoryFromName(flat); cat != "" {
 		return cat
 	}
 
-	// 4. Cuisine tag
+
 	if cat := categoryFromCuisine(tags[tagCuisine]); cat != "" {
 		return cat
 	}
 
-	// 5. Fallback tags
+
 	if cat := categoryFromFallbackTags(tags); cat != "" {
 		return cat
 	}
@@ -1204,8 +1204,8 @@ func assignCategory(tags map[string]string, name string) string {
 	return catKhac
 }
 
-// districtCanonical: 6 nhãn quận (xấp xỉ theo quận cũ, xem comment trên
-// `districtCentroids`).
+
+
 var districtCanonical = map[string]bool{
 	distHaiChau:    true,
 	distThanhKhe:   true,
@@ -1215,18 +1215,18 @@ var districtCanonical = map[string]bool{
 	distCamLe:      true,
 }
 
-// Chuẩn hoá addr:district từ OSM (viết không dấu, có tiền tố, sai chính tả,
-// hoặc là đơn vị cũ trước sáp nhập 2025). Trả về "" nếu không nhận ra →
-// fallback sang nearest-centroid trong 7 quận.
-//
-// Map đơn vị cũ (phường/quận trước 2025) → phân nhóm 6 quận:
-//   - An Hải → Sơn Trà; Hòa Cường → Hải Châu
-//   - Hòa Khánh, Hải Vân → Liên Chiểu; Hòa Xuân → Cẩm Lệ
-//   - Hòa Vang, Hoàng Sa (2 huyện) → "" để fallback nearest-centroid về quận
-//     gần nhất (dữ liệu POI ở vùng này thuộc lân cận quận nào thì nhận quận đó)
+
+
+
+
+
+
+
+
+
 func normalizeDistrict(s string) string {
 	s = strings.TrimSpace(s)
-	// bỏ tiền tố "Quận " / "Huyện "
+
 	for _, p := range []string{"Quận ", "Huyện ", "quan ", "huyen "} {
 		s = strings.TrimPrefix(s, p)
 	}
@@ -1234,7 +1234,7 @@ func normalizeDistrict(s string) string {
 	if districtCanonical[s] {
 		return s
 	}
-	// map không dấu → có dấu, gồm cả đơn vị cũ trước sáp nhập 2025
+
 	ascii := map[string]string{
 		"Hai Chau":          distHaiChau,
 		"Hai Chau District": distHaiChau,
@@ -1242,10 +1242,10 @@ func normalizeDistrict(s string) string {
 		"Son Tra":           distSonTra,
 		"Lien Chieu":        distLienChieu,
 		"Cam Le":            distCamLe,
-		// Đơn vị cũ → đơn vị mới sau sáp nhập 2025
-		"An Hai":    distSonTra, // An Hải Đông/Bắc/Tây là phường của Sơn Trà
+
+		"An Hai":    distSonTra,
 		"Hoa Cuong": distHaiChau,
-		"An Khe":    distThanhKhe, // An Khê là phường thuộc Thanh Khê cũ
+		"An Khe":    distThanhKhe,
 		"Thanh Khe": distThanhKhe,
 		"Hoa Khanh": distLienChieu,
 		"Hai Van":   distLienChieu,
@@ -1254,30 +1254,30 @@ func normalizeDistrict(s string) string {
 	if mapped, ok := ascii[s]; ok {
 		return mapped
 	}
-	return "" // không nhận ra
+	return ""
 }
 
-// qualityScore: chấm 0–100 để CHỌN quán tốt thay vì theo thứ tự OSM.
-//
-// Ba nhóm tín hiệu, đều có trong dữ liệu OSM (không bịa):
-//
-//  1. Chất lượng tên (0–40) — có dấu tiếng Việt, nhiều từ, không viết hoa toàn bộ
-//  2. Độ đầy đủ metadata (0–30) — giờ mở cửa, điện thoại, website, cuisine, địa chỉ
-//  3. Độ "còn sống" (0–30) — timestamp sửa đổi gần đây + số version
-//
-// KHÔNG dùng review/rating vì OSM không có. KHÔNG gọi Google vì không có API key
-// và sẽ bị rate-limit khi quét hàng nghìn POI — xem ghi chú trong runbook.
+
+
+
+
+
+
+
+
+
+
 func nameQualityScore(name string) int {
 	score := 0
 	if hasDiacritics(name) {
-		score += 20 // tên có dấu = người Việt nhập cẩn thận
+		score += 20
 	}
 	words := len(strings.Fields(name))
 	if words >= 2 {
 		score += 10
 	}
 	if name != strings.ToUpper(name) {
-		score += 5 // không phải VIẾT HOA TOÀN BỘ
+		score += 5
 	}
 	runes := len([]rune(name))
 	if runes >= 5 && runes <= 60 {
@@ -1322,7 +1322,7 @@ func livenessQualityScore(timestamp string, version int) int {
 		}
 	}
 	if version >= 5 {
-		score += 10 // được sửa nhiều lần = có người quan tâm
+		score += 10
 	} else if version >= 3 {
 		score += 5
 	}
@@ -1333,7 +1333,7 @@ func qualityScore(e rawElement, name string) int {
 	return nameQualityScore(name) + metadataQualityScore(e.Tags) + livenessQualityScore(e.Timestamp, e.Version)
 }
 
-// hasDiacritics: tên có ký tự Latin mở rộng (ắ, ộ, ữ...) → người Việt nhập đúng.
+
 func hasDiacritics(s string) bool {
 	for _, r := range s {
 		if r > 127 {
@@ -1343,8 +1343,8 @@ func hasDiacritics(s string) bool {
 	return false
 }
 
-// nearestDistrict: trả về tên quận gần nhất + khoảng cách (m) tới centroid.
-// Gọi nơi dùng kết quả phải kiểm khoảng cách: > maxDistrictDist = không tin được.
+
+
 func nearestDistrict(lat, lng float64) (string, float64) {
 	best, bestD := "", math.MaxFloat64
 	for name, c := range districtCentroids {
@@ -1356,9 +1356,9 @@ func nearestDistrict(lat, lng float64) (string, float64) {
 	return best, bestD
 }
 
-// maxDistrictDist: ĐÃ BỎ NGƯỠNG. Mọi venue phải có district thuộc 7 đơn vị cấp
-// quận — district rỗng làm filter theo quận ở FE bỏ sót place. Vẫn đánh dấu
-// districtApprox=true để ranker biết đây là phỏng đoán theo centroid.
+
+
+
 
 func strPtr(s string) *string {
 	if s == "" {
@@ -1367,15 +1367,15 @@ func strPtr(s string) *string {
 	return &s
 }
 
-// chainKey: chuẩn hoá tên chuỗi, cắt tại "-" đầu tiên và bỏ token số nhà.
+
 func chainKey(name string) string {
 	k := normalizeName(name)
-	// cắt tại "-" đầu tiên: "dong tien bakery - 07 nguyen dinh tuu" →
-	// "dong tien bakery" (tên chi nhánh luôn sau dấu gạch).
+
+
 	if i := strings.Index(k, "-"); i > 0 {
 		k = strings.TrimSpace(k[:i])
 	}
-	// bỏ token số ("07", "575") — chi nhánh hay ghi số nhà trong tên.
+
 	fs := strings.Fields(k)
 	keep := make([]string, 0, len(fs))
 	for _, w := range fs {
@@ -1408,13 +1408,13 @@ func findBranchIndicesToDrop(groups map[string][]int, places []outPlace, maxBran
 	return drop, dropped
 }
 
-// capChainBranches: mỗi THƯƠNG HIỆU chỉ giữ tối đa `maxBranches` chi nhánh điểm cao nhất.
-//
-// Audit 2026-11-11: 76/84 "bánh mì" là chi nhánh Đồng Tiến Bakery — một chuỗi
-// bakery chiếm 17% corpus, làm loãng mọi phân bố và khiến query "bánh mì" trả
-// về 20 chi nhánh giống nhau. Key thương hiệu = tên chuẩn hoá BỎ số nhà/đường
-// ("Đồng Tiến Bakery - 07 Nguyễn Đình Tựu" và "Đồng Tiến Bakery" cùng key).
-// Tất định: sort quality giảm dần, hoà → theo tên.
+
+
+
+
+
+
+
 func capChainBranches(places []outPlace, maxBranches int) int {
 	if maxBranches <= 0 {
 		return 0
@@ -1422,8 +1422,8 @@ func capChainBranches(places []outPlace, maxBranches int) int {
 	groups := map[string][]int{}
 	for i, p := range places {
 		k := chainKey(p.Name)
-		// Key 1 từ quá chung ("Bánh mì", "Cà phê") — gộp sẽ giết oan quán khác
-		// nhau cùng tên chung. Chỉ áp dụng cho tên thương hiệu ≥2 từ.
+
+
 		if len(strings.Fields(k)) < 2 {
 			continue
 		}
@@ -1439,7 +1439,7 @@ func capChainBranches(places []outPlace, maxBranches int) int {
 			kept = append(kept, p)
 		}
 	}
-	// Ghi đè tại chỗ — caller cắt slice theo số trả về.
+
 	copy(places, kept)
 	for i := len(kept); i < len(places); i++ {
 		places[i] = outPlace{}
@@ -1459,7 +1459,7 @@ func isAllDigits(s string) bool {
 	return true
 }
 
-// ---------- Các bước trong pipeline lọc (S3776 refactoring) ----------
+
 
 func loadRawElements(rawDir string) (map[string]rawElement, error) {
 	files, err := filepath.Glob(filepath.Join(rawDir, "osm-*.json"))
@@ -1468,7 +1468,7 @@ func loadRawElements(rawDir string) (map[string]rawElement, error) {
 	}
 	sort.Strings(files)
 
-	// Gộp mọi element từ mọi file, dedup theo (type,id) — vòng sau ghi đè vòng trước.
+
 	seen := map[string]rawElement{}
 	for _, f := range files {
 		b, err := os.ReadFile(f)
@@ -1502,7 +1502,7 @@ func filterT1(seen map[string]rawElement) []cand {
 		} else if e.Center != nil {
 			lat, lng = e.Center.Lat, e.Center.Lon
 		} else {
-			continue // không có toạ độ → không dùng được
+			continue
 		}
 		afterT1 = append(afterT1, cand{e: e, name: name, lat: lat, lng: lng})
 	}
@@ -1536,7 +1536,7 @@ func filterT2b(afterT2 []cand, reasons map[string]int) []cand {
 
 func filterT3(afterT2b []cand) ([]cand, int) {
 	var afterT3 []cand
-	byKey := map[string][]int{} // key → index trong afterT3
+	byKey := map[string][]int{}
 	merged := 0
 	for _, c := range afterT2b {
 		key := normalizeName(c.name)
@@ -1544,7 +1544,7 @@ func filterT3(afterT2b []cand) ([]cand, int) {
 		for _, idx := range byKey[key] {
 			if haversine(c.lat, c.lng, afterT3[idx].lat, afterT3[idx].lng) < 50 {
 				dup = true
-				// giữ bản ghi có nhiều tag hơn
+
 				if len(c.e.Tags) > len(afterT3[idx].e.Tags) {
 					afterT3[idx] = c
 				}
@@ -1591,7 +1591,7 @@ func buildPlaceDistrict(e rawElement, lat, lng float64) (*string, string, bool) 
 	if d := normalizeDistrict(e.Tags[tagAddrDistrict]); d != "" {
 		return strPtr(d), "addr-tag", false
 	}
-	// Luôn gán quận gần nhất trong 7 đơn vị — không để trống.
+
 	d, _ := nearestDistrict(lat, lng)
 	return strPtr(d), "district-centroid", true
 }
@@ -1600,7 +1600,7 @@ func buildOutPlaces(afterT4b []cand, cats []string) []outPlace {
 	out := make([]outPlace, 0, len(afterT4b))
 	for i, c := range afterT4b {
 		cat := cats[i]
-		// Chống lệch code ↔ dữ liệu: nhãn lạ = build FAIL, không ghi file (L-019).
+
 		if !validCategories[cat] {
 			fmt.Fprintf(os.Stderr, "[build] LỖI: nhãn %q không nằm trong validCategories — sửa assignCategory hoặc bổ sung nhãn (L-019)\n", cat)
 			os.Exit(1)
@@ -1612,8 +1612,8 @@ func buildOutPlaces(afterT4b []cand, cats []string) []outPlace {
 		}, " "))
 		addr = strings.TrimSpace(addr)
 
-		// Chỉ nhận phone/website THẬT — số "123456789"/"Loren.com" là OSM
-		// vandalism, không được tính vào coverage A9/A10 (MINOR 7).
+
+
 		phone := realPhone(c.e.Tags)
 		website := realWebsite(c.e.Tags)
 
@@ -1638,7 +1638,7 @@ func buildOutPlaces(afterT4b []cand, cats []string) []outPlace {
 			Lng:            &lng,
 			Phone:          strPtr(phone),
 			OpeningHours:   strPtr(c.e.Tags[tagOpeningHours]),
-			Description:    nil, // OSM không có mô tả — không bịa
+			Description:    nil,
 			Sources:        []string{src},
 			GeoSource:      strPtr(valOsm),
 			GeoPrecision:   strPtr(geoPrec),
@@ -1673,17 +1673,17 @@ func normalizeCuratedPlace(p outPlace) (outPlace, bool) {
 	if tier != "curated" && tier != "curated-v2" {
 		return outPlace{}, false
 	}
-	// Curated là quán đã kiểm tay thủ công — dataset gốc không có
-	// trường quality nên mặc định 0, sẽ bị cap-cafe cắt đầu tiên.
-	// Gán sàn 60 (tương đương tên tốt + metadata đầy đủ).
+
+
+
 	if p.Quality < 60 {
 		p.Quality = 60
 	}
-	// Curated không có tag OSM → vibes rỗng (không bịa).
+
 	p.Vibes = []string{}
-	// Chuẩn hoá district của curated về 7 đơn vị cấp quận. Dataset
-	// gốc còn nhãn cũ (Thanh Khê, An Hải, Hòa Cường...) — map theo
-	// sáp nhập 2025; không nhận ra thì lấy centroid gần nhất.
+
+
+
 	curDistrict := ""
 	if p.District != nil {
 		curDistrict = normalizeDistrict(*p.District)
@@ -1696,7 +1696,7 @@ func normalizeCuratedPlace(p outPlace) (outPlace, bool) {
 	}
 	p.mHours = p.OpeningHours != nil && *p.OpeningHours != ""
 	p.mPhone = p.Phone != nil && *p.Phone != ""
-	p.mCuisine = false // dataset gốc không có trường cuisine
+	p.mCuisine = false
 	p.mWebsite = p.VenuePageURL != nil && *p.VenuePageURL != ""
 	return p, true
 }
@@ -1777,7 +1777,7 @@ func capCafeShare(out []outPlace, capCafe float64) ([]outPlace, int) {
 	if keep > len(cafeIdx) {
 		keep = len(cafeIdx)
 	}
-	// sắp giảm dần theo quality; hoà → theo tên để tất định
+
 	sort.SliceStable(cafeIdx, func(a, b int) bool {
 		pa, pb := out[cafeIdx[a]], out[cafeIdx[b]]
 		if pa.Quality != pb.Quality {
@@ -1940,7 +1940,7 @@ func printFunnelTable(fn funnel, curatedCount, droppedOsmWithCurated int, reason
 		fn.T3, fn.T4, fn.T3-fn.T4, pct(fn.T3-fn.T4, fn.T3))
 	fmt.Printf("| T4b  | %d | %d | %d | %.1f%% | không phải địa điểm nổi bật (tiện ích / thiếu tín hiệu) |\n",
 		fn.T4, fn.T4b, fn.T4-fn.T4b, pct(fn.T4-fn.T4b, fn.T4))
-	// T5 có thể TĂNG so với T4b (thêm curated sau khi trừ trùng) → in có dấu.
+
 	if fn.T5 >= fn.T4b {
 		fmt.Printf("| T5   | %d | %d | +%d | - | gộp curated (+%d, trừ %d trùng với OSM) |\n",
 			fn.T4b, fn.T5, fn.T5-fn.T4b, curatedCount, droppedOsmWithCurated)
@@ -1952,7 +1952,7 @@ func printFunnelTable(fn funnel, curatedCount, droppedOsmWithCurated int, reason
 		fn.T5, fn.T6, fn.T5-fn.T6, pct(fn.T5-fn.T6, fn.T5))
 	fmt.Printf("| CUỐI | - | **%d** | - | - | corpus |\n", fn.T6)
 
-	// Lý do loại chi tiết của T2b + T4b — mỗi tầng phải đếm, không lọc im lặng.
+
 	if len(reasons) > 0 {
 		keys := make([]string, 0, len(reasons))
 		for k := range reasons {
@@ -1989,21 +1989,21 @@ func printDistributions(st corpusStats, total int) {
 	fmt.Printf("- cuisine      %d (%.1f%%)\n", st.hasCuisine, pct(st.hasCuisine, total))
 	fmt.Printf("- website      %d (%.1f%%)\n", st.hasWebsite, pct(st.hasWebsite, total))
 
-	// ---------- Phân bố tags (sinh từ tag OSM thật) ----------
+
 	fmt.Println("\n## Tags (từ OSM)")
 	fmt.Printf("- place có tags %d/%d (%.1f%%)\n", st.tagsFilled, total, pct(st.tagsFilled, total))
 	for _, kv := range topN(st.tagCount, 15) {
 		fmt.Printf("- %-24s %5d\n", kv.k, kv.v)
 	}
 
-	// ---------- Phân bố vibes (sinh từ tín hiệu OSM thật) ----------
+
 	fmt.Println("\n## Vibes (từ tín hiệu OSM)")
 	fmt.Printf("- place có vibes %d/%d (%.1f%%)\n", st.vibesFilled, total, pct(st.vibesFilled, total))
 	for _, kv := range topN(st.vibeCount, 10) {
 		fmt.Printf("- %-24s %5d\n", kv.k, kv.v)
 	}
 
-	// ---------- Phân bố điểm chất lượng ----------
+
 	fmt.Println("\n## Điểm chất lượng (qualityScore 0–100)")
 	for _, k := range []string{bucket0To19, bucket20To39, bucket40To59, bucket60To79, bucket80To100} {
 		fmt.Printf("- %-7s %5d  %5.1f%%\n", k, st.buckets[k], pct(st.buckets[k], total))
@@ -2029,8 +2029,8 @@ func printWarnings(st corpusStats, fn funnel, capCafe float64, cafeDropped int) 
 		warn("CORPUS RỖNG: không còn bản ghi nào — kiểm tra thư mục raw và các tầng lọc")
 	}
 
-	// 1. Quận lệch — tính trên số POI CÓ quận, không phải toàn corpus (nếu nhiều
-	//    POI district=null thì chia cho tổng sẽ báo thấp giả tạo).
+
+
 	withDistrict := 0
 	for _, n := range st.distCount {
 		withDistrict += n
@@ -2042,7 +2042,7 @@ func printWarnings(st corpusStats, fn funnel, capCafe float64, cafeDropped int) 
 		}
 	}
 
-	// 2. cafe vượt ngưỡng cap — so với CHÍNH cap, không phải 50%.
+
 	cafePct := pct(st.catCount[catCafe], fn.T6)
 	if capCafe > 0 && capCafe < 1 {
 		if cafePct > capCafe*100+0.5 {
@@ -2053,12 +2053,12 @@ func printWarnings(st corpusStats, fn funnel, capCafe float64, cafeDropped int) 
 		warn("LỆCH CATEGORY: cafe chiếm %.1f%% (>50%%, cap đang tắt)", cafePct)
 	}
 
-	// 3. Nhãn nhiễu
+
 	if p := pct(st.catCount[catKhac], fn.T6); p > 20 {
 		warn("NHIỄU CAO: khac chiếm %.1f%% (>20%%) — siết lexicon / assignCategory", p)
 	}
 
-	// 4. Bất kỳ category nào khác lấn át (không chỉ cafe)
+
 	for cat, n := range st.catCount {
 		if cat == catCafe {
 			continue
@@ -2068,37 +2068,37 @@ func printWarnings(st corpusStats, fn funnel, capCafe float64, cafeDropped int) 
 		}
 	}
 
-	// 5. Quy mô — mục tiêu ĐÃ ĐỔI theo D-AI-42: app chỉ giữ địa điểm nổi bật
-	// (≥2 tín hiệu kinh doanh thật), corpus nhỏ hơn là chấp nhận được.
+
+
 	if fn.T6 < 600 {
 		warn("QUY MÔ NHỎ: %d (<600) — cân nhắc giảm -min-signals xuống 1 hoặc fetch thêm vùng", fn.T6)
 	}
 
-	// 6. Tỉ lệ giải trí (chỉ giữ music-box có đồ uống)
+
 	if p := pct(st.entCount, fn.T6); p > 30 {
 		warn("GIẢI TRÍ CHIẾM %.1f%% (>30%%) — nên kiểm tra bộ lọc thuần F&B", p)
 	}
 
-	// 7b. Bộ lọc nổi bật loại quá nhiều → corpus có thể đã mất quán nổi tiếng
+
 	if fn.T4 > 0 {
 		if p := pct(fn.T4-fn.T4b, fn.T4); p > 85 {
 			warn("LỌC NỔI BẬT LOẠI %.1f%% (>85%%) — kiểm tra -min-signals, có thể đang bỏ oan quán thật", p)
 		}
 	}
 
-	// 8. District phần lớn là phỏng đoán
+
 	if p := pct(st.approxDistrict, fn.T6); p > 60 {
 		warn("DISTRICT PHỎNG ĐOÁN %.1f%% (>60%%) — f_district trong ranker chỉ là tín hiệu yếu", p)
 	}
 
-	// 9. cap-cafe cắt quá nhiều → corpus bị bóp méo
+
 	if cafeDropped > 0 {
 		if p := pct(cafeDropped, cafeDropped+st.catCount[catCafe]); p > 30 {
 			warn("CAP-CAFE CẮT %.1f%% số cafe — corpus bị bóp méo, cân nhắc bỏ cap hoặc fetch thêm loại khác", p)
 		}
 	}
 
-	// 10. Metadata thấp so với chỉ tiêu A9/A10
+
 	if p := pct(st.hasHours, fn.T6); p < 25 {
 		warn("METADATA THẤP: openingHours %.1f%% (<25%%) — f_hours sẽ thiếu ở phần lớn POI", p)
 	}
@@ -2145,12 +2145,12 @@ func saveCorpusDataset(outPath string, out []outPlace, curatedCount, cafeDropped
 	return nil
 }
 
-// ---------- main ----------
+
 
 func main() {
 	rawDir := flag.String("raw", "../../data/raw", "thư mục chứa osm-*.json (tính từ backend/scripts/build-corpus)")
-	outPath := flag.String("out", "../../data/places.json", "file kết quả (seed.ts đọc backend/data/places.json)")
-	origPath := flag.String("original", "../../../frontend/data/cold-start/places.json", "dataset gốc 491 — giữ lại quán curated/curated-v2")
+	outPath := flag.String("out", "../../data/places.json", "file kết quả (seed.ts đọc data/places.json)")
+	origPath := flag.String("original", "../../../data/cold-start-places.json", "dataset gốc 491 — giữ lại quán curated/curated-v2")
 	capCafe := flag.Float64("cap-cafe", 0.35, "tỉ lệ cafe tối đa trong corpus (0 = không giới hạn). Downsample có seed cố định")
 	minSignals := flag.Int("min-signals", 2, "số tín hiệu kinh doanh thật tối thiểu (phone/website/giờ mở/brand/chuỗi) để giữ quán ăn-cafe-giải trí")
 	maxBranch := flag.Int("max-branch", 3, "số chi nhánh tối đa giữ lại cho mỗi thương hiệu (0 = không giới hạn)")
@@ -2166,59 +2166,59 @@ func main() {
 	fn.Raw = len(seen)
 	fmt.Printf("[build] RAW (sau dedup theo OSM id): %d\n", fn.Raw)
 
-	// T1: bỏ không có name
+
 	afterT1 := filterT1(seen)
 	fn.T1 = len(afterT1)
 	fmt.Printf("[build] T1 (có name + toạ độ): %d\n", fn.T1)
 
-	// T2: bỏ name không có chữ cái
+
 	afterT2 := filterT2(afterT1)
 	fn.T2 = len(afterT2)
 	fmt.Printf("[build] T2 (name có chữ cái): %d\n", fn.T2)
 
-	// T2b: đánh giá TÊN — loại tên trơ (địa chỉ, ký hiệu, tên người, phi ẩm thực),
-	// phạt mềm tên mơ hồ. Chạy TRƯỚC T3 dedup để key dedup không bị tên rác
-	// làm bẩn (L-021). Penalty trừ thẳng vào qualityScore.
+
+
+
 	afterT2b := filterT2b(afterT2, dropReasons)
 	fn.T2b = len(afterT2b)
 	fmt.Printf("[build] T2b (tên searchable): %d (loại %d)\n", fn.T2b, fn.T2-fn.T2b)
 
-	// T3: dedup theo tên chuẩn hoá + <50m
+
 	afterT3, merged := filterT3(afterT2b)
 	fn.T3 = len(afterT3)
 	fmt.Printf("[build] T3 (dedup <50m, gộp %d): %d\n", merged, fn.T3)
 
-	// T4: bỏ ngoài bbox
+
 	afterT4 := filterT4(afterT3)
 	fn.T4 = len(afterT4)
 	fmt.Printf("[build] T4 (trong bbox): %d\n", fn.T4)
 
-	// T4b: chỉ giữ ĐỊA ĐIỂM NỔI BẬT (D-AI-42). Loại hẳn tiện ích (tạp hóa,
-	// cửa hàng tiện lợi, cửa hàng thực phẩm/rượu, nông trại) và quán không có
-	// tín hiệu kinh doanh thật. Mall + siêu thị lớn + chợ nổi tiếng luôn giữ.
+
+
+
 	afterT4b, cats := filterT4b(afterT4, *minSignals, dropReasons)
 	fn.T4b = len(afterT4b)
 	fmt.Printf("[build] T4b (địa điểm nổi bật): %d (loại %d)\n", fn.T4b, fn.T4-fn.T4b)
 
-	// T5 + T6: gán nhãn + chuẩn hoá
+
 	out := buildOutPlaces(afterT4b, cats)
 
-	// ---------- Gộp quán curated từ dataset gốc (giữ description + ảnh) ----------
-	// Chỉ giữ tier curated / curated-v2. POI OSM cũ trong dataset gốc BỎ, vì
-	// corpus mới đã có bản OSM đầy đủ hơn (tránh trùng lặp khi seed).
+
+
+
 	curated := loadCuratedPlaces(*origPath)
 
-	// Dedup OSM mới với curated: nếu trùng tên + <50m thì BỎ bản OSM (giữ curated
-	// vì có description/ảnh/đã kiểm).
+
+
 	out, droppedWithCurated := dedupWithCurated(out, curated)
 
-	// Thêm curated vào cuối
-	out = append(out, curated...)
-	fn.T5 = len(out) // sau gộp curated
 
-	// ---------- Giới hạn chi nhánh mỗi thương hiệu (D-AI-44) ----------
-	// Audit: 76/84 "bánh mì" là chi nhánh Đồng Tiến Bakery → 1 chuỗi chiếm 17%
-	// corpus. Chỉ giữ `maxBranch` chi nhánh điểm cao nhất mỗi thương hiệu.
+	out = append(out, curated...)
+	fn.T5 = len(out)
+
+
+
+
 	chainDropped := capChainBranches(out, *maxBranch)
 	if chainDropped > 0 {
 		out = out[:len(out)-chainDropped]
@@ -2226,20 +2226,20 @@ func main() {
 			chainDropped, *maxBranch)
 	}
 
-	// ---------- Cân bằng lớp: giới hạn tỉ lệ cafe, GIỮ QUÁN ĐIỂM CAO ----------
-	// Không phải để "làm đẹp số liệu" mà để tránh corpus lệch lớp làm ranker
-	// thiên về cafe. Khi phải cắt, giữ quán chất lượng cao nhất (qualityScore),
-	// không theo thứ tự OSM. Hoà điểm → theo tên để tất định.
-	//
-	// Công thức: cắt cafe làm THAY ĐỔI cả mẫu số. Muốn tỉ lệ CUỐI = cap:
-	//   keep / (N - C + keep) = cap  →  keep = cap*(N-C)/(1-cap)
-	// (công thức cũ keep = cap*N cho ra tỉ lệ cuối vẫn > cap — L-016)
+
+
+
+
+
+
+
+
 	var cafeDropped int
 	out, cafeDropped = capCafeShare(out, *capCafe)
-	fn.T6 = len(out) // sau cap-cafe
+	fn.T6 = len(out)
 
-	// Sắp toàn corpus giảm dần theo quality → seed/DB có thứ tự ổn định,
-	// và nếu sau này cần cắt thêm thì cắt từ cuối.
+
+
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].Quality != out[j].Quality {
 			return out[i].Quality > out[j].Quality
@@ -2247,22 +2247,22 @@ func main() {
 		return out[i].Name < out[j].Name
 	})
 
-	// ---------- Thống kê trên CORPUS CUỐI (sau gộp curated + cap-cafe) ----------
+
 	stats := calcCorpusStats(out, fn.T6)
 
-	// ---------- In bảng funnel ----------
+
 	printFunnelTable(fn, len(curated), droppedWithCurated, dropReasons)
 
-	// ---------- Phân bố ----------
+
 	printDistributions(stats, fn.T6)
 
-	// ---------- Cảnh báo ----------
-	// Nguyên tắc: mỗi cảnh báo phải nêu (a) số thật, (b) ngưỡng, (c) việc cần làm.
-	// Ngưỡng cảnh báo phải KHỚP ngưỡng dùng để cắt dữ liệu ở trên — nếu cap-cafe là
-	// 35% mà cảnh báo chỉ kêu ở 50% thì lúc cap hỏng sẽ không ai biết (L-018).
+
+
+
+
 	printWarnings(stats, fn, *capCafe, cafeDropped)
 
-	// ---------- Ghi file ----------
+
 	if err := saveCorpusDataset(*outPath, out, len(curated), cafeDropped, chainDropped, *minSignals, *maxBranch, stats.approxDistrict, stats.tagsFilled, stats.vibesFilled, fn, dropReasons); err != nil {
 		fmt.Fprintf(os.Stderr, "[build] %v\n", err)
 		os.Exit(1)
@@ -2298,5 +2298,5 @@ func topN(m map[string]int, n int) []kv {
 	return list
 }
 
-// đảm bảo unicode được dùng (tránh import thừa bị xoá nhầm khi refactor)
+
 var _ = unicode.IsLetter

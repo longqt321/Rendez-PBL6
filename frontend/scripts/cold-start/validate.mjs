@@ -1,13 +1,5 @@
 #!/usr/bin/env node
-/**
- * Pha E — kiểm chứng dataset cold-start sau tái sinh.
- *
- * Kiểm: schema trường bắt buộc, địa chỉ có số nhà, toạ độ trong địa giới Đà Nẵng,
- * ảnh tồn tại trên đĩa, không trùng tên/toạ độ, phân bố quận. Exit 1 nếu vi phạm
- * để dùng được trong CI.
- *
- * Chạy: node scripts/cold-start/validate.mjs
- */
+
 import { readFile } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -32,7 +24,7 @@ function normalizeName(name) {
 }
 
 const ids = new Set()
-/** Khoảng cách Euclid thô trên toạ độ (đủ để so trùng < 120m). */
+
 function distanceMeters(a, b) {
   const dLat = (a.lat - b.lat) * 111_320
   const dLng = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180)
@@ -69,7 +61,6 @@ for (const p of places) {
   const key = normalizeName(p.name)
   const prev = places.find((q) => normalizeName(q.name) === key && q !== p)
   if (prev) {
-    // Cùng tên chỉ là trùng khi cùng vị trí (< 120m); xa nhau là chi nhánh khác.
     if (prev.lat != null && distanceMeters(prev, p) < 120) {
       errors.push(`${p.id}: trùng lặp với ${prev.id} — "${p.name}" (< 120m)`)
     } else {
@@ -80,7 +71,6 @@ for (const p of places) {
   byDistrict[p.district] = (byDistrict[p.district] ?? 0) + 1
 }
 
-// Phân bố: quận dưới 15 địa điểm là cảnh báo (mục tiêu cân bằng).
 for (const [district, count] of Object.entries(byDistrict)) {
   if (count < 15) warnings.push(`quận ${district} chỉ có ${count} địa điểm`)
 }

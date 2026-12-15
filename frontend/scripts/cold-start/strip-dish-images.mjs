@@ -1,21 +1,5 @@
 #!/usr/bin/env node
-/**
- * Bỏ toàn bộ ảnh món khỏi dataset (quyết định D-049).
- *
- * Bối cảnh: đợt duyệt tay 2026-11-10 đánh dấu 470/492 địa điểm là `wrong-image`.
- * Ảnh món đại diện theo nhóm (Commons) không giúp người dùng định vị quán, lại
- * lặp giữa các quán. Yêu cầu mới: ảnh phải là ảnh THẬT của quán (biển hiệu, mặt
- * tiền). Quán chưa có ảnh thật thì để trống — KHÔNG thay bằng ảnh minh hoạ.
- *
- * Script làm 4 việc:
- *   1. Địa điểm không có ảnh venue thật → `image: null`, `images: []`,
- *      `imageKind: null`, ghi chú rõ là chưa có ảnh.
- *   2. Loại địa điểm bị duyệt `wrong-address` (không xác minh được địa chỉ).
- *   3. Ghi lại `places.json` + `places.csv`.
- *   4. (tuỳ chọn `--purge-files`) Xoá file ảnh không còn được tham chiếu.
- *
- * Mặc định chỉ báo cáo. Thêm `--apply` mới ghi.
- */
+
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -43,7 +27,7 @@ for (const place of dataset.places) {
   }
 
   const images = Array.isArray(place.images) ? place.images : []
-  // Người dùng duyệt `wrong-image` thì bỏ ảnh dù là ảnh venue (duyệt tay là chuẩn).
+
   const isVenue =
     place.imageKind === "venue" && place.image && images.length > 0 && verdict !== "wrong-image"
   if (isVenue) {
@@ -80,7 +64,6 @@ const output = {
   places: kept,
 }
 
-// Mọi file ảnh không còn được địa điểm nào tham chiếu (ảnh món + ảnh venue mồ côi).
 const imagesDir = join(dataDir, "images")
 const dishFiles = []
 function collectUnreferenced(dir, prefix) {

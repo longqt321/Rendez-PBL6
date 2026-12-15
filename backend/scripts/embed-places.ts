@@ -1,14 +1,3 @@
-/**
- * Backfill embedding cho bảng `place_embeddings`.
- *
- * Passage text = name + nhãn hạng mục tiếng Việt + category + district + tags + description.
- * content_hash = sha256(passage) — venue chưa đổi nội dung thì skip
- * để chạy lại script nhanh. Encode theo batch ~32, ghi bằng `INSERT ... ON
- * CONFLICT DO UPDATE` qua `$executeRaw` (Prisma không trả field Unsupported
- * `vector(384)` nên mọi thao tác embedding đều đi raw SQL).
- *
- * Chạy: bun run scripts/embed-places.ts
- */
 import { createHash } from "node:crypto"
 import { Prisma } from "../generated/prisma/client"
 import { prisma } from "../src/lib/prisma"
@@ -28,7 +17,6 @@ export interface PlacePassageInput {
   tags: string[] | null
 }
 
-/** Passage text cho một venue — thay đổi cấu trúc này sẽ đổi content_hash toàn bộ. */
 export function passageText(place: PlacePassageInput): string {
   const apiCat = parseApiCategory(place.category)
   const categoryLabel = apiCat ? CATEGORY_LABEL[apiCat] : ""
@@ -60,7 +48,6 @@ async function main() {
   `)
   console.log(`Lấy ${places.length} venue published`)
 
-  // Hash hiện có — skip venue chưa đổi nội dung.
   const rows = await prisma.$queryRaw<{ place_id: string; content_hash: string }[]>(
     Prisma.sql`SELECT place_id, content_hash FROM place_embeddings`,
   )
@@ -75,7 +62,6 @@ async function main() {
     const texts = batch.map(passageText)
     const hashes = texts.map((text) => createHash("sha256").update(text).digest("hex"))
 
-    // Tách venue cần encode (hash khác hoặc chưa có).
     const pending: { id: string; text: string; hash: string }[] = []
     batch.forEach((place, j) => {
       const text = texts[j]!

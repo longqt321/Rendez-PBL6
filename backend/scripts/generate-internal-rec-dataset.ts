@@ -1,17 +1,3 @@
-/**
- * Script sinh dataset nội bộ cho Recommendation (rec-eval-internal.json)
- * Dựa trên catalog 358 địa điểm thực tế tại Đà Nẵng trong cơ sở dữ liệu Rendez.
- *
- * Thiết kế phân phối:
- * - 300 actors (200 identified users + 100 anonymous actors)
- * - Mô phỏng tương tác tuân theo luật phân phối lũy thừa (Power-Law / Pareto 80-20):
- *   + Người dùng có persona / preference theo cụm tag (ví dụ: coffee lover, foodies bánh xèo/mì quảng, nightlife/cocktail, vegetarian).
- *   + Phân bổ số lượt tương tác mỗi user từ 5 đến 35 events.
- *   + Trọng số tương tác thực tế: view (1), click (2), save/favorite (3), review (5).
- * - Sinh ra 2 kết quả:
- *   1. Seed trực tiếp vào bảng interaction_events trong database để API / benchmark DB dùng được.
- *   2. Xuất file data/eval/rec-eval-internal.json đóng băng ground-truth và split leave-one-out.
- */
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { EVENT_TO_KIND, INTERACTION_WEIGHTS } from "../src/lib/interaction-weights"
@@ -102,7 +88,6 @@ async function main() {
 
   const actors: { actorId: string; isAnon: boolean; persona: (typeof PERSONAS)[0] }[] = []
 
-  // 1. Tạo actors từ người dùng hiện có
   for (const u of users) {
     const pRoll = rng()
     let accum = 0
@@ -117,7 +102,6 @@ async function main() {
     actors.push({ actorId: u.id, isAnon: false, persona: chosenPersona })
   }
 
-  // 2. Mặc định 50 actors (~3.000 events) cho cold-start tối thiểu; có thể truyền TARGET_ACTORS=300 khi benchmark
   const targetActors = Number(process.env.TARGET_ACTORS ?? 50)
   const needAnon = Math.max(0, targetActors - actors.length)
   for (let i = 1; i <= needAnon; i++) {
@@ -142,11 +126,10 @@ async function main() {
     `Tổng số actors tham gia mô phỏng: ${actors.length} (Users: ${users.length}, Anon: ${needAnon})`,
   )
 
-  // Tính affinity score giữa place và persona
   const scoredPlacesByPersona = new Map<string, { place: PlaceProfile; weight: number }[]>()
   for (const p of PERSONAS) {
     const list = placesRaw.map((pl) => {
-      let score = 0.5 // base popularity
+      let score = 0.5
       if (p.categories.includes(pl.category.toLowerCase())) score += 3.0
       for (const t of pl.tags) {
         if (p.tags.some((pt) => t.toLowerCase().includes(pt) || pt.includes(t.toLowerCase()))) {
@@ -158,7 +141,6 @@ async function main() {
     scoredPlacesByPersona.set(p.name, list)
   }
 
-  // Sinh interaction events
   interface InteractionRecord {
     userId: string | null
     anonId: string | null
@@ -169,11 +151,9 @@ async function main() {
   }
 
   const generatedEvents: InteractionRecord[] = []
-  const baseTime = Date.now() - 30 * 24 * 3600 * 1000 // 30 ngày trước
+  const baseTime = Date.now() - 30 * 24 * 3600 * 1000
 
-  let totalInteractions = 0
   for (const actor of actors) {
-    // ~45–80 events/actor để đạt ~3.000 events với 50 actors (gồm cả impression & negative feedback)
     const numEvents = Math.floor(45 + Math.pow(rng(), 1.6) * 35)
     const personaPlaces = scoredPlacesByPersona.get(actor.persona.name)!
     const sumWeight = personaPlaces.reduce((acc, cur) => acc + cur.weight, 0)
@@ -191,7 +171,6 @@ async function main() {
         }
       }
 
-      // Sinh eventType chuẩn theo EVENT_TO_KIND + INTERACTION_WEIGHTS
       const eventRoll = rng()
       let eventType = "place_impression"
       if (eventRoll > 0.96) {
@@ -220,13 +199,11 @@ async function main() {
         weight,
         createdAt: new Date(currentTime),
       })
-      totalInteractions++
     }
   }
 
   console.log(`Đã sinh ${generatedEvents.length} interaction events cho ${actors.length} actors.`)
 
-  // Ghi vào database (dùng transaction batch)
   console.log("Xóa interaction events cũ của nhóm benchmark synthetic nếu có và nạp dữ liệu...")
   await prisma.interactionEvent.deleteMany({
     where: {
@@ -237,7 +214,6 @@ async function main() {
     },
   })
 
-  // Bulk insert theo lô 500 records
   const BATCH_SIZE = 500
   for (let i = 0; i < generatedEvents.length; i += BATCH_SIZE) {
     const chunk = generatedEvents.slice(i, i + BATCH_SIZE)
@@ -253,7 +229,6 @@ async function main() {
     })
   }
 
-  // Đóng băng bộ dataset sang JSON
   const evalInternalPath = join(import.meta.dir, "..", "data", "eval", "rec-eval-internal.json")
   writeFileSync(
     evalInternalPath,

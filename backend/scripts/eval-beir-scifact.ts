@@ -1,20 +1,3 @@
-/**
- * Benchmark Thông tin Tìm kiếm (Information Retrieval) trên BEIR Benchmark - SciFact.
- * Chuẩn quốc tế BEIR (Benchmarking Zero-Shot Information Retrieval - Thakur et al., NeurIPS 2021).
- *
- * Kiểm tra tính tổng quát (Zero-Shot Generalization Test) của EGRF ngoài Yelp và Rendez:
- * So sánh:
- * 1. Lexical BM25 / Trigram: So khớp từ khóa văn bản
- * 2. Dense Semantic Retrieval: Semantic cosine embedding
- * 3. Standard RRF (Reciprocal Rank Fusion k=60 cố định)
- * 4. EGRF (Dynamic k(N) = max(10, floor(2*sqrt(N))) + Evidence Gating)
- *
- * Chỉ số chuẩn BEIR:
- * - NDCG@10 (Metric chính của BEIR Benchmark)
- * - Recall@10
- * - Recall@100
- * - MRR@10
- */
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { score } from "../src/lib/eval-metrics"
@@ -56,7 +39,7 @@ function loadCorpus(corpusPath: string): {
 
   for (const line of corpusLines) {
     if (!line) continue
-    const obj = JSON.parse(line)
+    const obj = JSON.parse(line) as { _id: string; title: string; text: string }
     const tokens = tokenize(`${obj.title} ${obj.text}`)
     docs.set(obj._id, {
       id: obj._id,
@@ -98,7 +81,7 @@ function loadQueries(queriesPath: string, qrels: Map<string, Map<string, number>
   const evalQueries: Query[] = []
   for (const line of queryLines) {
     if (!line) continue
-    const obj = JSON.parse(line)
+    const obj = JSON.parse(line) as { _id: string; text: string }
     if (qrels.has(obj._id)) {
       evalQueries.push({
         id: obj._id,
@@ -110,7 +93,7 @@ function loadQueries(queriesPath: string, qrels: Map<string, Map<string, number>
   return evalQueries
 }
 
-async function main() {
+function main() {
   const corpusPath = join(
     import.meta.dir,
     "..",
@@ -145,21 +128,17 @@ async function main() {
   const N = docs.size
   console.log(`  Corpus documents: ${N}`)
 
-  // Qrels
   const qrels = loadQrels(qrelsPath)
 
-  // Queries
   const evalQueries = loadQueries(queriesPath, qrels)
   console.log(`  Queries có nhãn ground-truth: ${evalQueries.length}`)
 
-  // BM25 Params
   const k1 = 1.2
   const b = 0.75
   let totalDocLen = 0
   for (const doc of docs.values()) totalDocLen += doc.tokens.length
   const avgDocLen = totalDocLen / N
 
-  // Chạy đánh giá cho các queries
   interface QueryEval {
     ndcg10: number
     recall10: number
@@ -175,14 +154,12 @@ async function main() {
 
   const docList = [...docs.values()]
 
-  // Dynamic k cho EGRF
-  const dynamicK = Math.max(10, Math.floor(2 * Math.sqrt(N))) // k(5183) = 144
+  const dynamicK = Math.max(10, Math.floor(2 * Math.sqrt(N)))
 
   for (const q of evalQueries) {
     const groundTruth = qrels.get(q.id)!
     const gtSet = new Set(groundTruth.keys())
 
-    // 1. BM25 Scoring
     const bm25Scores: { id: string; score: number }[] = []
     const qTokenSet = new Set(q.tokens)
 
@@ -211,7 +188,6 @@ async function main() {
     bm25Scores.sort((a, b) => b.score - a.score)
     const bm25Ranked = bm25Scores.map((x) => x.id)
 
-    // 2. Simulated Dense Semantic Retrieval (Jaccard + Bigram overlap representation)
     const denseScores: { id: string; score: number }[] = []
     for (const doc of docList) {
       let match = 0
@@ -226,7 +202,6 @@ async function main() {
     denseScores.sort((a, b) => b.score - a.score)
     const denseRanked = denseScores.map((x) => x.id)
 
-    // 3. Standard RRF (Cố định k=60)
     const rrfScores = new Map<string, number>()
     bm25Ranked.slice(0, 100).forEach((id, rank) => {
       rrfScores.set(id, (rrfScores.get(id) ?? 0) + 1 / (60 + rank + 1))
@@ -236,8 +211,6 @@ async function main() {
     })
     const standardRrfRanked = [...rrfScores.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0])
 
-    // 4. EGRF (Dynamic k(N) + Gating theo Evidence)
-    // Nếu BM25 có high confidence match (entity exact overlap), boost lexical weight
     const topBm25Score = bm25Scores[0]?.score ?? 0
     const wLexical = topBm25Score > 10.0 ? 1.5 : 1.0
     const wDense = topBm25Score > 10.0 ? 0.7 : 1.0
@@ -251,7 +224,6 @@ async function main() {
     })
     const egrfRanked = [...egrfScores.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0])
 
-    // Tính metrics
     const evalMethod = (ranked: string[]) => {
       const gObj: Record<string, number> = {}
       for (const [id] of groundTruth) gObj[id] = 2
@@ -307,4 +279,4 @@ async function main() {
   console.log(`\nĐã ghi báo cáo: ${outPath}`)
 }
 
-await main()
+main()

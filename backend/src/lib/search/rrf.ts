@@ -1,10 +1,5 @@
 export const RRF_K = 60
 
-/**
- * Hiệu chuẩn hệ số k theo quy mô corpus N theo công thức EGRF:
- * k(N) = max(10, floor(2 * sqrt(N)))
- * Khi N không truyền vào hoặc <= 0, fallback về hằng số chuẩn RRF_K = 60.
- */
 export function calculateEgrfK(corpusSize?: number): number {
   if (corpusSize === undefined || corpusSize <= 0) return RRF_K
   return Math.max(10, Math.floor(2 * Math.sqrt(corpusSize)))
@@ -20,9 +15,6 @@ export interface ScoredRrfId {
   score: number
 }
 
-/**
- * Hợp nhất xếp hạng EGRF (Evidence-Gated Rank Fusion) và trả về kèm điểm để tie-break theo chất lượng.
- */
 export function fuseRrfScored(branches: FusionBranch[], k: number = RRF_K): ScoredRrfId[] {
   const scores = new Map<string, number>()
   const add = ({ ids, weight = 1 }: FusionBranch) => {
@@ -37,10 +29,6 @@ export function fuseRrfScored(branches: FusionBranch[], k: number = RRF_K): Scor
     .map(([id, score]) => ({ id, score }))
 }
 
-/**
- * Hợp nhất xếp hạng EGRF (Evidence-Gated Rank Fusion).
- * Cho phép tuỳ biến hệ số làm mịn k (mặc định RRF_K = 60 nếu không chỉ định).
- */
 export function fuseRrf(branches: FusionBranch[], k?: number): string[]
 export function fuseRrf(...branches: (FusionBranch | undefined)[]): string[]
 export function fuseRrf(

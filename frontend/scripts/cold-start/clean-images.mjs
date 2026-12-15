@@ -1,21 +1,5 @@
 #!/usr/bin/env node
-/**
- * Dọn ảnh rác phát hiện bằng audit thị giác (2026-11-10).
- *
- * Input: file JSON chứa danh sách đường dẫn ảnh rác tương đối với
- * `data/cold-start/` (vd: ["images/dishes/dish-001.jpg", ...]).
- *
- * Việc làm:
- * 1. Xoá file rác khỏi đĩa (dishes/ và venues/).
- * 2. Gỡ file rác khỏi mảng `images` của mọi địa điểm.
- * 3. Nếu `image` chính của địa điểm là file rác: gán sang ảnh còn lại trong
- *    `images`; hết ảnh thì để null (`imageKind: null`) — `diversify-images.mjs`
- *    sẽ gán lại ảnh món.
- * 4. Đặt lại mọi ảnh `images/dishes/` thành null để diversify gán lại toàn bộ
- *    (vì file dish được tải lại, đánh số mới — gán cũ không còn hợp lệ).
- *
- * Chạy: node scripts/cold-start/clean-images.mjs <junk.json>
- */
+
 import { readFile, writeFile, unlink } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -39,8 +23,6 @@ if (!safeJunkPath.startsWith(allowedRoot)) {
 const junk = new Set(JSON.parse(await readFile(safeJunkPath, "utf8")))
 const places = JSON.parse(await readFile(join(dataDir, "places.json"), "utf8"))
 
-// Blocklist theo URL nguồn — diversify-images.mjs đọc file này để KHÔNG tải lại
-// ảnh rác (xoá file thôi thì lần chạy sau vẫn tải lại từ cache Commons).
 const blocklistPath = join(dataDir, ".cache/image-blocklist.json")
 const blocklist = existsSync(blocklistPath) ? JSON.parse(await readFile(blocklistPath, "utf8")) : []
 const sourcesPath = join(dataDir, ".cache/dish-sources.json")
@@ -52,7 +34,6 @@ for (const rel of junk) {
 await writeFile(blocklistPath, JSON.stringify([...new Set(blocklist)], null, 2))
 console.log(`Blocklist: ${blocklist.length} URL`)
 
-// 1. Xoá file rác.
 let deleted = 0
 const deleteTasks = []
 for (const rel of junk) {
@@ -73,7 +54,6 @@ for (const rel of junk) {
 await Promise.all(deleteTasks)
 console.log(`Đã xoá ${deleted}/${junk.size} file rác`)
 
-// 2+3. Gỡ khỏi dataset; 4. reset toàn bộ ảnh dish.
 let venueReassigned = 0
 let venueDropped = 0
 let dishReset = 0

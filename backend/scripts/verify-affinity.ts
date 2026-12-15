@@ -1,17 +1,3 @@
-/**
- * Verify nhánh `affinity` của `getRecommendedPlaces` trên DB thật (bench).
- *
- * Kịch bản (dữ liệu tổng hợp, TỰ XOÁ sau khi chạy):
- * 1. Chọn 5 place công khai P1..P5.
- * 2. Actor A (`anon_id = verify-affinity-a`) tương tác P1..P3.
- *    Actor B (`anon_id = verify-affinity-b`) tương tác P1..P5.
- *    → item-item thấy P4, P5 liên quan tới seed của A.
- * 3. `refreshAffinityCache()` → `getRecommendedPlaces(A, 5)`.
- *    Kỳ vọng: `strategy = "affinity"`, `seedCount = 3`, items ⊆ {P4, P5}.
- * 4. Xoá event tổng hợp + tính lại cache từ dữ liệu thật (không để rác).
- *
- * Chạy: DATABASE_URL=... bun run scripts/verify-affinity.ts
- */
 import { prisma } from "../src/lib/prisma"
 import { refreshAffinityCache } from "../src/lib/affinity"
 import { getRecommendedPlaces } from "../src/lib/recommendations"
@@ -66,7 +52,6 @@ async function main(): Promise<void> {
     ),
   )
 
-  // Dọn dẹp: xoá event tổng hợp rồi tính lại cache từ dữ liệu thật.
   await prisma.interactionEvent.deleteMany({ where: { anonId: { in: [ANON_A, ANON_B] } } })
   const restored = await refreshAffinityCache()
   console.log(`Đã xoá event tổng hợp; cache tính lại từ dữ liệu thật: ${restored} place`)

@@ -1,10 +1,3 @@
-/**
- * Script chuẩn hoá, lọc sạch dữ liệu phi ẩm thực, sửa lệch nhãn Title ↔ Category,
- * cho nguồn chuẩn duy nhất `backend/data/places.json`; dữ liệu frontend cũ
- * chỉ là kho lưu trữ/nguồn bổ sung curated, không còn được ghi lại.
- *
- * Chạy: cd backend && bun run scripts/clean-and-validate-corpus.ts
- */
 import { join } from "node:path"
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon"
 import { point, polygon } from "@turf/helpers"
@@ -63,7 +56,7 @@ interface Dataset {
 }
 
 const ROOT_DIR = join(import.meta.dir, "../..")
-const PLACES_PATH = join(ROOT_DIR, "backend/data/places.json")
+const PLACES_PATH = join(ROOT_DIR, "data/places.json")
 const COLD_START_PATH = join(ROOT_DIR, "frontend/data/cold-start/places.json")
 const GEOJSON_PATH = join(ROOT_DIR, "backend/data/danang-districts.geojson")
 
@@ -77,9 +70,6 @@ for (const feature of geojson.features) {
   POLYGON_BY_DISTRICT.set(feature.properties.name, feature)
 }
 
-/**
- * Chuẩn hoá đơn vị hành chính về đúng 12 phường mới (sau sáp nhập 2025, phạm vi Đà Nẵng cũ) khớp `DANANG_DISTRICTS_CANONICAL`.
- */
 const DISTRICT_ALIAS: Record<string, CanonicalDistrict> = {
   "Hải Châu": "Hải Châu",
   "Hòa Cường": "Hòa Cường",
@@ -129,10 +119,6 @@ function stripVenuePrefix(name: string): string {
   return f
 }
 
-/**
- * Bản vá toạ độ cho các địa điểm bị Nominatim/ArcGIS geocode nhảy sai bờ sông Hàn
- * hoặc sai quận hoàn toàn so với địa chỉ thực tế.
- */
 const COORD_FIXES_BY_NAME: Record<
   string,
   { lat: number; lng: number; district: CanonicalDistrict }
@@ -164,12 +150,11 @@ function isNonFnbPlace(place: RawPlace): boolean {
   if (NON_FNB_PRIMARY_TAGS.has(primaryTag)) return true
 
   const flat = fold(place.name)
-  // Giữ duy nhất An BBQ Glamping vì là quán nướng BBQ; loại toàn bộ bãi cắm trại/glamping thuần tuý
+
   if (primaryTag === "Cắm trại & Glamping" && !flat.includes("bbq")) {
     return true
   }
 
-  // Địa chỉ trơ làm tên quán ("04 Nguyễn Huy Tự", "43 Hòa Phú 9")
   if (
     /^\d{1,4}\s/.test(flat) &&
     !/\b(pho|bun|com|banh|cafe|ca phe|coffee|quan|nhau|bia|mi|oc)\b/.test(flat)
@@ -177,7 +162,6 @@ function isNonFnbPlace(place: RawPlace): boolean {
     return true
   }
 
-  // Nhà sách, thư viện, xưởng gốm, không gian nghệ thuật, board game cộng đồng, coworking, homestay/hotel không có bistro/cafe
   const dropPatterns = [
     /^nha sach /,
     /^thu vien /,
@@ -219,7 +203,6 @@ function isNonFnbPlace(place: RawPlace): boolean {
     return true
   }
 
-  // Không gian cộng đồng/khách sạn thuần tuý không có F&B
   if (
     /\b(hotel|hostel|apartment|homestay|spa|massage|gym|fitness|yoga)\b/.test(flat) &&
     !/\b(cafe|ca phe|coffee|bistro|restaurant|nha hang|pub|bar|lounge)\b/.test(flat)
@@ -235,7 +218,6 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
   const primaryTag = place.tags?.[0] ?? ""
   const existingCat = place.category
 
-  // 1. Acoustic / Book / Boardgame Cafe trước để không bị nhạc sống kéo sang bar
   if (
     /\b(sound cafe|ngo acoustic coffee|book cafe|book n coffee|library coffee|comic book cafe|board game cafe|board games coffee|milano|highlands|katinat|cong ca phe|trinh ca phe|nia cafe|noi cafe|reply 1988)\b/.test(
       flat,
@@ -248,7 +230,6 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
     }
   }
 
-  // 2. Dessert: Kem bơ, gelato, chè, sữa chua, yaourt, trà sữa, sinh tố, dessert, waffle
   if (
     /\b(gelato|kem bo|kem|che |tau hu|tra sua|milk tea|mixue|guming|sinh to|nuoc ep|sua chua|yaourt|waffle|dessert|desserts|vua cam sanh)\b/.test(
       flat,
@@ -260,7 +241,6 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
     return "dessert"
   }
 
-  // 3. Bakery: Bánh mì, bánh ngọt, bakery, pastry, croffle (không nhầm với bánh xèo / bánh bèo / bánh tráng)
   if (
     (/\b(banh mi|banh ngot|bakery|pastry|patisserie|croissant|donut|bong lan)\b/.test(flat) ||
       ["banh-mi", "banh-ngot", "banh", "bakery"].includes(existingCat)) &&
@@ -271,7 +251,6 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
     return "bakery"
   }
 
-  // 4. Street food: Chợ đêm, phố đi bộ, ăn vặt, bánh tráng, bánh xèo, bánh bèo, bánh khoái, nem lụi, ốc hút, ram cuốn cải, cút lộn, gỏi cuốn, taco/kebab
   if (
     primaryTag === "Chợ đêm & Phố đi bộ" ||
     primaryTag === "Ăn vặt đường phố" ||
@@ -290,11 +269,9 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
       "nem-lui",
     ].includes(existingCat)
   ) {
-    // Đặc biệt: Quán Đặc sản Trần / Quán Mậu / Bánh tráng thịt heo ngồi bàn ăn chính là nhà hàng/quán ăn đặc sản nếu ở nhóm Đặc sản, nhưng ở schema gốc banh-trang-thit-heo là street-food; giữ street-food cho ăn vặt / đặc sản dân dã!
     return "street-food"
   }
 
-  // 5. Bar & Pub & Nightlife Lounge
   if (
     primaryTag === "Bar & Pub & Bia thủ công" ||
     primaryTag === "Nhạc sống & Phòng trà" ||
@@ -307,7 +284,6 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
     return "bar"
   }
 
-  // 6. Cafe
   if (
     primaryTag === "Cà phê & Trà" ||
     primaryTag === "Sách & Cà phê sách" ||
@@ -318,14 +294,13 @@ function classifyCanonicalCategory(place: RawPlace): CanonicalCategory {
     return "cafe"
   }
 
-  // 7. Restaurant (Quán ăn, Cơm, Bún, Phở, Mì Quảng, Hải sản, Lẩu, Nướng, Quán nhậu, Chay, Nhật/Hàn/Thái/Âu...)
   return "restaurant"
 }
 
 function classifyColdStartSlug(place: RawPlace): string {
   const canonical = classifyCanonicalCategory(place)
   const flat = fold(place.name)
-  // Nếu place đã có slug chi tiết đúng nhóm thì giữ nguyên slug chi tiết đó; chỉ sửa những slug bị lệch (`khac`, `cafe`, `bar`...)
+
   if (place.category !== "khac") {
     if (canonical === "cafe" && place.category === "cafe") return "cafe"
     if (canonical === "bar" && ["bar", "bar-pub"].includes(place.category)) return "bar"
@@ -381,7 +356,6 @@ function classifyColdStartSlug(place: RawPlace): string {
     }
   }
 
-  // Map `khac` hoặc bản ghi bị lệch sang slug chi tiết chuẩn
   if (canonical === "bar") return "bar"
   if (canonical === "cafe") return "cafe"
   if (canonical === "bakery") return "banh-ngot"
@@ -468,7 +442,7 @@ function destackCoordinates(places: RawPlace[]): number {
   let offsetCount = 0
   for (const indices of groups.values()) {
     if (indices.length <= 1) continue
-    // Tách vi mô theo vòng tròn bán kính ~18m (0.00016°) để tránh chồng khít marker khi zoom cận cảnh
+
     const radius = 0.00016
     indices.forEach((placeIdx, pos) => {
       if (pos === 0) return
@@ -487,7 +461,6 @@ function destackCoordinates(places: RawPlace[]): number {
 const expandedDataset = (await Bun.file(PLACES_PATH).json()) as Dataset
 const coldStartDataset = (await Bun.file(COLD_START_PATH).json()) as Dataset
 
-// 1. Chuẩn hoá & lọc cold-start places.json trước để dùng ảnh thật ghép vào places.json
 const coldStats = { dropped: 0, coordFixed: 0, districtFixed: 0 }
 const cleanColdStartPlaces: RawPlace[] = []
 for (const place of coldStartDataset.places) {
@@ -504,7 +477,6 @@ for (const place of coldStartDataset.places) {
 }
 destackCoordinates(cleanColdStartPlaces)
 
-// Map địa điểm có ảnh thật theo tên chuẩn hoá để nạp vào places.json
 const curatedWithImages = cleanColdStartPlaces.filter(
   (p) => Boolean(p.image) || (p.images?.length ?? 0) > 0,
 )
@@ -517,7 +489,6 @@ function normalizeMatchKey(name: string): string {
     .trim()
 }
 
-// 2. Chuẩn hoá & lọc places.json
 const expStats = {
   dropped: 0,
   coordFixed: 0,
@@ -550,8 +521,6 @@ for (const place of expandedDataset.places) {
     category: canonicalCategory,
   }
 
-  // Giữ 2 chi nhánh khác quận của Bếp Trang (Hải Châu vs Sơn Trà) nếu địa chỉ khác biệt;
-  // ngược lại hợp nhất thông tin ảnh & toạ độ OSM đã kiểm từ bản curated.
   const sameCityBranch =
     matchedCurated &&
     matchKey === "mi quang ech bep trang" &&
@@ -594,7 +563,7 @@ for (const place of expandedDataset.places) {
   const existingIdx = seenExpandedKeys.get(dedupKey)
   if (existingIdx !== undefined) {
     const existing = cleanExpandedPlaces[existingIdx]!
-    // Ưu tiên giữ bản ghi giàu metadata/tags/hình ảnh hơn
+
     const mergedTags = [...new Set([...(existing.tags ?? []), ...(nextPlace.tags ?? [])])]
     cleanExpandedPlaces[existingIdx] = {
       ...existing,
@@ -623,8 +592,6 @@ for (const place of expandedDataset.places) {
   cleanExpandedPlaces.push(nextPlace)
 }
 
-// Bổ sung các quán curated có ảnh thật, unpublished test anchor, và quán F&B chất lượng cao
-// từ dataset cold-start chưa có mặt trong places.json để giữ corpus > 350 điểm chuẩn
 const anchorIdsToEnsure = new Set([
   ...curatedWithImages.map((p) => p.id),
   "ram-cuon-cai-di-hoa-6152681085",
@@ -679,7 +646,6 @@ for (const { coldPlace, canonicalCat, dedupKey } of mergeCandidates) {
 
 const expDestacked = destackCoordinates(cleanExpandedPlaces)
 
-// Thống kê cuối cùng
 function summarize(list: RawPlace[]) {
   const byCategory: Record<string, number> = {}
   const byDistrict: Record<string, number> = {}
@@ -713,7 +679,7 @@ coldStartDataset.places = cleanColdStartPlaces
 
 await Bun.write(PLACES_PATH, `${JSON.stringify(expandedDataset, null, 2)}\n`)
 
-console.info("[clean-corpus] backend/data/places.json:", {
+console.info("[clean-corpus] data/places.json:", {
   kept: cleanExpandedPlaces.length,
   ...expStats,
   destacked: expDestacked,

@@ -46,14 +46,6 @@ const createPostSchema = z.object({
     .optional(),
 })
 
-/**
- * Ảnh bài đăng phải do CHÍNH người gọi tải lên thư mục `posts/<userId>/` của
- * bucket. Logic kiểm URL nằm chung `@rendez/schema` (`validatePostImageUrls`)
- * để mock server dùng đúng một nguồn; hàm này chỉ thêm phần phụ thuộc env.
- *
- * Trả mảng rỗng khi client không gửi ảnh — request không ảnh không bị ảnh
- * hưởng bởi việc R2 chưa cấu hình.
- */
 function validatePostImages(images: string[] | undefined, userId: string): string[] {
   const localFallback = isLocalMediaFallbackEnabled()
   const hasR2Public = env.r2Configured && env.R2_PUBLIC_BASE_URL.length > 0
@@ -91,7 +83,6 @@ function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown, fallback: string): 
 export function createPostsRouter() {
   const router = new Hono<AppEnv>()
 
-  /** Feed công khai; `mine`/`saved`/`following` cần đăng nhập. */
   router.get("/posts", async (c) => {
     const rawFilter = c.req.query("filter") ?? "all"
     if (!["all", "unplaced", "mine", "saved", "following", "for-you"].includes(rawFilter)) {
@@ -143,9 +134,9 @@ export function createPostsRouter() {
   router.post(
     "/posts",
     requireAuth,
-    // 30 bài/giờ/user — chống spam bài; đăng bài bình thường không chạm ngưỡng.
+
     rateLimit({ scope: "posts-create", limit: 30, windowSeconds: 3600, byUser: true }),
-    // Chống double-submit: cùng `Idempotency-Key` → replay bài đã tạo (K2).
+
     idempotency(),
     async (c) => {
       const input = parseOrThrow(createPostSchema, await readJson(c), "Dữ liệu không hợp lệ")
@@ -166,7 +157,7 @@ export function createPostsRouter() {
           authorId: userId,
           caption: input.caption,
           placeId: input.placeId ?? null,
-          // Bài + ảnh trong MỘT transaction: không có bài "nửa vời" khi insert ảnh lỗi.
+
           images: {
             create: images.map((url, position) => ({ url, position })),
           },
@@ -179,7 +170,6 @@ export function createPostsRouter() {
 
       publicPostsCache.clear()
 
-      // Bài chưa gắn địa điểm → đẩy job phát hiện ngay (cron 5 phút là lưới an toàn).
       if (!input.placeId) await enqueuePlaceDetect(created.id)
 
       return c.json(post, 201)
@@ -194,18 +184,6 @@ export function createPostsRouter() {
     return c.json(post)
   })
 
-  /**
-   * Xoá CỨNG bài đăng của chính mình (FE đã có dialog xác nhận).
-   *
-   * Dữ liệu liên quan do khoá ngoại `ON DELETE CASCADE` của schema Prisma dọn
-   * (comments + comment_likes, post_likes, post_saves, post_images,
-   * place_suggestion_notifications); `interaction_events.post_id` là
-   * `ON DELETE SET NULL` nên log tương tác được giữ lại. Bảng `notifications`
-   * chỉ trỏ tới bài qua payload JSONB (không FK) → phải xoá tay trong CÙNG
-   * transaction, nếu không người nhận bấm vào sẽ gặp bài 404.
-   *
-   * Repo không có role admin (User không có cột role) → chỉ chủ bài được xoá.
-   */
   router.delete("/posts/:id", requireAuth, async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
     const userId = c.get("userId")
@@ -229,7 +207,6 @@ export function createPostsRouter() {
     return c.body(null, 204)
   })
 
-  /** Sửa nội dung bài đăng và/hoặc ghim/bỏ ghim lên trang cá nhân của chính chủ. */
   router.patch("/posts/:id", requireAuth, async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
     const parsed = updatePostInputSchema.safeParse(await readJson(c))
@@ -254,14 +231,9 @@ export function createPostsRouter() {
     return c.json(updated)
   })
 
-  /**
-   * Gắn, đổi hoặc gỡ địa điểm của bài đăng — side effects A7.3 trong MỘT transaction:
-   * gán placeId (hoặc `null` để gỡ địa điểm), publish place nếu chưa bị Admin gỡ,
-   * đánh dấu đã đọc mọi thông báo đề xuất của bài này.
-   */
   router.patch("/posts/:id/place", requireAuth, async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
-    // Hợp đồng mock: thiếu `placeId` trả 404 "Thiếu placeId" (cho phép `placeId: null` để gỡ địa điểm).
+
     const parsed = z.object({ placeId: z.string().min(1).nullable() }).safeParse(await readJson(c))
     if (!parsed.success) throw new ApiError(404, "Thiếu placeId")
     const placeId = parsed.data.placeId
@@ -293,7 +265,6 @@ export function createPostsRouter() {
         : []),
       prisma.notification.updateMany({
         where: {
-          // Thông báo đề xuất thuộc về TÁC GIẢ bài, không phải người gọi.
           userId: post.authorId,
           type: "place_suggestion",
           payload: { path: ["postId"], equals: postId },
@@ -302,7 +273,6 @@ export function createPostsRouter() {
       }),
     ])
 
-    // Luôn xoá cache đọc địa điểm khi bài viết gắn/đổi/gỡ địa điểm (cập nhật bài & media của quán).
     if (shouldPublishPlace) {
       invalidateSuggestionCache()
     }
@@ -314,7 +284,6 @@ export function createPostsRouter() {
     return c.json(updated)
   })
 
-  /** Like idempotent — gửi `liked` để đặt trạng thái, bỏ trống thì đảo. */
   router.patch("/posts/:id/like", requireAuth, LIKE_RATE_LIMIT, async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
     const userId = c.get("userId")
@@ -332,8 +301,6 @@ export function createPostsRouter() {
     const liked = input.liked ?? existing === null
 
     if (liked && !existing) {
-      // `skipDuplicates` = nguyên tử: hai request like song song không làm
-      // request thứ hai ném P2002 → 500; chỉ request tạo được mới thông báo.
       const { count } = await prisma.postLike.createMany({
         data: [{ postId, userId }],
         skipDuplicates: true,
@@ -357,7 +324,6 @@ export function createPostsRouter() {
     return c.json(updated)
   })
 
-  /** Lưu/bỏ lưu idempotent. */
   router.patch("/posts/:id/save", requireAuth, async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
     const userId = c.get("userId")
@@ -393,7 +359,6 @@ export function createPostsRouter() {
   return router
 }
 
-/** Thông tin tác giả cho payload thông báo — một query, không cache ngầm. */
 async function actorOf(userId: string): Promise<{ id: string; name: string }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },

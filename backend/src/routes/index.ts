@@ -44,8 +44,6 @@ export function createApiRouter() {
       try {
         await next()
       } finally {
-        // Sau `next()` Hono đã gán routePath của handler khớp; rỗng/"*" khi
-        // không route nào khớp (404) → fallback chuẩn hoá từ path thật.
         const matched = c.req.routePath
         const route = `${c.req.method} ${
           matched && matched !== "*" ? matched : normalizeRoutePath(c.req.path)
@@ -63,60 +61,38 @@ export function createApiRouter() {
     }),
   )
 
-  /** Liveness của API — không chạm DB (G4). */
   api.get("/healthz", (c) => c.json({ status: "ok" }))
 
-  // Hồ sơ + phiên (Phase 1) — `/me`, `/session`, `/register`, `/auth/providers`.
-  // Đặt trước wildcard `/auth/*` của better-auth để `/auth/providers` không bị nuốt thành 404.
   api.route("/", createAuthRouter())
 
-  /**
-   * better-auth tự quản toàn bộ `/auth/*` (đăng ký, đăng nhập, phiên, cookie).
-   * Handler nhận `Request` thô — trả thẳng response của nó, không qua
-   * `c.json` để giữ nguyên Set-Cookie. `all` để bắt cả OPTIONS (CORS).
-   */
   api.all("/auth/*", (c) => auth.handler(c.req.raw))
 
-  // Địa điểm (Phase 2) — `/places`, `/places/map`, `/places/:id`.
   api.route("/", createPlacesRouter())
 
-  // Người dùng (Phase 2) — `/users`.
   api.route("/", createUsersRouter())
 
-  // Bài đăng + bình luận (Phase 3).
   api.route("/", createPostsRouter())
 
-  // Thông báo (Phase 4).
   api.route("/", createNotificationsRouter())
 
-  // Đánh giá + báo cáo địa điểm (Phase 4).
   api.route("/", createReviewsRouter())
 
-  // Bộ sưu tập (Phase 5).
   api.route("/", createCollectionsRouter())
 
-  // Phòng lọc nhóm + SSE (Phase 6).
   api.route("/", createRoomsRouter())
 
-  // Upload ảnh presigned R2 + local fallback (Phase 7).
   api.route("/", createMediaRouter())
 
-  // Proxy + Disk Cache + Multi-CDN Fallback cho bản đồ OSM.
   api.route("/", createTilesRouter())
 
-  // HTML meta Open Graph cho bot preview (`/og/place/:id`, `/og/post/:id`).
   api.route("/", createOgRouter())
 
-  // Thu thập sự kiện tương tác (P0 đo lường) — `/events`.
   api.route("/", createEventsRouter())
 
-  // Quản trị và nhật ký hoạt động — `/admin/*`.
   api.route("/", createAdminRouter())
 
-  // Địa danh thành phố & đồng bộ GPS — `/landmarks`, `/me/location`.
   api.route("/", createLocationRouter())
 
-  // Đề xuất địa điểm cộng đồng — `/places/submissions`, `/me/submissions`, `/admin/submissions`.
   api.route("/", createSubmissionsRouter())
 
   return api
