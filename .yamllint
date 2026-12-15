@@ -1,0 +1,8 @@
+extends: default
+
+rules:
+  document-start: disable
+  empty-lines: disable
+  line-length: disable
+  truthy:
+    check-keys: false

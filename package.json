@@ -13,9 +13,15 @@
     "build:api": "cd backend && bun run build",
     "build:all": "bun run build && bun run build:api",
     "typecheck": "cd frontend && bun run typecheck && cd ../backend && bun run typecheck",
-    "lint": "cd frontend && bun run lint && cd .. && ./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js backend/src packages/schema/src",
-    "format": "cd frontend && bun run format",
-    "format:check": "cd frontend && bun run format:check",
+    "lint": "cd frontend && bun run lint && cd .. && ./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js backend/src backend/scripts backend/test packages/schema/src",
+    "lint:py": "ruff check ml-service/",
+    "lint:sh": "shellcheck -f gcc deploy/backup-db.sh backend/scripts/test-all.sh backend/scripts/verify-corpus.sh frontend/scripts/generate-image-variants.sh",
+    "lint:ci": "actionlint",
+    "lint:yaml": "yamllint compose.yaml deploy/compose.prod.yml .github/workflows/ci.yml",
+    "check:banned": "bun run scripts/check-banned-phrases.ts",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run check:banned && bun run lint:py && bun run lint:sh && bun run lint:ci && bun run lint:yaml",
+    "format": "cd frontend && bun run format && cd .. && bunx prettier --write \"backend/src/**/*.ts\" \"packages/schema/src/**/*.ts\" \"scripts/**/*.ts\"",
+    "format:check": "cd frontend && bun run format:check && cd .. && bunx prettier --check \"backend/src/**/*.ts\" \"packages/schema/src/**/*.ts\" \"scripts/**/*.ts\"",
     "test": "cd frontend && bun run test",
     "test:api": "cd backend && bun run test",
     "typecheck:api": "cd backend && bun run typecheck",
@@ -29,9 +35,25 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "frontend/**/*.{ts,tsx}": ["prettier --write"],
+    "frontend/src/**/*.{ts,tsx}": [
+      "prettier --write",
+      "./frontend/node_modules/.bin/eslint -c frontend/eslint.config.js"
+    ],
     "frontend/**/*.{css,md,json}": ["prettier --write"],
-    "backend/**/*.{ts,tsx,json}": ["prettier --write"]
+    "backend/{src,scripts,test}/**/*.ts": [
+      "prettier --write",
+      "./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js"
+    ],
+    "packages/schema/src/**/*.ts": [
+      "prettier --write",
+      "./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js"
+    ],
+    "scripts/**/*.ts": ["prettier --write"],
+    "backend/**/*.json": ["prettier --write"],
+    "ml-service/**/*.py": ["ruff check"],
+    "**/*.sh": ["shellcheck -f gcc"],
+    ".github/workflows/*.yml": ["actionlint", "yamllint"],
+    "{compose.yaml,deploy/compose.prod.yml}": ["yamllint"]
   },
   "devDependencies": {
     "husky": "^9.1.7",

@@ -1,4 +1,4 @@
--- Idempotence job phát hiện địa điểm (A7.2): mỗi bài chỉ được thông báo 1 lần.
+
 CREATE TABLE "place_suggestion_notifications" (
     "post_id" UUID NOT NULL,
     "notification_id" UUID NOT NULL,

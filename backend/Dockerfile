@@ -1,12 +1,12 @@
-# syntax=docker/dockerfile:1.7.0
-# API RendeZ — Production Multi-stage Build bằng Bun & BuildKit.
-#
-# deps      : cài đủ deps (kể cả devDeps cho prisma CLI & build).
-# prod-deps : chỉ cài production deps cho runtime (loại testcontainers, prisma CLI, @types/*...).
-# prisma-gen: sinh Prisma/Kysely client — chỉ rebuild khi packages/ hoặc backend/prisma/ đổi.
-# migrator  : chạy `prisma migrate deploy` + `seed.ts` (không phụ thuộc `bun build`).
-# builder   : bundle server (`backend/src` tách riêng khỏi `data/`, `test/`, `scripts/`).
-# runtime   : image chạy nhẹ nhất với `prod-deps` + `dist` + `generated`.
+
+
+
+
+
+
+
+
+
 
 FROM oven/bun:1.3.14 AS deps
 WORKDIR /app
@@ -46,7 +46,7 @@ FROM prisma-gen AS migrator
 WORKDIR /app/backend
 COPY backend/src src
 COPY backend/scripts scripts
-COPY backend/data/places.json data/places.json
+COPY data/places.json data/places.json
 USER bun
 CMD ["sh", "-c", "bun run db:deploy && bun run scripts/seed.ts"]
 

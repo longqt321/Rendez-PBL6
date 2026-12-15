@@ -1,8 +1,8 @@
--- Bảo mật phòng lọc nhóm (D-056):
--- 1. Guest token: bỏ cột plaintext cũ (dead), thay bằng HMAC-SHA256 + mốc hoạt động.
--- 2. Unique tên hiển thị không phân biệt hoa thường trong cùng phòng — chốt cuối
---    cho race check-then-create của join (Prisma không khai được expression index).
--- 3. CAS apply: ghi ai áp và lúc nào để `updateMany where status=open` nguyên tử.
+
+
+
+
+
 
 ALTER TABLE "room_members" DROP COLUMN "guest_token";
 

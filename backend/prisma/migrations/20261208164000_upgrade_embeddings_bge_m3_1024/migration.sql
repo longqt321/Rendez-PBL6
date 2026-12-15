@@ -1,4 +1,4 @@
--- Upgrade place_embeddings from vector(384) (e5-small) to vector(1024) (Xenova/bge-m3)
+
 DROP INDEX IF EXISTS place_embeddings_embedding_hnsw_idx;
 TRUNCATE TABLE place_embeddings;
 

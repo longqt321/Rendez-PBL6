@@ -1,5 +1,5 @@
--- Chuyển place_embeddings từ vector(1024) sang halfvec(1024) (giảm ~50% RAM HNSW index)
--- và thêm bảng user_embeddings lưu multi-interest clusters tính sẵn từ Python batch.
+
+
 
 DROP INDEX IF EXISTS place_embeddings_embedding_hnsw_idx;
 

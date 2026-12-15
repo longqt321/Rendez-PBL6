@@ -1,7 +1,7 @@
--- Idempotency cho mutation quan trọng (K2): bảng lưu response theo
--- (key, user_id) — replay khi client gửi lại cùng key, 422 khi key dùng với
--- payload khác, 409 khi request cũ còn đang xử lý. FK CASCADE để xoá user
--- không để lại hàng mồ côi; index expires_at để dọn hàng hết hạn.
+
+
+
+
 CREATE TABLE "idempotency_keys" (
     "key" VARCHAR(64) NOT NULL,
     "user_id" UUID NOT NULL,

@@ -1,7 +1,4 @@
-"""
-Rendez ML Inference Service (CPU int8 ONNX, tối ưu cho VPS/local <= 4GB RAM).
-Phục vụ POST /embed (Xenova/bge-m3 int8 quantized) và tùy chọn POST /rerank.
-"""
+
 from __future__ import annotations
 
 import os
@@ -81,7 +78,7 @@ def embed(req: EmbedRequest):
         "attention_mask": encoded["attention_mask"].astype(np.int64),
     }
     outputs = session.run(None, feed)
-    # CLS pooling + L2 normalize (khớp @huggingface/transformers bge-m3 pooling: "cls")
+
     hidden = outputs[0]
     cls_vecs = hidden[:, 0, :] if hidden.ndim == 3 else hidden
     norms = np.linalg.norm(cls_vecs, axis=1, keepdims=True)
@@ -92,5 +89,5 @@ def embed(req: EmbedRequest):
 
 @app.post("/rerank")
 def rerank(req: RerankRequest):
-    # Trên server <= 4GB RAM mặc định tắt Cross-Encoder nặng để API fallback mượt về RRF.
+
     raise HTTPException(status_code=503, detail="Reranker disabled in <=4GB RAM profile")

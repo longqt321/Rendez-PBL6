@@ -1,19 +1,19 @@
-# Cấu hình PRODUCTION — chồng lên `compose.yaml`:
-#   docker compose -f compose.yaml -f deploy/compose.prod.yml up -d
-#
-# KHÁC BIỆT VỚI DEV:
-# - NODE_ENV=production + BETTER_AUTH_SECRET bắt buộc (env.ts từ chối secret dev).
-# - Postgres KHÔNG mở cổng ra ngoài; API chỉ lắng nghe trong mạng docker, Caddy
-#   là cổng duy nhất ra ngoài (80/443, TLS tự động qua Let's Encrypt).
-# - Volumes dữ liệu trỏ tới thư mục máy chủ (backup dễ, không nằm trong named
-#   volume mặc định của compose).
-#
-# KHÔNG tự chạy file này nếu chưa đọc docs/DEPLOY.md — đây là cấu hình chuẩn bị,
-# việc deploy do người dùng thực hiện.
+
+
+
+
+
+
+
+
+
+
+
+
 
 services:
   postgres:
-    ports: !override [] # không lộ Postgres ra ngoài
+    ports: !override []
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD phải được đặt}
     volumes:
@@ -26,14 +26,14 @@ services:
         reservations:
           cpus: '0.5'
           memory: 384M
-    # BẮT BUỘC: `api` khai báo `networks` tường minh nên KHÔNG tự tham gia mạng
-    # `default` nữa. Thiếu dòng này thì api không phân giải được tên `postgres`
-    # (getaddrinfo ENOTFOUND) và backend chết ngay khi boot.
+
+
+
     networks:
       - rendez_net
 
   redis:
-    ports: !override [] # không lộ Redis ra ngoài
+    ports: !override []
     restart: unless-stopped
     networks:
       - rendez_net
@@ -48,34 +48,34 @@ services:
   api:
     environment:
       NODE_ENV: production
-      # Bắt buộc đặt qua file .env cạnh compose (xem .env.example trong deploy/).
+
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET phải được đặt}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL phải là URL công khai}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS phải là origin của FE}
-      # Origin FE công khai (https) — API dùng để dựng og:url/canonical và
-      # tuyệt đối hoá ảnh trong HTML meta OG cho bot preview. Prod bắt buộc
-      # domain public https; thiếu sẽ fail-fast thay vì lọt localhost vào meta.
+
+
+
       APP_ORIGIN: ${APP_ORIGIN:?APP_ORIGIN phải là URL public https của FE}
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD phải được đặt}@postgres:5432/${POSTGRES_DB:-rendez}
-      # Caddy được gán IP tĩnh trong mạng riêng (xem `networks` dưới) — chỉ IP
-      # này được tin khi đọc X-Forwarded-For.
+
+
       TRUSTED_PROXIES: "172.30.0.2"
-      # SMTP gửi mail (quên mật khẩu). Thiếu → API vẫn chạy, chỉ không gửi được
-      # mail reset. Xem docs/backend/SMTP-SETUP.md.
+
+
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
-      # Cloudflare R2 (upload ảnh). Thiếu → route media trả 503, phần còn lại
-      # chạy. Phải chuyển tiếp tường minh: `env_file: backend/.env` của compose
-      # dev không tồn tại trên máy chủ production.
+
+
+
       R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
       R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
       R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
       R2_BUCKET: ${R2_BUCKET:-}
       R2_PUBLIC_BASE_URL: ${R2_PUBLIC_BASE_URL:-}
-    ports: !override [] # không lộ API trực tiếp; Caddy proxy vào
+    ports: !override []
     volumes:
       - api_data:/app/backend/data
     deploy:
@@ -106,11 +106,11 @@ services:
           cpus: '1.5'
           memory: 256M
     volumes:
-      # Đường dẫn tương đối tính từ compose.yaml gốc (file đầu tiên), không phải
-      # từ thư mục deploy/.
+
+
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      # Frontend build tĩnh — build ở máy chủ: `cd frontend && bun run build`.
-      # Thiếu mount này thì Caddy không có gì để phục vụ (404 toàn bộ FE).
+
+
       - ./frontend/dist:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config
@@ -121,13 +121,13 @@ services:
       rendez_net:
         ipv4_address: 172.30.0.2
 
-  # Frontend build tĩnh (Vite) — phục vụ qua Caddy luôn, không cần container riêng.
-  # Build FE ở máy chủ: cd frontend && bun run build → thư mục dist/ mount cho Caddy
-  # (volume `./frontend/dist:/srv/web:ro` ở service caddy).
-  #
-  # Tắt container `web` (nginx dev của compose.yaml) khi chạy prod — nếu không
-  # nó vẫn được dựng và chiếm cổng 5173 vô ích. `entrypoint: ["true"]` để
-  # container thoát ngay thay vì phục vụ.
+
+
+
+
+
+
+
   web:
     entrypoint: ["true"]
     restart: "no"

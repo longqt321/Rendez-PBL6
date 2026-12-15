@@ -1,7 +1,7 @@
--- CreateEnum
+
 CREATE TYPE "anchor_kind" AS ENUM ('home', 'work', 'school', 'custom');
 
--- CreateTable
+
 CREATE TABLE "user_location_anchors" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE "user_location_anchors" (
     CONSTRAINT "user_location_anchors_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
+
 CREATE TABLE "city_landmarks" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "slug" TEXT NOT NULL,
@@ -31,17 +31,17 @@ CREATE TABLE "city_landmarks" (
     CONSTRAINT "city_landmarks_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
+
 CREATE INDEX "user_location_anchors_user_id_idx" ON "user_location_anchors"("user_id");
 
--- Partial unique index: mỗi user tối đa 1 mốc mặc định
+
 CREATE UNIQUE INDEX "user_location_anchors_user_default_uidx" ON "user_location_anchors"("user_id") WHERE "is_default" = true;
 
--- CreateIndex
+
 CREATE UNIQUE INDEX "city_landmarks_slug_key" ON "city_landmarks"("slug");
 
--- CreateIndex
+
 CREATE INDEX "city_landmarks_sort_order_idx" ON "city_landmarks"("sort_order");
 
--- AddForeignKey
+
 ALTER TABLE "user_location_anchors" ADD CONSTRAINT "user_location_anchors_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,5 +1,5 @@
--- Bảng theo dõi người dùng (T5.4). Khoá chính ghép chống trùng; tự theo dõi
--- bị chặn ở tầng ứng dụng (400) nên không cần CHECK ở DB.
+
+
 CREATE TABLE "follows" (
     "follower_id" UUID NOT NULL,
     "following_id" UUID NOT NULL,

@@ -1,5 +1,5 @@
--- Materialized search_text + weighted search_tsv + GIN indexes for fast lexical/FTS/fuzzy search
--- Fixes 100% Seq Scan caused by correlated subquery in HAYSTACK and includes p.description.
+
+
 
 ALTER TABLE places
   ADD COLUMN IF NOT EXISTS search_text TEXT NOT NULL DEFAULT '',
@@ -110,7 +110,7 @@ AFTER INSERT OR UPDATE OR DELETE ON place_tags
 FOR EACH ROW
 EXECUTE FUNCTION trg_place_tags_search_columns();
 
--- Backfill all existing rows
+
 UPDATE places p
 SET
   search_text = compute_place_search_text(
@@ -130,7 +130,7 @@ SET
     coalesce((SELECT string_agg(t.name, ' ' ORDER BY pt.position, t.name) FROM place_tags pt JOIN tags t ON t.id = pt.tag_id WHERE pt.place_id = p.id), '')
   );
 
--- Create real GIN indexes matching query expressions
+
 CREATE INDEX IF NOT EXISTS places_search_text_trgm_idx
   ON places USING GIN (search_text gin_trgm_ops);
 

@@ -1,5 +1,5 @@
--- Ảnh bài đăng do người dùng tải lên qua presigned URL (G5b).
--- Mỗi bài tối đa 4 ảnh (chặn ở tầng ứng dụng); `position` giữ thứ tự hiển thị.
+
+
 CREATE TABLE "post_images" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "post_id" UUID NOT NULL,

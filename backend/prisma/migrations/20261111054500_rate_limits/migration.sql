@@ -1,5 +1,5 @@
--- Rate limit dùng chính Postgres (H4): khoá ghép (key, window_start) + UPSERT
--- nguyên tử, không cần Redis. Index window_start để dọn cửa sổ cũ.
+
+
 CREATE TABLE "rate_limits" (
     "key" VARCHAR(200) NOT NULL,
     "window_start" TIMESTAMP(3) NOT NULL,
