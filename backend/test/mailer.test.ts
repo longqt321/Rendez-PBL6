@@ -8,11 +8,6 @@ import {
   buildVerifyEmailMail,
 } from "../src/lib/mailer"
 
-/**
- * Nội dung mail reset mật khẩu phải đúng và phải escape HTML — tên người dùng
- * đến từ input của người dùng, đưa thẳng vào HTML là lỗ hổng XSS trong mail.
- * Phần gửi thật (SMTP) phụ thuộc môi trường nên không test ở đây.
- */
 describe("buildResetPasswordMail", () => {
   test("đủ from/to/subject/text/html, chứa link reset", () => {
     const mail = buildResetPasswordMail({
@@ -22,7 +17,7 @@ describe("buildResetPasswordMail", () => {
     })
     expect(mail.to).toBe("user@example.com")
     expect(mail.subject).toBe(RESET_PASSWORD_SUBJECT)
-    // `from` lấy từ env MAIL_FROM — môi trường test không đặt nên chỉ kiểm kiểu.
+
     expect(typeof mail.from).toBe("string")
     expect(mail.text).toContain("https://rendez.example.com/reset-password?token=abc")
     expect(mail.html).toContain("https://rendez.example.com/reset-password?token=abc")
@@ -95,7 +90,7 @@ describe("buildAccountExistsMail", () => {
     expect(mail.text).toContain("http://localhost:5173/login")
     expect(mail.html).toContain("http://localhost:5173/login")
     expect(mail.html).toContain("http://localhost:5173/forgot-password")
-    // Mail này không được kèm token nào (chống lạm dụng ép gửi link đổi mật khẩu).
+
     expect(mail.text).not.toMatch(/token=/u)
     expect(mail.html).not.toMatch(/token=/u)
     expect(mail.html).toContain("Chào Minh Anh")

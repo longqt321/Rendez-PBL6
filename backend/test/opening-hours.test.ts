@@ -1,18 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { isOpenNow } from "../src/lib/opening-hours"
 
-/**
- * Test thuần cho parser `opening_hours` — cùng quy tắc với bản FE
- * (`frontend/src/features/places/lib/opening-hours.ts`) để server và client
- * không kết luận khác nhau cho cùng một quán. Mọi mốc thời gian đều cố định,
- * không phụ thuộc clock của test.
- */
-
-/** Thứ 5, 2026-11-12, 10:00 giờ Việt Nam (UTC 03:00). */
 const THU_10AM = new Date("2026-11-12T03:00:00Z")
-/** Thứ 5, 2026-11-12, 23:30 giờ Việt Nam (UTC 16:30). */
+
 const THU_1130PM = new Date("2026-11-12T16:30:00Z")
-/** Thứ 6, 2026-11-13, 00:30 giờ Việt Nam (UTC 17:30 thứ 5) — qua nửa đêm. */
+
 const FRI_0030AM = new Date("2026-11-12T17:30:00Z")
 
 describe("isOpenNow", () => {
@@ -30,7 +22,7 @@ describe("isOpenNow", () => {
   test("khung đơn Mo-Su: trong giờ → true, ngoài giờ → false", () => {
     const hours = "Mo-Su 08:00-22:00"
     expect(isOpenNow(hours, THU_10AM)).toBe(true)
-    // 23:30 cùng ngày — ngoài khung.
+
     expect(isOpenNow(hours, THU_1130PM)).toBe(false)
   })
 
@@ -41,16 +33,16 @@ describe("isOpenNow", () => {
   test("nhiều khung theo nhóm ngày (Mo-Fr / Sa-Su)", () => {
     const hours = "Mo-Fr 07:00-17:30; Sa-Su 08:00-20:00"
     expect(isOpenNow(hours, THU_10AM)).toBe(true)
-    // 23:30 thứ 5 — ngoài khung Mo-Fr.
+
     expect(isOpenNow(hours, THU_1130PM)).toBe(false)
   })
 
   test("khung qua nửa đêm (22:00-02:00) tính là mở sang hôm sau", () => {
     const hours = "Mo-Su 22:00-02:00"
     expect(isOpenNow(hours, THU_1130PM)).toBe(true)
-    // 00:30 thứ 6 — vẫn nằm trong khung bắt đầu tối thứ 5.
+
     expect(isOpenNow(hours, FRI_0030AM)).toBe(true)
-    // 10:00 sáng — ngoài khung.
+
     expect(isOpenNow(hours, THU_10AM)).toBe(false)
   })
 
@@ -60,7 +52,6 @@ describe("isOpenNow", () => {
   })
 
   test("khung chỉ áp dụng đúng ngày trong tuần (Sa-Su)", () => {
-    // Thứ 5 không thuộc Sa-Su.
     expect(isOpenNow("Sa-Su 08:00-20:00", THU_10AM)).toBe(false)
   })
 
@@ -68,7 +59,7 @@ describe("isOpenNow", () => {
     const hours = "Th 18:00-02:00"
     expect(isOpenNow(hours, THU_1130PM)).toBe(true)
     expect(isOpenNow(hours, FRI_0030AM)).toBe(true)
-    // 00:30 sáng Thứ 5 (tức rạng sáng Thứ 5, nối từ Thứ 4) -> phải đóng
+
     const THU_0030AM = new Date("2026-11-11T17:30:00Z")
     expect(isOpenNow(hours, THU_0030AM)).toBe(false)
   })

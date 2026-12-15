@@ -20,8 +20,6 @@ describe("useLogout", () => {
     await waitForQuery(() => expect(me.current.isError).toBe(true))
     expect(me.current.error?.message).toContain("Chưa đăng nhập")
 
-    // Đăng nhập lại ngay trong test: vừa kiểm vòng đời phiên, vừa trả mock về
-    // trạng thái ban đầu để test khác không phụ thuộc thứ tự chạy.
     const { result: login } = renderWithQuery(() => useLogin(), client)
     login.current.mutate({ email: "me@rendez.test", password: "password123" })
     await waitFor(() => expect(login.current.isSuccess).toBe(true))

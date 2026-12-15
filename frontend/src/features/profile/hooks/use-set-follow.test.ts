@@ -64,7 +64,7 @@ describe("useSetFollow", () => {
   it("unfollow → trả followedByMe về false, followerCount -1 ở cả hai shape", async () => {
     const client = createTestQueryClient()
     seed(client)
-    // Trạng thái ban đầu: đã theo dõi.
+
     client.setQueryData<UserProfile>(profileQueryKey(PROFILE.handle), {
       ...PROFILE,
       followedByMe: true,

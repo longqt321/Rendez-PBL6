@@ -152,7 +152,7 @@ describe("scoreAndRankRoomCandidates", () => {
           placeId: "place-far-one",
           addedByMemberId: "m1",
           createdAt: "",
-          // Nằm ngay chỗ Lan nhưng xa Nam
+
           place: makePlace("place-far-one", {
             category: "cafe",
             district: "Hải Châu",
@@ -165,7 +165,7 @@ describe("scoreAndRankRoomCandidates", () => {
           placeId: "place-mid",
           addedByMemberId: "m2",
           createdAt: "",
-          // Nằm ở giữa Lan và Nam
+
           place: makePlace("place-mid", {
             category: "bakery",
             district: "Sơn Trà",
@@ -188,12 +188,12 @@ describe("scoreAndRankRoomCandidates", () => {
     }
 
     const ranked = scoreAndRankRoomCandidates(room)
-    // Cả hai quán đều đáp ứng 2/2 tiêu chí nhóm của Lan (OR category & OR district), 0 mâu thuẫn
+
     expect(ranked[0]?.conflicts).toHaveLength(0)
     expect(ranked[0]?.satisfiedCount).toBe(2)
     expect(ranked[0]?.totalCriteriaCount).toBe(2)
     expect(ranked[1]?.conflicts).toHaveLength(0)
-    // Quán nằm giữa 2 người có điểm khoảng cách công bằng tốt hơn (maxDistance nhỏ hơn) -> xếp #1
+
     expect(ranked[0]?.candidate.placeId).toBe("place-mid")
   })
 })

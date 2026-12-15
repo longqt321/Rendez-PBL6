@@ -2,10 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test Phase 7 — rate limit Postgres, body limit, `/readyz`,
- * route media (503 khi chưa cấu hình R2) và hàm presign R2 (tất định).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -16,9 +12,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  // Test này kiểm nhánh CHƯA cấu hình R2 (503). `bun test` chạy nhiều file
-  // chung một process nên biến R2_* do media.test.ts đặt có thể còn sót lại —
-  // xoá tường minh để kết quả không phụ thuộc thứ tự chạy file.
+
   delete process.env.R2_ACCOUNT_ID
   delete process.env.R2_ACCESS_KEY_ID
   delete process.env.R2_SECRET_ACCESS_KEY
@@ -50,14 +44,12 @@ describe("rate limit + hạ tầng", () => {
   })
 
   test("CHECK price_level 1–3 ở DB (migration 11) — chốt cuối, không clamp khi đọc", async () => {
-    // Constraint tồn tại…
     const constraints = await prisma.$queryRaw<{ conname: string }[]>`
       SELECT conname FROM pg_constraint
       WHERE conrelid = 'places'::regclass AND conname = 'places_price_level_check'
     `
     expect(constraints).toHaveLength(1)
 
-    // …và chặn giá trị ngoài 1–3 ngay tại DB (không phải tầng app sửa lặng lẽ).
     let blocked = false
     try {
       await prisma.$executeRaw`
@@ -72,7 +64,6 @@ describe("rate limit + hạ tầng", () => {
   })
 
   test("rate limit: vượt ngưỡng POST /session trả 429 kèm Retry-After", async () => {
-    // Ngưỡng auth-session là 20/phút/IP — gửi 21 lần đăng nhập sai.
     let lastStatus = 0
     let retryAfter = ""
     for (let i = 0; i < 21; i++) {
@@ -87,7 +78,6 @@ describe("rate limit + hạ tầng", () => {
     expect(lastStatus).toBe(429)
     expect(Number(retryAfter)).toBeGreaterThan(0)
 
-    // IP khác không bị ảnh hưởng (khoá theo IP).
     const otherIp = await call("/api/v1/session", {
       method: "POST",
       body: JSON.stringify({ email: `rl_${suffix}@rendez.test`, password: "sai-mat-khau" }),
@@ -139,7 +129,7 @@ describe("rate limit + hạ tầng", () => {
     const now = new Date("2026-11-11T00:00:00Z")
     const a = await presignPut(config, { key: "posts/user-1/abc.jpg", expiresInSeconds: 600, now })
     const b = await presignPut(config, { key: "posts/user-1/abc.jpg", expiresInSeconds: 600, now })
-    expect(a.url).toBe(b.url) // tất định với cùng thời điểm
+    expect(a.url).toBe(b.url)
 
     const url = new URL(a.url)
     expect(url.host).toBe("acct123.r2.cloudflarestorage.com")
@@ -154,7 +144,6 @@ describe("rate limit + hạ tầng", () => {
     expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/)
     expect(a.publicUrl).toBe("https://cdn.rendez.example/posts/user-1/abc.jpg")
 
-    // Key có ký tự đặc biệt phải được mã hoá từng đoạn, giữ `/`.
     const weird = await presignPut(config, { key: "posts/u 1/a+b.jpg", expiresInSeconds: 600, now })
     expect(new URL(weird.url).pathname).toBe("/rendez-media/posts/u%201/a%2Bb.jpg")
   })

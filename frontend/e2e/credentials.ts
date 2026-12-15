@@ -1,14 +1,5 @@
 import { readFileSync } from "node:fs"
 
-/**
- * Tài khoản dùng cho spec cần đăng nhập bằng form.
- *
- * - Project `mock`: tài khoản dev trong `src/mocks/server.ts`.
- * - Project `backend`: tài khoản demo do `global-setup.ts` tạo qua API thật và
- *   ghi ra `e2e/.auth/backend-account.json` (cùng lần chạy với storageState).
- *
- * Không hardcode mật khẩu backend trong spec: mỗi lần chạy là user mới.
- */
 export interface E2eAccount {
   name: string
   email: string

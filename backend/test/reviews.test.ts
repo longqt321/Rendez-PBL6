@@ -3,13 +3,6 @@ import { pageSchema, reviewSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test Phase 4 — đánh giá + báo cáo địa điểm trên Postgres thật.
- *
- * Kiểm A7.4 (upsert 1 user 1 review/place, aggregate rating/reviewCount tăng
- * dần qua GET /places/:id) và A7.5 (báo cáo unique place+reason+reporter,
- * `other` cần detail, place chưa publish 404).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -57,7 +50,7 @@ describe("reviews + reports", () => {
   beforeAll(async () => {
     user = await register("Người Đánh Giá", `danh_gia_${suffix}`)
     other = await register("Người Khác", `danh_gia_khac_${suffix}`)
-    // Chọn động một place đã publish — tránh phụ thuộc dữ liệu seed cứng.
+
     const place = await prisma.place.findFirst({
       where: { publishedAt: { not: null }, deletedAt: null },
       select: { id: true },
@@ -71,7 +64,7 @@ describe("reviews + reports", () => {
       where: { publishedAt: null, deletedAt: null },
       select: { id: true },
     })
-    if (!unpublished) return // dataset không có place ẩn — bỏ qua nhánh này
+    if (!unpublished) return
     const res = await call(`/api/v1/places/${unpublished.id}/reviews`)
     expect(res.status).toBe(404)
   })
@@ -79,7 +72,7 @@ describe("reviews + reports", () => {
   test("GET reviews trả Page<Review> khớp schema", async () => {
     const res = await call(`/api/v1/places/${placeId}/reviews`)
     expect(res.status).toBe(200)
-    const body = (await res.json()) as unknown
+    const body = await res.json()
     expect(reviewPageSchema.safeParse(body).success).toBe(true)
   })
 
@@ -126,7 +119,6 @@ describe("reviews + reports", () => {
     expect(created.tier).toBe("must_try")
     expect(created.recommendedDishes).toEqual(["Mì quảng ếch"])
 
-    // Ghi đè cùng user — không tăng số review.
     const update = await call(`/api/v1/places/${placeId}/reviews`, {
       method: "POST",
       cookie: user.cookie,
@@ -137,7 +129,6 @@ describe("reviews + reports", () => {
     expect(updated.id).toBe(created.id)
     expect(updated.tier).toBe("ok")
 
-    // Aggregate tăng dần: reviewCount = số dòng reviews thật, positiveRatio là tỷ lệ good/must_try.
     const rows = await prisma.review.findMany({
       where: { placeId, deletedAt: null },
       select: { tier: true },
@@ -190,7 +181,6 @@ describe("reviews + reports", () => {
     })
     expect(duplicate.status).toBe(400)
 
-    // Cùng user, lý do khác → vẫn báo được.
     const otherReason = await call(`/api/v1/places/${placeId}/reports`, {
       method: "POST",
       cookie: user.cookie,
@@ -198,7 +188,6 @@ describe("reviews + reports", () => {
     })
     expect(otherReason.status).toBe(201)
 
-    // Lý do không hợp lệ.
     const badReason = await call(`/api/v1/places/${placeId}/reports`, {
       method: "POST",
       cookie: user.cookie,

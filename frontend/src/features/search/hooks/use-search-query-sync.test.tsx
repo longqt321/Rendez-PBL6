@@ -42,7 +42,6 @@ describe("useSearchQuerySync + useDiscoverFilters (single source of truth)", () 
       { timeout: 1000 },
     )
 
-    // Chờ thêm 1 nhịp debounce nữa để chắc chắn không có effect nào ghi đè ngược về "cà phê"
     await new Promise((resolve) => setTimeout(resolve, 350))
     expect(result.current.sync.draft).toBe("bún bò")
     expect(result.current.filters.query).toBe("bún bò")

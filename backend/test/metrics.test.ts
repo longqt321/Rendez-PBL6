@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test"
 import { metricsSnapshot, recordAuthFailure, recordRequest, resetMetrics } from "../src/lib/metrics"
 
-/**
- * Test thuần cho bộ đếm metrics — không DB, không HTTP. Mỗi test reset trước
- * để không phụ thuộc thứ tự chạy.
- */
 describe("metrics", () => {
   beforeEach(() => {
     resetMetrics()
@@ -28,9 +24,9 @@ describe("metrics", () => {
 
     const snapshot = metricsSnapshot()
     expect(snapshot.totalQueries).toBe(3)
-    // (10 + 30 + 20) / 3 = 20
+
     expect(snapshot.avgLatencyMs).toBe(20)
-    // 1 hit / 3 request = 0.333
+
     expect(snapshot.cacheHitRatio).toBe(0.333)
 
     const places = snapshot.byEndpoint.find((entry) => entry.route === "GET /places")

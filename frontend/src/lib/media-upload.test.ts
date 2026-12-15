@@ -49,7 +49,7 @@ describe("uploadMediaFile resilience & fallback", () => {
 
     const url = await uploadMediaFile(file, ticket)
     expect(url).toBe(ticket.fallbackPublicUrl)
-    // Primary retry (2 attempts) + 1 fallback PUT = 3 calls
+
     expect(
       fetchMock.mock.calls.some(
         ([u]) => typeof u === "string" && u.includes("/api/v1/media/upload/"),

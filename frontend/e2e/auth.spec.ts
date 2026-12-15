@@ -1,46 +1,32 @@
 import { expect, test, type Page } from "@playwright/test"
 import { e2eAccount } from "./credentials.js"
 
-/**
- * Vòng đời tài khoản (G1): đăng nhập, đăng ký, quên mật khẩu, verify email.
- *
- * Tài khoản đăng nhập lấy từ `e2eAccount()`: mock dùng tài khoản dev
- * `me@rendez.test` / `password123` (xem `src/mocks/server.ts`); project backend
- * dùng tài khoản demo do global-setup tạo qua API thật.
- */
 test.describe.configure({ mode: "serial" })
 
-/**
- * Đưa trang về trạng thái KHÁCH rồi mở `/login` bằng điều hướng SPA.
- *
- * Vì sao không `page.goto("/login")`: người đã đăng nhập bị chuyển ngay về
- * `/discover` (V1-09), còn mock dev (`VITE_DEV_BYPASS_AUTH`) coi mọi lần tải
- * trang là đã đăng nhập. Mock là bộ nhớ trong trang nên phải đăng xuất qua UI
- * rồi điều hướng SPA — tải lại trang là mock reset về trạng thái đăng nhập.
- */
 async function openLoginAsGuest(page: Page): Promise<void> {
   await page.goto("/discover")
   const menuButton = page.getByRole("button", { name: "Mở menu người dùng" })
+  await expect(menuButton).toBeVisible()
   await menuButton.click()
   await page.getByRole("menuitem", { name: "Đăng xuất" }).click()
-  // Avatar đổi sang icon khách khi `GET /me` trả 401 — tín hiệu trạng thái thật.
-  await expect(menuButton.locator("svg.lucide-user")).toBeVisible()
+  await expect(menuButton).toBeHidden()
 
-  await menuButton.click()
-  await page.getByRole("menuitem", { name: "Đăng nhập" }).click()
+  await page.getByRole("button", { name: "Đăng nhập" }).click()
   await expect(page).toHaveURL(/\/login$/u)
+  await expect(page.getByLabel("Email")).toBeVisible()
 }
 
-/** Giống `openLoginAsGuest` nhưng mở `/register`. */
 async function openRegisterAsGuest(page: Page): Promise<void> {
   await page.goto("/discover")
   const menuButton = page.getByRole("button", { name: "Mở menu người dùng" })
+  await expect(menuButton).toBeVisible()
   await menuButton.click()
   await page.getByRole("menuitem", { name: "Đăng xuất" }).click()
-  await expect(menuButton.locator("svg.lucide-user")).toBeVisible()
+  await expect(menuButton).toBeHidden()
 
-  await menuButton.click()
-  await page.getByRole("menuitem", { name: "Đăng ký" }).click()
+  await page.getByRole("button", { name: "Đăng nhập" }).click()
+  await expect(page).toHaveURL(/\/login$/u)
+  await page.getByRole("link", { name: "Đăng ký" }).click()
   await expect(page).toHaveURL(/\/register$/u)
 }
 
@@ -59,8 +45,6 @@ test("đăng nhập sai mật khẩu hiện lỗi, đúng mật khẩu về tran
 })
 
 test("đã đăng nhập mở /login bị chuyển về /discover", async ({ page }) => {
-  // Mock dev tự đăng nhập — đủ để kiểm redirect (V1-09); project backend cũng
-  // chạy được vì storageState có phiên.
   await page.goto("/login")
   await expect(page).toHaveURL(/\/discover$/u)
 })
@@ -98,7 +82,6 @@ test("đăng ký tài khoản mới → yêu cầu đồng ý điều khoản v�
   await page.getByRole("checkbox").click()
   await page.getByRole("button", { name: "Đăng ký" }).click()
 
-  // Bắt buộc xác thực email (2026-11-12): đăng ký xong KHÔNG có phiên.
   await expect(page.getByText("Kiểm tra email của bạn")).toBeVisible()
   await expect(
     page.getByText(`Chúng tôi đã gửi link xác thực tới ${handle}@rendez.test`),
@@ -109,9 +92,6 @@ test("đăng ký tài khoản mới → yêu cầu đồng ý điều khoản v�
 test("chưa xác thực email không đăng nhập được; gửi lại mail xong đăng nhập được", async ({
   page,
 }) => {
-  // Backend thật: không bấm được link trong hộp thư từ e2e — luồng xác thực
-  // (token thật, autoSignIn) được phủ ở backend test `test/auth.test.ts`.
-  // Mock: "gửi lại email" được server mock coi như người dùng đã bấm link.
   test.skip(!!process.env.E2E_BACKEND_URL, "Chỉ chạy project mock")
   const handle = `e2e_${Date.now().toString(36).slice(-6)}`
   const email = `${handle}@rendez.test`
@@ -126,8 +106,6 @@ test("chưa xác thực email không đăng nhập được; gửi lại mail xo
   await page.getByRole("button", { name: "Đăng ký" }).click()
   await expect(page.getByText("Kiểm tra email của bạn")).toBeVisible()
 
-  // Mock là bộ nhớ trong trang: phải điều hướng SPA (link trong trang), không
-  // `goto` — tải lại trang là mock reset, tài khoản vừa đăng ký biến mất.
   await page.getByRole("link", { name: "Đăng nhập" }).click()
   await expect(page).toHaveURL(/\/login$/u)
   await page.getByLabel("Email").fill(email)
@@ -145,17 +123,15 @@ test("chưa xác thực email không đăng nhập được; gửi lại mail xo
 test("trang /verify-email: ?verified=1 → thành công, thiếu marker/?error= → link không hợp lệ", async ({
   page,
 }) => {
-  // Thành công chỉ khi link redirect từ API kèm marker `verified=1`.
   await page.goto("/verify-email?verified=1")
   await expect(page.getByText("Email đã được xác thực")).toBeVisible()
 
-  // Mở trực tiếp (không có token, không có marker) → KHÔNG được hiện thành công.
   await page.goto("/verify-email")
   await expect(page.getByText("Chưa xác thực được email")).toBeVisible()
   await expect(page.getByLabel("Email")).toBeVisible()
 
   await page.goto("/verify-email?error=TOKEN_EXPIRED")
-  // Text khớp bảng map dùng chung `auth-error-messages.ts`.
+
   await expect(page.getByText("Link đã hết hạn. Hãy yêu cầu link mới.")).toBeVisible()
   await expect(page.getByLabel("Email")).toBeVisible()
 })

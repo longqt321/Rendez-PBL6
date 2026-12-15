@@ -2,13 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Rate limit tương tác xã hội (V8-04) — like 30/phút, bình luận 10/phút,
- * follow 20/phút, đếm theo userId.
- *
- * Kiểm: vượt ngưỡng nhận 429 kèm `Retry-After` và message tiếng Việt; người
- * dùng KHÁC từ cùng IP vẫn thao tác được (bộ đếm tách theo user).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -84,7 +77,6 @@ describe("rate limit like/follow/comment", () => {
     expect(blocked.headers.get("Retry-After")).not.toBeNull()
     expect(((await blocked.json()) as { message: string }).message).toContain("quá nhanh")
 
-    // Người khác cùng IP (test không có socket) vẫn like được — đếm theo user.
     const resOther = await call(`/api/v1/posts/${postId}/like`, {
       method: "PATCH",
       cookie: other.cookie,
@@ -128,7 +120,6 @@ describe("rate limit like/follow/comment", () => {
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get("Retry-After")).not.toBeNull()
 
-    // Người khác vẫn follow được.
     const resOther = await call(`/api/v1/users/rl_soc_author_${suffix}/follow`, {
       method: "POST",
       cookie: other.cookie,

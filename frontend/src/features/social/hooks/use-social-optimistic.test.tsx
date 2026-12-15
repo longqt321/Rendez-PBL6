@@ -70,14 +70,12 @@ describe("Social Optimistic Update & Rollback Resilience", () => {
       result.current.mutate({ postId: "post-1", liked: true })
     })
 
-    // Lạc quan tăng ngay lên 11 trước khi API trả về
     await waitFor(() => {
       const mid = client.getQueryData<InfiniteData<Page<Post>>>(key)
       expect(mid?.pages[0]?.items[0]?.likedByMe).toBe(true)
       expect(mid?.pages[0]?.items[0]?.likeCount).toBe(11)
     })
 
-    // Server trả lỗi 500 -> rollback chuẩn về false & 10
     act(() => {
       rejectApi(new Error("Internal Server Error"))
     })
@@ -102,7 +100,6 @@ describe("Social Optimistic Update & Rollback Resilience", () => {
 
     const { result } = renderWithQuery(() => useSetPostLiked(), client)
 
-    // Bỏ thích khi likedByMe vốn đã là false và likeCount=0 -> không được thành -1
     await act(async () => {
       await result.current.mutateAsync({ postId: "post-zero", liked: false })
     })

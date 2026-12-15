@@ -26,7 +26,6 @@ describe("serverErrorField", () => {
   })
 
   test("chỉ trả field có trong danh sách của form gọi hàm", () => {
-    // Handle không có trong form đăng nhập → không gắn nhầm field nào.
     expect(serverErrorField("Handle đã được sử dụng", LOGIN_FIELDS)).toBeUndefined()
   })
 

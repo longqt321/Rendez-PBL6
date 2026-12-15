@@ -165,7 +165,7 @@ describe("handleUnauthorizedResponse", () => {
     window.history.replaceState(null, "", "/profile")
     noteSessionState(true)
     const error = axiosErrorFor(401, {}, { url: "/saved", method: "get" })
-    // `authRequired` là cờ tuỳ biến của axios config.
+
     ;(error.response?.config as { authRequired?: boolean }).authRequired = true
 
     handleUnauthorizedResponse(error)
@@ -284,7 +284,6 @@ describe("isSessionEndingRequest", () => {
   })
 })
 
-/** Đồng bộ đa tab (V8-07): tên kênh cố định để test/browser cùng dùng. */
 describe("SESSION_CHANNEL", () => {
   it("tên kênh là hằng số rendez-session", () => {
     expect(SESSION_CHANNEL).toBe("rendez-session")

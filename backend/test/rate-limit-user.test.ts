@@ -2,17 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Rate limit theo USER (`rateLimit({ byUser: true })`) — `/media` 60 URL/giờ/user.
- *
- * Kiểm hai điều mà rate limit theo IP không làm được:
- * 1. Một tài khoản vượt ngưỡng thì nhận 429.
- * 2. Hai tài khoản KHÁC nhau từ CÙNG một IP không chặn lẫn nhau (bộ đếm tách
- *    theo userId) — đây là lý do đổi sang `byUser` cho route đã đăng nhập.
- *
- * File riêng vì `env` parse lúc import: cần R2_* trước khi import `app` để
- * `/media` đi vào nhánh presign (không phải 503).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -56,18 +45,15 @@ describe("rate limit theo user", () => {
     const cookieA = await register("Người A", `rl_a_${suffix}`)
     const cookieB = await register("Người B", `rl_b_${suffix}`)
 
-    // 60 request đầu của A: trong ngưỡng.
     for (let i = 0; i < 60; i += 1) {
       const res = await requestMedia(cookieA)
       expect(res.status).toBe(201)
     }
 
-    // Request thứ 61 → 429 kèm Retry-After.
     const blocked = await requestMedia(cookieA)
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get("Retry-After")).not.toBeNull()
 
-    // B gọi từ CÙNG IP (test không có socket → cùng "unknown") nhưng khoá riêng.
     const resB = await requestMedia(cookieB)
     expect(resB.status).toBe(201)
   }, 60_000)

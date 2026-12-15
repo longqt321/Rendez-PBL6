@@ -2,12 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test query `limit` của `GET /places/:id/reviews`.
- *
- * Mặc định 50, cap 100, parse an toàn (giá trị rác/âm về mặc định, `limit=0`
- * kẹp về 1). Review chèn thẳng qua Prisma để không phải đăng ký hàng loạt user.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -45,7 +39,6 @@ describe("GET /places/:id/reviews?limit", () => {
     })
     placeId = place!.id
 
-    // 3 review của 3 tác giả khác nhau, mới nhất trước theo created_at.
     const users = await prisma.user.createManyAndReturn({
       data: [1, 2, 3].map((i) => ({
         name: `Tác Giả Limit ${i}`,
@@ -94,7 +87,7 @@ describe("GET /places/:id/reviews?limit", () => {
       const res = await call(`/api/v1/places/${placeId}/reviews?limit=${limit}`)
       expect(res.status).toBe(200)
       const body = (await res.json()) as { items: unknown[] }
-      // "abc" về mặc định 50; âm/0/1.9 kẹp về 1.
+
       expect(body.items.length).toBe(limit === "abc" ? 3 : 1)
     }
   })

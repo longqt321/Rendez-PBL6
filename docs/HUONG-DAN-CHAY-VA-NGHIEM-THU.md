@@ -58,14 +58,16 @@ Seed **không tự chạy** trong container. Nếu DB trống (lần đầu), ch
 docker compose run --rm migrate bun run seed
 ```
 
-Seed idempotent (chạy lại không nhân đôi), nạp **512 địa điểm** từ nguồn dữ liệu chuẩn duy nhất
-`backend/data/places.json`. Frontend mock cũng đọc cùng file này; bộ JSON cũ trong
-`frontend/data/cold-start/` chỉ là archive. Ở `SEED_MODE=dev`/`test` và mock, đúng 1 địa điểm
-(`ram-cuon-cai-di-hoa-6152681085`) giữ chưa công bố nên API trả **511/512**; ở `SEED_MODE=prod`
-cả 512/512 đều công bố. Về mức giá, `parsePriceLevel()` trong `seed.ts` quy đổi chuỗi VNĐ của
-JSON thô thành bậc 1–3 (ngưỡng ≤100.000 ₫ / ≤200.000 ₫ / >200.000 ₫): **52/512 quán** có mức giá
-thật (50 bậc 1, 1 bậc 2, 1 bậc 3), 460/512 còn lại không có dữ liệu giá nên `price_level` là
-`NULL` (chỉ `SEED_MODE=test` và mock gán mặc định 1).
+Seed idempotent (chạy lại không nhân đôi), nạp **1.729 địa điểm** từ nguồn dữ liệu chuẩn duy nhất
+`data/places.json` (kèm ảnh lưu nội bộ tại `data/images/venues/`, được frontend sao chép sang
+`frontend/public/data/images/`). Frontend mock cũng đọc cùng file này; `data/cold-start-places.json`
+chỉ là archive 487 quán cũ. Ở `SEED_MODE=dev`/`test` và mock, đúng 1 địa điểm
+(`ram-cuon-cai-di-hoa-6152681085`) giữ chưa công bố nên API trả **1.728/1.729**; ở `SEED_MODE=prod`
+cả 1.729/1.729 đều công bố. Trên `/map`, thanh trạng thái hiển thị tối đa `300/1728` do giới hạn
+`MAP_MAX_PLACES = 300` theo khung nhìn hiện tại — zoom sát hơn sẽ nạp thêm trong vùng xem. Về mức
+giá, **1.729/1.729 quán** đã có `priceLevel` (1–3); về ảnh thật, **1.564/1.729 quán (90,5%)** có ảnh
+nội bộ (kèm biến thể WebP 400w/800w), 165 quán còn lại dùng placeholder theo hạng mục (gồm 18 ảnh
+Google Street View bị trả 403).
 
 ```bash
 docker exec rendez-postgres psql -U rendez -d rendez -c "select count(*) from places;"
@@ -200,12 +202,11 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
 
 ### Dữ liệu đầu
 
-- Seed nạp **512 địa điểm** từ nguồn chuẩn duy nhất (`backend/data/places.json`);
-  frontend mock dùng cùng dataset. API công khai trả **511** ở `SEED_MODE=dev`/mock (1 quán giữ
-  chưa duyệt) và **512** ở `SEED_MODE=prod`; **52/512 quán** có `price_level` 1–3 parse từ
-  chuỗi VNĐ của JSON thô, 460 quán còn lại `NULL` ⇒ bộ lọc giá chỉ trả kết quả cho nhóm 52 quán
-  đó (xem mục 3).
-  Đánh giá/bài đăng/bộ sưu tập để rỗng — nội dung do bạn tạo khi nghiệm thu.
+- Seed nạp **1.729 địa điểm** từ nguồn chuẩn duy nhất (`data/places.json`);
+  frontend mock dùng cùng dataset. API công khai trả **1.728** ở `SEED_MODE=dev`/mock (1 quán giữ
+  chưa duyệt) và **1.729** ở `SEED_MODE=prod`; **1.729/1.729 quán** có `priceLevel` 1–3 và
+  **1.564/1.729 quán (90,5%)** có ảnh nội bộ (165 quán dùng placeholder).
+  Đánh giá/bài đăng/bộ sưu tập để rỗng ở `prod` — nội dung mẫu chỉ tạo ở `dev` qua `seed-rich-demo.ts`.
 - Job nền `pg-boss` chạy 5 hàng đợi (`place-detect` mỗi 5 phút, `daily-picks` 00:05,
   `refresh-affinity` 03:30, `event-retention` 04:00, `auth-cleanup` 04:15 — giờ VN);
   `place-detect` tự đề xuất địa điểm cho bài chưa gắn — không cần thao tác gì.
@@ -234,7 +235,7 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
 | 6 | Tìm kiếm | Gõ vào ô search trên topbar → Enter | Về `/search` có kết quả |
 | 7 | Lọc loại hình | Bấm chip loại (cà phê, ăn uống…) trên toolbar | Danh sách lọc đúng loại; badge số lượng thay đổi |
 | 8 | Lọc quận | Bấm "Quận" trên toolbar → chọn quận | Chỉ còn quán thuộc quận đó |
-| 9 | Lọc mức giá | Bấm "Mức giá" → chọn ₫ / ₫₫ / ₫₫₫ | Lọc theo mức giá **tối đa** (`priceMax` 1–3). Quán chưa xếp mức giá (`priceLevel = null`) bị loại khi chọn mức — đúng thiết kế. Sau seed sạch, **52/512 quán có `price_level`** (50 bậc 1, 1 bậc 2, 1 bậc 3 — parse từ chuỗi VNĐ của JSON thô) nên chọn ₫ vẫn thấy kết quả; chọn ₫₫/₫₫₫ thấy 2 quán (mock gán mặc định 1 cho toàn bộ khi nghiệm thu giao diện) |
+| 9 | Lọc mức giá | Bấm "Mức giá" → chọn ₫ / ₫₫ / ₫₫₫ | Lọc theo mức giá **tối đa** (`priceMax` 1–3). Sau seed sạch, **1.729/1.729 quán có `priceLevel`** (1–3) nên chọn bất kỳ mức nào cũng trả đúng nhóm quán phù hợp |
 | 10 | Sắp xếp | Menu "Sắp xếp" → lần lượt **Mới nhất / Đánh giá cao / Gần tôi** | Mới nhất: thứ tự mặc định. Đánh giá cao: quán có review lên trước (quán 0 review xuống cuối). Gần tôi: xin quyền vị trí rồi sắp theo khoảng cách |
 | 11 | Dải "Gợi ý hôm nay" | Mở `/discover`, nhìn dải trên cùng | 3 card quán server chọn mỗi ngày, tiêu đề "Gợi ý hôm nay" kèm ngày |
 | 12 | Bộ lọc chia sẻ giữa Lưới/Bản đồ | Đặt filter rồi bấm nút **Bản đồ** | `/map` giữ nguyên filter trên URL |
@@ -399,7 +400,7 @@ curl -s "http://localhost:8000/api/v1/places/suggestions?q=hôm nay ăn gì" | j
 | 57 | Vibe tags | Nhìn phần thẻ trên card | Tối đa 3 tag hiện, thẻ dư gộp thành "+N" |
 | 58 | Trạng thái mở cửa | So sánh card quán đang mở và quán đã đóng | Badge xanh "Đang mở cửa" / xám "Đã đóng cửa" theo giờ mở cửa |
 | 59 | Nhãn khi 0 đánh giá | Nhìn card quán chưa có đánh giá | Card hiện nhãn **"Chưa có đánh giá"** (`place-card.tsx:307`) thay vì tỷ lệ hài lòng |
-| 60 | Đếm kết quả từ server | Chạy tìm kiếm trống trên `/discover` (khi overlay dev bật) | Overlay ghi **511 kết quả** ở `SEED_MODE=dev`/mock (`512` ở `SEED_MODE=prod`) — số đọc từ `meta.totalResults`, không phải đếm client |
+| 60 | Đếm kết quả từ server | Chạy tìm kiếm trống trên `/discover` (khi overlay dev bật) | Overlay ghi **1.728 kết quả** ở `SEED_MODE=dev`/mock (`1.729` ở `SEED_MODE=prod`) — số đọc từ `meta.totalResults`, không phải đếm client |
 
 #### F. Bộ lọc địa bàn chuẩn 12 nhãn (Đà Nẵng 2025)
 
@@ -514,9 +515,7 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử:
   Song song đó, `seed.ts` được viết lại theo lối ghi theo lô (`createMany` cho tags/sources/
   placeTags/placeSources/placeImages, preload place/ảnh hiện có) thay vì ~9 round-trip tuần tự
   cho mỗi địa điểm.
-- `parsePriceLevel()` trong `seed.ts` quy đổi chuỗi mức giá VNĐ của dataset thành bậc 1–3 theo
-  ngưỡng ≤100.000 ₫ / ≤200.000 ₫ / >200.000 ₫: **52/512 địa điểm** có mức giá thật (50 bậc 1,
-  1 bậc 2, 1 bậc 3), 460/512 còn lại nạp `NULL` ở `dev`/`prod` và chỉ nhận mặc định 1 ở `test`/mock.
+- `data/places.json` hiện phủ `priceLevel` cho toàn bộ **1.729/1.729 địa điểm** (1–3) và ảnh thật nội bộ cho **1.564/1.729 địa điểm (90,5%)**; 165 địa điểm còn lại dùng placeholder theo hạng mục.
 - `frontend/e2e/discover-sort.spec.ts` giờ giới hạn bộ chọn thẻ trong vùng kết quả (thay vì đếm
   mọi `h3` của trang, vốn gồm 3 thẻ dải *Gợi ý hôm nay* ẩn khi `sort=distance`) và kiểm thêm
   tính duy nhất của tiêu đề thẻ.
@@ -566,6 +565,4 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử:
 9. **Môi trường đo tải chưa đại diện cấu hình hiện hành:** k6 ở mục 4.5.2 chạy trên ảnh chụp
    cấu hình cũ 5 nhân / 3,5 GB, trong khi `compose.yaml` hiện giới hạn 3,05 nhân / 1,75 GB, nên
    các mốc tuyệt đối cần đo lại trước khi trích dẫn.
-10. **460/512 địa điểm chưa có dữ liệu giá:** chỉ 52/512 bản ghi JSON thô có mức giá, được
-   `parsePriceLevel()` (`backend/scripts/seed.ts`) quy đổi thành bậc 1–3; phần còn lại nạp
-   `NULL` ở `dev`/`prod`, nên bộ lọc giá chỉ phủ 10,2% corpus.
+10. **165/1.729 địa điểm chưa có ảnh thật:** 1.564/1.729 quán (90,5%) đã có ảnh nội bộ (kèm biến thể WebP 400w/800w); 165 quán còn lại (gồm 18 URL Google Street View bị chặn HTTP 403) hiển thị placeholder theo hạng mục.

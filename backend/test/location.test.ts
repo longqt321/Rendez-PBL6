@@ -96,7 +96,6 @@ describe("Location anchors, landmarks & synced GPS", () => {
     expect(decryptJsonForUser<{ lat: number }>(userA.id, sealed)?.lat).toBe(16.0544)
     expect(decryptJsonForUser(userB.id, sealed)).toBeNull()
 
-    // HMAC 1 chiều không chứa userId gốc
     const hashed = hmacIdentifier("location", userA.id)
     expect(hashed).toHaveLength(64)
     expect(hashed).not.toContain(userA.id)

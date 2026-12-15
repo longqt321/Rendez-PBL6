@@ -69,12 +69,10 @@ describe("useDeleteReview", () => {
     expect(deleteReview).toHaveBeenCalledWith(PLACE_ID)
     expect(deleteReview).toHaveBeenCalledTimes(1)
 
-    // Cache reviews đã loại bỏ review của chính mình
     const cachedReviews = client.getQueryData<Review[]>(["places", PLACE_ID, "reviews"])
     expect(cachedReviews).toHaveLength(1)
     expect(cachedReviews?.[0]?.id).toBe("r-other")
 
-    // Các query liên quan đã bị invalidate
     expect(client.getQueryState(["places", PLACE_ID, "reviews"])?.isInvalidated).toBe(true)
     expect(client.getQueryState(["places", PLACE_ID])?.isInvalidated).toBe(true)
     expect(client.getQueryState(["places"])?.isInvalidated).toBe(true)

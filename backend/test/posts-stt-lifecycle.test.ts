@@ -2,12 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Backend Test Suite: State Transition Testing (STT - Kiểm thử chuyển đổi trạng thái)
- *
- * Kiểm thử vòng đời bài đăng:
- * [Tạo bài đăng mới] → [Đang hiển thị trên Feed] → [IDOR Protection] → [Xóa mềm (DELETE → 204)] → [Truy cập trực tiếp trả 404]
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -72,13 +66,11 @@ describe("Post Lifecycle — State Transition Testing (STT)", () => {
   })
 
   test("Trạng thái 2: Bài viết hiển thị trên Feed công khai và chi tiết", async () => {
-    // 1. Chi tiết bài viết trả 200
     const detailRes = await call(`/api/v1/posts/${postId}`, {
       cookie: otherUser.cookie,
     })
     expect(detailRes.status).toBe(200)
 
-    // 2. Feed công khai có chứa bài viết
     const feedRes = await call("/api/v1/posts", {
       cookie: otherUser.cookie,
     })
@@ -94,7 +86,6 @@ describe("Post Lifecycle — State Transition Testing (STT)", () => {
     })
     expect(failDelete.status).toBe(403)
 
-    // Bài viết vẫn còn nguyên
     const verifyRes = await call(`/api/v1/posts/${postId}`)
     expect(verifyRes.status).toBe(200)
   })
@@ -108,13 +99,11 @@ describe("Post Lifecycle — State Transition Testing (STT)", () => {
   })
 
   test("Trạng thái 5: Truy cập bài viết đã xóa mềm (Chi tiết trả 404, Feed biến mất)", async () => {
-    // 1. Xem chi tiết bài đã xóa → 404
     const detailRes = await call(`/api/v1/posts/${postId}`, {
       cookie: author.cookie,
     })
     expect(detailRes.status).toBe(404)
 
-    // 2. Feed không còn bài viết này
     const feedRes = await call("/api/v1/posts", {
       cookie: author.cookie,
     })

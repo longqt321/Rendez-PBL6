@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { isOpenNow } from "./opening-hours"
 
-const MON = "2024-01-01" // Thứ hai
-const SAT = "2024-01-06" // Thứ bảy
-const SUN = "2024-01-07" // Chủ nhật
+const MON = "2024-01-01"
+const SAT = "2024-01-06"
+const SUN = "2024-01-07"
 
 function vn(day: string, time: string): Date {
   return new Date(`${day}T${time}:00+07:00`)
@@ -67,11 +67,10 @@ describe("isOpenNow", () => {
   })
 
   it("đúng thứ trong tuần", () => {
-    // Chỉ mở thứ bảy, chủ nhật.
     const hours = "Sa-Su 08:00-20:00"
     expect(isOpenNow(hours, vn(SAT, "09:00"))).toBe(true)
     expect(isOpenNow(hours, vn(MON, "09:00"))).toBe(false)
-    // Range quấn tuần: Fr-Su gồm Fr, Sa, Su.
+
     expect(isOpenNow("Fr-Su 09:00-18:00", vn(SUN, "10:00"))).toBe(true)
     expect(isOpenNow("Fr-Su 09:00-18:00", vn(MON, "10:00"))).toBe(false)
   })
@@ -84,9 +83,8 @@ describe("isOpenNow", () => {
   })
 
   it("so theo múi giờ Việt Nam bất kể múi giờ máy", () => {
-    // 2024-01-01T18:00:00Z = 01:00 sáng thứ hai tại VN (khung 22:00-02:00 còn mở).
     expect(isOpenNow("Mo-Su 22:00-02:00", new Date("2024-01-01T18:00:00Z"))).toBe(true)
-    // Cùng thời điểm theo UTC+0 là 18:00 — nếu so nhầm múi giờ máy sẽ ra kết quả khác.
+
     expect(isOpenNow("Mo-Su 08:00-22:00", new Date("2024-01-01T18:00:00Z"))).toBe(false)
   })
 })

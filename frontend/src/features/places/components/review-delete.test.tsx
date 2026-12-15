@@ -118,16 +118,13 @@ describe("ReviewForm", () => {
       <ReviewForm placeId={PLACE_ID} myReview={MY_REVIEW} authorInitials="T" onDone={onDone} />,
     )
 
-    // Bấm nút xoá đánh giá trong form
     await user.click(screen.getByRole("button", { name: /xoá đánh giá/i }))
 
-    // Dialog xác nhận xuất hiện
     expect(await screen.findByText("Xoá đánh giá này?")).toBeInTheDocument()
     expect(
       screen.getByText("Đánh giá của bạn tại địa điểm này sẽ bị xoá và không thể hoàn tác."),
     ).toBeInTheDocument()
 
-    // Bấm xác nhận Xoá trong dialog
     const confirmDeleteBtn = screen.getByRole("button", { name: /^xoá$/i })
     await user.click(confirmDeleteBtn)
 

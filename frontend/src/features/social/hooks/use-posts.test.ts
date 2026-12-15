@@ -22,7 +22,6 @@ describe("usePosts", () => {
   })
 
   it("fetchNextPage tải thêm bài — mock trả 5 bài/trang nên next không null", async () => {
-    // 7 bài → trang 1 có 5 bài và cursor còn, trang 2 có phần còn lại.
     await seedPosts(7, "Bài kiểm tra phân trang")
 
     const { result } = renderWithQuery(() => usePosts({ filter: "all" }))

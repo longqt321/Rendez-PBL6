@@ -2,19 +2,13 @@ import { describe, expect, test } from "bun:test"
 import { Hono } from "hono"
 import { createTtlCache, jsonWithCache } from "../src/lib/http-cache"
 
-/**
- * Unit test cache TTL + single-flight (G2) — không cần DB.
- *
- * Kiểm ba tính chất quan trọng: cache trong TTL, hết TTL nạp lại, nhiều request
- * cùng key chỉ chạy loader một lần.
- */
 describe("createTtlCache", () => {
   test("trong TTL chỉ gọi loader một lần", async () => {
     let calls = 0
     const cache = createTtlCache<number>({ ttlMs: 10_000, maxEntries: 4 })
 
-    const first = await cache.get("k", async () => ++calls)
-    const second = await cache.get("k", async () => ++calls)
+    const first = await cache.get("k", () => Promise.resolve(++calls))
+    const second = await cache.get("k", () => Promise.resolve(++calls))
 
     expect(first).toBe(1)
     expect(second).toBe(1)
@@ -25,9 +19,9 @@ describe("createTtlCache", () => {
     let calls = 0
     const cache = createTtlCache<number>({ ttlMs: 1, maxEntries: 4 })
 
-    expect(await cache.get("k", async () => ++calls)).toBe(1)
+    expect(await cache.get("k", () => Promise.resolve(++calls))).toBe(1)
     await Bun.sleep(5)
-    expect(await cache.get("k", async () => ++calls)).toBe(2)
+    expect(await cache.get("k", () => Promise.resolve(++calls))).toBe(2)
     expect(calls).toBe(2)
   })
 
@@ -54,29 +48,24 @@ describe("createTtlCache", () => {
     let calls = 0
     const cache = createTtlCache<number>({ ttlMs: 10_000, maxEntries: 4 })
 
-    await cache.get("k", async () => ++calls)
+    await cache.get("k", () => Promise.resolve(++calls))
     cache.clear()
-    expect(await cache.get("k", async () => ++calls)).toBe(2)
+    expect(await cache.get("k", () => Promise.resolve(++calls))).toBe(2)
   })
 
   test("quá maxEntries thì xoá phần tử cũ nhất", async () => {
     let calls = 0
     const cache = createTtlCache<number>({ ttlMs: 10_000, maxEntries: 2 })
 
-    await cache.get("a", async () => ++calls)
-    await cache.get("b", async () => ++calls)
-    await cache.get("c", async () => ++calls) // đẩy "a" ra khỏi cache
+    await cache.get("a", () => Promise.resolve(++calls))
+    await cache.get("b", () => Promise.resolve(++calls))
+    await cache.get("c", () => Promise.resolve(++calls))
 
-    expect(await cache.get("a", async () => ++calls)).toBe(4)
-    expect(await cache.get("c", async () => ++calls)).toBe(3)
+    expect(await cache.get("a", () => Promise.resolve(++calls))).toBe(4)
+    expect(await cache.get("c", () => Promise.resolve(++calls))).toBe(3)
   })
 })
 
-/**
- * Header của `jsonWithCache` (V3-01): dữ liệu công khai được cache `max-age`,
- * dữ liệu phụ thuộc người xem phải `no-cache` — trình duyệt revalidate mỗi lần
- * đọc nên sau mutation (theo dõi, thích) refetch luôn thấy dữ liệu mới.
- */
 describe("jsonWithCache", () => {
   const app = new Hono()
   app.get("/public", (c) => jsonWithCache(c, { value: 1 }, { maxAge: 30 }))
@@ -110,7 +99,7 @@ describe("jsonWithCache", () => {
     const first = await changing.request("/private")
     const etag = first.headers.get("ETag")!
 
-    value = 2 // dữ liệu đổi sau mutation (theo dõi/like)
+    value = 2
     const second = await changing.request("/private", { headers: { "If-None-Match": etag } })
     expect(second.status).toBe(200)
     expect(second.headers.get("ETag")).not.toBe(etag)

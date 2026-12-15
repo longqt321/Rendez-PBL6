@@ -46,7 +46,6 @@ const SUGGESTION: UserSuggestion = {
 }
 
 function renderSection() {
-  // `FollowButton` dùng mutation nên cần QueryClient, dù hook dữ liệu đã mock.
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
       <MemoryRouter>

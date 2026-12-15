@@ -168,7 +168,6 @@ describe("Admin RBAC & Operations", () => {
     expect(updatedReport.status).toBe("reviewed")
     expect(updatedReport.placePublished).toBe(false)
 
-    // Phục hồi lại địa điểm bằng PATCH /admin/places/:id và kiểm tra audit log.
     const restoreRes = await req(
       `/api/v1/admin/places/${targetPlaceId}`,
       {
@@ -196,7 +195,6 @@ describe("Admin RBAC & Operations", () => {
     const page = userPageSchema.parse(await listRes.json())
     expect(page.items.some((u) => u.id === regularUser.id)).toBe(true)
 
-    // Chặn tự khoá hoặc tự hạ quyền
     const selfBan = await req(
       `/api/v1/admin/users/${adminUser.id}`,
       { method: "PATCH", body: JSON.stringify({ banned: true }) },
@@ -211,7 +209,6 @@ describe("Admin RBAC & Operations", () => {
     )
     expect(selfDemote.status).toBe(400)
 
-    // Ban user thường → thu hồi phiên đang có → gọi /me thành 401 → đăng nhập bị 403
     const banRes = await req(
       `/api/v1/admin/users/${regularUser.id}`,
       {

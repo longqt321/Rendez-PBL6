@@ -1,11 +1,5 @@
 import { describe, expect, test } from "bun:test"
 
-/**
- * Test smoke Phase 0 — không cần Postgres.
- *
- * `env.ts` fail-fast nên phải đặt biến giả TRƯỚC khi import app (dynamic import
- * để tránh static import chạy trước khi gán).
- */
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/rendez_test"
 process.env.LOG_LEVEL = "warn"
 
@@ -29,13 +23,8 @@ describe("health", () => {
   })
 })
 
-/**
- * `onError` là nơi duy nhất quyết định shape lỗi (D6) — kiểm trực tiếp bằng
- * route dò gắn vào app riêng của test (không thêm route vào production).
- */
 describe("onError", () => {
   test("lỗi không lường trước → 500 {message, code}, giữ X-Request-Id, không lộ stack", async () => {
-    // App mới + route dò gắn TRƯỚC request đầu tiên (Hono chốt matcher sau request).
     const probe = createApp()
     probe.get("/__probe/boom", () => {
       throw new Error("chi tiết nội bộ không được ra ngoài")

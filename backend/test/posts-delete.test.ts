@@ -2,17 +2,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test xoá bài đăng (DELETE /posts/:id) + limit bình luận.
- *
- * Kiểm: chủ xoá → 204 và dữ liệu liên quan sạch (cascade DB + thông báo
- * payload postId), người khác xoá → 403, id lạ → 404, `?limit` của
- * GET /posts/:id/comments (mặc định 50, trần 100, số lạ bỏ qua).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
-/** Hậu tố ngẫu nhiên — các file test dùng chung một container. */
 const suffix = Math.random().toString(36).slice(2, 8)
 
 beforeAll(async () => {
@@ -85,13 +77,11 @@ describe("DELETE /posts/:id", () => {
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ message: "Không phải bài đăng của bạn" })
 
-    // Bài không bị xoá oan.
     const stillThere = await call(`/api/v1/posts/${postId}`)
     expect(stillThere.status).toBe(200)
   })
 
   test("chủ xoá → 204, dữ liệu liên quan sạch", async () => {
-    // Dựng dữ liệu liên quan đầy đủ trước khi xoá.
     await call(`/api/v1/posts/${postId}/like`, {
       method: "PATCH",
       cookie: other.cookie,
@@ -113,7 +103,7 @@ describe("DELETE /posts/:id", () => {
       cookie: author.cookie,
       body: JSON.stringify({ liked: true }),
     })
-    // Ảnh bài đăng không qua route (cần R2) — insert thẳng để kiểm cascade.
+
     await prisma.postImage.create({
       data: { postId, url: `https://cdn.rendez.test/posts/${postId}/a.jpg`, position: 0 },
     })
@@ -124,7 +114,6 @@ describe("DELETE /posts/:id", () => {
     })
     expect(res.status).toBe(204)
 
-    // Bài và toàn bộ dữ liệu phụ thuộc đã biến mất.
     expect(await prisma.post.count({ where: { id: postId } })).toBe(0)
     expect(await prisma.postImage.count({ where: { postId } })).toBe(0)
     expect(await prisma.postLike.count({ where: { postId } })).toBe(0)
@@ -132,14 +121,12 @@ describe("DELETE /posts/:id", () => {
     expect(await prisma.comment.count({ where: { postId } })).toBe(0)
     expect(await prisma.commentLike.count({ where: { commentId } })).toBe(0)
 
-    // Thông báo trỏ bài qua payload JSONB (không FK) phải được xoá tay.
     expect(
       await prisma.notification.count({
         where: { payload: { path: ["postId"], equals: postId } },
       }),
     ).toBe(0)
 
-    // GET sau xoá → 404.
     expect((await call(`/api/v1/posts/${postId}`)).status).toBe(404)
   })
 })
@@ -152,8 +139,6 @@ describe("GET /posts/:id/comments?limit", () => {
     author = await register("Chủ Limit", `limit_chu_${suffix}`)
     postId = await createPost(author.cookie, "Bài nhiều bình luận")
 
-    // COMMENT_RATE_LIMIT chặn 10 bình luận/phút/user → chia đều cho 11 user
-    // (register giới hạn 20 user/phút/IP nên 11 user nằm trong ngưỡng).
     const commenters: Session[] = []
     for (let i = 0; i < 11; i++) {
       commenters.push(await register(`Bình ${i}`, `limit_binh_${suffix}_${i}`))

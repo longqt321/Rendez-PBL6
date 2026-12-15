@@ -2,11 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Test OG preview (`/og/place/:id`, `/og/post/:id`) — unit cho helper dựng
- * HTML (escape, whitelist ảnh, cắt caption) + integration trên Postgres thật.
- */
-
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let og: typeof import("../src/lib/og")
@@ -30,7 +25,6 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-/** GET với UA bot — nginx sẽ proxy kèm UA gốc, test giả lập đúng điều đó. */
 function getAsBot(path: string, userAgent = "facebookexternalhit/1.1") {
   return app.request(path, { headers: { "User-Agent": userAgent } })
 }
@@ -46,14 +40,13 @@ describe("unit — dựng HTML meta OG", () => {
       version: 1,
     })
 
-    // Không có ký tự thô trong output — mọi thứ phải đã escape.
     expect(html).not.toContain(`<script>`)
     expect(html).not.toContain(`<b>`)
     expect(html).toContain("&lt;script&gt;")
     expect(html).toContain("&quot;")
     expect(html).toContain("&#39;")
     expect(html).toContain("&amp;")
-    // Emoji (an toàn, không cần escape) vẫn nguyên vẹn.
+
     expect(html).toContain("🍜")
   })
 
@@ -64,15 +57,12 @@ describe("unit — dựng HTML meta OG", () => {
   })
 
   test("caption dài cắt đúng ≤160 tại khoảng trắng, không cắt giữa emoji", () => {
-    // Chuỗi 200 ký tự có khoảng trắng ở giữa.
     const long = "a".repeat(100) + " " + "b".repeat(99)
     const cut = og.truncateDescription(long)
-    expect(cut.length).toBeLessThanOrEqual(161) // 160 + dấu "…"
+    expect(cut.length).toBeLessThanOrEqual(161)
     expect(cut.endsWith("…")).toBe(true)
     expect(cut).toBe(`${"a".repeat(100)}…`)
 
-    // Ranh giới 160 rơi đúng vào giữa cặp surrogate của emoji → phải bỏ nửa
-    // đầu thay vì để lại ký tự lỗi.
     const emojiCut = og.truncateDescription("a".repeat(159) + "😀")
     expect(emojiCut).toBe(`${"a".repeat(159)}…`)
   })
@@ -81,10 +71,8 @@ describe("unit — dựng HTML meta OG", () => {
     expect(og.safeImageUrl("javascript:alert(1)")).toBeNull()
     expect(og.safeImageUrl("data:text/html,x")).toBeNull()
 
-    // Prefix lỏng (`startsWith(APP_ORIGIN)`) từng cho phép domain mượn origin:
-    // `localhost:5173.evil.com` — phải bị loại để không rơi về ảnh evil.
     expect(og.safeImageUrl("http://localhost:5173.evil.com/x.png")).toBeNull()
-    // Còn APP_ORIGIN đúng nguyên vẹn hoặc kèm đường dẫn thì hợp lệ.
+
     expect(og.safeImageUrl("http://localhost:5173")).toBe("http://localhost:5173")
     expect(og.safeImageUrl("http://localhost:5173/data/x.png")).toBe(
       "http://localhost:5173/data/x.png",

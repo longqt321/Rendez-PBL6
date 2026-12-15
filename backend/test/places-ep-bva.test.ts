@@ -2,10 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { pageSchema, placeSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Backend Test Suite: EP & BVA (Phân vùng tương đương & Giá trị biên)
- * cho API GET /places và /places/map.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -44,7 +40,7 @@ describe("GET /places — EP & BVA (Phân vùng tương đương & Phân tích g
 
     test("BVA-2: lat vượt biên hợp lệ (> 90 hoặc < -90) xử lý an toàn không 500", async () => {
       const resOver = await call("/api/v1/places?sort=distance&lat=90.001&lng=106.69")
-      // Route xử lý an toàn: hoặc fallback về newest (200), hoặc 400 bad request
+
       expect([200, 400]).toContain(resOver.status)
 
       const resUnder = await call("/api/v1/places?sort=distance&lat=-90.001&lng=106.69")
@@ -75,7 +71,7 @@ describe("GET /places — EP & BVA (Phân vùng tương đương & Phân tích g
     })
 
     test("BVA-4: q có độ dài vượt trần 100 ký tự được cắt gọt an toàn", async () => {
-      const longQuery = "cafe ".repeat(50) // > 250 ký tự
+      const longQuery = "cafe ".repeat(50)
       const res = await call(`/api/v1/places?q=${encodeURIComponent(longQuery)}`)
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -90,7 +86,6 @@ describe("GET /places — EP & BVA (Phân vùng tương đương & Phân tích g
     })
 
     test("BVA-6: GET /places/map với bbox đảo ngược (min > max) không crash", async () => {
-      // bbox: minLng,minLat,maxLng,maxLat nhưng truyền min > max
       const res = await call("/api/v1/places/map?bbox=107.0,11.0,106.0,10.0")
       expect(res.status).toBe(200)
       const body = (await res.json()) as { items: unknown[] }

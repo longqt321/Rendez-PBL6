@@ -4,12 +4,10 @@ import { describe, expect, it, vi } from "vitest"
 import { PlacesMap } from "./places-map"
 import type { Place } from "../types/place"
 
-// Mock next-themes
 vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: "light" }),
 }))
 
-// Mock react-router
 vi.mock("react-router", () => ({
   Link: ({ children, ...props }: { children: ReactNode; [key: string]: unknown }) => (
     <a {...props}>{children}</a>
@@ -28,7 +26,6 @@ interface MockMarkerProps {
   }
 }
 
-// Mock react-leaflet
 vi.mock("react-leaflet", () => {
   return {
     MapContainer: ({ children }: { children: ReactNode }) => (
@@ -148,14 +145,12 @@ describe("PlacesMap marker keyboard accessibility", () => {
     const placeMarker = markers.find((m) => m.getAttribute("data-title") === "Cà phê Long")
     expect(placeMarker).toBeDefined()
 
-    // Nhấn Enter
     const enterEvent = new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
     const preventDefaultEnter = vi.spyOn(enterEvent, "preventDefault")
     placeMarker?.dispatchEvent(enterEvent)
     expect(onSelectPlace).toHaveBeenCalledWith(MOCK_PLACES[0])
     expect(preventDefaultEnter).toHaveBeenCalled()
 
-    // Nhấn Space
     const spaceEvent = new KeyboardEvent("keydown", { key: " ", bubbles: true })
     const preventDefaultSpace = vi.spyOn(spaceEvent, "preventDefault")
     placeMarker?.dispatchEvent(spaceEvent)

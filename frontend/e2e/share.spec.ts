@@ -1,12 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/**
- * Nút "Chia sẻ" trên 2 trang chi tiết (docs/thiet-ke/chia-se-og-dong.md §7).
- *
- * Chromium desktop không có `navigator.share` nên `shareLink` rơi về clipboard.
- * Stub `navigator.clipboard` để không phụ thuộc quyền clipboard của trình duyệt
- * và để kiểm được đúng URL đã sao chép — toast chỉ là hệ quả.
- */
 async function stubShareFallback(page: Page): Promise<void> {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: undefined, configurable: true })
@@ -22,7 +15,6 @@ async function stubShareFallback(page: Page): Promise<void> {
   })
 }
 
-/** Bấm nút "Chia sẻ" và xác nhận toast + URL đã sao chép. */
 async function shareAndExpectCopied(page: Page, expectedPath: string): Promise<void> {
   const button = page.getByRole("button", { name: "Chia sẻ" })
   await expect(button).toBeVisible()
@@ -52,8 +44,10 @@ test("trang chi tiết bài đăng có nút Chia sẻ → sao chép liên kết"
   await stubShareFallback(page)
   await page.goto("/social")
 
-  // Cold-start không seed bài đăng — tự đăng qua composer như `social.spec.ts`.
   const composer = page.getByRole("textbox", { name: "Nội dung bài đăng" })
+  if (!(await composer.isVisible().catch(() => false))) {
+    await page.getByRole("button", { name: /Bạn vừa ghé quán nào ngon/u }).click()
+  }
   await composer.fill("Bài kiểm tra e2e nút chia sẻ")
   await page.getByRole("button", { name: "Đăng bài" }).click()
   await expect(composer).toHaveValue("")

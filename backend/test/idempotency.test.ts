@@ -2,14 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test K2 — idempotency cho mutation quan trọng trên Postgres thật.
- *
- * Phủ: thiếu header → chạy bình thường; cùng key + cùng payload → replay đúng
- * status/body và KHÔNG tạo bản ghi thứ hai; cùng key + payload khác → 422;
- * key đang xử lý → 409; lỗi 4xx không bị lưu (retry được); key của user khác
- * không ảnh hưởng nhau.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -149,7 +141,6 @@ describe("idempotency", () => {
     })
     expect(invalid.status).toBe(400)
 
-    // Gửi lại y nguyên → replay lỗi cũ, không chạy lại handler.
     const replay = await call("/api/v1/collections", {
       method: "POST",
       cookie: user.cookie,
@@ -159,7 +150,6 @@ describe("idempotency", () => {
     expect(replay.status).toBe(400)
     expect(replay.headers.get("Idempotency-Replayed")).toBe("true")
 
-    // Đổi payload với cùng key → 422, không âm thầm tạo bản ghi mới.
     const changed = await call("/api/v1/collections", {
       method: "POST",
       cookie: user.cookie,

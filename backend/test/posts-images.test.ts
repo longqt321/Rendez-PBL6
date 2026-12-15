@@ -3,13 +3,6 @@ import { postSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Ảnh bài đăng (G5b) — chạy trên Postgres thật với R2 ĐÃ cấu hình (biến env giả).
- *
- * File riêng vì `env` parse lúc import: `R2_*` phải đặt TRƯỚC khi import `app`.
- * Kiểm: lưu ảnh đúng thứ tự, trả ảnh ở GET, và chặn URL không thuộc thư mục
- * `posts/<userId>/` của chính người đăng.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -79,7 +72,6 @@ describe("ảnh bài đăng", () => {
     expect(postSchema.safeParse(body).success).toBe(true)
     expect((body as { images: string[] }).images).toEqual(images)
 
-    // GET chi tiết cũng trả ảnh (cùng `findPost`).
     const detail = await call(`/api/v1/posts/${(body as { id: string }).id}`)
     expect(detail.status).toBe(200)
     expect((await detail.json()) as { images: string[] }).toMatchObject({ images })

@@ -2,15 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test `PATCH /notifications` — đánh dấu mọi thông báo chưa đọc
- * thành đã đọc rồi trả toàn bộ danh sách thông báo của user (khớp mock
- * frontend + `markAllNotificationsRead`).
- *
- * Lưu ý: "trả toàn bộ" là hợp đồng hiện tại sau commit `99b3083` (hoàn tác
- * `listAllNotifications` về trả toàn bộ); mô tả cũ "chỉ trả lô vừa đánh dấu
- * đọc" trong `docs/BACKLOG.md` đã lỗi thời.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -82,7 +73,7 @@ describe("PATCH /notifications đánh dấu tất cả đã đọc", () => {
 
     const body = (await res.json()) as { id: string; read: boolean }[]
     expect(Array.isArray(body)).toBe(true)
-    // Endpoint trả toàn bộ thông báo của user (khớp mock frontend + `markAllNotificationsRead`).
+
     expect(body.length).toBeGreaterThanOrEqual(1)
     for (const item of body) expect(item.read).toBe(true)
   })

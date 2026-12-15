@@ -3,13 +3,6 @@ import { notificationSchema, pageSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test thông báo (A6.4) — phần chưa phủ ở các file khác.
- *
- * Kiểm `GET /notifications` (schema + mới nhất trước), `PATCH /notifications/:id`
- * (đánh dấu đã đọc, idempotent, 404 khi không phải của mình) và
- * `PATCH /notifications` (đọc tất cả, trả số dòng cập nhật).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -66,7 +59,6 @@ describe("thông báo", () => {
     expect(created.status).toBe(201)
     postId = ((await created.json()) as { id: string }).id
 
-    // Bob like bài của Alice → Alice có 1 thông báo `like`.
     const like = await call(`/api/v1/posts/${postId}/like`, {
       method: "PATCH",
       cookie: bob.cookie,
@@ -113,7 +105,6 @@ describe("thông báo", () => {
     expect(first.status).toBe(200)
     expect(((await first.json()) as { read: boolean }).read).toBe(true)
 
-    // Đánh dấu lần nữa vẫn 200, trạng thái không đổi.
     const again = await call(`/api/v1/notifications/${id}`, {
       method: "PATCH",
       cookie: alice.cookie,
@@ -137,7 +128,6 @@ describe("thông báo", () => {
   })
 
   test("PATCH /notifications đọc tất cả, trả danh sách sau cập nhật", async () => {
-    // Tạo thêm 1 thông báo chưa đọc (Bob bình luận).
     const comment = await call(`/api/v1/posts/${postId}/comments`, {
       method: "POST",
       cookie: bob.cookie,
@@ -150,7 +140,7 @@ describe("thông báo", () => {
       cookie: alice.cookie,
     })
     expect(res.status).toBe(200)
-    // Hợp đồng (khớp mock): trả danh sách thông báo sau khi đọc tất cả.
+
     const body = (await res.json()) as { id: string; read: boolean }[]
     expect(Array.isArray(body)).toBe(true)
     expect(body.length).toBeGreaterThanOrEqual(2)

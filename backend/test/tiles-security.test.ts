@@ -20,7 +20,6 @@ describe("GET /tiles/:z/:x/:file — Boundary Values & Security", () => {
   })
 
   test("từ chối tọa độ x hoặc y âm hoặc >= 2^z", async () => {
-    // Ở z = 10, 2^10 = 1024 -> x, y hợp lệ thuộc [0, 1023]
     for (const path of [
       "/tiles/10/-1/0.png",
       "/tiles/10/1024/0.png",
@@ -48,17 +47,17 @@ describe("GET /tiles/:z/:x/:file — Boundary Values & Security", () => {
 
   test("khi cả upstream OSM và Carto đều lỗi mạng, trả ảnh PNG fallback hợp lệ (không 500)", async () => {
     const originalFetch = globalThis.fetch
-    globalThis.fetch = (async () => {
-      throw new Error("Simulated upstream network failure")
-    }) as unknown as typeof fetch
+    globalThis.fetch = Object.assign(
+      () => Promise.reject(new Error("Simulated upstream network failure")),
+      { preconnect: originalFetch.preconnect },
+    )
 
     try {
-      // Dùng tọa độ hợp lệ trong z=10 (chưa có trong disk cache)
       const res = await app.request("/tiles/10/1/1.png")
       expect(res.status).toBe(200)
       expect(res.headers.get("Content-Type")).toContain("image/png")
       const bytes = new Uint8Array(await res.arrayBuffer())
-      // Magic header của file PNG: 89 50 4E 47
+
       expect(bytes[0]).toBe(0x89)
       expect(bytes[1]).toBe(0x50)
       expect(bytes[2]).toBe(0x4e)

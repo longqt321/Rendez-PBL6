@@ -2,14 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test G6.3 — SSE thông báo per-user trên Postgres thật.
- *
- * Phủ: kênh cần đăng nhập; sự kiện đầu là version hiện tại; hành động của
- * người khác (theo dõi) đẩy `notification-created` ngay cho người nhận;
- * payload trung tính (không nội dung thông báo, không handle); người không
- * liên quan không nhận sự kiện.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -48,7 +40,6 @@ function call(path: string, init: RequestInit & { cookie?: string } = {}) {
   return app.request(path, { ...init, headers })
 }
 
-/** Đọc một khối `event:`/`data:` từ stream SSE. */
 function makeReader(res: Response) {
   const reader = res.body!.getReader()
   const decoder = new TextDecoder()
@@ -63,7 +54,8 @@ function makeReader(res: Response) {
       }
       const chunk = await reader.read()
       if (chunk.done) throw new Error("SSE stream đã đóng trước khi có event")
-      buffer += decoder.decode(chunk.value ?? new Uint8Array())
+      const value: Uint8Array = chunk.value instanceof Uint8Array ? chunk.value : new Uint8Array()
+      buffer += decoder.decode(value)
     }
   }
 }
@@ -95,13 +87,11 @@ describe("SSE thông báo", () => {
 
     const readEvent = makeReader(res)
 
-    // Sự kiện đầu tiên là version hiện tại của kênh.
     const first = await readEvent()
     expect(first.event).toBe("notification-created")
     const initial = JSON.parse(first.data) as { version: number }
     expect(typeof initial.version).toBe("number")
 
-    // Người khác theo dõi → server ghi thông báo và đẩy SSE.
     const follow = await call(`/api/v1/users/${receiver.handle}/follow`, {
       method: "POST",
       cookie: actor.cookie,
@@ -113,7 +103,6 @@ describe("SSE thông báo", () => {
     const updated = JSON.parse(second.data) as { version: number }
     expect(updated.version).toBeGreaterThan(initial.version)
 
-    // Payload trung tính: không lộ nội dung thông báo hay danh tính actor.
     expect(second.data).not.toContain("follow")
     expect(second.data).not.toContain(actor.handle)
     expect(second.data).not.toContain("actorName")
@@ -131,14 +120,11 @@ describe("SSE thông báo", () => {
     const first = await readEvent()
     const before = (JSON.parse(first.data) as { version: number }).version
 
-    // Theo dõi người nhận → chỉ kênh của receiver tăng version.
     await call(`/api/v1/users/${receiver.handle}/follow`, {
       method: "POST",
       cookie: actor.cookie,
     })
 
-    // Đọc sự kiện kế tiếp của stranger phải KHÔNG có gì trong 2 giây —
-    // (kênh riêng, không nhận nhầm notification-created của người khác).
     const timeout = new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 2_000))
     const next = await Promise.race([readEvent(), timeout])
     expect(next).toBe("timeout")

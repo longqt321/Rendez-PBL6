@@ -3,12 +3,12 @@ import { coldStartSrcSet } from "./cold-start-srcset"
 
 describe("coldStartSrcSet", () => {
   it("URL cold-start → đúng 3 ứng viên (400/800/gốc 1200w)", () => {
-    const result = coldStartSrcSet("/data/cold-start/images/venues/mirko-coffee-gm-1.jpg", "50vw")
+    const result = coldStartSrcSet("/data/images/venues/mirko-coffee-gm-1.jpg", "50vw")
     expect(result).toEqual({
       srcSet:
-        "/data/cold-start/images/venues/mirko-coffee-gm-1-400.webp 400w, " +
-        "/data/cold-start/images/venues/mirko-coffee-gm-1-800.webp 800w, " +
-        "/data/cold-start/images/venues/mirko-coffee-gm-1.jpg 1200w",
+        "/data/images/venues/mirko-coffee-gm-1-400.webp 400w, " +
+        "/data/images/venues/mirko-coffee-gm-1-800.webp 800w, " +
+        "/data/images/venues/mirko-coffee-gm-1.jpg 1200w",
       sizes: "50vw",
     })
   })

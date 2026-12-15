@@ -1,28 +1,18 @@
 import { beforeAll, describe, expect, test } from "bun:test"
 import type { SuggestionCandidate } from "../src/lib/user-suggestions"
 
-/**
- * Unit test thuật toán gợi ý người nên theo dõi — thuần hàm `rankSuggestions`,
- * không DB (thiết kế `docs/thiet-ke/tim-nguoi.md` mục 5).
- *
- * Tín hiệu riêng tư (`post_saves`, collection private) được lọc ở tầng SQL nên
- * test tầng đó nằm trong `users.test.ts` (integration).
- */
-
 let mod: typeof import("../src/lib/user-suggestions")
 
 beforeAll(async () => {
-  // `lib/user-suggestions` kéo theo `lib/prisma` — env phải có trước khi nạp module.
   process.env.DATABASE_URL ??= "postgresql://placeholder:placeholder@localhost:5432/placeholder"
   process.env.NODE_ENV = "test"
   mod = await import("../src/lib/user-suggestions")
 }, 30_000)
 
 const TODAY = "2026-11-12"
-/** Mốc cũ — ngoài cửa sổ 30 ngày nên không được cộng điểm "tài khoản mới". */
+
 const OLD_DATE = new Date("2025-01-01T00:00:00Z")
 
-/** Ứng viên không có tín hiệu — điểm 0, chỉ còn tiebreak hash. */
 function makeCandidate(id: string, overrides: Partial<SuggestionCandidate> = {}) {
   return {
     id,
@@ -35,7 +25,6 @@ function makeCandidate(id: string, overrides: Partial<SuggestionCandidate> = {})
   } satisfies SuggestionCandidate
 }
 
-/** Danh sách ứng viên không tín hiệu — corpus hiện tại (42 users, ~0 tín hiệu). */
 function makeFlatCandidates(count: number): SuggestionCandidate[] {
   return Array.from({ length: count }, (_, index) => makeCandidate(`user-${index}`))
 }
@@ -80,7 +69,6 @@ describe("rankSuggestions", () => {
   })
 
   test("4. trọng số: quán chung > hoạt động gần đây > bạn chung", () => {
-    // 1 quán chung = 3.0; 5 hoạt động = 1.5 × ln(6) ≈ 2.69; 1 bạn chung = 2.0.
     const ranked = mod.rankSuggestions(
       [
         makeCandidate("mutual", { mutualFollows: 1 }),
@@ -145,7 +133,6 @@ describe("rankSuggestions", () => {
   })
 
   test("7. tín hiệu riêng tư không sinh sharedPlaces → reason không phải 'Cùng quan tâm'", () => {
-    // SQL đã trả sharedPlaces = 0 khi chỉ có post_save/collection private chung.
     const [ranked] = mod.rankSuggestions(
       [makeCandidate("private-signal", { sharedPlaces: 0, recentActivity: 1 })],
       "viewer-a",
@@ -159,7 +146,6 @@ describe("rankSuggestions", () => {
   test("9. reason không chứa tên/handle của bất kỳ user nào khác", () => {
     const names = ["Nguyễn Yến", "dung.an", "longtran"]
     const candidates = names.map((name, index) =>
-      // `name` chỉ dùng để chứng minh reason KHÔNG chứa nó — id cố ý khác tên.
       makeCandidate(`id-${index}-${name.length}`, {
         sharedPlaces: index + 1,
         mutualFollows: index,

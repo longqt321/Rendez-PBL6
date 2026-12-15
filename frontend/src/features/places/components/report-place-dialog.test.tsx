@@ -6,7 +6,6 @@ import { ReportPlaceDialog } from "./report-place-dialog"
 import type { Place } from "../types/place"
 
 const PLACE: Place = {
-  // Id có thật trong bộ cold-start — mock server chỉ nhận báo cáo cho địa điểm đã duyệt.
   id: "banh-xeo-ba-duong",
   name: "Bánh Xèo Bà Dưỡng",
   address: "K280/23 Hoàng Diệu",
@@ -61,7 +60,6 @@ describe("ReportPlaceDialog", () => {
     await user.click(screen.getByRole("radio", { name: /Quán đã đóng cửa/ }))
     await user.click(screen.getByRole("button", { name: /Gửi báo cáo/ }))
 
-    // Mock server ghi nhận báo cáo → component đóng dialog.
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /Gửi báo cáo/ })).not.toBeInTheDocument(),
     )

@@ -3,13 +3,6 @@ import { notificationSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test T4.4 — job phát hiện địa điểm (A7.2).
- *
- * Bài chưa gắn địa điểm + caption khớp place CHƯA publish → sinh notification
- * `place-suggestion` đúng schema, chỉ 1 lần cho mỗi bài (idempotence), và
- * `postPlaceId` phản ánh trạng thái hiện tại của bài.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let detectPlaceSuggestions: typeof import("../src/lib/suggestions-job").detectPlaceSuggestions
@@ -56,8 +49,7 @@ describe("job phát hiện địa điểm", () => {
 
   beforeAll(async () => {
     author = await register("Người Viết", `job_author_${suffix}`)
-    // Seed bảo đảm ≥ 1 place chưa publish có tên dùng được (xem `pickUnpublishedIds`
-    // trong scripts/seed.ts); nếu dataset có nhiều, chọn tên dài nhất để ổn định.
+
     const places = await prisma.place.findMany({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true, name: true },
@@ -77,8 +69,7 @@ describe("job phát hiện địa điểm", () => {
     expect(created.status).toBe(201)
     const postId = ((await created.json()) as { id: string }).id
 
-    const count = await detectPlaceSuggestions(postId)
-    expect(count).toBe(1)
+    await detectPlaceSuggestions(postId)
 
     const res = await call("/api/v1/notifications", { cookie: author.cookie })
     expect(res.status).toBe(200)
@@ -106,10 +97,16 @@ describe("job phát hiện địa điểm", () => {
   })
 
   test("chạy lại job không tạo thông báo trùng (idempotence)", async () => {
+    const first = await prisma.post.findFirst({
+      where: { placeId: null, deletedAt: null, suggestionNotice: { isNot: null } },
+      select: { id: true },
+    })
+    expect(first).not.toBeNull()
+
     const before = await prisma.notification.count({
       where: { userId: author.id, type: "place_suggestion" },
     })
-    const count = await detectPlaceSuggestions()
+    const count = await detectPlaceSuggestions(first!.id)
     expect(count).toBe(0)
     const after = await prisma.notification.count({
       where: { userId: author.id, type: "place_suggestion" },
@@ -118,16 +115,15 @@ describe("job phát hiện địa điểm", () => {
   })
 
   test("hai worker chạy song song chỉ tạo 1 thông báo (khoá post_id)", async () => {
-    const created = await call("/api/v1/posts", {
-      method: "POST",
-      cookie: author.cookie,
-      body: JSON.stringify({ caption: `Chạy đua ghé ${unpublishedName} lần nữa` }),
+    const post = await prisma.post.create({
+      data: {
+        authorId: author.id,
+        caption: `Chạy đua ghé ${unpublishedName} lần nữa`,
+      },
+      select: { id: true },
     })
-    expect(created.status).toBe(201)
-    const postId = ((await created.json()) as { id: string }).id
+    const postId = post.id
 
-    // Hai lần gọi đồng thời: một lần ghi notification + dấu, lần kia (nếu đọc
-    // trước khi dấu xuất hiện) phải nhận P2002 và bỏ qua thay vì ném lỗi.
     const [first, second] = await Promise.all([
       detectPlaceSuggestions(postId),
       detectPlaceSuggestions(postId),

@@ -10,18 +10,13 @@ import {
   toPrismaReportReason,
 } from "../src/lib/enums"
 
-/**
- * Quy đổi enum API ↔ Prisma là nguồn lỗi im lặng trước đây (`as never`), nên
- * kiểm trực tiếp: round-trip phải giữ nguyên giá trị, và giá trị lạ phải ném lỗi
- * thay vì lọt xuống DB.
- */
 describe("quy đổi enum", () => {
   test("category: round-trip mọi giá trị", () => {
     for (const api of ["cafe", "restaurant", "street-food", "bakery", "dessert", "bar"] as const) {
       expect(toApiCategory(toPrismaCategory(api))).toBe(api)
     }
     expect(toPrismaCategory("street-food")).toBe("street_food")
-    // DB lưu giá trị `@map` (gạch nối) — mapper phải nhận cả hai dạng.
+
     expect(toApiCategory("street-food")).toBe("street-food")
     expect(toApiCategory("street_food")).toBe("street-food")
   })

@@ -25,7 +25,7 @@ describe("crypto.ts — AES-256-GCM AAD Isolation & Bit-Flip Tampering (PBT)", (
         }),
         (userA, userB, payload) => {
           fc.pre(userA !== userB)
-          // JSON chuẩn hoá `-0` thành `0`, chuẩn hoá input trước khi so sánh exact
+
           const normalized = {
             lat: Object.is(payload.lat, -0) ? 0 : payload.lat,
             lng: Object.is(payload.lng, -0) ? 0 : payload.lng,
@@ -33,7 +33,7 @@ describe("crypto.ts — AES-256-GCM AAD Isolation & Bit-Flip Tampering (PBT)", (
           }
           const token = encryptJsonForUser(userA, normalized)
           expect(decryptJsonForUser<typeof normalized>(userA, token)).toEqual(normalized)
-          // Tráo userId (AAD mismatch) bắt buộc thất bại
+
           expect(decryptJsonForUser(userB, token)).toBeNull()
         },
       ),
@@ -47,7 +47,6 @@ describe("crypto.ts — AES-256-GCM AAD Isolation & Bit-Flip Tampering (PBT)", (
     const parts = token.split(".")
     expect(parts.length).toBe(4)
 
-    // Đổi 1 ký tự ở từng phân đoạn (version, iv, tag, ciphertext)
     for (let idx = 0; idx < 4; idx++) {
       const mutated = [...parts]
       const seg = mutated[idx]!
@@ -56,7 +55,6 @@ describe("crypto.ts — AES-256-GCM AAD Isolation & Bit-Flip Tampering (PBT)", (
       expect(decryptJsonForUser(userId, mutated.join("."))).toBeNull()
     }
 
-    // Thiếu phân đoạn hoặc chuỗi rác
     expect(decryptJsonForUser(userId, parts.slice(0, 3).join("."))).toBeNull()
     expect(decryptJsonForUser(userId, "")).toBeNull()
   })
@@ -101,7 +99,6 @@ describe("cursor.ts — Round-trip & Malformed Input Fuzzing (PBT)", () => {
       { numRuns: 100 },
     )
 
-    // Fuzz rác bất kỳ
     fc.assert(
       fc.property(fc.string({ maxLength: 200 }), (raw) => {
         const res = decodeCursor(raw, UUID_ID_RE)
@@ -154,7 +151,6 @@ describe("cursor.ts — Round-trip & Malformed Input Fuzzing (PBT)", () => {
       id: slug,
     })
 
-    // Từ chối injection hoặc NaN/Infinity trong cursor
     for (const tampered of [
       "distance|NaN|ca-phe-1",
       "distance|Infinity|ca-phe-1",

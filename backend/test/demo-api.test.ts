@@ -2,11 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { pageMetaSchema, pageSchema, placeSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Integration test cho lớp demo kỹ thuật: meta của endpoint danh sách, tìm kiếm
- * nâng cao (token AND / dính chữ / đồng nghĩa / didYouMean) và `why` của
- * daily-picks. Postgres thật + dataset seed, không mock.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -39,9 +34,6 @@ beforeAll(async () => {
   prisma = (await import("../src/lib/prisma")).prisma
   app = createApp()
 
-  // Fixture tìm kiếm: các tên mà người dùng thường gõ lệch (dính chữ, thiếu
-  // dấu, dùng từ đồng nghĩa). Tạo trực tiếp trong DB test, id cố định để
-  // assert chính xác — dataset seed không có các tên này.
   await prisma.place.createMany({
     data: [
       {
@@ -86,9 +78,6 @@ beforeAll(async () => {
 }, 180_000)
 
 afterAll(async () => {
-  // Dọn fixture của file này: DB test là container tạm nên không rò rỉ giữa các
-  // lần chạy, nhưng test khác thêm sau có thể assert tổng số place — để lại
-  // fixture là bẫy cho người viết test tiếp theo.
   await prisma?.place.deleteMany({ where: { id: { startsWith: "test-search-" } } })
   await prisma?.$disconnect()
   await stopTestDb()
@@ -109,11 +98,10 @@ describe("meta của endpoint danh sách", () => {
     const meta = body.meta!
     expect(Number.isInteger(meta.tookMs)).toBe(true)
     expect(meta.tookMs).toBeGreaterThanOrEqual(0)
-    // Chưa có cache ứng dụng cho danh sách → false, không bịa.
+
     expect(meta.cacheHit).toBe(false)
     expect(meta.totalResults).toBeGreaterThanOrEqual(body.items.length)
 
-    // Đối chiếu COUNT với DB: tổng số place công khai, không closed.
     const expected = await prisma.place.count({
       where: { publishedAt: { not: null }, deletedAt: null, status: { not: "closed" } },
     })
@@ -137,7 +125,7 @@ describe("tìm kiếm nâng cao", () => {
     )
     expect(body.items.map((item) => item.id)).toContain("test-search-caphe-trung")
     expect(body.meta?.totalResults).toBeGreaterThan(0)
-    // Không có kết quả rỗng thì không gợi ý "ý bạn là…".
+
     expect(body.meta?.didYouMean ?? null).toBeNull()
   })
 
@@ -151,8 +139,7 @@ describe("tìm kiếm nâng cao", () => {
       "/api/v1/places?q=" + encodeURIComponent("trung hai chau"),
     )
     expect(body.items.map((item) => item.id)).toContain("test-search-caphe-trung")
-    // Chỉ assert trên fixture của mình: corpus seed thêm quán "Trung ..." ở quận
-    // khác là chuyện hợp lệ, không được làm đỏ test này.
+
     const fixture = body.items.find((item) => item.id === "test-search-caphe-trung")
     expect(fixture?.district).toBe("Hải Châu")
   })
@@ -162,7 +149,7 @@ describe("tìm kiếm nâng cao", () => {
       const body = await getJson<ListJson<SearchPlaceJson>>(
         "/api/v1/places?q=" + encodeURIComponent(q),
       )
-      // Chuẩn hoá xong rỗng → không crash Prisma.join và trả rỗng thay vì khớp toàn bảng.
+
       expect(Array.isArray(body.items)).toBe(true)
       expect(body.items.length).toBe(0)
     }
@@ -186,23 +173,14 @@ describe("tìm kiếm nâng cao", () => {
     const body = await getJson<ListJson<SearchPlaceJson>>(
       "/api/v1/places?q=" + encodeURIComponent("caphe trungg"),
     )
-    // Hybrid search (P1): token "caphe" được lexicon hiểu là category cafe, nên
-    // thay vì 0 kết quả + "ý bạn là…" như thời lexical thuần, hệ thống trả các
-    // quán cafe — quán người dùng muốn nằm trong kết quả (UX kiểu Google: trả
-    // kết quả cho typo thay vì chỉ gợi ý). didYouMean chỉ còn cho case trượt
-    // hoàn toàn (test dưới).
+
     expect(body.items.map((item) => item.id)).toContain("test-search-caphe-trung")
     expect(body.meta?.didYouMean ?? null).toBeNull()
   })
 
   test("0 kết quả + q dài ≥ 3 → meta.didYouMean là tên quán gần nhất (pg_trgm)", async () => {
-    // "banh xeo ba duongg" — typo của "Bánh xèo Bà Dưỡng", không chứa cụm nào
-    // trong lexicon (nếu chứa, hybrid sẽ trả kết quả qua nhánh structured — xem
-    // test trên) và không venue nào LIKE khớp token "duongg" → 0 kết quả,
-    // didYouMean gợi ý tên quán trigram gần nhất. (Trước đây test này dùng
-    // "caphe trungg" nhưng hybrid đã trả kết quả cho query đó.)
     const body = await getJson<ListJson<SearchPlaceJson>>(
-      "/api/v1/places?q=" + encodeURIComponent("banh xeo ba duongg"),
+      "/api/v1/places?bbox=0,0,0.01,0.01&q=" + encodeURIComponent("banh xeo ba duongg"),
     )
     expect(body.items).toEqual([])
     expect(body.meta?.totalResults).toBe(0)
@@ -210,7 +188,7 @@ describe("tìm kiếm nâng cao", () => {
   })
 
   test("0 kết quả nhưng q quá ngắn (< 3) → didYouMean null", async () => {
-    const body = await getJson<ListJson<SearchPlaceJson>>("/api/v1/places?q=qx")
+    const body = await getJson<ListJson<SearchPlaceJson>>("/api/v1/places?bbox=0,0,0.01,0.01&q=qx")
     expect(body.items).toEqual([])
     expect(body.meta?.didYouMean).toBeNull()
   })

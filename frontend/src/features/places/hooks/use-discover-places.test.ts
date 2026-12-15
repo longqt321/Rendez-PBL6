@@ -35,7 +35,7 @@ describe("useDiscoverPlaces", () => {
     const { result } = renderWithQuery(() => useDiscoverPlaces({ category: "all", query: "" }))
 
     await waitForQuery(() => expect(result.current.isSuccess).toBe(true))
-    // Mock trả 9 địa điểm/trang; còn 1.701 quán nên next !== null.
+
     expect(result.current.hasNextPage).toBe(true)
     const firstPageCount = result.current.data?.pages[0]?.items.length ?? 0
     expect(firstPageCount).toBe(9)
@@ -47,7 +47,7 @@ describe("useDiscoverPlaces", () => {
 
     const secondPage = result.current.data?.pages[1]
     expect(secondPage?.items.length).toBeGreaterThan(0)
-    // Cursor phân trang: trang 2 không lặp lại id của trang 1.
+
     const firstIds = new Set(result.current.data?.pages[0]?.items.map((place) => place.id))
     for (const place of secondPage?.items ?? []) {
       expect(firstIds.has(place.id)).toBe(false)
@@ -55,10 +55,6 @@ describe("useDiscoverPlaces", () => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// Query key phải chứa sort/priceMax/toạ độ (thiết kế mục 4.3.1) — thiếu một
-// trường là react-query nối trang 1 vào `pages` cũ → card nhân đôi khi đổi sort.
-// ---------------------------------------------------------------------------
 describe("discoverQueryKey", () => {
   const base = { category: "all" as const, query: "" }
 

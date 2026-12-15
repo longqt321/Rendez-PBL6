@@ -174,7 +174,6 @@ describe("Search, ranking and recommendations regression fixes", () => {
     const rankedDistrict = rankPlaceSuggestions("chieu nay ghe quan o hai chau", [bakery])
     expect(rankedDistrict[0]?.reason).toContain("Hải Châu")
 
-    // "bar" không được khớp bên trong "barista"
     const barEntry = ranked.find((r) => r.candidate.id === "quan-bar-b")
     expect(barEntry?.reason ?? "").not.toContain("Quán bar")
   })
@@ -235,7 +234,6 @@ describe("Search, ranking and recommendations regression fixes", () => {
     })
     expect(cafePlace).toBeDefined()
 
-    // Đảm bảo seed này KHÔNG có dòng trong affinity_cache -> thử nghiệm single-user fallback
     await prisma.affinityCache.deleteMany({ where: { placeId: cafePlace!.id } })
 
     const singleAnon = "anon_single_user_r1"
@@ -253,7 +251,6 @@ describe("Search, ranking and recommendations regression fixes", () => {
     expect(rec.seedCount).toBe(1)
     expect(rec.items.some((item) => item.id === cafePlace!.id)).toBe(false)
 
-    // R-2: khi actor huỷ lưu / ẩn (-5) khiến net-weight <= 0, không còn là seed dương nữa
     await prisma.interactionEvent.create({
       data: {
         anonId: singleAnon,
@@ -267,9 +264,6 @@ describe("Search, ranking and recommendations regression fixes", () => {
     expect(recAfterHide.seedCount).toBe(0)
   })
 
-  // `eval-search.ts` từng truy vấn `places.tags` — cột đã bị xoá ở migration
-  // 20261121190000 nên mọi benchmark search sẽ chết. Test này giữ SQL eval chạy được
-  // trên schema 3NF thật (`place_tags` + `tags`) ngay trên container của file này.
   test("SQL eval-search chạy được trên schema 3NF place_tags", async () => {
     const { constraintSql } = await import("../scripts/eval-search")
     const { HAYSTACK } = await import("../src/lib/search/lexical")
@@ -282,7 +276,6 @@ describe("Search, ranking and recommendations regression fixes", () => {
       SELECT p.id FROM places p WHERE ${constraintSql({ tagsAll: [tagged.tag.name] })}`)
     expect(exact.map((row) => row.id)).toContain(tagged.placeId)
 
-    // tagsAll phải đòi ĐỦ mọi tag: thêm một tag không tồn tại ⇒ không còn kết quả.
     const impossible = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT p.id FROM places p WHERE ${constraintSql({
         tagsAll: [tagged.tag.name, "__khong_ton_tai__"],

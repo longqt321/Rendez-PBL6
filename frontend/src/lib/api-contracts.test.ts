@@ -89,7 +89,7 @@ describe("checkApiContract", () => {
   it("phân biệt method trên cùng path", () => {
     expect(findContract("GET", "/places")?.schema).toBeDefined()
     expect(findContract("PATCH", "/notifications")).toBeDefined()
-    // PATCH /notifications trả mảng, không phải Page.
+
     const contract = findContract("PATCH", "/notifications")
     const systemNotification = {
       kind: "system",
@@ -137,7 +137,7 @@ describe("checkApiContract", () => {
     }
 
     expect(checkApiContract("GET", "/rooms/AB23CD", room)).toBeNull()
-    // Tạo phòng trả thêm `guestToken` (cookie HttpOnly; trường này cho test/CLI).
+
     expect(checkApiContract("POST", "/rooms", { ...room, guestToken: "tok" })).toBeNull()
     expect(
       checkApiContract("POST", "/rooms/AB23CD/join", {
@@ -153,7 +153,6 @@ describe("checkApiContract", () => {
       }),
     ).toBeNull()
 
-    // Thiếu `filter` → lệch hợp đồng.
     const broken: Record<string, unknown> = { ...room }
     delete broken.filter
     expect(checkApiContract("GET", "/rooms/AB23CD", broken)).not.toBeNull()

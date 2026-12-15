@@ -3,18 +3,11 @@ import { commentSchema, pageSchema, postSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test Phase 3 — bài đăng + bình luận trên Postgres thật.
- *
- * Kiểm hợp đồng `postSchema`/`commentSchema`, like/save idempotent, side effect
- * A7.3 khi gắn địa điểm, bình luận phẳng lồng 1 cấp (A7.6), quyền xoá.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
 const postPageSchema = pageSchema(postSchema)
 
-/** Hậu tố ngẫu nhiên — các file test dùng chung một container. */
 const suffix = Math.random().toString(36).slice(2, 8)
 
 beforeAll(async () => {
@@ -60,7 +53,6 @@ describe("bài đăng", () => {
   })
 
   test("cursor uuid giả mạo trả 400, không 500 (cast ::uuid)", async () => {
-    // base64url của "2026-01-01T00:00:00.000Z|not-a-uuid" — id không phải uuid.
     const res = await call("/api/v1/posts?cursor=MjAyNi0wMS0wMVQwMDowMDowMC4wMDBafG5vdC1hLXV1aWQ=")
     expect(res.status).toBe(400)
     expect(await res.json()).toMatchObject({ message: "Cursor không hợp lệ" })
@@ -180,7 +172,6 @@ describe("bài đăng", () => {
     ).json()) as { items: { kind: string; actorName?: string }[] }
     expect(mine.items.some((item) => item.kind === "like")).toBe(true)
 
-    // Tác giả tự like bài của mình — không sinh thông báo cho chính mình.
     await call(`/api/v1/posts/${postId}/like`, {
       method: "PATCH",
       cookie: author.cookie,
@@ -215,7 +206,6 @@ describe("bài đăng", () => {
   })
 
   test("PATCH /posts/:id/place gắn địa điểm + publish place chưa publish", async () => {
-    // Chọn động một place chưa publish để không phụ thuộc thứ tự file test.
     const unpublished = await prisma.place.findFirst({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true },
@@ -237,7 +227,6 @@ describe("bài đăng", () => {
     expect(body.placeId).toBe(unpublishedId)
     expect(body.place.isPublished).toBe(true)
 
-    // Place đã publish thì hiện trong danh sách công khai.
     const detail = await call(`/api/v1/places/${unpublishedId}`)
     expect(detail.status).toBe(200)
   })
@@ -339,7 +328,6 @@ describe("bình luận", () => {
   })
 
   test("GET comments?sort=top xếp cha theo likeCount giảm dần", async () => {
-    // Bình luận của người khác được like nhiều hơn bình luận của tác giả.
     const like = await call(`/api/v1/comments/${parentId}/like`, {
       method: "PATCH",
       cookie: other.cookie,
@@ -355,11 +343,9 @@ describe("bình luận", () => {
     const counts = topLevel.map((item) => item.likeCount)
     expect([...counts].sort((a, b) => b - a)).toEqual(counts)
 
-    // sort lạ coi như "new" (khớp mock).
     const fallback = await call(`/api/v1/posts/${postId}/comments?sort=xxx`)
     expect(fallback.status).toBe(200)
 
-    // Bỏ like để không ảnh hưởng test "idempotent" phía sau (trạng thái sạch).
     const unlike = await call(`/api/v1/comments/${parentId}/like`, {
       method: "PATCH",
       cookie: other.cookie,
@@ -427,7 +413,6 @@ describe("feed following (G3)", () => {
     })
     expect(created.status).toBe(201)
 
-    // Chưa theo dõi → feed rỗng (không lộ bài của người lạ).
     const before = (await (
       await call("/api/v1/posts?filter=following", { cookie: follower.cookie })
     ).json()) as { items: { author: { id: string } }[] }

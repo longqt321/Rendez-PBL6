@@ -3,13 +3,6 @@ import { collectionSchema, collectionSummarySchema, pageSchema, placeSchema } fr
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test Phase 5 — bộ sưu tập trên Postgres thật (A7.7).
- *
- * CRUD, thêm/bớt địa điểm idempotent + đẩy cuối, `?placeId=` nhúng
- * `containsPlace`, cấm tự like (400), private của người khác 404, sửa/xoá chỉ
- * owner (403), và `GET /places/saved` gộp bộ sưu tập của chính mình.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -82,7 +75,7 @@ describe("bộ sưu tập", () => {
       body: JSON.stringify({ name: "Quán ruột", description: "Đi mỗi tuần" }),
     })
     expect(res.status).toBe(201)
-    const body = (await res.json()) as unknown
+    const body = await res.json()
     expect(collectionSchema.safeParse(body).success).toBe(true)
     const collection = body as {
       id: string
@@ -108,7 +101,7 @@ describe("bộ sưu tập", () => {
   test("GET /collections trả Page<CollectionSummary> của chính mình", async () => {
     const res = await call("/api/v1/collections", { cookie: owner.cookie })
     expect(res.status).toBe(200)
-    const body = (await res.json()) as unknown
+    const body = await res.json()
     expect(summaryPageSchema.safeParse(body).success).toBe(true)
     const page = body as { items: Array<{ id: string; placeCount: number }> }
     expect(page.items.some((item) => item.id === collectionId)).toBe(true)
@@ -126,14 +119,12 @@ describe("bộ sưu tập", () => {
     expect(first.status).toBe(200)
     expect(((await first.json()) as { placeIds: string[] }).placeIds).toEqual([placeA])
 
-    // Thêm lại → không nhân đôi, không đổi thứ tự.
     const again = await add(placeA)
     expect(((await again.json()) as { placeIds: string[] }).placeIds).toEqual([placeA])
 
     const second = await add(placeB)
     expect(((await second.json()) as { placeIds: string[] }).placeIds).toEqual([placeA, placeB])
 
-    // Bớt place không có trong danh sách → no-op.
     const removeMissing = await call(`/api/v1/collections/${collectionId}/places`, {
       method: "PATCH",
       cookie: owner.cookie,
@@ -218,7 +209,6 @@ describe("bộ sưu tập", () => {
     const mine = await call(`/api/v1/collections/${id}`, { cookie: owner.cookie })
     expect(mine.status).toBe(200)
 
-    // Like bộ private của người khác cũng 404 (giấu tồn tại).
     const like = await call(`/api/v1/collections/${id}/like`, {
       method: "POST",
       cookie: other.cookie,
@@ -248,7 +238,7 @@ describe("bộ sưu tập", () => {
   test("GET /places/saved gộp bộ sưu tập của mình, loại trùng, khớp schema", async () => {
     const res = await call("/api/v1/places/saved", { cookie: owner.cookie })
     expect(res.status).toBe(200)
-    const body = (await res.json()) as unknown
+    const body = await res.json()
     expect(placePageSchema.safeParse(body).success).toBe(true)
     const page = body as { items: Array<{ id: string }> }
     const ids = page.items.map((item) => item.id)
@@ -256,7 +246,6 @@ describe("bộ sưu tập", () => {
     expect(ids).toContain(placeB)
     expect(new Set(ids).size).toBe(ids.length)
 
-    // Người khác chưa lưu gì → rỗng.
     const otherRes = await call("/api/v1/places/saved", { cookie: other.cookie })
     const otherPage = (await otherRes.json()) as { items: unknown[] }
     expect(otherPage.items).toHaveLength(0)
@@ -284,7 +273,6 @@ describe("bộ sưu tập", () => {
     const gone = await call(`/api/v1/collections/${collectionId}`, { cookie: owner.cookie })
     expect(gone.status).toBe(404)
 
-    // Xoá MỀM: dòng vẫn còn trong DB (deleted_at), không mất dữ liệu.
     const row = await prisma.collection.findUnique({
       where: { id: collectionId },
       select: { deletedAt: true },

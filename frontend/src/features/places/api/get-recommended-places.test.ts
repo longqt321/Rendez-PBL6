@@ -32,7 +32,6 @@ describe("getRecommendedPlaces", () => {
 
     const items = await getRecommendedPlaces(6)
 
-    // Guest cũng được cá nhân hoá: kèm `anonId` cùng nguồn với event FE.
     const config = spy.mock.calls[0]?.[1] as { params?: { limit?: number; anonId?: string } }
     expect(config?.params?.limit).toBe(6)
     expect(config?.params?.anonId).toEqual(expect.any(String))

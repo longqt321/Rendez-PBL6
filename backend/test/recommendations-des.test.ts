@@ -1,13 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Quality gate cho DES (cold-start recommendation).
- *
- * `getRecommendedPlaces` chạy truy vấn SQL thật trên `places`/`review`/
- * `affinity_cache` — nên phải dựng Postgres test (migration + seed cold-start)
- * giống mọi integration test khác, không được gọi trực tiếp khi chưa có DB.
- */
 let getRecommendedPlaces: typeof import("../src/lib/recommendations").getRecommendedPlaces
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -34,7 +27,6 @@ describe("Recommendation System & DES Quality Gate", () => {
     expect(res.items.length).toBeGreaterThan(0)
     expect(res.items.length).toBeLessThanOrEqual(5)
 
-    // Kiểm tra cấu trúc item trả về
     const first = res.items[0]!
     expect(first.id).toBeDefined()
     expect(first.name).toBeDefined()
@@ -48,7 +40,7 @@ describe("Recommendation System & DES Quality Gate", () => {
     for (const item of res.items) {
       categoryCounts.set(item.category, (categoryCounts.get(item.category) ?? 0) + 1)
     }
-    // Không một category nào được chiếm quá 3 slot khi lấy danh sách (nếu có đa dạng catalog)
+
     for (const [, count] of categoryCounts) {
       expect(count).toBeLessThanOrEqual(3)
     }

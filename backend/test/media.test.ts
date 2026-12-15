@@ -2,12 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test route media khi R2 ĐÃ cấu hình (biến env giả).
- *
- * File riêng vì `env` parse lúc import — đặt R2_* trước khi import `app`
- * để đi vào nhánh presign thật; `infra.test.ts` giữ nhánh 503 (không cấu hình).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -68,12 +62,11 @@ describe("POST /media khi R2 đã cấu hình", () => {
     }
     const url = new URL(body.uploadUrl)
     expect(url.host).toBe("acct-test.r2.cloudflarestorage.com")
-    // Key: `<folder>/<userId>/<uuid>.<ext>` — server sinh, không dùng tên client.
+
     expect(url.pathname.startsWith("/rendez-media/posts/")).toBe(true)
     expect(url.pathname.endsWith(".jpg")).toBe(true)
     expect(url.searchParams.get("X-Amz-Algorithm")).toBe("AWS4-HMAC-SHA256")
-    // `content-type` nằm trong signed headers → client không đổi kiểu file sau
-    // khi đã xin URL (giá trị `;` phải được encode thành `%3B`).
+
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host")
     expect(body.headers["Content-Type"]).toBe("image/jpeg")
     expect(body.publicUrl).toBe(`https://cdn.rendez.test/${body.key}`)
@@ -147,7 +140,6 @@ describe("POST /media khi R2 đã cấu hình", () => {
       })
     ).cookie
 
-    // 5MB + 1 byte
     const res = await call("/api/v1/media", {
       method: "POST",
       cookie,
@@ -176,7 +168,7 @@ describe("POST /media khi R2 đã cấu hình", () => {
       body: JSON.stringify({
         folder: "posts",
         contentType: "image/png",
-        contentLength: 1024 * 500, // 500KB
+        contentLength: 1024 * 500,
       }),
     })
     expect(res.status).toBe(201)

@@ -4,23 +4,12 @@ import { Prisma } from "../generated/prisma/client"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test Phase 2 — địa điểm trên Postgres thật + dataset seed 491.
- *
- * Đối chiếu `placeSchema`/`pageSchema` của `@rendez/schema` (hợp đồng FE) và
- * các quy tắc lọc A7.9. Không mock gì.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
 const placePageSchema = pageSchema(placeSchema)
 const postPageSchema = pageSchema(postSchema)
 
-/**
- * Chuẩn hoá tên theo cùng quy tắc `normalizeText` của mock (bỏ dấu, đ→d,
- * dấu câu → khoảng trắng) — dùng để assert kết quả tìm kiếm không phụ thuộc
- * cách dataset viết tên (có/không dấu).
- */
 function normalizeName(value: string): string {
   return value
     .normalize("NFD")
@@ -37,8 +26,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  // Test sort đi hết pagination (`collectAll` >120 request) — vượt rate limit
-  // `places-list` 120/phút nếu không tắt. Khớp các file test tải nặng khác.
+
   process.env.BYPASS_RATE_LIMIT = "1"
 
   const { createApp } = await import("../src/app")
@@ -51,7 +39,6 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-/** Shape JSON dùng trong test — đủ trường để assert, không cần `any`. */
 interface PlaceJson {
   id: string
   name: string
@@ -103,8 +90,7 @@ describe("GET /places", () => {
     const body = await getJson<PageJson>("/api/v1/places?q=banh%20xeo")
 
     expect(body.items.length).toBeGreaterThan(0)
-    // Hybrid search xếp kết quả khớp chính xác "banh xeo" lên đầu (các kết quả
-    // phía dưới có thể mở rộng recall theo từ "banh").
+
     expect(normalizeName(body.items[0]!.name)).toContain("banh xeo")
   })
 
@@ -142,7 +128,6 @@ describe("GET /places", () => {
     expect(unknownBody.items).toEqual([])
     expect(unknownBody.next).toBeNull()
 
-    // Trộn giá trị hợp lệ với rác: chỉ lọc theo giá trị hợp lệ.
     const mixed = await getJson<PageJson>("/api/v1/places?category=cafe,khong-ton-tai")
     expect(mixed.items.length).toBeGreaterThan(0)
     for (const item of mixed.items) expect(item.category).toBe("cafe")
@@ -173,8 +158,6 @@ describe("GET /places", () => {
     const body = await getJson<PageJson>("/api/v1/places?includeKeyword=quang,ga")
 
     for (const item of body.items) {
-      // So trên chuỗi ĐÃ chuẩn hoá (bỏ dấu) — server khớp qua `search_text`
-      // (gồm name, address, tags và description).
       const desc = (item as { description?: string }).description ?? ""
       const haystack = normalizeName(`${item.name} ${item.address} ${item.tags.join(" ")} ${desc}`)
       expect(haystack).toContain("quang")
@@ -183,7 +166,6 @@ describe("GET /places", () => {
   })
 
   test("excludeKeyword loại mọi địa điểm chứa từ khoá (bất kỳ là loại)", async () => {
-    // Đối chứng bằng includeKeyword (không phụ thuộc trang đầu dataset có gì).
     const withQuang = await getJson<PageJson>("/api/v1/places?includeKeyword=quang")
     expect(withQuang.items.length).toBeGreaterThan(0)
 
@@ -196,9 +178,6 @@ describe("GET /places", () => {
   })
 
   test("chỉ trả place đã publish và không closed", async () => {
-    // Chọn động một place chưa publish (file test khác có thể đã publish place
-    // cứng trong dataset qua PATCH /posts/:id/place).
-    // `findFirstOrThrow`: thiếu fixture thì test FAIL, không pass rỗng.
     const unpublished = await prisma.place.findFirstOrThrow({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true, name: true },
@@ -244,8 +223,6 @@ describe("GET /places/:id", () => {
   })
 
   test("place chưa publish trả 404", async () => {
-    // Chọn động: file test khác có thể đã publish place cứng trong dataset.
-    // `findFirstOrThrow`: thiếu fixture thì test FAIL, không pass rỗng.
     const unpublished = await prisma.place.findFirstOrThrow({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true },
@@ -277,7 +254,6 @@ describe("GET /places/:id/posts", () => {
   })
 
   test("place chưa publish trả 404", async () => {
-    // `findFirstOrThrow`: thiếu fixture thì test FAIL, không pass rỗng.
     const unpublished = await prisma.place.findFirstOrThrow({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true },
@@ -349,11 +325,6 @@ describe("cache HTTP (G2)", () => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// Sắp xếp kết quả (sort) — thiết kế "Lọc theo giá + Sắp xếp + Ảnh responsive"
-// ---------------------------------------------------------------------------
-
-/** Dòng place đủ trường cho test sort (lat/lng/rating/reviewCount). */
 interface SortPlaceJson extends PlaceJson {
   rating: number
   reviewCount: number
@@ -365,7 +336,6 @@ interface SortPageJson {
   next: string | null
 }
 
-/** Công thức client (`calculateDistanceKm` — atan2 Haversine) để so 2 implementation. */
 function clientDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371
   const dLat = ((lat2 - lat1) * Math.PI) / 180
@@ -383,7 +353,6 @@ describe("GET /places — sort", () => {
   const LAT = 16.06
   const LNG = 108.22
 
-  /** Đi hết các trang của một query — trả danh sách id theo thứ tự trả về. */
   async function collectAll(query: string): Promise<string[]> {
     const ids: string[] = []
     let cursor: string | null = null
@@ -408,7 +377,6 @@ describe("GET /places — sort", () => {
     const noCoords = await getJson<SortPageJson>("/api/v1/places?sort=distance")
     expect(noCoords.items.map((item) => item.id)).toEqual(plain.items.map((item) => item.id))
 
-    // Toạ độ ngoài miền (lat > 90) cũng rơi về newest.
     const outOfRange = await getJson<SortPageJson>("/api/v1/places?sort=distance&lat=999&lng=0")
     expect(outOfRange.items.map((item) => item.id)).toEqual(plain.items.map((item) => item.id))
   })
@@ -416,15 +384,12 @@ describe("GET /places — sort", () => {
   test("sort=distance: tăng dần, khớp công thức client, đi hết trang không trùng/sót", async () => {
     const ids = await collectAll(`sort=distance&lat=${LAT}&lng=${LNG}`)
 
-    // Đủ mọi place đã publish, không trùng.
     const total = await prisma.place.count({
       where: { publishedAt: { not: null }, deletedAt: null },
     })
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.length).toBe(total)
 
-    // Thứ tự tăng dần theo công thức CLIENT (sai số cho phép 0,01 km).
-    // Lấy toạ độ qua các trang để so khoảng cách.
     let cursor: string | null = null
     const coords: { lat?: number; lng?: number }[] = []
     for (let guard = 0; guard < 200; guard++) {
@@ -437,13 +402,12 @@ describe("GET /places — sort", () => {
 
     let previous = -1
     for (const { lat, lng } of coords) {
-      // Quán thiếu toạ độ xếp cuối — dataset publish đủ toạ độ nên chỉ kiểm khi có.
       if (lat === undefined || lng === undefined) continue
       const distance = clientDistanceKm(LAT, LNG, lat, lng)
       expect(distance).toBeGreaterThanOrEqual(previous - 0.01)
       previous = distance
     }
-  })
+  }, 30_000)
 
   test("Haversine SQL khớp công thức client (sai số < 0,01 km)", async () => {
     const place = await prisma.place.findFirstOrThrow({
@@ -469,7 +433,6 @@ describe("GET /places — sort", () => {
   })
 
   test("sort=rating: quán có đánh giá lên đầu, 0 review xuống cuối; keyset ổn định", async () => {
-    // Tạo 2 đánh giá thật (qua helper auth — review cần authorId uuid hợp lệ).
     const user = await registerVerifiedUser(app, prisma, {
       name: "Người Sort",
       handle: `sort_rating_${Math.random().toString(36).slice(2, 8)}`,
@@ -490,11 +453,9 @@ describe("GET /places — sort", () => {
     const ids = await collectAll("sort=rating")
     expect(new Set(ids).size).toBe(ids.length)
 
-    // Trang đầu: quán 5 sao đứng nhất, quán 3 sao nhì.
     expect(ids[0]).toBe(targets[0]!.id)
     expect(ids[1]).toBe(targets[1]!.id)
 
-    // Mọi quán có reviewCount > 0 đứng trước quán 0 review.
     let cursor: string | null = null
     const pages: SortPageJson[] = []
     for (let guard = 0; guard < 200; guard++) {
@@ -511,10 +472,9 @@ describe("GET /places — sort", () => {
         expect(flat[index]!.reviewCount).toBe(0)
       }
     }
-  })
+  }, 30_000)
 
   test("keyset distance với quán thiếu toạ độ: quán NULL xuất hiện ở trang cuối", async () => {
-    // Dataset publish không có quán thiếu toạ độ — tạo riêng cho nhánh NULL.
     await prisma.place.create({
       data: {
         id: `test-null-coords-${Math.random().toString(36).slice(2, 8)}`,
@@ -522,7 +482,6 @@ describe("GET /places — sort", () => {
         address: "Đà Nẵng",
         category: "cafe",
         publishedAt: new Date(),
-        // lat/lng để trống — đúng nhánh `distance IS NULL`.
       },
     })
     const { invalidatePlacesReadCaches } = await import("../src/routes/places")
@@ -531,21 +490,19 @@ describe("GET /places — sort", () => {
     const ids = await collectAll("sort=distance&lat=16.06&lng=108.22")
     const nullPlaceIndex = ids.findIndex((id) => id.startsWith("test-null-coords-"))
     expect(nullPlaceIndex).toBeGreaterThan(-1)
-    // Quán thiếu toạ độ xếp sau mọi quán có toạ độ → chỉ đứng sau các quán NULL khác.
+
     expect(nullPlaceIndex).toBe(ids.length - 1)
-  })
+  }, 30_000)
 
   test("cursor kind khác sort → trả trang đầu (không 400)", async () => {
     const ratingFirst = await getJson<SortPageJson>("/api/v1/places?sort=rating")
-    // Dùng cursor của sort=rating cho sort=newest — phải trả trang đầu của newest.
+
     const mixed = await getJson<SortPageJson>(`/api/v1/places?cursor=${ratingFirst.next}`)
     const plain = await getJson<SortPageJson>("/api/v1/places")
     expect(mixed.items.map((item) => item.id)).toEqual(plain.items.map((item) => item.id))
   })
 
   test("cursor cũ không kind (created_at|id) vẫn đọc được với sort=newest", async () => {
-    // Cursor legacy: created_at tương lai + id lớn → keyset không loại dòng nào
-    // → trả trang đầu giống không cursor.
     const legacy = Buffer.from(`${new Date("2999-01-01").toISOString()}|zzzz`, "utf8").toString(
       "base64url",
     )

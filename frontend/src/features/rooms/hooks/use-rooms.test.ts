@@ -13,7 +13,6 @@ describe("useRooms", () => {
     expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{6}$/u)
     expect(result.current.activeCode).toBe(code)
 
-    // 1. Gửi đề xuất chờ duyệt rồi áp dụng thủ công
     await act(async () => {
       await result.current.addMyProposal(code, {
         kind: "include",
@@ -35,7 +34,6 @@ describe("useRooms", () => {
     expect(result.current.rooms[code]?.filter.categories).toEqual(["cafe"])
     expect(result.current.rooms[code]?.proposals[0]?.status).toBe("applied")
 
-    // 2. Gửi batch proposals với autoApply: true (chế độ nhập tự nhiên nối tiếp)
     await act(async () => {
       await result.current.addMyProposals(
         code,
@@ -50,7 +48,6 @@ describe("useRooms", () => {
     expect(result.current.rooms[code]?.filter.districts).toEqual(["Hải Châu"])
     expect(result.current.rooms[code]?.filter.excludeKeywords).toEqual(["hải sản"])
 
-    // 2b. Gửi batch proposals với mode: "replace" (ghi đè toàn bộ bộ lọc cũ)
     await act(async () => {
       await result.current.addMyProposals(
         code,
@@ -65,7 +62,6 @@ describe("useRooms", () => {
     expect(result.current.rooms[code]?.filter.districts).toEqual(["Sơn Trà"])
     expect(result.current.rooms[code]?.filter.excludeKeywords).toEqual([])
 
-    // 3. Toggle / remove / reset trực tiếp trên filter nhóm
     await act(async () => {
       await result.current.updateRoomFilter(code, {
         action: "remove",

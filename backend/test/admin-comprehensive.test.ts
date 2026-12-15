@@ -2,14 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser, type TestUser } from "./helpers/auth"
 
-/**
- * Integration test chuyên sâu cho Admin:
- * - Ma trận phân quyền RBAC (Anonymous / User / Moderator / Admin)
- * - PATCH /admin/places/:id (BVA tọa độ, publish/unpublish, ghi audit log)
- * - GET /admin/observability (xác minh fix bug `resultsCount: 0` -> zeroResultRate,
- *   và đầy đủ chỉ số Production: queue, circuitBreakers, eventLoopLagMs, authFailed)
- * - GET /admin/audit-logs (filter & cursor hỏng không trả 500)
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let regularUser: TestUser
@@ -72,16 +64,13 @@ afterAll(async () => {
 
 describe("Admin Operations — RBAC Matrix & Places BVA", () => {
   test("RBAC Matrix: phân tách chặt quyền Anonymous (401), User (403), Moderator (chỉ reports/places), Admin (toàn quyền)", async () => {
-    // Anonymous -> 401
     expect((await req("/api/v1/admin/overview")).status).toBe(401)
     expect((await req("/api/v1/admin/users")).status).toBe(401)
 
-    // Regular user -> 403 trên mọi route admin
     for (const path of ["/api/v1/admin/overview", "/api/v1/admin/places", "/api/v1/admin/users"]) {
       expect((await req(path, {}, regularUser.cookie)).status).toBe(403)
     }
 
-    // Moderator KHÔNG được phép truy cập /admin/users
     expect(
       (
         await req(
@@ -92,12 +81,10 @@ describe("Admin Operations — RBAC Matrix & Places BVA", () => {
       ).status,
     ).toBe(403)
 
-    // Admin truy cập thành công
     expect((await req("/api/v1/admin/users", {}, adminUser.cookie)).status).toBe(200)
   })
 
   test("PATCH /admin/places/:id: từ chối tọa độ ngoài biên, chấp nhận sửa hợp lệ và ghi audit_logs", async () => {
-    // Tọa độ ngoài biên -> 400
     const badCoord = await req(
       "/api/v1/admin/places/adm-place-1",
       { method: "PATCH", body: JSON.stringify({ lat: 95, lng: 108.22 }) },
@@ -105,7 +92,6 @@ describe("Admin Operations — RBAC Matrix & Places BVA", () => {
     )
     expect(badCoord.status).toBe(400)
 
-    // Sửa hợp lệ (đổi tên + unpublish) -> 200
     const okRes = await req(
       "/api/v1/admin/places/adm-place-1",
       {

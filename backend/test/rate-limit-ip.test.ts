@@ -1,11 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test"
 
-/**
- * Unit test `clientIp` (G4) — chống giả mạo `X-Forwarded-For`.
- *
- * `TRUSTED_PROXIES` được đọc một lần lúc import `env.ts`, nên phải đặt biến môi
- * trường TRƯỚC khi import module.
- */
 let clientIp: typeof import("../src/lib/rate-limit").clientIp
 
 beforeAll(async () => {

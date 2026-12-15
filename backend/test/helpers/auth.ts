@@ -1,15 +1,5 @@
-/**
- * Helper dùng chung cho test tích hợp: tạo user đã xác thực email.
- *
- * Từ 2026-11-12 backend bắt buộc xác thực email (D-056) — `POST /register` KHÔNG
- * trả phiên nữa. Helper đánh dấu `email_verified` trực tiếp trong DB test (mô
- * phỏng người dùng đã bấm link trong mail) rồi đăng nhập để lấy cookie phiên.
- */
-
-/** App Hono của test — chỉ cần phương thức `request`. */
 type AppLike = { request(path: string, init?: RequestInit): Response | Promise<Response> }
 
-/** Client Prisma của test — chỉ cần các thao tác trên bảng `users`. */
 type PrismaUserLike = {
   user: {
     update(args: { where: { email: string }; data: { emailVerified: boolean } }): Promise<unknown>
@@ -32,7 +22,7 @@ export async function registerVerifiedUser(
     handle: string
     email?: string
     password?: string
-    /** Header thêm cho request đăng ký (ví dụ IP riêng để né rate limit). */
+
     headers?: Record<string, string>
   },
 ): Promise<TestUser> {

@@ -1,16 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Backend Test Suite: Auth Input Validation (BVA & EP)
- *
- * Kiểm thử kỹ lưỡng các miền giá trị biên và phân vùng tương đương
- * của đầu vào đăng ký tài khoản (Name, Email, Password, Handle).
- * - Name: [2, 40]
- * - Password: [8, 128]
- * - Handle: [3, 30], regex ^[a-z0-9_]+$
- * - Email: cú pháp RFC chuẩn
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -47,7 +37,7 @@ describe("Auth Input Validation — BVA & EP", () => {
         body: JSON.stringify({
           name: "Test User",
           email: `pw7_${suffix}@rendez.test`,
-          password: "1234567", // 7 chars
+          password: "1234567",
           handle: `pw7_${suffix}`,
           acceptTerms: true,
         }),
@@ -61,7 +51,7 @@ describe("Auth Input Validation — BVA & EP", () => {
         body: JSON.stringify({
           name: "Test User",
           email: `pw8_${suffix}@rendez.test`,
-          password: "12345678", // 8 chars
+          password: "12345678",
           handle: `pw8_${suffix}`,
           acceptTerms: true,
         }),

@@ -1,13 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Integration test `POST /events` — Postgres thật (Testcontainers).
- *
- * Kiểm validate `placeId` phải tồn tại trong bảng `places` (mới), hành vi guest
- * không có anonId/userId giữ nguyên (bỏ event, không lỗi), và event hợp lệ
- * được ghi xuống `interaction_events`.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -27,7 +20,6 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-/** Hậu tố ngẫu nhiên — các file test dùng chung một container. */
 const suffix = Math.random().toString(36).slice(2, 8)
 
 function postEvents(body: unknown, ip = "10.5.0.1") {

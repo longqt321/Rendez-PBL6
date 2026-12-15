@@ -2,16 +2,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { userProfileSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 
-/**
- * Integration test Phase 1 — Postgres thật (Testcontainers), không mock.
- *
- * Kiểm đúng hợp đồng Phần A: shape `userProfileSchema`, 401 khi chưa đăng
- * nhập, `PATCH /me` chỉ nhận 4 trường, `DELETE /session` trả `{loggedOut:true}`.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
-/** Hậu tố ngẫu nhiên — test chạy chung một container nên dữ liệu phải không đụng nhau. */
 const suffix = Math.random().toString(36).slice(2, 8)
 const EMAIL = `yen-${suffix}@rendez.test`
 const HANDLE = `nguyen_yen_${suffix}`
@@ -21,11 +14,9 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  // `redirectTo` của request-password-reset phải nằm trong trustedOrigins.
+
   process.env.CORS_ORIGINS = "http://localhost:5173"
-  // Test "PATCH /me từ chối ảnh hồ sơ" giả định R2 chưa cấu hình — máy dev có
-  // thể có R2 trong `.env`, phải ép về rỗng TRƯỚC khi import app/env để test
-  // không phụ thuộc môi trường.
+
   process.env.R2_ACCOUNT_ID = ""
   process.env.R2_ACCESS_KEY_ID = ""
   process.env.R2_SECRET_ACCESS_KEY = ""
@@ -42,7 +33,6 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-/** Gọi API như client thật, giữ cookie phiên giữa các request. */
 async function call(path: string, init: RequestInit & { cookie?: string } = {}) {
   const headers = new Headers(init.headers)
   if (init.body) headers.set("Content-Type", "application/json")
@@ -50,7 +40,6 @@ async function call(path: string, init: RequestInit & { cookie?: string } = {}) 
   return app.request(path, { ...init, headers })
 }
 
-/** Rút cookie phiên từ Set-Cookie để gửi lại ở request sau. */
 function sessionCookie(res: Response): string {
   const cookies = res.headers.getSetCookie()
   const session = cookies.find((value) => value.startsWith("better-auth.session_token="))
@@ -76,7 +65,7 @@ describe("auth + hồ sơ", () => {
 
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({ requiresVerification: true })
-    // Chưa xác thực email thì không được có cookie phiên nào.
+
     expect(res.headers.getSetCookie()).toHaveLength(0)
     const user = await prisma.user.findUnique({ where: { email: EMAIL } })
     expect(user?.emailVerified).toBe(false)
@@ -110,8 +99,6 @@ describe("auth + hồ sơ", () => {
   })
 
   test("GET /auth/verify-email xác thực, tự tạo phiên (autoSignIn) và redirect về FE", async () => {
-    // Token do chính test ký bằng secret của app — cùng cơ chế với mail thật
-    // (`createEmailVerificationToken` là export chính thức của better-auth/api).
     const { createEmailVerificationToken } = await import("better-auth/api")
     const { env } = await import("../src/env")
     const token = await createEmailVerificationToken(
@@ -129,7 +116,7 @@ describe("auth + hồ sơ", () => {
     )
     expect(res.status).toBe(302)
     expect(res.headers.get("location")).toBe("http://localhost:5173/verify-email")
-    // autoSignInAfterVerification: redirect phải kèm cookie phiên.
+
     cookie = sessionCookie(res)
 
     const me = await call("/api/v1/me", { cookie })
@@ -279,12 +266,10 @@ describe("auth + hồ sơ", () => {
         acceptTerms: true,
       }),
     })
-    // better-auth "generic duplicate": cùng response với đăng ký mới để người
-    // dò email không phân biệt được (đã đọc `dist/api/routes/sign-up.mjs`).
+
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({ requiresVerification: true })
-    // V1-02: không tạo user mới, không có phiên — và hook onExistingUserSignUp
-    // phải gửi mail (kiểm nhánh ở describe "đăng ký trùng email" cuối file).
+
     expect(res.headers.getSetCookie()).toHaveLength(0)
     expect(await prisma.user.findMany({ where: { email: EMAIL } })).toHaveLength(1)
   })
@@ -395,13 +380,6 @@ describe("quên / đặt lại mật khẩu + xoá tài khoản", () => {
 })
 
 describe("đăng ký trùng email — gửi mail hướng dẫn (V1-02)", () => {
-  /**
-   * Nhánh quyết định của hook `onExistingUserSignUp` (lib/auth.ts): người dùng
-   * chưa xác thực đang CHỜ mail xác thực thì gửi lại link thật; đã xác thực thì
-   * gửi mail "tài khoản đã tồn tại" (không kèm token). Môi trường test không có
-   * SMTP nên mail không gửi được — nhánh gửi lại vẫn chạy trọn đường
-   * better-auth → mailer (fallback log DEV ONLY), đủ để kiểm hành vi.
-   */
   test("chưa xác thực → gửi lại link xác thực", async () => {
     const { notifyExistingUserSignUp } = await import("../src/lib/auth")
     const email = `trung-chua-verify-${suffix}@rendez.test`

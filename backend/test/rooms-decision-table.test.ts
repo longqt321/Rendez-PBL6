@@ -2,15 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Backend Test Suite: Decision Table (Bảng quyết định phân quyền Room)
- *
- * Kiểm thử toàn bộ ma trận phân quyền:
- * - Owner (Chủ phòng): Quyền tuyệt đối (đổi tên, apply/dismiss đề xuất, đá thành viên).
- * - Proposer (Người tạo đề xuất): Có thể apply đề xuất của chính mình.
- * - Non-Owner Member: Không được apply đề xuất của người khác (403), không được đá thành viên khác (403).
- * - Stranger / Non-member: Không gửi được đề xuất (403), không mở SSE (403).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -60,7 +51,6 @@ describe("Room Permission Matrix — Decision Table (Bảng quyết định)", (
   beforeAll(async () => {
     ownerCookie = await register("Chủ Phòng DT", `owner_dt_${suffix}`)
 
-    // 1. Owner tạo phòng
     const createRes = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
@@ -70,7 +60,6 @@ describe("Room Permission Matrix — Decision Table (Bảng quyết định)", (
     const room = (await createRes.json()) as { code: string }
     roomCode = room.code
 
-    // 2. Guest A join phòng
     const joinA = await call(`/api/v1/rooms/${roomCode}/join`, {
       method: "POST",
       body: JSON.stringify({ displayName: `Khách A ${suffix}` }),
@@ -78,7 +67,6 @@ describe("Room Permission Matrix — Decision Table (Bảng quyết định)", (
     expect(joinA.status).toBe(200)
     guestCookieA = roomCookie(joinA, roomCode)
 
-    // 3. Guest B join phòng
     const joinB = await call(`/api/v1/rooms/${roomCode}/join`, {
       method: "POST",
       body: JSON.stringify({ displayName: `Khách B ${suffix}` }),

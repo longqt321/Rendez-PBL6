@@ -15,7 +15,6 @@ describe("computeInstantRunoffWinner (F-040 RCV)", () => {
   })
 
   test("loại ứng viên ít phiếu nhất và chuyển phiếu sang lựa chọn #2", () => {
-    // Vòng 1: c1=2, c2=2, c3=1 -> loại c3 -> phiếu m5 chuyển sang c2 -> c2=3 (>50%)
     const winner = computeInstantRunoffWinner(
       ["c1", "c2", "c3"],
       [

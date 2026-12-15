@@ -6,11 +6,11 @@ describe("embeddings cache key & passageText", () => {
   test("normalizeEmbeddingCacheKey chuẩn hóa khoảng trắng, chữ hoa và NFC nhưng giữ dấu tiếng Việt", () => {
     expect(normalizeEmbeddingCacheKey("  Cà   Phê  ")).toBe("cà phê")
     expect(normalizeEmbeddingCacheKey("cà phê")).toBe("cà phê")
-    // NFD decomposed -> NFC composed khớp y hệt
+
     expect(normalizeEmbeddingCacheKey("Ca\u0300 Ph\u00EA")).toBe(
       normalizeEmbeddingCacheKey("cà phê"),
     )
-    // Giữ nguyên ngữ nghĩa khác biệt theo dấu cho mô hình e5
+
     expect(normalizeEmbeddingCacheKey("cơm chay")).not.toBe(normalizeEmbeddingCacheKey("cơm cháy"))
     expect(normalizeEmbeddingCacheKey("   \t\n  ")).toBe("")
   })

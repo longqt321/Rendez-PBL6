@@ -35,7 +35,6 @@ describe("useUpdateMe", () => {
   })
 
   it("sau khi lưu, GET /me trả dữ liệu mới (mutation ghi đè cache)", async () => {
-    // Mutation và query dùng chung một QueryClient — như trong app thật.
     const { result: update } = renderWithQuery(() => useUpdateMe())
 
     update.current.mutate({

@@ -2,9 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser, type TestUser } from "./helpers/auth"
 
-/**
- * Integration test toàn diện cho Room Voting (Concurrency TOCTOU, State Machine, AuthZ/IDOR, IRV Edge Cases).
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let owner: TestUser
@@ -37,7 +34,6 @@ beforeAll(async () => {
   owner = await registerVerifiedUser(app, prisma, { name: "Chủ Phòng", handle: "rv_owner" })
   otherUser = await registerVerifiedUser(app, prisma, { name: "Người Ngoài", handle: "rv_other" })
 
-  // Tạo 18 quán công khai để test vượt trần MAX_ROOM_CANDIDATES = 15
   for (let i = 1; i <= 18; i++) {
     const id = `rv-place-${i}`
     await prisma.place.create({
@@ -94,16 +90,18 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
 
     const responses = await Promise.all(
       placeIds.map((placeId) =>
-        req(`/api/v1/rooms/${code}/candidates`, {
-          method: "POST",
-          cookie: owner.cookie,
-          body: JSON.stringify({ placeId }),
-        }),
+        Promise.resolve(
+          req(`/api/v1/rooms/${code}/candidates`, {
+            method: "POST",
+            cookie: owner.cookie,
+            body: JSON.stringify({ placeId }),
+          }),
+        ),
       ),
     )
 
     const statuses = responses.map((r) => r.status)
-    // Không có lỗi 500 nào nổ ra do race condition
+
     expect(statuses.every((s) => s !== 500)).toBe(true)
     expect(statuses.filter((s) => s === 200 || s === 201).length).toBe(15)
     expect(statuses.filter((s) => s === 400).length).toBe(3)
@@ -117,11 +115,13 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     const { code } = await createRoomWithGuests()
     const responses = await Promise.all(
       Array.from({ length: 5 }, () =>
-        req(`/api/v1/rooms/${code}/candidates`, {
-          method: "POST",
-          cookie: owner.cookie,
-          body: JSON.stringify({ placeId: placeIds[0] }),
-        }),
+        Promise.resolve(
+          req(`/api/v1/rooms/${code}/candidates`, {
+            method: "POST",
+            cookie: owner.cookie,
+            body: JSON.stringify({ placeId: placeIds[0] }),
+          }),
+        ),
       ),
     )
 
@@ -134,7 +134,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
   test("AuthZ & IDOR: khách khác không xóa được ứng viên của người khác; người không phải chủ phòng không thể mở/chốt bình chọn", async () => {
     const { code, guest1Cookie, guest2Cookie } = await createRoomWithGuests()
 
-    // Guest 1 thêm 1 quán ứng viên
     const addRes = await req(`/api/v1/rooms/${code}/candidates`, {
       method: "POST",
       cookie: guest1Cookie,
@@ -144,14 +143,12 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     const addedRoom = (await addRes.json()) as { candidates: { id: string }[] }
     const candId = addedRoom.candidates[0]!.id
 
-    // Guest 2 cố xóa ứng viên do Guest 1 thêm -> 403
     const forbiddenDel = await req(`/api/v1/rooms/${code}/candidates/${candId}`, {
       method: "DELETE",
       cookie: guest2Cookie,
     })
     expect(forbiddenDel.status).toBe(403)
 
-    // User ngoài phòng (đã đăng nhập nhưng không phải chủ phòng) cố mở bình chọn -> 403
     const forbiddenStart = await req(`/api/v1/rooms/${code}/voting/start`, {
       method: "POST",
       cookie: otherUser.cookie,
@@ -159,7 +156,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     })
     expect(forbiddenStart.status).toBe(403)
 
-    // Guest 1 tự xóa ứng viên mình thêm -> 200
     const ownDel = await req(`/api/v1/rooms/${code}/candidates/${candId}`, {
       method: "DELETE",
       cookie: guest1Cookie,
@@ -170,7 +166,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
   test("State Machine: filtering -> voting (IRV) -> locked, chặn vote sai pha và trùng ứng viên", async () => {
     const { code, guest1Cookie, guest2Cookie } = await createRoomWithGuests()
 
-    // Thêm 2 quán ứng viên
     await req(`/api/v1/rooms/${code}/candidates`, {
       method: "POST",
       cookie: owner.cookie,
@@ -184,7 +179,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     const roomAfterAdd = (await add2.json()) as { candidates: { id: string; placeId: string }[] }
     const [c1, c2] = roomAfterAdd.candidates
 
-    // Vote khi còn đang ở pha filtering -> 409
     const earlyVote = await req(`/api/v1/rooms/${code}/votes`, {
       method: "POST",
       cookie: guest1Cookie,
@@ -195,7 +189,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     })
     expect(earlyVote.status).toBe(409)
 
-    // Mở bình chọn IRV (ranked_choice)
     const startRes = await req(`/api/v1/rooms/${code}/voting/start`, {
       method: "POST",
       cookie: owner.cookie,
@@ -203,7 +196,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     })
     expect(startRes.status).toBe(200)
 
-    // Thêm ứng viên mới khi đã sang pha voting -> 409
     const lateAdd = await req(`/api/v1/rooms/${code}/candidates`, {
       method: "POST",
       cookie: owner.cookie,
@@ -211,7 +203,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     })
     expect(lateAdd.status).toBe(409)
 
-    // Bỏ phiếu hợp lệ (owner + guest1 chọn c2 #1, guest2 chọn c1 #1 -> c2 thắng 2-1)
     for (const [cookie, first, second] of [
       [owner.cookie, c2!.id, c1!.id],
       [guest1Cookie, c2!.id, c1!.id],
@@ -231,7 +222,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
       expect(voteRes.status).toBe(200)
     }
 
-    // Chốt kết quả -> phase = locked, winnerPlaceId = c2.placeId
     const finalizeRes = await req(`/api/v1/rooms/${code}/voting/finalize`, {
       method: "POST",
       cookie: owner.cookie,
@@ -245,7 +235,6 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
     expect(finalized.phase).toBe("locked")
     expect(finalized.winnerPlaceId).toBe(c2!.placeId)
 
-    // Vote sau khi đã locked -> 409
     const postLockVote = await req(`/api/v1/rooms/${code}/votes`, {
       method: "POST",
       cookie: guest1Cookie,

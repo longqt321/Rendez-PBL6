@@ -3,13 +3,6 @@ import { pageSchema, userProfileSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-/**
- * Integration test quyền riêng tư hồ sơ (`privateProfile`) — Postgres thật.
- *
- * Hồ sơ bật `privateProfile`: bài đăng và bộ sưu tập chỉ chủ sở hữu xem được
- * (403 cho người khác và cho khách). Hồ sơ cơ bản (tên, avatar, handle) vẫn
- * công khai. Hồ sơ công khai không bị ảnh hưởng.
- */
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -31,10 +24,8 @@ afterAll(async () => {
 
 const userPageSchema = pageSchema(userProfileSchema)
 
-/** Hậu tố ngẫu nhiên — các file test dùng chung một container. */
 const suffix = Math.random().toString(36).slice(2, 8)
 
-/** IP riêng cho mỗi lần đăng ký — né rate limit đăng ký dùng chung container. */
 const ip = (index: number) => ({ "X-Forwarded-For": `10.66.0.${index}` })
 
 let owner: { cookie: string; id: string }
@@ -62,10 +53,8 @@ beforeAll(async () => {
     headers: ip(3),
   })
 
-  // Bật chế độ riêng tư cho `owner` sau khi đăng ký (đăng ký không nhận cờ này).
   await prisma.user.update({ where: { id: owner.id }, data: { privateProfile: true } })
 
-  // Bộ sưu tập công khai của mỗi người — để kiểm chủ vẫn thấy dữ liệu của mình.
   await prisma.collection.createMany({
     data: [
       { ownerId: owner.id, name: "Bộ sưu tập riêng tư" },
