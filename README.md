@@ -42,10 +42,10 @@ Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / 
 
 | Hạng mục | Số liệu |
 |---|---|
-| Dữ liệu địa điểm | 1.729 quán, 7 hạng mục, 12 phường Đà Nẵng sau sáp nhập 01/07/2025 |
+| Dữ liệu địa điểm | 1.729 quán (`data/places.json`), 7 hạng mục, 12 phường Đà Nẵng sau sáp nhập 01/07/2025; 1.564/1.729 có ảnh thật nội bộ (`90,5%`, 165 quán dùng placeholder, trong đó 18 ảnh Street View bị Google trả 403) |
 | Database | PostgreSQL 17, 43 model, 15 enum, 36 migration |
 | Backend | Hono 4 trên Bun, 17 router module + `/healthz` + better-auth, 52 file test |
-| Frontend | React 19 + Vite, 49 file test, 21 spec Playwright |
+| Frontend | React 19 + Vite, 49 file test, 24 spec Playwright (49 test mock pass với `--workers=1`) |
 | Dịch vụ nền | Redis 7 (rate-limit, cache, observability), `croner` với advisory lock Postgres cho 4 job định kỳ, ML service Python lo embedding và huấn luyện LightGCN |
 
 Chi tiết stack và quyết định kiến trúc: [`docs/STACK.md`](docs/STACK.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md).
@@ -84,7 +84,7 @@ cd frontend && bun run dev:mock
 
 - Chưa có người dùng thật ngoài nhóm làm. Mọi số liệu về hành vi là dữ liệu seed hoặc dữ liệu mô phỏng.
 - Chưa deploy lên cloud production. `deploy/compose.prod.yml` và Caddy đã viết nhưng chỉ chạy trên máy local.
-- Corpus 1.729 quán được thu thập và kiểm tra thủ công, chưa có quy trình cập nhật tự động. Quán đóng cửa sẽ nằm lại trong dữ liệu.
+- Corpus 1.729 quán được thu thập và kiểm tra thủ công, chưa có quy trình cập nhật tự động. Quán đóng cửa sẽ nằm lại trong dữ liệu; 165/1.729 quán chưa có ảnh thật (gồm 18 URL Google Street View bị chặn 403) nên hiển thị placeholder theo hạng mục.
 - Mô hình gợi ý huấn luyện trên tập tương tác nhỏ do nhóm tự sinh; chất lượng xếp hạng trên người dùng thật chưa được đo.
 - CI hiện đỏ: bước test backend bị Bun segfault khi chạy tuần tự trên runner GitHub, và workflow thiếu biến `DATABASE_URL`. Test chạy đúng trên máy local.
 

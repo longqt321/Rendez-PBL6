@@ -69,7 +69,7 @@
 
         <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
 
-        <!-- RELATIONSHIPS -->
+
         <path d="M 320,104 H 390 Q 398,104 398,112 V 140 Q 398,148 406,148 H 464" fill="none" stroke="#2d3748" stroke-width="1.8"/>
         <text x="332" y="94" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">1</text>
         <text x="452" y="138" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">N</text>
@@ -110,21 +110,21 @@
         <text x="732" y="346" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">1</text>
         <text x="916" y="442" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">N</text>
 
-        <!-- REF: users -->
+
         <rect x="56" y="56" width="264" height="100" rx="6" fill="rgba(30,36,51,0.02)" stroke="#2d3748" stroke-width="1.5" stroke-dasharray="6,4"/>
         <rect x="68" y="66" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
         <text x="102" y="77" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THAM CHIẾU</text>
         <text x="188" y="106" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">users</text>
         <text x="188" y="130" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500"># id · chủ phòng / thành viên?</text>
 
-        <!-- REF: places -->
+
         <rect x="956" y="56" width="272" height="100" rx="6" fill="rgba(30,36,51,0.02)" stroke="#2d3748" stroke-width="1.5" stroke-dasharray="6,4"/>
         <rect x="968" y="66" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
         <text x="1002" y="77" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">THAM CHIẾU</text>
         <text x="1092" y="106" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">places</text>
         <text x="1092" y="130" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500"># id · ứng viên / quán thắng</text>
 
-        <!-- CENTER FOCAL: rooms -->
+
         <rect x="464" y="88" width="352" height="240" rx="6" fill="#ffffff"/>
         <rect x="464" y="88" width="352" height="240" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
         <line x1="464" y1="138" x2="816" y2="138" stroke="rgba(166,52,18,0.55)" stroke-width="1.3"/>
@@ -139,7 +139,7 @@
         <text x="480" y="260" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">filter (jsonb) · version (CAS lock)</text>
         <text x="480" y="284" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">Kênh SSE: room_&lt;code&gt;</text>
 
-        <!-- room_members -->
+
         <rect x="40" y="256" width="308" height="168" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
         <line x1="40" y1="306" x2="348" y2="306" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
         <rect x="52" y="266" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
@@ -150,7 +150,7 @@
         <text x="54" y="368" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">display_name · is_guest</text>
         <text x="54" y="388" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">token_hash (HMAC) · last_seen_at</text>
 
-        <!-- room_candidates -->
+
         <rect x="932" y="256" width="308" height="156" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
         <line x1="932" y1="306" x2="1240" y2="306" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
         <rect x="944" y="266" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
@@ -161,7 +161,7 @@
         <text x="946" y="368" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">→ added_by_member_id</text>
         <text x="946" y="388" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">unique(room,place) · tối đa 15</text>
 
-        <!-- room_proposals -->
+
         <rect x="424" y="452" width="356" height="156" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
         <line x1="424" y1="502" x2="780" y2="502" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
         <rect x="436" y="462" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
@@ -172,7 +172,7 @@
         <text x="440" y="564" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">status (open|applied|dismissed)</text>
         <text x="440" y="584" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">applied_by? · applied_at? (CAS)</text>
 
-        <!-- room_votes -->
+
         <rect x="852" y="452" width="388" height="156" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
         <line x1="852" y1="502" x2="1240" y2="502" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
         <rect x="864" y="462" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
@@ -183,7 +183,7 @@
         <text x="868" y="564" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">decision (like|pass) · rank (1..3)</text>
         <text x="868" y="584" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">unique(room_id, candidate, member)</text>
 
-        <!-- LEGEND -->
+
         <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
         <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
         <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="1.8"/>

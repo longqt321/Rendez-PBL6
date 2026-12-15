@@ -12,7 +12,8 @@
 
 | Nhà cung cấp | Miễn phí | Ghi chú |
 | --- | --- | --- |
-| **Resend** (khuyến nghị) | 3.000 email/tháng (100/ngày) | Dashboard hiện đại, docs tốt, SMTP + API, dùng chung cho cả tương lai |
+| **Resend** (khuyến nghị prod) | 3.000 email/tháng (100/ngày) | Dashboard hiện đại, docs tốt, SMTP + API, dùng chung cho cả tương lai |
+| **Mailtrap Sandbox** (khuyến nghị dev/demo) | 500 email test/tháng | Hộp thư ảo bắt mọi email gửi đi, không gửi nhầm tới người dùng thật |
 | Brevo | 300 email/ngày | UI cũ hơn, quy trình xác minh người gửi dài hơn |
 | Gmail SMTP | 500 email/ngày | Cần App Password, dễ rơi vào spam, không chuyên nghiệp (from là gmail) |
 | Amazon SES | $0.10/1000 email | Rẻ nhất nhưng phải xin thoát sandbox, cấu hình phức tạp |
@@ -84,6 +85,22 @@ Tham khảo SMTP chính thức của Resend (docs/send-with-smtp):
 
 > Production: các biến này được khai sẵn trong `deploy/compose.prod.yml` — chỉ
 > cần điền vào `.env` cạnh compose rồi `docker compose ... up -d` lại.
+
+### Cấu hình nhanh với Mailtrap Sandbox (dev / demo đồ án)
+
+Nếu chỉ cần kiểm thử luồng xác thực email và quên mật khẩu mà chưa có domain thật:
+
+1. Đăng ký miễn phí tại [mailtrap.io](https://mailtrap.io) → vào **Email Testing → Inboxes → My Inbox**.
+2. Chọn tab **SMTP Settings → Integrations → Nodemailer** để lấy `host`, `port`, `user`, `pass`.
+3. Điền vào `backend/.env`:
+
+```env
+SMTP_HOST=sandbox.smtp.mailtrap.io
+SMTP_PORT=2525
+SMTP_USER=<mailtrap_user>
+SMTP_PASSWORD=<mailtrap_pass>
+MAIL_FROM=Rendez <no-reply@rendez.local>
+```
 
 ## 6. Kiểm tra
 
