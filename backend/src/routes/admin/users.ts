@@ -110,7 +110,7 @@ export function registerAdminUserRoutes(router: Hono<AppEnv>): void {
 
   router.patch("/admin/users/:id", requireRole("admin"), async (c) => {
     const id = requireUuid(c.req.param("id"), "Không tìm thấy người dùng")
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateAdminUserInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -131,7 +131,7 @@ export function registerAdminUserRoutes(router: Hono<AppEnv>): void {
       const existing = await tx.user.findFirst({ where: { id, deletedAt: null } })
       if (!existing) throw new ApiError(404, "Không tìm thấy người dùng")
 
-      const nextRole = (input.role ?? existing.role) as PrismaUserRole
+      const nextRole = input.role ?? existing.role
       const nextBannedAt =
         input.banned === true
           ? (existing.bannedAt ?? new Date())

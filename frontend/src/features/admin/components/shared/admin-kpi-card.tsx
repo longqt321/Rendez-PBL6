@@ -20,7 +20,6 @@ interface AdminKpiCardProps {
   readonly actionLabel?: string
 }
 
-/** Sử dụng 100% semantic token của Rendez (`--primary`, `--star`, `--destructive`, `--open`). */
 const TONE_ICON_STYLES: Record<NonNullable<AdminKpiCardProps["tone"]>, string> = {
   default: "bg-primary/10 text-primary",
   warning: "bg-star/15 text-star",

@@ -17,7 +17,6 @@ const storage = new AsyncLocalStorage<RequestContextStore>()
 const TRACEPARENT_RE = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/i
 const ALL_ZERO_TRACE = /^0{32}$/
 
-/** Trích `trace_id` (32 hex) từ W3C `traceparent`, bỏ qua giá trị không hợp lệ hoặc toàn 0. */
 export function parseTraceparent(header: string | undefined): string | null {
   if (!header) return null
   const match = TRACEPARENT_RE.exec(header.trim())

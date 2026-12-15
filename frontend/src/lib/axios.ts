@@ -43,7 +43,7 @@ export function toApiError(error: unknown): Error {
   const status = error.response?.status ?? 0
   const body = error.response?.data as
     { detail?: unknown; message?: unknown; title?: unknown; code?: unknown } | undefined
-  // Hỗ trợ chuẩn RFC 9457 (`detail`/`title`) song song với `message`.
+
   const serverMessage = [body?.detail, body?.message, body?.title].find(
     (value): value is string => typeof value === "string" && value.length > 0,
   )
@@ -101,21 +101,6 @@ export function loginRedirectUrl(currentPath: string): string {
   return `/login?next=${encodeURIComponent(safe)}`
 }
 
-/**
- * Request mà 401 KHÔNG có nghĩa "phiên hết hạn" — không được điều hướng.
- *
- * Nguyên tắc: **mặc định KHÔNG điều hướng**. Chỉ request do người dùng chủ động
- * gây ra (mutation) hoặc GET được đánh dấu tường minh `authRequired: true` mới
- * bị coi là dấu hiệu mất phiên. Lý do: trang công khai bắn nhiều GET có thể trả
- * 401 với khách (poll `/notifications`, `/saved`, `/me`…); điều hướng theo các
- * 401 đó sẽ đá khách khỏi `/discover`, `/search`, `/collections` — đúng lỗi F3
- * phát hiện sau bản đầu của interceptor.
- *
- * - `/auth/*`, `/register`, `/session`: 401 là kết quả nghiệp vụ (sai mật khẩu,
- *   token sai) — điều hướng sẽ tạo vòng lặp ngay trên trang đăng nhập.
- * - GET/HEAD không có cờ `authRequired`: phép DÒ dữ liệu; khách nhận 401 là
- *   bình thường (badge thông báo ẩn, danh sách rỗng) — bỏ qua im lặng.
- */
 export function isSessionProbeRequest(config: {
   url?: string
   method?: string
@@ -160,7 +145,7 @@ function clearSessionAndRedirect(notice: { title: string; description: string })
     return
   }
   const target = loginRedirectUrl(current)
-  // Trễ để toast kịp đọc; điều hướng cả trang xoá cache query của phiên cũ.
+
   window.setTimeout(() => {
     if (window.location.pathname.startsWith("/login")) {
       sessionExpiryHandled = false
@@ -231,7 +216,7 @@ api.interceptors.response.use(
     ) {
       resetSessionExpiry()
     }
-    // Đăng xuất / xoá tài khoản thành công → báo các tab còn mở.
+
     if (isSessionEndingRequest(config)) {
       noteSessionState(false)
       getSessionChannel()?.postMessage({ type: "logout" } satisfies SessionMessage)

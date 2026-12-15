@@ -152,7 +152,6 @@ export function DiscoverToolbar({
       {view.locationGate}
 
       {!isDesktop ? (
-        /* Mobile (< md): 1 dòng cực gọn: danh mục cuộn ngang + nút Bộ lọc (Drawer) + chuyển chế độ */
         <div className="flex items-center gap-1.5">
           <div className="flex min-w-0 flex-1 scrollbar-none items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] pr-2">
             {CATEGORY_TABS.map((tab) => {
@@ -209,7 +208,6 @@ export function DiscoverToolbar({
           </Button>
         </div>
       ) : (
-        /* Desktop (>= md): 1 hàng đầy đủ Dải Danh mục bên trái + Cụm nút Icon-only gọn bên phải */
         <div className="flex flex-wrap items-center gap-1.5">
           {CATEGORY_TABS.map((tab) => {
             const Icon = CATEGORY_ICON_MAP[tab.value]
@@ -247,7 +245,6 @@ export function DiscoverToolbar({
               />
             ) : null}
 
-            {/* Toggle có nhãn: Đang mở cửa (khai thác 92.9% dữ liệu openingHours) */}
             <Toggle
               size="sm"
               variant="outline"
@@ -260,7 +257,6 @@ export function DiscoverToolbar({
               <span>Đang mở</span>
             </Toggle>
 
-            {/* Dropdown có nhãn: Chọn Quận */}
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -289,7 +285,6 @@ export function DiscoverToolbar({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Dropdown có nhãn: Chọn Mức giá */}
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -320,7 +315,6 @@ export function DiscoverToolbar({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Toggle có nhãn: Gần tôi */}
             <Toggle
               size="sm"
               variant="outline"
@@ -337,7 +331,6 @@ export function DiscoverToolbar({
               <span>Gần tôi</span>
             </Toggle>
 
-            {/* Dropdown có nhãn: Sắp xếp */}
             <DropdownMenu open={sortOpen} onOpenChange={setSortOpen}>
               <DropdownMenuTrigger
                 render={
@@ -364,7 +357,6 @@ export function DiscoverToolbar({
 
             <Separator orientation="vertical" className="mx-0.5 h-5" />
 
-            {/* Icon ToggleGroup: Lưới / Bản đồ */}
             <ToggleGroup
               value={[mode]}
               onValueChange={(value) => {
@@ -409,7 +401,6 @@ export function DiscoverToolbar({
         </div>
       )}
 
-      {/* Hàng phụ: chỉ hiện khi có bộ lọc đang bật */}
       {hasAnyActivePill ? (
         <ActiveFilterPills view={view} parsedChips={parsedChips} totalCount={totalCount} />
       ) : null}

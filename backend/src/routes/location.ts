@@ -16,9 +16,9 @@ import { rateLimit } from "../lib/rate-limit"
 import { getRedis } from "../lib/redis"
 import { requireAuth } from "../lib/session"
 
-const SYNCED_LOCATION_TTL_SECONDS = 4 * 60 * 60 // 4 giờ
+const SYNCED_LOCATION_TTL_SECONDS = 4 * 60 * 60
 const SYNCED_LOCATION_KEY_PREFIX = "user:location:"
-const GEOCODE_CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ
+const GEOCODE_CACHE_TTL_MS = 60 * 60 * 1000
 
 export interface GeocodeSuggestion {
   id: string
@@ -28,7 +28,6 @@ export interface GeocodeSuggestion {
   lng: number
 }
 
-// Dùng LRUCache chuẩn của cộng đồng để giới hạn số lượng entry và tự động thu hồi TTL
 const geocodeCache = new LRUCache<string, GeocodeSuggestion[]>({
   max: 500,
   ttl: GEOCODE_CACHE_TTL_MS,
@@ -41,7 +40,6 @@ const GEOCODE_RATE_LIMIT = rateLimit({
   byUser: true,
 })
 
-// Fallback in-memory có giới hạn kích thước (LRUCache) khi chưa kết nối Redis (giá trị vẫn được mã hóa AES-256-GCM).
 const memoryLocations = new LRUCache<string, string>({
   max: 5_000,
   ttl: SYNCED_LOCATION_TTL_SECONDS * 1000,
@@ -113,7 +111,6 @@ async function deleteSyncedLocation(userId: string): Promise<void> {
 export function createLocationRouter() {
   const router = new Hono<AppEnv>()
 
-  /** Tìm kiếm địa chỉ / địa điểm qua OpenStreetMap Nominatim (ưu tiên Đà Nẵng). */
   router.get("/geocode", requireAuth, GEOCODE_RATE_LIMIT, async (c) => {
     const q = (c.req.query("q") ?? "").trim()
     if (q.length < 2 || q.length > 120) {
@@ -175,7 +172,6 @@ export function createLocationRouter() {
     }
   })
 
-  /** Danh sách địa danh nổi tiếng của thành phố (công khai). */
   router.get("/landmarks", async (c) => {
     const q = c.req.query("q")?.trim()
     const items = await prisma.cityLandmark.findMany({
@@ -194,17 +190,15 @@ export function createLocationRouter() {
     return jsonWithCache(c, { items: payload }, { maxAge: 300, scope: "public" })
   })
 
-  /** Lấy vị trí GPS đồng bộ gần nhất từ điện thoại (lưu Redis đã mã hóa). */
   router.get("/me/location", requireAuth, async (c) => {
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const location = await readSyncedLocation(userId)
     return noStore(c, { location })
   })
 
-  /** Đẩy vị trí GPS chính xác (accuracy <= 150m) từ điện thoại lên tài khoản. */
   router.put("/me/location", requireAuth, LOCATION_PUT_RATE_LIMIT, async (c) => {
-    const userId = c.get("userId")!
-    const rawBody = await c.req.json().catch(() => null)
+    const userId = c.get("userId")
+    const rawBody = await c.req.json<unknown>().catch(() => null)
     const parsed = upsertSyncedLocationInputSchema.safeParse(rawBody)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Tọa độ GPS không hợp lệ")
@@ -220,9 +214,8 @@ export function createLocationRouter() {
     return noStore(c, { location })
   })
 
-  /** Xóa vị trí đồng bộ trên Redis. */
   router.delete("/me/location", requireAuth, async (c) => {
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     await deleteSyncedLocation(userId)
     return noStore(c, { cleared: true })
   })

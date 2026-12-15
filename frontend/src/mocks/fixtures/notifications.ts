@@ -1,9 +1,5 @@
 import type { AppNotification } from "@/features/notification/types/notification"
 
-/**
- * Thông báo của mock server — đủ 3 nhánh của `notificationSchema` (actor,
- * place-suggestion, system) để trang `/notification` và badge hiển thị thật.
- */
 export const MOCK_NOTIFICATIONS: AppNotification[] = [
   {
     kind: "like",

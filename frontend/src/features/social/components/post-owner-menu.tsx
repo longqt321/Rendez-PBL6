@@ -25,7 +25,6 @@ interface PostOwnerMenuProps {
   readonly post: Post
 }
 
-/** Menu thao tác bài viết dùng chung giữa feed (`PostCard`) và trang chi tiết (`PostPreview`). */
 export function PostOwnerMenu({ post }: PostOwnerMenuProps) {
   const updatePost = useUpdatePost()
   const [editOpen, setEditOpen] = useState(false)

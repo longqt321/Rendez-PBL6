@@ -12,7 +12,6 @@ export async function getRecommendedPlaces(limit = 6, signal?: AbortSignal): Pro
     })
     return data.items
   } catch {
-    // 404 (endpoint chưa có), 401 hay lỗi mạng đều coi là "chưa có gợi ý".
     return []
   }
 }

@@ -65,9 +65,7 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
     clearLocation,
     locationGate,
   } = useUserLocation()
-  // `/discover` và `/map` luôn dùng bộ lọc cá nhân của người dùng để họ có thể
-  // tự tìm kiếm và khám phá riêng ngay cả khi đang tham gia một phòng nhóm
-  // (bộ lọc chung của phòng hoạt động độc lập bên trong `/rooms/:code`).
+
   const { setSort, isNearbyActive } = filters
   const committedNearMe = useMemo(
     () => parseNaturalFilterQuery(filters.query).nearMe,
@@ -84,7 +82,6 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
       coords:
         (filters.sort === "distance" || committedNearMe) && coordinates
           ? {
-              // Làm tròn 3 chữ số thập phân (~111m) để không lộ tọa độ chính xác trong URL/access log
               lat: Math.round(coordinates.lat * 1000) / 1000,
               lng: Math.round(coordinates.lng * 1000) / 1000,
             }
@@ -102,8 +99,6 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
     ],
   )
 
-  // Khi người dùng gõ "gần tôi" / "gần đây" kèm truy vấn text, xin định vị để backend áp dụng geo-decay
-  // trong hybrid search thay vì ép sort=distance làm mất xếp hạng ngữ nghĩa; chỉ ép sort=distance khi không có residualQuery.
   useEffect(() => {
     if (!committedNearMe) return
     requestLocation()
@@ -113,8 +108,6 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
     }
   }, [committedNearMe, filters.query, isNearbyActive, setSort, requestLocation])
 
-  // Toạ độ lên URL khi `sort=distance` (làm tròn 4 chữ số) để link chia sẻ tái
-  // tạo đúng thứ tự khoảng cách; tắt sort distance thì dọn khỏi URL.
   const { setCoords } = filters
   useEffect(() => {
     if (filters.sort !== "distance") {
@@ -131,9 +124,6 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
     [query.data],
   )
 
-  // Chỉ tính khoảng cách để HIỂN THỊ trên card. Thứ tự do server quyết định
-  // (`sort=distance`) — không `.sort()` phía client nữa: sắp xếp client chỉ đúng
-  // trong số trang đã tải, còn server sắp trên toàn bộ kết quả.
   const placesWithDistance = useMemo(
     () =>
       rawPlaces.map((place) => ({

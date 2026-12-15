@@ -81,7 +81,6 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
             </span>
           </div>
 
-          {/* Editorial metrics strip */}
           <dl
             aria-label="Thống kê"
             className="mt-5 flex flex-wrap items-center gap-6 border-t border-border/60 pt-4"

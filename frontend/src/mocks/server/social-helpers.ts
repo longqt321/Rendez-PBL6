@@ -40,8 +40,6 @@ export function createPost(config: InternalAxiosRequestConfig) {
     badRequest(config, `Nội dung bài đăng tối đa ${MAX_CAPTION_LENGTH} ký tự`)
   }
 
-  // Ảnh (G5b): CÙNG logic với backend (`validatePostImageUrls` trong
-  // `@rendez/schema`) — mock chỉ thay domain bucket bằng storage giả.
   const rawImages = body.images === undefined ? [] : body.images
   if (!Array.isArray(rawImages) || rawImages.some((url) => typeof url !== "string")) {
     badRequest(config, POST_IMAGE_INVALID_MESSAGE)
@@ -70,13 +68,6 @@ export function createPost(config: InternalAxiosRequestConfig) {
   return toPostDto(post)
 }
 
-/**
- * `POST /media` — cấp "presigned URL" giả.
- *
- * Mock không có storage thật: `POST /media` trả `uploadUrl` trên host storage giả —
- * `patchFetchForMockStorage()` chặn PUT tới host đó nên client coi như đã tải lên
- * thành công và dùng `publicUrl` trong bài đăng. Mock coi R2 ĐÃ cấu hình — không trả 503.
- */
 export function createMediaTicket(config: InternalAxiosRequestConfig) {
   const body = parseBody<{ folder?: unknown; contentType?: unknown }>(config)
   const folder = body.folder
@@ -99,12 +90,7 @@ export function createMediaTicket(config: InternalAxiosRequestConfig) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Bình luận — nghiệp vụ phía server
-// ---------------------------------------------------------------------------
-
 export function toCommentDto(comment: MockComment): Comment {
-  // replyTo do server tự suy ra từ bình luận cha — client không tự tra cứu.
   const parent = comment.parentId === null ? undefined : findComment(comment.parentId)
   const parentHandle = parent && !parent.deleted ? parent.author.handle : null
 
@@ -143,7 +129,6 @@ export function toReviewDto(review: MockReview): Review {
   }
 }
 
-/** Đánh giá của một địa điểm, mới nhất trước. */
 export function listReviews(placeId: string): Review[] {
   return db.reviews
     .filter((review) => review.placeId === placeId)
@@ -167,7 +152,6 @@ export function findComment(commentId: string): MockComment | undefined {
   return db.comments.find((comment) => comment.id === commentId)
 }
 
-/** Bình luận gốc (không phải trả lời, chưa xoá) — dùng cho phân trang cấp 1. */
 export function listTopLevelComments(postId: string): MockComment[] {
   return db.comments.filter(
     (comment) => comment.postId === postId && comment.parentId === null && !comment.deleted,
@@ -190,7 +174,7 @@ export function listComments(postId: string, sort: CommentSort): Page<Comment> {
 
   for (const comment of topLevel) {
     items.push(toCommentDto(comment))
-    // Reply chưa xoá đi kèm ngay sau cha, theo thứ tự thời gian — client không tự ghép cây.
+
     const replies = db.comments
       .filter((item) => item.postId === postId && item.parentId === comment.id && !item.deleted)
       .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
@@ -236,12 +220,6 @@ export function createComment(
   return toCommentDto(comment)
 }
 
-/**
- * Tạo hoặc ghi đè đánh giá của người dùng hiện tại cho một địa điểm.
- *
- * Form đánh giá chỉ nhận text + số sao (không có ảnh/file), nên body chỉ có
- * `rating` và `content` — server cũng từ chối mọi trường đính kèm.
- */
 export function createPlaceReport(
   config: InternalAxiosRequestConfig,
   placeId: string,
@@ -262,7 +240,6 @@ export function createPlaceReport(
     badRequest(config, `Ghi chú tối đa ${MAX_REPORT_DETAIL_LENGTH} ký tự`)
   }
 
-  // Một người một lý do một lần cho mỗi địa điểm — báo cáo lặp là nhiễu.
   const duplicate = db.reports.some(
     (report) =>
       report.placeId === placeId &&
@@ -282,7 +259,7 @@ export function createPlaceReport(
     reporterId: CURRENT_USER.id,
   }
   db.reports.push(report)
-  // `reporterId` là chi tiết nội bộ — hợp đồng API không có tác giả báo cáo.
+
   return {
     id: report.id,
     placeId: report.placeId,
@@ -375,7 +352,6 @@ export function deleteCommentSoft(commentId: string): void {
   const comment = findComment(commentId)
   if (!comment || comment.deleted) notFoundComment()
 
-  // Xoá mềm: giữ bản ghi để reply không mất cha, nhưng ẩn nội dung.
   comment.deleted = true
   for (const reply of db.comments) {
     if (reply.parentId === commentId && !reply.deleted) reply.deleted = true
@@ -391,10 +367,6 @@ export function deleteCommentSoft(commentId: string): void {
 export function notFoundComment(): never {
   throw new Error("Không tìm thấy bình luận")
 }
-
-// ---------------------------------------------------------------------------
-// Hồ sơ người dùng — nghiệp vụ phía server
-// ---------------------------------------------------------------------------
 
 export function findUserByHandle(handle: string) {
   return Object.values(db.users).find((user) => user.handle === handle)
@@ -424,7 +396,3 @@ export function setFollow(handle: string, followed: boolean) {
   }
   return user
 }
-
-// ---------------------------------------------------------------------------
-// Adapter
-// ---------------------------------------------------------------------------

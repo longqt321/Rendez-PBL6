@@ -65,17 +65,14 @@ export async function changePassword(input: ChangePasswordInput): Promise<void> 
   })
 }
 
-/** Xoá tài khoản — server xoá mềm + thu hồi phiên; client xoá cache. */
 export async function deleteAccount(): Promise<void> {
   await api.delete("/me")
 }
 
-/** `DELETE /session` — đăng xuất. */
 export async function logout(): Promise<void> {
   await api.delete("/session")
 }
 
-/** Lấy danh sách SSO providers được bật trên hệ thống */
 export async function getAuthProviders(): Promise<{ providers: string[] }> {
   const { data } = await api.get<{ providers: string[] }>("/auth/providers")
   return data

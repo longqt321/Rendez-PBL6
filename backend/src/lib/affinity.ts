@@ -38,13 +38,6 @@ function actorKey(event: AffinityEvent): string | null {
   return null
 }
 
-/**
- * Tính item-item affinity THUẦN (không I/O) — dễ test và dùng lại cho eval.
- *
- * Trả về Map placeId → danh sách place liên quan (score giảm dần). Place không
- * đồng xuất hiện với place nào khác sẽ KHÔNG có mặt trong Map (không phải mảng
- * rỗng) — nơi đọc cache phải coi "không có khoá" là "không có gợi ý".
- */
 export function computeItemItem(
   events: readonly AffinityEvent[],
   opts: ComputeItemItemOptions = {},
@@ -54,8 +47,6 @@ export function computeItemItem(
     throw new Error(`topK phải là số nguyên dương, nhận ${topK}`)
   }
 
-  // (1) Vector thô theo actor. Cùng một place lặp lại trong một actor thì cộng
-  // dồn weight — "xem 3 lần" mạnh hơn "xem 1 lần" nhưng vẫn nằm trong 1 chiều.
   const rawVectors = new Map<string, Map<string, number>>()
   for (const event of events) {
     if (event.weight === 0) continue
@@ -71,8 +62,6 @@ export function computeItemItem(
     vector.set(event.placeId, (vector.get(event.placeId) ?? 0) + event.weight)
   }
 
-  // (2) Chuẩn hoá L2 từng vector actor. Vector toàn số 0 (weight dương và âm
-  // triệt tiêu nhau) không mang hướng → bỏ, tránh chia cho 0.
   const normalizedVectors: Map<string, number>[] = []
   for (const vector of rawVectors.values()) {
     let sumSquares = 0
@@ -85,7 +74,6 @@ export function computeItemItem(
     normalizedVectors.push(normalized)
   }
 
-  // (3) Tích vô hướng theo cặp place trong từng actor kèm tích luỹ bậc phổ biến từng place (itemNormSq) & số lần đồng xuất hiện (coCounts).
   const shrinkageBeta = opts.shrinkageBeta ?? 0
   const accumulators = new Map<string, Map<string, number>>()
   const coCounts = shrinkageBeta > 0 ? new Map<string, Map<string, number>>() : null
@@ -114,7 +102,6 @@ export function computeItemItem(
     }
   }
 
-  // (4) Item-Degree Cosine Damping + Bell-Koren Shrinkage (n_ij / (n_ij + beta)) để khử nhiễu trùng ngẫu nhiên.
   const result = new Map<string, AffinityItem[]>()
   for (const [placeId, row] of accumulators) {
     const normASq = itemNormSq.get(placeId) ?? 1
@@ -139,19 +126,6 @@ export function computeItemItem(
   return result
 }
 
-/**
- * Tính lại toàn bộ `affinity_cache` từ event 90 ngày gần nhất.
- *
- * Ghi theo kiểu "thay toàn bộ trong MỘT transaction": DELETE + INSERT nằm cùng
- * transaction nên reader (API gợi ý) không bao giờ thấy cache rỗng giữa chừng —
- * MVCC chỉ cho thấy dữ liệu cũ cho tới khi commit.
- *
- * Trả về số place đã ghi (place có ít nhất 1 place liên quan).
- */
-/**
- * Giải hệ phương trình tuyến tính đối xứng xác định dương (SPD) A * X = I bằng phân rã Cholesky A = L * L^T.
- * Dùng Float64Array phẳng cho ma trận n×n (với n ≈ 552, bộ nhớ ~2.4MB, chạy ~25ms trên Bun).
- */
 function invertSpdCholesky(a: Float64Array, n: number): Float64Array | null {
   const l = new Float64Array(n * n)
   for (let i = 0; i < n; i += 1) {
@@ -171,7 +145,6 @@ function invertSpdCholesky(a: Float64Array, n: number): Float64Array | null {
     }
   }
 
-  // Invert lower triangular L → L^{-1}
   const linv = new Float64Array(n * n)
   for (let i = 0; i < n; i += 1) {
     const diag = l[i * n + i]!
@@ -186,7 +159,6 @@ function invertSpdCholesky(a: Float64Array, n: number): Float64Array | null {
     }
   }
 
-  // P = A^{-1} = L^{-T} * L^{-1}
   const inv = new Float64Array(n * n)
   for (let i = 0; i < n; i += 1) {
     for (let j = i; j < n; j += 1) {
@@ -202,11 +174,6 @@ function invertSpdCholesky(a: Float64Array, n: number): Float64Array | null {
   return inv
 }
 
-/**
- * EASE^R (Embarrassingly Shallow Autoencoders for Sparse Data — Steck, WWW 2019):
- *   G = X^T X + λ I,  P = G^{-1},  B = I - P · diag(1 / diag(P)),  diag(B) = 0.
- * Hỗ trợ time-decay (half-life 30 ngày) + log-damping ln(1 + s) trên implicit feedback.
- */
 export function computeEaseR(
   events: readonly AffinityEvent[],
   opts: ComputeItemItemOptions = {},
@@ -247,10 +214,9 @@ export function computeEaseR(
 
   const n = placeIds.length
   if (n < 2) return new Map()
-  // Bảo vệ RAM nếu catalog phát triển rất lớn (> 2500 quán fallback về sparse item-item).
+
   if (n > 2_500) return computeItemItem(events, opts)
 
-  // G = X^T X + λ I (với log-damping w = ln(1 + sum))
   const g = new Float64Array(n * n)
   for (let i = 0; i < n; i += 1) {
     g[i * n + i] = lambda
@@ -279,7 +245,6 @@ export function computeEaseR(
   const p = invertSpdCholesky(g, n)
   if (!p) return computeItemItem(events, opts)
 
-  // B[i, j] = -P[i, j] / P[j, j] với i != j
   const result = new Map<string, AffinityItem[]>()
   for (let i = 0; i < n; i += 1) {
     const items: AffinityItem[] = []

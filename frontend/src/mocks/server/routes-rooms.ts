@@ -119,12 +119,10 @@ export const roomMockRoutes: Route[] = [
     },
   },
 
-  // Phòng lọc nhóm — mục cụ thể đứng trước `/rooms/:code`.
   {
     method: "post",
     pattern: /^\/rooms$/,
     handler: (config) => {
-      // Tạo phòng cần đăng nhập (khớp backend).
       if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
       const body = parseBody<{ name?: unknown }>(config)
       const name = typeof body.name === "string" ? body.name.trim() : ""
@@ -149,7 +147,7 @@ export const roomMockRoutes: Route[] = [
         createdAt: now,
       }
       db.rooms.push(room)
-      // Mô phỏng Set-Cookie HttpOnly của backend.
+
       db.roomTokens[room.code] = owner.id
       return { ...toRoomDto(room), guestToken: `mock-room-token-${owner.id}` }
     },
@@ -176,7 +174,6 @@ export const roomMockRoutes: Route[] = [
         badRequest(config, "Tên hiển thị không hợp lệ")
       }
 
-      // "Cookie" cũ khớp thành viên → idempotent, không tạo mới.
       const tokenMember = room.members.find((member) => member.id === db.roomTokens[room.code])
       if (tokenMember) {
         return { room: toRoomDto(room), memberId: tokenMember.id, joined: false }
@@ -350,13 +347,9 @@ export const roomMockRoutes: Route[] = [
 
       room.members = room.members.filter((item) => item.id !== target.id)
       room.proposals = room.proposals.filter((item) => item.memberId !== target.id)
-      // Mô phỏng xoá cookie khi chính mình rời phòng.
+
       if (actor.id === target.id) delete db.roomTokens[room.code]
       return toRoomDto(room)
     },
   },
-
-  // -------------------------------------------------------------------------
-  // Vận hành /system — demo số liệu của PHIÊN mock (không phải backend thật).
-  // -------------------------------------------------------------------------
 ]

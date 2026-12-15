@@ -1,4 +1,4 @@
-const COLD_START_PREFIX = "/data/cold-start/images/"
+const COLD_START_PREFIX = "/data/images/"
 
 export interface ColdStartSrcSet {
   srcSet: string

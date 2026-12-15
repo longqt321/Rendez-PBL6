@@ -27,11 +27,6 @@ interface ResponsiveModalProps {
   readonly className?: string
 }
 
-/**
- * Pattern responsive chuẩn shadcn/React:
- * - Desktop (>= 768px): hiển thị Dialog căn giữa.
- * - Mobile (< 768px): hiển thị Drawer dạng bottom-sheet thân thiện ngón tay cái.
- */
 export function ResponsiveModal({
   open,
   onOpenChange,

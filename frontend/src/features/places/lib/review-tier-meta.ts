@@ -36,11 +36,6 @@ export const REVIEW_TIER_META: Record<
   },
 }
 
-/**
- * Nhãn tóm tắt độ tin cậy tối giản, chống ảo giác mẫu nhỏ:
- * - Dưới 5 đánh giá: chỉ hiện tổng số lượt đánh giá, không hiện %.
- * - Từ 5 đánh giá trở lên: hiện thẳng tỷ lệ Phải thử / Tổng đánh giá.
- */
 export function formatPlaceTrustLabel(
   mustTryCount: number | undefined,
   reviewCount: number,

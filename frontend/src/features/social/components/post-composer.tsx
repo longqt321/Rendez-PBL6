@@ -318,7 +318,6 @@ export function PostComposer({ onCreated }: PostComposerProps) {
               ) : null}
 
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-                {/* Bộ chọn địa điểm chủ động luôn mở được bằng Command Combobox */}
                 <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                   <PopoverTrigger render={<Button type="button" variant="ghost" size="sm" />}>
                     {isFetching ? (

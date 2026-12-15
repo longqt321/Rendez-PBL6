@@ -99,7 +99,6 @@ export function rankPlaceSuggestions(
     let score = 0
     const reasons: string[] = []
 
-    // 1. Tên địa điểm xuất hiện nguyên cụm trong bài — tín hiệu mạnh nhất.
     const normalizedName = normalizeText(place.name)
     if (normalizedName.length >= 4 && hasNormalizedPhrase(normalizedCaption, normalizedName)) {
       score += 60
@@ -112,7 +111,6 @@ export function rankPlaceSuggestions(
       }
     }
 
-    // 2. Tag của địa điểm khớp với nội dung.
     const tagHits = place.tags.filter((tag) => {
       const normalizedTag = normalizeText(tag)
       return normalizedTag.length >= 3 && hasNormalizedPhrase(normalizedCaption, normalizedTag)
@@ -122,7 +120,6 @@ export function rankPlaceSuggestions(
       reasons.push(`Phù hợp: ${tagHits.slice(0, 2).join(", ")}`)
     }
 
-    // 3. Từ khoá loại hình xuất hiện trong bài.
     const categoryKeywords = CATEGORY_KEYWORDS[place.category].filter((keyword) =>
       hasNormalizedPhrase(normalizedCaption, keyword),
     )
@@ -131,7 +128,6 @@ export function rankPlaceSuggestions(
       reasons.push(`Cùng nhóm ${CATEGORY_LABEL[place.category]}`)
     }
 
-    // 4. Quận / tên đường / thành phố được nhắc tới.
     const districtNorm = place.district ? normalizeText(place.district) : ""
     if (place.district && districtNorm && hasNormalizedPhrase(normalizedCaption, districtNorm)) {
       score += 8
@@ -148,7 +144,6 @@ export function rankPlaceSuggestions(
       reasons.push(`Tại ${place.city}`)
     }
 
-    // 5. Điểm đánh giá chỉ dùng để phá hoà, không lấn át tín hiệu nội dung.
     score += (place.positiveRatio / 20) * 0.6
     score += Math.min(place.reviewCount, 5000) / 5000
 

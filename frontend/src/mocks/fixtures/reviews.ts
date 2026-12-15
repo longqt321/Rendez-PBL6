@@ -1,10 +1,6 @@
 import type { MockReviewSeed } from "../types"
 import { MOCK_USERS } from "./users"
 
-/**
- * Đánh giá địa điểm của mock server — gắn vào các quán có thật trong dataset
- * cold-start, dùng chính các user trong `fixtures/users.ts`.
- */
 export const MOCK_REVIEWS: MockReviewSeed[] = [
   {
     id: "r-mock-1",

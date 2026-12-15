@@ -8,6 +8,8 @@ export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      enableColorScheme={false}
+      scriptProps={{ type: "text/plain", "data-theme-init": "inline" }}
     >
       {children}
     </NextThemesProvider>

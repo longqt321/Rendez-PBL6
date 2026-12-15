@@ -13,18 +13,6 @@ import { getRedis } from "../lib/redis"
 import { recordRedisTiming } from "../lib/request-context"
 import { getViewer } from "../lib/session"
 
-/**
- * Thu thập sự kiện tương tác (P0 — hạ tầng đo lường).
- *
- * FE gửi batch (tối đa 20 event/request, gọi mỗi 5 giây khi có event mới).
- * Endpoint **không** trả lỗi khi một event hỏng: mục tiêu là không bao giờ
- * làm hỏng trải nghiệm người dùng vì telemetry. Response luôn 202 kèm số
- * event đã nhận/đã ghi.
- *
- * Dedupe 5 phút qua Redis `SET NX EX 300` (fallback LRUCache khi không có
- * Redis) và bulk INSERT 1 query duy nhất xuống `interaction_events`.
- */
-
 const eventSchema = z.object({
   eventId: z.string().uuid().optional(),
   eventType: z.string().min(1).max(64),
@@ -93,14 +81,12 @@ export function createEventsRouter() {
     rateLimit({ scope: "events", limit: 120, windowSeconds: 60 }),
     async (c) => {
       const viewer = await getViewer(c)
-      const raw = await c.req.json().catch(() => null)
+      const raw = await c.req.json<unknown>().catch(() => null)
       const parsed = batchSchema.safeParse(raw)
       if (!parsed.success) {
         return c.json({ accepted: 0, recorded: 0, error: "payload không hợp lệ" }, 400)
       }
 
-      // `interaction_events.place_id` là FK tới `places(id)` — id rác sẽ làm FK
-      // violation và event bị bỏ âm thầm. Kiểm tồn tại một lần cho cả batch.
       const placeIds = [
         ...new Set(
           parsed.data.events

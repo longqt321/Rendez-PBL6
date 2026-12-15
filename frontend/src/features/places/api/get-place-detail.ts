@@ -3,12 +3,11 @@ import type { Page } from "@/types/api"
 import type { Post } from "@/features/social/types/post"
 import type { Place } from "../types/place"
 
-export async function getPlace(id: string, signal?: AbortSignal): Promise<Place> {
+export async function fetchPlaceDetail(id: string, signal?: AbortSignal): Promise<Place> {
   const { data } = await api.get<Place>(`/places/${id}`, { signal })
   return data
 }
 
-/** `GET /places/:id/posts` — bài đăng gắn địa điểm, do server lọc. */
 export async function getPlacePosts(
   id: string,
   cursor: string | null,

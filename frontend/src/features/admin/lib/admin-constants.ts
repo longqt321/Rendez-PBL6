@@ -16,7 +16,6 @@ export function auditActionVariant(
   return "secondary"
 }
 
-/** Toàn bộ hằng số, ngưỡng cảnh báo và cấu hình hiển thị tập trung cho module Admin. */
 export const ADMIN_UI = {
   DEBOUNCE_FAST_MS: 250,
   DEBOUNCE_SEARCH_MS: 300,
@@ -133,7 +132,6 @@ const BEHAVIOR_EVENT_LABELS: Record<string, string> = {
   room_create: "Tạo phòng nhóm",
 }
 
-/** Chuyển đường dẫn API kỹ thuật sang tên chức năng dễ hiểu cho người vận hành. */
 export function describeApiRoute(route?: string): string {
   if (!route) return "Khác"
   for (const entry of API_ROUTE_LABELS) {
@@ -164,7 +162,6 @@ export interface TimingSnapshot {
   appMs: number
 }
 
-/** Tìm bước chiếm tỷ trọng thời gian lớn nhất trong 1 yêu cầu (hoặc tổng hợp nhiều yêu cầu). */
 export function findDominantTimingStage(
   timing: TimingSnapshot,
 ): { key: TimingStageKey; label: string; ms: number; percent: number } | null {
@@ -182,7 +179,6 @@ export function findDominantTimingStage(
   }
 }
 
-/** Định dạng ngày ngắn gọn `dd/MM` bằng `date-fns`. */
 export function formatAdminShortDate(isoDate: string): string {
   try {
     return format(parseISO(isoDate), "dd/MM")
@@ -191,7 +187,6 @@ export function formatAdminShortDate(isoDate: string): string {
   }
 }
 
-/** Đánh giá mức khẩn cấp SLA của báo cáo dựa trên `date-fns/differenceInHours`. */
 export function resolveReportSlaUrgency(
   status: string,
   createdAtIso: string,

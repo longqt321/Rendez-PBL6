@@ -4,13 +4,6 @@ import { toApiCategory } from "./enums"
 import type { RankCandidate } from "./ranking"
 import { createTtlCache } from "./http-cache"
 
-/**
- * Biểu thức chuẩn hoá — dùng CHÍNH hàm SQL `immutable_search_normalize` của
- * migration 20261111090000 (khớp `normalizeText` của mock). Trước đây file này
- * viết lại biểu thức riêng bằng `unaccent()` + regex: kết quả trùng hôm nay,
- * nhưng hai nguồn chuẩn hoá song song là một lỗi tiềm ẩn — sửa hàm SQL mà
- * quên bản này là gợi ý lệch với tìm kiếm.
- */
 function norm(column: Prisma.Sql): Prisma.Sql {
   return Prisma.sql`immutable_search_normalize(${column})`
 }
@@ -35,12 +28,6 @@ interface CandidateRow {
   review_count: number
 }
 
-/**
- * Lấy ứng viên để chấm điểm.
- *
- * @param publishedOnly `true` cho `GET /places/suggestions` (chỉ place công khai);
- *   `false` cho job phát hiện place chưa publish (A7.2).
- */
 export function fetchRankCandidates(publishedOnly: boolean): Promise<CandidateRow[]> {
   const visibility = publishedOnly
     ? Prisma.sql`p.published_at IS NOT NULL AND p.status <> 'closed'`
@@ -83,28 +70,15 @@ export function fetchRankCandidates(publishedOnly: boolean): Promise<CandidateRo
   `)
 }
 
-/**
- * Cache ứng viên đã publish cho gợi ý (G2).
- *
- * Query này quét toàn bộ place công khai + rating ảnh — đắt nhất trong route
- * gợi ý, và dữ liệu chỉ đổi khi có place mới publish hoặc review mới. TTL 60s
- * là mức đánh đổi đủ tươi cho demo; `invalidateSuggestionCache()` gọi ngay khi
- * publish place để không phải chờ hết TTL.
- */
 const publishedCandidatesCache = createTtlCache<CandidateRow[]>({
   ttlMs: 60_000,
   maxEntries: 4,
 })
 
-/** Ứng viên đã publish (có cache + single-flight) — dùng cho `GET /places/suggestions`. */
 export function fetchPublishedRankCandidates(): Promise<CandidateRow[]> {
   return publishedCandidatesCache.get("published", () => fetchRankCandidates(true))
 }
 
-/**
- * Như `fetchPublishedRankCandidates` nhưng báo `cacheHit` — route dùng để gắn
- * `meta.cacheHit` và đếm metrics mà không phải đoán.
- */
 export function fetchPublishedRankCandidatesWithStatus(): Promise<{
   rows: CandidateRow[]
   cacheHit: boolean
@@ -114,14 +88,11 @@ export function fetchPublishedRankCandidatesWithStatus(): Promise<{
     .then(({ value, hit }) => ({ rows: value, cacheHit: hit }))
 }
 
-/** Xoá cache gợi ý — gọi khi dữ liệu place công khai thay đổi (publish). */
 export function invalidateSuggestionCache(): void {
   publishedCandidatesCache.clear()
 }
 
-/** Chuẩn hoá caption bằng cùng biểu thức SQL — không tự viết lại NFD ở JS. */ export async function normalizeCaption(
-  caption: string,
-): Promise<string> {
+export async function normalizeCaption(caption: string): Promise<string> {
   const captionSql = Prisma.sql`${caption}::text`
   const rows = await prisma.$queryRaw<{ normalized: string }[]>(
     Prisma.sql`SELECT ${norm(captionSql)} AS normalized`,

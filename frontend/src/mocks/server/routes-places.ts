@@ -30,7 +30,6 @@ import {
 } from "./context"
 
 export const placeMockRoutes: Route[] = [
-  // Gợi ý người theo dõi — route `/users/suggestions` phải khớp TRƯỚC `/users/:handle`.
   ...userSuggestionRoutes,
   {
     method: "get",
@@ -75,8 +74,7 @@ export const placeMockRoutes: Route[] = [
         lat,
         lng,
       )
-      // Cùng hợp đồng `meta` với backend thật: totalResults là COUNT toàn bộ
-      // kết quả khớp (không phải số item của trang này).
+
       return {
         ...paginate(matched, cursor ?? null, PLACES_PAGE_SIZE),
         meta: { tookMs: 0, cacheHit: false, totalResults: matched.length },
@@ -85,7 +83,7 @@ export const placeMockRoutes: Route[] = [
   },
   {
     method: "get",
-    // Đứng trước `/places/:id` — nếu không `:id` sẽ nuốt cả "map"/"saved".
+
     pattern: /^\/places\/map$/,
     handler: (config) => {
       const {
@@ -100,8 +98,7 @@ export const placeMockRoutes: Route[] = [
         includeKeyword,
         excludeKeyword,
       } = query(config)
-      // Bản đồ không phân trang: trả mọi địa điểm trong khung (chặn trên để
-      // khung nhìn quá rộng ở zoom nhỏ không trả cả dataset).
+
       const MAP_MAX_PLACES = 300
       const items = listPublishedPlaces({
         bbox,
@@ -120,11 +117,11 @@ export const placeMockRoutes: Route[] = [
   },
   {
     method: "get",
-    // Đứng trước `/places/:id` — nếu không `:id` sẽ nuốt cả "saved".
+
     pattern: /^\/places\/saved$/,
     handler: (config) => {
       const { cursor } = query(config)
-      // "Đã lưu" = nằm trong ít nhất một bộ sưu tập của chính mình; gộp + loại trùng.
+
       const savedIds = new Set(
         db.collections
           .filter((collection) => collection.owner.id === CURRENT_USER.id)
@@ -138,14 +135,18 @@ export const placeMockRoutes: Route[] = [
   },
   {
     method: "get",
-    // Cá nhân hoá theo lịch sử — mock chưa có dữ liệu tương tác nên trả rỗng;
-    // FE coi rỗng là "ẩn dải". Đứng trước `/places/:id`.
+
     pattern: /^\/places\/recommended$/,
-    handler: () => ({
-      items: [],
-      next: null,
-      meta: { tookMs: 0, cacheHit: false, totalResults: 0 },
-    }),
+    handler: (config) => {
+      const { limit } = query(config)
+      const size = Math.max(1, Math.min(20, Number(limit) || 6))
+      const items = listPublishedPlaces({})
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .slice(0, size)
+        .map(toPlaceDto)
+      return { items, next: null, meta: { tookMs: 0, cacheHit: false, totalResults: items.length } }
+    },
   },
   {
     method: "get",

@@ -23,7 +23,6 @@ interface AttachPostPlaceDialogProps {
   readonly onOpenChange: (open: boolean) => void
 }
 
-/** Hộp thoại chọn và gắn (hoặc đổi / gỡ) địa điểm cho bài viết đã đăng. */
 export function AttachPostPlaceDialog({
   postId,
   currentPlaceId,

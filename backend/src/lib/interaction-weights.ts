@@ -1,5 +1,4 @@
 export const INTERACTION_WEIGHTS = {
-  // Exposure/CTR only — không làm positive seed hay chặn gợi ý lại 90 ngày.
   impression: 0,
   click: 2,
   detailView: 1,

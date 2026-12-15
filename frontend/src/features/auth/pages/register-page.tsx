@@ -41,7 +41,7 @@ import { serverErrorField } from "../lib/server-field-error"
 const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Tên cần ít nhất 2 ký tự").max(40, "Tên tối đa 40 ký tự"),
-    // Rỗng là "chưa nhập", không phải "email sai định dạng" (V1-11).
+
     email: z
       .string()
       .trim()
@@ -96,12 +96,10 @@ export function RegisterPage() {
     },
   })
 
-  // Đã đăng nhập: không cần tạo tài khoản nữa (V1-09).
   const redirectTo = useAuthenticatedRedirect(next)
   if (redirectTo) return <Navigate to={redirectTo} replace />
 
   const onSubmit = (values: RegisterForm) => {
-    // Chỉ gửi các field backend nhận — `confirmPassword` chỉ dùng để validate.
     register.mutate(
       {
         name: values.name,

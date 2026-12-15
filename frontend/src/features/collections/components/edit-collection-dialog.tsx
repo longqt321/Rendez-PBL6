@@ -39,12 +39,6 @@ interface EditCollectionDialogProps {
   children: React.ReactElement
 }
 
-/**
- * Modal sửa thông tin bộ sưu tập: tên, mô tả, trạng thái công khai.
- *
- * Chỉ chủ sở hữu mới thấy nút mở (trang chi tiết đã chặn bằng `collection.isMine`).
- * Ràng buộc khớp server: tên 1–80 ký tự, mô tả tối đa 400.
- */
 export function EditCollectionDialog({ collection, children }: EditCollectionDialogProps) {
   const [open, setOpen] = useState(false)
   const updateCollection = useUpdateCollection(collection.id)
@@ -64,7 +58,6 @@ export function EditCollectionDialog({ collection, children }: EditCollectionDia
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (next) {
-      // Mở lại thì nạp đúng dữ liệu hiện tại, kể cả khi lần trước bấm Huỷ.
       form.reset({
         name: collection.name,
         description: collection.description,
@@ -132,7 +125,6 @@ export function EditCollectionDialog({ collection, children }: EditCollectionDia
               <LockIcon className="size-3.5" aria-hidden="true" />
               {isPrivate ? "Riêng tư" : "Công khai"}
             </FieldLabel>
-            {/* base-ui Switch không nhận ref/onChange → bắt buộc đi qua Controller. */}
             <Controller
               control={form.control}
               name="isPrivate"

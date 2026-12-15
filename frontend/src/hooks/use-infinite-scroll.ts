@@ -17,7 +17,6 @@ export function useInfiniteScroll({
 }: UseInfiniteScrollOptions) {
   const [ref, entry] = useIntersectionObserver({ rootMargin, threshold: 0 })
 
-  // Giữ `fetchNextPage` mới nhất trong ref để callback không bị tạo lại mỗi render.
   const fetchRef = useRef(fetchNextPage)
   useEffect(() => {
     fetchRef.current = fetchNextPage

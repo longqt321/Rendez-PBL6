@@ -1,6 +1,6 @@
-import { placeSuggestionSchema } from "./place.schema"
-import { z } from "zod"
-import type { AppNotification } from "./types/notification"
+import { placeSuggestionSchema } from "./place.schema";
+import { z } from "zod";
+import type { AppNotification } from "./types/notification";
 
 export const notificationSchema = z.union([
   z.object({
@@ -54,4 +54,4 @@ export const notificationSchema = z.union([
     eventType: z.enum(["voting_started", "room_finalized"]),
     winnerPlaceName: z.string().optional(),
   }),
-]) satisfies z.ZodType<AppNotification>
+]) satisfies z.ZodType<AppNotification>;

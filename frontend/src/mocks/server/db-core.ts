@@ -63,8 +63,7 @@ export function patchFetchForMockStorage(): void {
       url = input.url
     }
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase()
-    // `new URL` ném TypeError với URL tương đối (`/api/...`) — resolve theo origin
-    // trang; chỉ host tuyệt đối khớp storage giả mới bị chặn.
+
     if (method === "PUT" && new URL(url, globalThis.location?.href).host === MOCK_STORAGE_HOST) {
       return new Response(null, { status: 200 })
     }
@@ -99,6 +98,8 @@ export const db = {
   roomTokens: {} as Record<string, string>,
 
   authenticated: env.devBypassAuth,
+
+  sessionEnded: false,
 
   userAdminState: {} as Record<
     string,
@@ -137,8 +138,6 @@ db.auditLogs.push({
   actor: { id: "u-admin", name: "Quản trị Rendez", handle: "rendez_admin", role: "admin" },
 })
 
-// Tổng hợp review seed vào rating/reviewCount của place — nếu không, place
-// hiện rating=0 dù đã có review, lệch với số review hiển thị trên trang quán.
 export function recomputePlaceTierStats(place: MockPlace) {
   const revs = db.reviews.filter((r) => r.placeId === place.id)
   place.reviewCount = revs.length
@@ -297,10 +296,6 @@ export function toMockAdminUser(userId: string): AdminUser {
     createdAt: user.joinedAt,
   }
 }
-
-// ---------------------------------------------------------------------------
-// Serialize: chuyển bản ghi nội bộ thành đúng hợp đồng API
-// ---------------------------------------------------------------------------
 
 export function toPlaceDto(place: MockPlace): Place {
   return {

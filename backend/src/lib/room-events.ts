@@ -16,7 +16,6 @@ export function subscribeRoom(code: string, listener: Listener): () => void {
   listeners.add(listener)
   channels.set(code, listeners)
 
-  // Đăng ký vào Postgres PubSub nếu chạy đa tiến trình
   if (listeners.size === 1) {
     const channelName = `room_${code}`
     pubsub
@@ -24,12 +23,11 @@ export function subscribeRoom(code: string, listener: Listener): () => void {
         let version = roomVersion(code) + 1
         try {
           const parsed = JSON.parse(payload) as { version?: number; sourcePid?: number }
-          // Bỏ qua thông báo loopback do chính tiến trình này vừa phát (vì bước 1 của publishRoom đã phát in-memory)
+
           if (parsed.sourcePid === process.pid) return
           if (typeof parsed.version === "number") version = parsed.version
-        } catch {
-          // Payload NOTIFY không phải JSON hợp lệ (hoặc thiếu version) — bỏ qua,
-          // giữ version tự tăng cục bộ. Không log: NOTIFY do chính hệ thống gửi.
+        } catch (err) {
+          logger.debug({ err, code }, "room-events: parse payload lỗi")
         }
         versions.set(code, version)
 
@@ -38,8 +36,8 @@ export function subscribeRoom(code: string, listener: Listener): () => void {
         for (const fn of activeListeners) {
           try {
             fn({ version })
-          } catch {
-            // bỏ qua kết nối đã ngắt
+          } catch (err) {
+            logger.debug({ err, code }, "room-events: listener lỗi")
           }
         }
       })
@@ -47,8 +45,6 @@ export function subscribeRoom(code: string, listener: Listener): () => void {
         unsubs.set(code, unsub)
       })
       .catch((err) => {
-        // Subscribe LISTEN thất bại — ghi log nhưng không làm vỡ luồng SSE:
-        // listener trong tiến trình hiện tại vẫn chạy, chỉ thiếu tin từ tiến trình khác.
         logger.error({ err, code }, "Không đăng ký được Postgres PubSub cho phòng")
       })
   }
@@ -75,19 +71,17 @@ export function publishRoom(code: string): void {
   const version = roomVersion(code) + 1
   versions.set(code, version)
 
-  // 1. Kích hoạt NGAY các listener trên TIẾN TRÌNH HIỆN TẠI (In-memory loopback)
   const listeners = channels.get(code)
   if (listeners) {
     for (const listener of listeners) {
       try {
         listener({ version })
-      } catch {
-        // bỏ qua kết nối lỗi
+      } catch (err) {
+        logger.debug({ err, code }, "room-events: local listener lỗi")
       }
     }
   }
 
-  // 2. Đồng thời phát qua Postgres LISTEN/NOTIFY cho các TIẾN TRÌNH KHÁC
   const channelName = `room_${code}`
   void pubsub
     .publish(channelName, JSON.stringify({ version, sourcePid: process.pid }))

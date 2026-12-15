@@ -1,10 +1,6 @@
 import { Prisma } from "../../../generated/prisma/client"
 import { db, sql } from "../kysely"
 
-/**
- * Type-safe Kysely query builder đọc đầy đủ `PlaceRow` từ `places` kèm tags,
- * thống kê review và ảnh đại diện (kiểm tra tên bảng/cột tại thời điểm biên dịch).
- */
 export function selectPlacesQuery() {
   return db
     .selectFrom("places as p")

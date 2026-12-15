@@ -88,13 +88,6 @@ function evaluateSingleProposal(place: Place, proposal: RoomProposal): boolean {
   return isExclude ? !hasKeyword : hasKeyword
 }
 
-/**
- * Biên dịch danh sách đề xuất thành các tiêu chí đánh giá hợp lệ:
- * - Trong phạm vi CÙNG 1 thành viên, nhiều `include` trên `category` hoặc `district`
- *   được gom thành phép HOẶC (OR) để tránh báo mâu thuẫn giả.
- * - Mỗi thành viên chỉ giữ 1 mức `priceMax` (mới nhất).
- * - Các tiêu chí `exclude` và `include` từ khoá kiểm tra độc lập.
- */
 function compileRoomCriteria(
   activeProposals: readonly RoomProposal[],
   memberMap: ReadonlyMap<string, RoomMember>,
@@ -149,7 +142,6 @@ function compileRoomCriteria(
     const includePrices = list.filter((p) => p.kind === "include" && p.field === "priceMax")
     const latestPrice = includePrices[0]
     if (latestPrice) {
-      // proposals đã sắp createdAt desc từ backend -> phần tử đầu là mức mới nhất
       criteria.push({
         memberId,
         memberName,

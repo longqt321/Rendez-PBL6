@@ -41,7 +41,7 @@ function buildConditions(filters: PlaceFilters): Prisma.Sql[] {
   if (filters.priceMin !== undefined) {
     conditions.push(Prisma.sql`p.price_level >= ${filters.priceMin}`)
   }
-  // NL-inferred price constraints: loại quán ĐÃ BIẾT vượt ngưỡng nhưng KHÔNG loại 83.3% quán price_level IS NULL.
+
   if (filters.softPriceMax !== undefined) {
     conditions.push(Prisma.sql`(p.price_level IS NULL OR p.price_level <= ${filters.softPriceMax})`)
   }

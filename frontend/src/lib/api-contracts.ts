@@ -46,7 +46,6 @@ const mediaTicketSchema = z.object({
 })
 
 export const API_CONTRACTS: ApiContract[] = [
-  // Địa điểm — mục cụ thể phải đứng trước `:id`.
   { pattern: /^\/places\/suggestions$/, method: "GET", schema: suggestionsResponseSchema },
   { pattern: /^\/places\/recommended$/, method: "GET", schema: pageSchema(placeSchema) },
   { pattern: /^\/places\/map$/, method: "GET", schema: mapPlacesResponseSchema },
@@ -58,7 +57,6 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/places\/[^/]+$/, method: "GET", schema: placeSchema },
   { pattern: /^\/places$/, method: "GET", schema: pageSchema(placeSchema) },
 
-  // Bài đăng, bình luận.
   { pattern: /^\/posts\/[^/]+\/comments$/, method: "GET", schema: pageSchema(commentSchema) },
   { pattern: /^\/posts\/[^/]+\/comments$/, method: "POST", schema: commentSchema },
   { pattern: /^\/posts\/[^/]+\/(place|like|save)$/, method: "PATCH", schema: postSchema },
@@ -67,17 +65,14 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/posts$/, method: "POST", schema: postSchema },
   { pattern: /^\/comments\/[^/]+\/like$/, method: "PATCH", schema: commentSchema },
 
-  // Upload ảnh.
   { pattern: /^\/media$/, method: "POST", schema: mediaTicketSchema },
 
-  // Thông báo.
   { pattern: /^\/notifications\/[^/]+$/, method: "PATCH", schema: notificationSchema },
   { pattern: /^\/notifications$/, method: "GET", schema: pageSchema(notificationSchema) },
   { pattern: /^\/notifications$/, method: "PATCH", schema: z.array(notificationSchema) },
 
-  // Hồ sơ người dùng.
   { pattern: /^\/users$/, method: "GET", schema: pageSchema(userProfileSchema) },
-  // Gợi ý người theo dõi — phải đứng trước `/users/:handle` (pattern nuốt handle).
+
   { pattern: /^\/users\/suggestions$/, method: "GET", schema: userSuggestionsSchema },
   { pattern: /^\/users\/[^/]+\/posts$/, method: "GET", schema: pageSchema(postSchema) },
   {
@@ -90,7 +85,6 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/users\/[^/]+$/, method: "GET", schema: userProfileSchema },
   { pattern: /^\/me$/, method: "GET", schema: userProfileSchema },
 
-  // Bộ sưu tập.
   { pattern: /^\/collections\/[^/]+\/places$/, method: "PATCH", schema: collectionSchema },
   { pattern: /^\/collections\/[^/]+\/like$/, method: "POST", schema: collectionSchema },
   { pattern: /^\/collections\/[^/]+\/like$/, method: "DELETE", schema: collectionSchema },
@@ -99,7 +93,6 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/collections$/, method: "GET", schema: pageSchema(collectionSummarySchema) },
   { pattern: /^\/collections$/, method: "POST", schema: collectionSchema },
 
-  // Phòng lọc nhóm — mục cụ thể phải đứng trước `:code`.
   {
     pattern: /^\/rooms\/[^/]+\/proposals\/[^/]+\/apply$/,
     method: "POST",
@@ -116,7 +109,6 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/rooms\/[^/]+$/, method: "GET", schema: roomSchema },
   { pattern: /^\/rooms$/, method: "POST", schema: createRoomResponseSchema },
 
-  // Quản trị và nhật ký hoạt động.
   { pattern: /^\/admin\/overview$/, method: "GET", schema: adminOverviewSchema },
   { pattern: /^\/admin\/reports$/, method: "GET", schema: pageSchema(adminReportSchema) },
   { pattern: /^\/admin\/reports\/[^/]+$/, method: "PATCH", schema: adminReportSchema },

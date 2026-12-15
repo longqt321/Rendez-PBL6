@@ -41,9 +41,6 @@ export async function recordEvent(input: RecordEventInput): Promise<boolean> {
   return (await recordEventsBatch([input])) === 1
 }
 
-/**
- * Bulk INSERT nhiều `interaction_events` trong 1 round-trip PostgreSQL bằng Prisma `createMany`.
- */
 export async function recordEventsBatch(inputs: RecordEventInput[]): Promise<number> {
   const rows = inputs
     .map(normalizeEvent)

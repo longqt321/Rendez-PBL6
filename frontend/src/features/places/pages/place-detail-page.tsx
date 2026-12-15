@@ -188,7 +188,6 @@ export function PlaceDetailPage() {
         </Alert>
       ) : null}
 
-      {/* 2-Column Editorial Split Layout */}
       <SplitLayout ratio="8-4" gap="lg" className="mt-8">
         <SplitMain span={8} className="space-y-6">
           <PlaceMediaTabs placeId={placeId} placeName={place.name} canUpload={Boolean(me)} />
@@ -246,7 +245,6 @@ export function PlaceDetailPage() {
           </Tabs>
         </SplitMain>
 
-        {/* Cột phải Sticky: Luôn hiển thị Hành động & Bản đồ vị trí */}
         <StickyAside span={4} className="space-y-5">
           <SurfaceCard className="space-y-3">
             <SectionHeading className="hidden lg:flex">Tương tác tại địa điểm</SectionHeading>
@@ -319,7 +317,6 @@ export function PlaceDetailPage() {
         </StickyAside>
       </SplitLayout>
 
-      {/* Dải Địa điểm tương tự */}
       {similarPlaces.length > 0 ? (
         <section aria-labelledby="similar-places-heading" className="mt-12">
           <Carousel opts={{ align: "start" }} className="w-full">

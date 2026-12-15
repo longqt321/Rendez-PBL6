@@ -10,7 +10,6 @@ interface StaggerListProps {
   readonly as?: "ul" | "div"
 }
 
-/** Danh sách xuất hiện tuần tự nhẹ nhàng theo nhịp editorial. */
 export function StaggerList({ children, className, as = "ul" }: StaggerListProps) {
   const Component = as === "ul" ? motion.ul : motion.div
   return (
@@ -81,7 +80,6 @@ interface MotionPillProps {
   readonly className?: string
 }
 
-/** Nền trượt vật lý dùng chung cho navigation rail, filter tabs và category pills. */
 export function MotionPill({ layoutId, className }: MotionPillProps) {
   return (
     <motion.span

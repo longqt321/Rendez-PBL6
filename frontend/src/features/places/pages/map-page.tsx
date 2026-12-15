@@ -185,7 +185,6 @@ export function MapPage() {
     <div className="-mb-20 flex h-[calc(100dvh-3.5625rem-3.8125rem-env(safe-area-inset-bottom))] w-full flex-col overflow-hidden md:h-[calc(100dvh-4.05rem-3.8125rem-env(safe-area-inset-bottom))] lg:relative lg:mb-0 lg:flex lg:h-[calc(100dvh-4.05rem)] lg:flex-col">
       <h1 className="sr-only">Bản đồ địa điểm Đà Nẵng</h1>
 
-      {/* Thanh lọc đồng nhất trên đầu trang Bản đồ */}
       <DiscoverToolbar
         view={view}
         mode="map"
@@ -196,7 +195,6 @@ export function MapPage() {
       />
 
       {isDesktop ? (
-        /* Desktop Split View (42% List | 58% Map) — chuẩn Airbnb / Google Maps */
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(360px,42%)_1fr]">
           <aside
             aria-label="Danh sách địa điểm trong vùng bản đồ"
@@ -247,7 +245,6 @@ export function MapPage() {
           <div className="relative min-h-0 flex-1">{mapElement}</div>
         </div>
       ) : (
-        /* Mobile: Bản đồ toàn màn hình + Base UI Drawer 3 nấc kéo vuốt (modal=false) */
         <div className="relative min-h-0 flex-1">
           {mapElement}
           <Drawer

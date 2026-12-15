@@ -4,10 +4,6 @@ import { logger } from "./logger"
 let client: Bun.RedisClient | null = null
 let initAttempted = false
 
-/**
- * Lấy Redis client dùng chung (Bun.RedisClient) khi có `REDIS_URL`.
- * Trả `null` khi không cấu hình hoặc kết nối lỗi để hệ thống fallback an toàn.
- */
 export function getRedis(): Bun.RedisClient | null {
   if (!env.REDIS_URL) return null
   if (client) return client
@@ -30,8 +26,8 @@ export function getRedis(): Bun.RedisClient | null {
   }
 }
 
-export async function closeRedis(): Promise<void> {
-  if (!client) return
+export function closeRedis(): Promise<void> {
+  if (!client) return Promise.resolve()
   try {
     client.close()
   } catch (err) {
@@ -40,4 +36,5 @@ export async function closeRedis(): Promise<void> {
     client = null
     initAttempted = false
   }
+  return Promise.resolve()
 }

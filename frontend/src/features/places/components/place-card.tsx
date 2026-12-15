@@ -44,7 +44,7 @@ interface PlaceCardProps {
   readonly priority?: boolean
   readonly allowHide?: boolean
   readonly isSaved?: boolean
-  /** Slot thay thế nút Bookmark ở góc phải trên (vd: nút X gỡ khỏi bộ sưu tập, tránh đè nút). */
+
   readonly actionSlot?: React.ReactNode
   readonly className?: string
 }
@@ -68,13 +68,11 @@ function PlaceCardBadges({
 }: PlaceCardBadgesProps) {
   return (
     <>
-      {/* Lớp phủ tối cố định (--scrim) giúp tương phản ổn định trên cả Light & Dark */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-scrim/55 to-transparent"
       />
 
-      {/* Overlay 1 (góc trên trái): duy nhất 1 badge ưu tiên (Hạng > Đang mở > Mới) */}
       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
         {rankBadge ? (
           <span className="grid h-7 min-w-7 place-items-center rounded-control bg-primary px-2 font-display text-sm font-bold text-primary-foreground shadow-sm">
@@ -99,7 +97,6 @@ function PlaceCardBadges({
         ) : null}
       </div>
 
-      {/* Overlay 2 (góc trên phải): actionSlot hoặc nút Lưu quán (36px touch target) */}
       <div className="absolute top-2.5 right-2.5 z-10">
         {actionSlot ?? (
           <SaveToCollectionDialog placeId={place.id} placeName={place.name}>

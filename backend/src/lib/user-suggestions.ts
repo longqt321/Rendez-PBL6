@@ -41,15 +41,10 @@ function isNewUser(createdAt: Date, today: string): boolean {
   return createdAt >= windowStart && createdAt <= endOfToday
 }
 
-/**
- * Khoá tiebreak: sha256(`viewerId|userId|today`) — cùng ngày cùng thứ tự, ngày mai
- * đổi nhẹ, mỗi người xem một góc riêng. Không thêm dependency (`node:crypto`).
- */
 function tiebreakKey(viewerId: string, userId: string, today: string): string {
   return createHash("sha256").update(`${viewerId}|${userId}|${today}`).digest("hex")
 }
 
-/** Điểm tín hiệu của một ứng viên — công thức mục 5 của thiết kế. */
 function scoreCandidate(candidate: SuggestionCandidate, today: string): number {
   return (
     SHARED_PLACE_WEIGHT * candidate.sharedPlaces +
@@ -59,11 +54,6 @@ function scoreCandidate(candidate: SuggestionCandidate, today: string): number {
   )
 }
 
-/**
- * `reason` trung thực, ưu tiên theo bảng thiết kế. Chỉ nói về dữ liệu công khai
- * và **không nhúng tên người khác** (bài học V3-04) — "Có 2 người theo dõi
- * chung", không phải "Có dung, long theo dõi chung".
- */
 function buildReason(candidate: SuggestionCandidate, today: string): string {
   if (candidate.sharedPlaces >= 1) return `Cùng quan tâm ${candidate.sharedPlaces} quán`
   if (candidate.mutualFollows >= 1) return `Có ${candidate.mutualFollows} người theo dõi chung`
@@ -73,13 +63,6 @@ function buildReason(candidate: SuggestionCandidate, today: string): string {
   return "Gợi ý cho bạn"
 }
 
-/**
- * Xếp hạng ứng viên — thuần hàm, deterministic theo `(candidates, viewerId, today)`.
- *
- * Điểm giảm dần; bằng điểm thì tiebreak hash tăng dần. Corpus hiện gần như
- * không có tín hiệu nên nhánh tiebreak chính là thứ tự thực tế: vẫn ổn định
- * trong ngày và không ai "đứng đầu vĩnh viễn".
- */
 export function rankSuggestions(
   candidates: SuggestionCandidate[],
   viewerId: string,
@@ -100,7 +83,6 @@ export function rankSuggestions(
     }))
 }
 
-/** Dòng thô từ SQL — snake_case như SELECT. */
 interface CandidateRow {
   id: string
   name: string
@@ -117,17 +99,6 @@ interface CandidateRow {
   recent_activity: number
 }
 
-/**
- * Gom số đếm thô cho ứng viên trong MỘT query.
- *
- * Ứng viên: user chưa xoá, không phải chính mình, chưa được mình theo dõi.
- * Người đang theo dõi mình nhưng mình chưa follow lại vẫn đủ điều kiện.
- *
- * Chặn chi phí: các subquery tương quan bên dưới chạy cho TỪNG ứng viên, nên
- * CTE `candidates` giới hạn pool về `CANDIDATE_LIMIT` người mới tham gia trước
- * (dataset cold-start: người mới là nhóm đáng gợi ý nhất). Không có LIMIT thì
- * mỗi lần mở /search sẽ quét toàn bộ bảng users × 4 subquery.
- */
 const CANDIDATE_LIMIT = 500
 
 function fetchCandidates(viewerId: string): Promise<CandidateRow[]> {
@@ -191,13 +162,6 @@ function fetchCandidates(viewerId: string): Promise<CandidateRow[]> {
   `)
 }
 
-/**
- * Gợi ý người nên theo dõi cho một người xem — hồ sơ đầy đủ để FE render nút
- * follow ngay (không gọi thêm request).
- *
- * Chọn 5 người trong TS rồi đếm `postCount`/`followerCount`/`followingCount`/
- * `followedByMe` cho cả trang bằng GROUP BY — không N+1 (A6.9).
- */
 export async function suggestUsersToFollow(
   viewerId: string,
 ): Promise<{ user: ReturnType<typeof toUserProfile>; reason: string }[]> {

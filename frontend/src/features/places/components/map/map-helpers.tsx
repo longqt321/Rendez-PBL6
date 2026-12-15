@@ -37,10 +37,8 @@ export function MapBoundsUpdater({
   })
 
   useEffect(() => {
-    // Đang chờ dữ liệu mới hoặc đang hiển thị placeholder của bộ lọc cũ → không fit.
     if (isPlaceholderData || isPlacesLoading) return
 
-    // Đã căn cho khoá này rồi thì thôi.
     if (fittedKeyRef.current === fitKey) return
 
     const hasValidUserCoords =
@@ -50,8 +48,6 @@ export function MapBoundsUpdater({
       userCoordinates.lng >= 108.05 &&
       userCoordinates.lng <= 108.35
 
-    // Khi lọc "Gần tôi" (không khoá quận), chỉ căn 1 lần về quanh vị trí người dùng
-    // để người dùng tự do zoom/kéo sau đó mà không bị nhảy lại toàn thành phố.
     if (isNearbyActive && !selectedDistrict && hasValidUserCoords) {
       map.flyTo([userCoordinates.lat, userCoordinates.lng], 15, { duration: 0.6 })
       fittedKeyRef.current = fitKey ?? null
@@ -71,8 +67,6 @@ export function MapBoundsUpdater({
       return
     }
 
-    // Chỉ gộp vị trí người dùng vào fitBounds khi không lọc theo quận cụ thể
-    // và toạ độ người dùng thực sự nằm trong khu vực Đà Nẵng (tránh kéo văng bản đồ).
     if (
       !selectedDistrict &&
       userCoordinates &&
@@ -110,8 +104,6 @@ export function MapBoundsUpdater({
 export function ViewportReporter({
   onChange,
 }: Readonly<{ onChange: (bounds: MapBounds) => void }>) {
-  // Giữ callback mới nhất trong ref để `emit` ổn định (không re-run effect khi
-  // parent render lại), đồng thời không cần eslint-disable exhaustive-deps.
   const onChangeRef = useRef(onChange)
   useEffect(() => {
     onChangeRef.current = onChange
@@ -130,7 +122,6 @@ export function ViewportReporter({
 
   useMapEvents({ moveend: emit, zoomend: emit })
 
-  // Báo khung nhìn ban đầu để lần mở đầu tiên cũng nạp theo vùng thật.
   useEffect(() => {
     emit()
   }, [emit])

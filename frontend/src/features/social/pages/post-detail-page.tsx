@@ -54,7 +54,6 @@ export function PostDetailPage() {
   }
 
   if (isError || !post) {
-    // 404 = bài đăng không tồn tại; lỗi khác (mạng/5xx) = thử lại được.
     const notFound = isNotFoundError(error) || (!isError && !post)
     return (
       <div className="mx-auto max-w-md px-4 py-20">
@@ -117,7 +116,6 @@ export function PostDetailPage() {
   )
 }
 
-/** Ba hành động trên bài — dùng lại đúng hook optimistic của feed, không viết mới. */
 function PostActions({
   post,
   commentsRef,

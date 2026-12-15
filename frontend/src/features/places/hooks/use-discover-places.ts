@@ -6,14 +6,6 @@ const roundCoord = (value: number | undefined): string | null =>
   value === undefined ? null : formatCoordinate(value)
 
 export function discoverQueryKey(filters: DiscoverFilters) {
-  // `room` phải nằm trong key: đổi ràng buộc phòng phải fetch lại, không dùng
-  // cache của kết quả trước đó.
-  //
-  // `sort`/`priceMax`/toạ độ BẮT BUỘC nằm trong key: `useInfiniteQuery` giữ
-  // nguyên `pages` khi key không đổi rồi nối trang mới vào — thiếu chúng thì
-  // đổi sort/filter giá sẽ nối trang 1 vào danh sách cũ (card nhân đôi, thứ tự
-  // sai). Toạ độ làm tròn 4 chữ số: `watchPosition` nhích vài mét không được
-  // tạo key mới (mất cache + refetch), nhưng đổi khu vực ~100 m+ thì phải.
   return [
     "places",
     filters.category,

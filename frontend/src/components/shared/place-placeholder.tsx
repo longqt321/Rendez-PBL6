@@ -7,10 +7,6 @@ interface PlacePlaceholderProps {
   label?: string
 }
 
-/**
- * Băm chuỗi thành số nguyên 32 bit ổn định (FNV-1a).
- * Tạo biến thể màu sắc & đường nét riêng cho từng địa điểm.
- */
 function hashString(value: string): number {
   let hash = 2166136261
   for (let index = 0; index < value.length; index += 1) {
@@ -31,11 +27,6 @@ function layoutFromSeed(seed: string) {
   }
 }
 
-/**
- * Poster nghệ thuật thay thế cho địa điểm chưa có ảnh thật ("Danang Culinary Stamp").
- * Thay cho khối xám đơn điệu: kết hợp sắc độ hạng mục, họa tiết tọa độ bản đồ Đà Nẵng,
- * biểu tượng vector và tên quán bằng font Display.
- */
 export function PlacePlaceholder({ category, name, label }: Readonly<PlacePlaceholderProps>) {
   const meta = category ? CATEGORY_META[category] : undefined
   const seed = name?.trim() || label || category || "rendez"
@@ -56,7 +47,6 @@ export function PlacePlaceholder({ category, name, label }: Readonly<PlacePlaceh
         }}
       />
 
-      {/* Họa tiết lưới tọa độ bản đồ & vòng tròn trang trí chìm */}
       <svg
         viewBox="0 0 320 200"
         preserveAspectRatio="none"
@@ -88,7 +78,6 @@ export function PlacePlaceholder({ category, name, label }: Readonly<PlacePlaceh
         }}
       />
 
-      {/* Khung tem nhãn trung tâm */}
       <div className="relative flex size-full flex-col items-center justify-center gap-1.5 px-4 text-center text-primary-foreground">
         {meta ? (
           <div className="grid size-11 place-items-center rounded-full border border-current/30 bg-background/15 backdrop-blur-xs @max-[110px]:size-7">

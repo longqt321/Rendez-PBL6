@@ -70,12 +70,6 @@ export function formatDistance(distanceKm: number): string {
   return `${kmFormat.format(distanceKm)} km`
 }
 
-/**
- * Chữ cái đầu của tên để hiện trong `AvatarFallback`: "Nguyễn Yến" → "NY".
- *
- * Dùng cho tên phát sinh lúc chạy (thành viên phòng lọc nhập tay); tên có sẵn
- * trong fixture đã kèm sẵn trường `initials` nên không đi qua hàm này.
- */
 export function formatInitials(name: string): string {
   return name
     .trim()

@@ -34,7 +34,7 @@ export function useSetCommentLiked(postId: string) {
     mutationFn: ({ commentId, liked }: { commentId: string; liked: boolean }) =>
       setCommentLiked(commentId, liked),
     onMutate: ({ commentId, liked }) => patchLike(commentId, liked),
-    // Lỗi phải báo cho người dùng (V6-01) — 401 do interceptor toàn cục lo.
+
     onError: (error, { commentId, liked }) => {
       patchLike(commentId, !liked)
       if (isUnauthorizedError(error)) return

@@ -6,7 +6,6 @@ export async function followUser(handle: string): Promise<UserProfile> {
   return data
 }
 
-/** `DELETE /users/:handle/follow` — bỏ theo dõi. */
 export async function unfollowUser(handle: string): Promise<UserProfile> {
   const { data } = await api.delete<UserProfile>(`/users/${handle}/follow`)
   return data

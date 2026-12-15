@@ -159,7 +159,7 @@ function SaveToCollectionDialogInner({
         onSuccess: (collection) => {
           setNewName("")
           setNewPrivate(false)
-          // Tự động lưu địa điểm đang mở vào bộ sưu tập vừa tạo
+
           setPlace.mutate(
             { id: collection.id, placeId, member: true },
             {

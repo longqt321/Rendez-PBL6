@@ -1,6 +1,6 @@
 import { parseISO, subDays } from "date-fns"
 import type { Place, PlaceCategory } from "@/features/places/types/place"
-import coldStartDataset from "../../../../backend/data/places.json"
+import coldStartDataset from "../../../../data/places.json"
 
 export type MockPlace = Place & { publishedAt: string | null }
 
@@ -45,8 +45,6 @@ const CATEGORY_MAP: Record<string, PlaceCategory> = {
   "nem-lui": "street-food",
   "cho-dem": "street-food",
   banh: "bakery",
-  // Các nhóm còn lại (hai-san, lau, pho, bun, com, quan-an, viet-nam, nhat,
-  // thai, han, y, an-do, goi-ca, chay, banh-canh, bun-mam…) → restaurant.
 }
 
 const UNPUBLISHED_IDS = new Set(["ram-cuon-cai-di-hoa-6152681085"])
@@ -67,7 +65,7 @@ export const COLD_START_PLACES: MockPlace[] = places.map((raw, index) => {
     positiveRatio: 0,
     reviewCount: 0,
     priceLevel: 1,
-    imageUrl: raw.image ? `/data/cold-start/${raw.image}` : undefined,
+    imageUrl: raw.image ? `/${raw.image}` : undefined,
     imageHeight: 320,
     lat: raw.lat ?? undefined,
     lng: raw.lng ?? undefined,
@@ -75,7 +73,6 @@ export const COLD_START_PLACES: MockPlace[] = places.map((raw, index) => {
     openingHours: raw.openingHours ?? undefined,
   }
 
-  // Trải ngày duyệt để badge "Mới" (14 ngày) có cả quán mới lẫn cũ trong mock.
   const daysAgo = (index % 6) * 4
   const publishedAt = UNPUBLISHED_IDS.has(raw.id)
     ? null
@@ -84,7 +81,4 @@ export const COLD_START_PLACES: MockPlace[] = places.map((raw, index) => {
   return { ...place, publishedAt }
 })
 
-/**
- * Dữ liệu địa điểm của mock server — thay cho 30 quán bịa tay trước đây.
- */
 export const MOCK_PLACES: MockPlace[] = COLD_START_PLACES

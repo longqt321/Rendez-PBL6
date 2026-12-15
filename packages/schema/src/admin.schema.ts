@@ -17,11 +17,7 @@ const adminReportStatusSchema = z.enum([
   "dismissed",
 ]) satisfies z.ZodType<AdminReportStatus>;
 
-const adminRuntimeEnvSchema = z.enum([
-  "development",
-  "staging",
-  "production",
-]);
+const adminRuntimeEnvSchema = z.enum(["development", "staging", "production"]);
 
 export const adminOverviewSchema = z.object({
   uptimeMs: z.number(),
@@ -186,7 +182,10 @@ export const updateAdminPlaceInputSchema = z
       .optional(),
     district: z.string().trim().max(60).nullable().optional(),
     category: placeCategorySchema.optional(),
-    priceLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable().optional(),
+    priceLevel: z
+      .union([z.literal(1), z.literal(2), z.literal(3)])
+      .nullable()
+      .optional(),
     lat: z.number().min(-90).max(90).nullable().optional(),
     lng: z.number().min(-180).max(180).nullable().optional(),
     description: z.string().trim().max(1000).nullable().optional(),

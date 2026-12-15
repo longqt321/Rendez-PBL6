@@ -13,8 +13,7 @@ export function useNotifications() {
     getNextPageParam: (lastPage) => lastPage.next,
     placeholderData: keepPreviousData,
     enabled: Boolean(me),
-    // Server sinh thông báo (đề xuất địa điểm, follow, like) — poll 60 giây để
-    // trang đang mở thấy thông báo mới mà không cần SSE (xem DECISIONS 28).
+
     refetchInterval: me ? 60_000 : false,
   })
 
@@ -31,7 +30,7 @@ export function useUnreadNotificationCount() {
     queryFn: ({ signal }) => getNotifications(null, signal),
     select: (page) => page.items.filter((notification) => !notification.read).length,
     enabled: Boolean(me),
-    // Badge ở layout luôn mount — poll 60 giây để số chưa đọc không bị cũ.
+
     refetchInterval: me ? 60_000 : false,
   })
 }

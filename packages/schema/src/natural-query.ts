@@ -5,5 +5,8 @@ export {
   type DanangDistrictName,
   type ParsedFilterChip,
   type ParsedNaturalQuery,
-} from "./natural-query/constants"
-export { parseNaturalFilterQuery, removeChipFromQuery } from "./natural-query/parser"
+} from "./natural-query/constants";
+export {
+  parseNaturalFilterQuery,
+  removeChipFromQuery,
+} from "./natural-query/parser";

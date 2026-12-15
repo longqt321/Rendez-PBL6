@@ -94,8 +94,9 @@ async function streamRoomEvents(stream: SSEStreamingApi, code: string): Promise<
   let unsubscribe = () => {}
   const closed = new Promise<void>((resolve) => {
     unsubscribe = subscribeRoom(code, (event) => {
-      // Ghi lỗi chỉ xảy ra khi client đã ngắt — `onAbort` đã dọn subscriber.
-      void stream.writeSSE({ event: "room-updated", data: JSON.stringify(event) }).catch(() => {})
+      void stream.writeSSE({ event: "room-updated", data: JSON.stringify(event) }).catch((err) => {
+        logger.debug({ err, code }, "SSE room-updated write thất bại")
+      })
     })
     stream.onAbort(() => {
       unsubscribe()
@@ -109,7 +110,9 @@ async function streamRoomEvents(stream: SSEStreamingApi, code: string): Promise<
   })
 
   const heartbeat = setInterval(() => {
-    void stream.writeSSE({ event: "ping", data: "{}" }).catch(() => {})
+    void stream.writeSSE({ event: "ping", data: "{}" }).catch((err) => {
+      logger.debug({ err, code }, "SSE room ping thất bại")
+    })
   }, SSE_HEARTBEAT_MS)
 
   await closed
@@ -125,7 +128,7 @@ export function createRoomsRouter() {
   })
 
   router.post("/rooms", requireAuth, async (c) => {
-    const raw = await c.req.json().catch(() => ({}))
+    const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = createRoomInputSchema.safeParse(raw ?? {})
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -135,7 +138,7 @@ export function createRoomsRouter() {
     if (!viewer) throw new ApiError(401, "Chưa đăng nhập")
 
     const { room, guestToken } = await createRoom(c.get("userId"), parsed.data.name, viewer.name)
-    // Chủ phòng cũng nhận token (dùng được khi phiên hết hạn) — trả đúng một lần.
+
     setRoomTokenCookie(c, room.code, guestToken)
     const dto = await toRoomDtoAsync(room, viewer.id, null)
     return c.json({ ...dto, guestToken }, 201)
@@ -151,7 +154,7 @@ export function createRoomsRouter() {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = joinRoomInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Tên hiển thị không hợp lệ")
@@ -181,7 +184,7 @@ export function createRoomsRouter() {
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = createProposalInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Đề xuất không hợp lệ")
@@ -206,7 +209,7 @@ export function createRoomsRouter() {
     const room = await loadRoom(code)
     await resolveRoomActor(c, room)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateRoomFilterInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(
@@ -240,8 +243,6 @@ export function createRoomsRouter() {
       })
       if (result.count === 0) return false
 
-      // Đọc filter ngay trong transaction để giảm cửa sổ lost-update giữa hai
-      // đề xuất khác nhau (xem BACKLOG về khoá hàng khi scale).
       const current = await tx.room.findUniqueOrThrow({ where: { id: room.id } })
       const filter = applyProposalToFilter(parseRoomFilter(current.filter), {
         kind: proposal.kind,
@@ -307,7 +308,6 @@ export function createRoomsRouter() {
       throw new ApiError(403, "Chỉ chủ phòng mới được cho người khác rời phòng")
     }
 
-    // `deleteMany` idempotent — không ném P2025 nếu hàng vừa bị xoá.
     await prisma.roomMember.deleteMany({ where: { id: target.id, roomId: room.id } })
     if (actor.memberId === target.id) clearRoomTokenCookie(c, code)
     await clearRoomMemberLocation(code, target.id)
@@ -323,7 +323,7 @@ export function createRoomsRouter() {
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateRoomMemberLocationInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Tọa độ vị trí không hợp lệ")
@@ -375,7 +375,7 @@ export function createRoomsRouter() {
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = addRoomCandidateInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu ứng viên không hợp lệ")
@@ -403,7 +403,7 @@ export function createRoomsRouter() {
 
   router.post("/rooms/:code/voting/start", requireAuth, async (c) => {
     const code = requireCode(c.req.param("code"))
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = startRoomVotingInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Cấu hình bình chọn không hợp lệ")
@@ -431,7 +431,7 @@ export function createRoomsRouter() {
       )
     }
     const viewer = await getViewer(c)
-    const actor = await tryResolveRoomActor(c, updated, viewer)
+    const actor = tryResolveRoomActor(c, updated, viewer)
     return c.json(await toRoomDtoAsync(updated, userId, actor?.memberId ?? null))
   })
 
@@ -440,7 +440,7 @@ export function createRoomsRouter() {
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = castRoomVoteInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Phiếu bầu không hợp lệ")
@@ -454,7 +454,7 @@ export function createRoomsRouter() {
 
   router.post("/rooms/:code/voting/finalize", requireAuth, async (c) => {
     const code = requireCode(c.req.param("code"))
-    const raw = await c.req.json().catch(() => ({}))
+    const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = finalizeRoomVotingInputSchema.safeParse(raw ?? {})
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu chốt quán không hợp lệ")
@@ -477,7 +477,7 @@ export function createRoomsRouter() {
       )
     }
     const viewer = await getViewer(c)
-    const actor = await tryResolveRoomActor(c, updated, viewer)
+    const actor = tryResolveRoomActor(c, updated, viewer)
     return c.json(await toRoomDtoAsync(updated, userId, actor?.memberId ?? null))
   })
 
@@ -494,7 +494,7 @@ export function createRoomsRouter() {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = quickVoteRoomInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Thiếu placeId")
@@ -507,7 +507,7 @@ export function createRoomsRouter() {
 
   router.post("/rooms/:code/quick-pick", requireAuth, async (c) => {
     const code = requireCode(c.req.param("code"))
-    const raw = await c.req.json().catch(() => ({}))
+    const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = quickPickRoomInputSchema.safeParse(raw ?? {})
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu chốt quán không hợp lệ")
@@ -526,7 +526,7 @@ export function createRoomsRouter() {
   router.get("/rooms/:code/events", rateLimit(EVENTS_RATE_LIMIT), async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
-    // Chỉ thành viên đã tham gia phòng (có guest token hoặc user member) mới được mở SSE stream
+
     await resolveRoomActor(c, room)
 
     return streamSSE(c, (stream) => streamRoomEvents(stream, code))

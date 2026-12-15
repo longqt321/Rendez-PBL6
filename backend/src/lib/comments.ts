@@ -92,9 +92,6 @@ export function parseCommentSort(raw: string | undefined): CommentSort {
   return raw === "top" ? "top" : "new"
 }
 
-/**
- * Toàn bộ bình luận còn sống của một bài — đủ để xếp hạng + ghép reply ở JS.
- */
 export async function listCommentsForPost(
   postId: string,
   viewerId: string | null,
@@ -136,11 +133,10 @@ export async function listCommentsForPost(
   return limit === undefined ? items : items.slice(0, limit)
 }
 
-/** Bình luận còn sống theo id — `null` khi không tồn tại/đã xoá. */
 export async function findComment(id: string, viewerId: string | null): Promise<CommentDto | null> {
   const record = await prisma.comment.findFirst({
     where: { id, deletedAt: null },
     include: buildCommentInclude(viewerId),
   })
-  return record ? toCommentDto(toCommentRow(record as PrismaCommentRecord), viewerId) : null
+  return record ? toCommentDto(toCommentRow(record), viewerId) : null
 }

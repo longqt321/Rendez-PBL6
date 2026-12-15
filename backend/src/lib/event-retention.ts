@@ -12,14 +12,12 @@ export async function maintainInteractionPartitions(): Promise<{
   created: string | null
   dropped: string[]
 }> {
-  // Tháng T+1 theo giờ địa phương (múi giờ nghiệp vụ là Asia/Ho_Chi_Minh).
   const now = new Date()
   const next = new Date(now.getFullYear(), now.getMonth() + 1, 1)
   const year = next.getFullYear()
   const month = next.getMonth() + 1
   const name = partitionName(year, month)
 
-  // BOUNDS: [ngày 1 tháng T+1, ngày 1 tháng T+2)
   const start = `${year}-${String(month).padStart(2, "0")}-01`
   const endYear = month === 12 ? year + 1 : year
   const endMonth = month === 12 ? 1 : month + 1
@@ -27,8 +25,6 @@ export async function maintainInteractionPartitions(): Promise<{
 
   let created: string | null = null
   try {
-    // Báo `created` chỉ khi bảng thực sự mới — `IF NOT EXISTS` thành công trên
-    // bảng đã có không phải là "đã tạo".
     const exists = await prisma.$queryRaw<{ ok: boolean }[]>`
       SELECT true AS ok FROM pg_class WHERE relname = ${name}`
     if (
@@ -46,7 +42,6 @@ export async function maintainInteractionPartitions(): Promise<{
     logger.warn({ err: error, partition: name }, "không tạo được partition tháng tới")
   }
 
-  // Drop partition có biên trên <= hôm nay - RETENTION_DAYS.
   const dropped: string[] = []
   try {
     const rows = await prisma.$queryRaw<{ relname: string; bound: string }[]>`
@@ -57,7 +52,6 @@ export async function maintainInteractionPartitions(): Promise<{
     `
     const cutoff = subDays(now, RETENTION_DAYS)
     for (const row of rows) {
-      // bound dạng: FOR VALUES FROM ('2026-11-01 00:00:00+07') TO ('2026-12-01 ...')
       const match = /TO \('([^']+)'\)/.exec(row.bound)
       if (!match?.[1]) continue
       const upper = new Date(match[1])

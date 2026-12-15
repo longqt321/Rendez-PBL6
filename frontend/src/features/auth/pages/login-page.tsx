@@ -22,7 +22,6 @@ import { safeRedirectPath } from "../lib/safe-redirect"
 import { serverErrorField } from "../lib/server-field-error"
 
 const loginSchema = z.object({
-  // Rỗng là "chưa nhập", không phải "email sai định dạng" (V1-11).
   email: z
     .string()
     .trim()
@@ -50,7 +49,6 @@ export function LoginPage() {
     defaultValues: { email: "", password: "" },
   })
 
-  // Đã đăng nhập: về đích ngay (next nếu có, không thì trang khám phá).
   const redirectTo = useAuthenticatedRedirect(next)
   if (redirectTo) return <Navigate to={redirectTo} replace />
 

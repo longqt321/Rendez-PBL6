@@ -52,7 +52,7 @@ function writeDoneFlag(userId: string): void {
       window.localStorage.setItem(storageKeyForUser(userId), "1")
     }
   } catch {
-    // Bỏ qua nếu trình duyệt chặn storage
+    return
   }
 }
 

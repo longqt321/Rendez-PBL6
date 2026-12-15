@@ -271,7 +271,7 @@ export function useRoomsState(): UseRoomsResult {
     async (code: string) => {
       const me = rooms[code]?.members.find((member) => member.isMe)
       if (!me) throw new ApiError("Bạn cần tham gia phòng trước khi rời", 403)
-      // Xoá activeCode trước khi gọi DELETE để EventSource đóng sạch, tránh net::ERR_ABORTED khi chuyển trạng thái.
+
       if (activeCode === code) {
         setActiveCode("")
       }
@@ -370,7 +370,7 @@ export function useRoomsState(): UseRoomsResult {
 
 export function useRooms(): UseRoomsResult {
   const shared = useContext(RoomsContext)
-  // Giữ tương thích với unit test gọi trực tiếp `useRooms()` không bọc `RoomsProvider`
+
   // eslint-disable-next-line react-hooks/rules-of-hooks
   return shared ?? useRoomsState()
 }

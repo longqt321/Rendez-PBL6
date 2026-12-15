@@ -34,7 +34,9 @@ async function runWithAdvisoryLock(
     try {
       await fn()
     } finally {
-      await prisma.$executeRaw`SELECT pg_advisory_unlock(${lockId})`.catch(() => {})
+      await prisma.$executeRaw`SELECT pg_advisory_unlock(${lockId})`.catch((err) => {
+        logger.warn({ err, job: name }, "Giải phóng advisory lock thất bại")
+      })
     }
   } catch (err) {
     failedCount += 1
@@ -44,8 +46,8 @@ async function runWithAdvisoryLock(
   }
 }
 
-export async function startQueue(): Promise<void> {
-  if (started) return
+export function startQueue(): Promise<void> {
+  if (started) return Promise.resolve()
   started = true
 
   jobs = [
@@ -88,9 +90,10 @@ export async function startQueue(): Promise<void> {
   ]
 
   logger.info("Croner + PostgreSQL advisory-lock scheduler đã khởi động")
+  return Promise.resolve()
 }
 
-export async function enqueuePlaceDetect(postId: string): Promise<void> {
+export function enqueuePlaceDetect(postId: string): Promise<void> {
   inFlight += 1
   void detectPlaceSuggestions(postId)
     .catch((err) => {
@@ -100,9 +103,10 @@ export async function enqueuePlaceDetect(postId: string): Promise<void> {
     .finally(() => {
       inFlight = Math.max(0, inFlight - 1)
     })
+  return Promise.resolve()
 }
 
-export async function enqueueEmbedPlace(placeId: string): Promise<void> {
+export function enqueueEmbedPlace(placeId: string): Promise<void> {
   inFlight += 1
   void embedSinglePlace(placeId)
     .catch((err) => {
@@ -112,6 +116,7 @@ export async function enqueueEmbedPlace(placeId: string): Promise<void> {
     .finally(() => {
       inFlight = Math.max(0, inFlight - 1)
     })
+  return Promise.resolve()
 }
 
 export interface QueueStatsSnapshot {
@@ -120,12 +125,13 @@ export interface QueueStatsSnapshot {
   failed: number
 }
 
-export async function getQueueStats(): Promise<QueueStatsSnapshot> {
-  return { active: started, queued: inFlight, failed: failedCount }
+export function getQueueStats(): Promise<QueueStatsSnapshot> {
+  return Promise.resolve({ active: started, queued: inFlight, failed: failedCount })
 }
 
-export async function stopQueue(): Promise<void> {
+export function stopQueue(): Promise<void> {
   started = false
   for (const job of jobs) job.stop()
   jobs = []
+  return Promise.resolve()
 }

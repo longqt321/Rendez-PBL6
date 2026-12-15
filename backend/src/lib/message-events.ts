@@ -25,12 +25,12 @@ export function subscribeDirectMessages(userId: string, listener: Listener): () 
           for (const fn of activeListeners) {
             try {
               fn(parsed.message)
-            } catch {
-              // Ignore error
+            } catch (err) {
+              logger.debug({ err, userId }, "message-events: listener lỗi")
             }
           }
-        } catch {
-          // Ignore error
+        } catch (err) {
+          logger.debug({ err, userId }, "message-events: parse payload lỗi")
         }
       })
       .then((unsub) => {
@@ -60,8 +60,8 @@ export function publishDirectMessage(userId: string, message: DirectMessage): vo
     for (const listener of listeners) {
       try {
         listener(message)
-      } catch {
-        // Ignore error
+      } catch (err) {
+        logger.debug({ err, userId }, "message-events: local listener lỗi")
       }
     }
   }

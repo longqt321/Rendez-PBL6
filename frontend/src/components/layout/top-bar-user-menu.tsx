@@ -185,7 +185,6 @@ export function UserMenu() {
     })
   }
 
-  // Khách chưa đăng nhập: hiện nút "Đăng nhập" lộ thiên + nút chuyển sáng/tối
   if (!isPending && !me && isUnauthorizedError(error)) {
     return (
       <div className="flex items-center gap-1">

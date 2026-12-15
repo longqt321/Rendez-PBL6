@@ -82,7 +82,6 @@ export function TopBar() {
           </div>
         )}
 
-        {/* Top Header Navigation trên Desktop */}
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
           {PRIMARY_TOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon
@@ -203,7 +202,6 @@ export function TopBar() {
             </div>
           ) : null}
 
-          {/* Instant Autocomplete Dropdown */}
           {suggestOpen ? (
             <div className="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-surface border border-border bg-popover p-2 shadow-(--shadow-floating)">
               {draft.trim().length > 0 ? (

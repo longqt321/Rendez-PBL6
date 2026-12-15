@@ -173,12 +173,11 @@ export function createReviewsRouter() {
     })
   })
 
-  /** Tạo hoặc ghi đè đánh giá của chính mình tại địa điểm */
   router.post("/places/:id/reviews", requireAuth, idempotency(), async (c) => {
     const placeId = c.req.param("id")
     await requirePublicPlace(placeId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = upsertReviewInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -232,10 +231,9 @@ export function createReviewsRouter() {
     return c.json(toReviewDto(row, userId), 201)
   })
 
-  /** Vote hữu ích / huỷ vote hữu ích cho đánh giá */
   router.post("/reviews/:id/helpful", requireAuth, async (c) => {
     const reviewId = requireUuid(c.req.param("id"), "Không tìm thấy đánh giá")
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
 
     const review = await prisma.review.findUnique({
       where: { id: reviewId, deletedAt: null },
@@ -278,7 +276,6 @@ export function createReviewsRouter() {
     return c.json({ helpfulCount, helpfulByMe })
   })
 
-  /** Danh sách đánh giá do một người dùng viết */
   router.get("/users/:handle/reviews", async (c) => {
     const handle = c.req.param("handle")
     const user = await prisma.user.findFirst({
@@ -302,14 +299,6 @@ export function createReviewsRouter() {
     })
   })
 
-  /**
-   * Xoá đánh giá của chính mình tại địa điểm (204 No Content).
-   *
-   * 1 user chỉ có tối đa 1 review cho mỗi place (`@@unique([placeId, authorId])`).
-   * Dùng soft-delete (`deletedAt = now`) để bảo toàn audit trail và đồng bộ với
-   * bộ lọc `deleted_at IS NULL` của hệ thống (aggregate rating, GET reviews).
-   * Nếu không tìm thấy review hoặc place không công khai → 404.
-   */
   router.delete("/places/:id/reviews", requireAuth, async (c) => {
     const placeId = c.req.param("id")
     await requirePublicPlace(placeId)
@@ -332,12 +321,11 @@ export function createReviewsRouter() {
     return c.body(null, 204)
   })
 
-  /** Báo cáo địa điểm — 1 người 1 lý do 1 lần cho mỗi địa điểm (A7.5). */
   router.post("/places/:id/reports", requireAuth, async (c) => {
     const placeId = c.req.param("id")
     await requirePublicPlace(placeId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = reportInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Lý do báo cáo không hợp lệ")
@@ -374,16 +362,12 @@ export function createReviewsRouter() {
         select: { id: true, placeId: true, reason: true, detail: true, createdAt: true },
       })
       .catch((error: unknown) => {
-        // Hai request song song cùng vượt qua bước kiểm trùng → unique constraint
-        // chặn ở DB. Đây vẫn là lỗi ĐẦU VÀO (báo cáo trùng), không phải 500.
         if (isUniqueViolation(error)) {
           throw new ApiError(400, "Bạn đã gửi báo cáo với lý do này cho địa điểm này rồi")
         }
         throw error
       })
 
-    // Quorum Auto-Suspend (Google Maps/Waze): >= 3 user khác nhau báo cáo 'closed' trong 14 ngày
-    // -> tự động chuyển status = 'unknown' để ẩn khỏi gợi ý/discover trong lúc chờ Admin duyệt.
     if (parsed.data.reason === "closed") {
       const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
       const closedCount = await prisma.placeReport.count({

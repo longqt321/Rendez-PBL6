@@ -201,7 +201,6 @@ export function PlaceDetailHero({
             </p>
           ) : null}
 
-          {/* Mobile Quick Action Bar (lg:hidden) */}
           <div className="flex flex-wrap items-center gap-2 pt-2 lg:hidden">
             <CheckInDialog place={place}>
               <Button size="sm">
@@ -250,7 +249,6 @@ export function PlaceDetailHero({
           ) : null}
         </div>
 
-        {/* Rating Medallion */}
         <SurfaceCard
           variant="subtle"
           padding="sm"

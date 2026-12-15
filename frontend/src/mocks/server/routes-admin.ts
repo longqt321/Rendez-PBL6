@@ -27,9 +27,6 @@ import {
 import { adminOpsMockRoutes } from "./routes-admin-ops"
 
 export const adminMockRoutes: Route[] = [
-  // -------------------------------------------------------------------------
-  // Quản trị `/admin/*`
-  // -------------------------------------------------------------------------
   {
     method: "get",
     pattern: /^\/admin\/overview$/,

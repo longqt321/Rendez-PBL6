@@ -9,7 +9,7 @@ export function useCreatePost() {
     mutationFn: (input: CreatePostInput) => createPost(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["posts"] })
-      // Bài mới có thể sinh thông báo đề xuất địa điểm ở phía server.
+
       void queryClient.invalidateQueries({ queryKey: ["notifications"] })
     },
   })

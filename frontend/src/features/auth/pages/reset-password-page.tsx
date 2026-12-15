@@ -107,7 +107,6 @@ export function ResetPasswordPage() {
               )}
             </Field>
 
-            {/* better-auth trả message tiếng Anh thô ("Invalid token") — dịch ở UI (V1-04). */}
             {reset.isError && <FieldError>{mapAuthErrorMessage(reset.error)}</FieldError>}
 
             <Button

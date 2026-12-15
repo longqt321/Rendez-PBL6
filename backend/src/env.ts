@@ -49,20 +49,14 @@ if (!parsed.success) {
   throw new Error(`Biến môi trường không hợp lệ: ${issues}`)
 }
 
-/** Origin CORS dưới dạng mảng — `hono/cors` nhận mảng origin. */
 const corsOrigins = parsed.data.CORS_ORIGINS.split(",")
   .map((value) => value.trim())
   .filter(Boolean)
 
-/** Proxy tin cậy dưới dạng mảng (IP hoặc CIDR IPv4) — rỗng = không tin proxy nào. */
 const trustedProxies = parsed.data.TRUSTED_PROXIES.split(",")
   .map((value) => value.trim())
   .filter(Boolean)
 
-/**
- * Production không được chạy bằng secret dev — secret mặc định ai cũng biết,
- * dùng nó ở production là lỗ hổng giả mạo cookie phiên.
- */
 if (
   parsed.data.NODE_ENV === "production" &&
   parsed.data.BETTER_AUTH_SECRET === "rendez-dev-secret-0123456789abcdef"
@@ -74,13 +68,13 @@ export const env = {
   ...parsed.data,
   corsOrigins,
   trustedProxies,
-  /** Đủ cấu hình R2 mới bật upload ảnh (xem `lib/r2.ts`). */
+
   r2Configured:
     parsed.data.R2_ACCOUNT_ID.length > 0 &&
     parsed.data.R2_ACCESS_KEY_ID.length > 0 &&
     parsed.data.R2_SECRET_ACCESS_KEY.length > 0 &&
     parsed.data.R2_BUCKET.length > 0,
-  /** Đủ cấu hình SMTP mới gửi mail thật (xem `lib/mailer.ts`). */
+
   mailConfigured:
     parsed.data.SMTP_HOST.length > 0 &&
     parsed.data.SMTP_USER.length > 0 &&

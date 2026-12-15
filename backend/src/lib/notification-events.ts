@@ -16,7 +16,6 @@ export function subscribeNotifications(userId: string, listener: Listener): () =
   listeners.add(listener)
   channels.set(userId, listeners)
 
-  // Nếu là subscriber đầu tiên cho user này trên instance hiện tại, đăng ký vào Postgres PubSub
   if (listeners.size === 1) {
     const channelName = `notify_${userId}`
     pubsub
@@ -27,12 +26,10 @@ export function subscribeNotifications(userId: string, listener: Listener): () =
           const parsed = JSON.parse(payload) as { version?: number; sourcePid?: number }
           if (typeof parsed.version === "number") version = parsed.version
           sourcePid = parsed.sourcePid
-        } catch {
-          // Payload NOTIFY không phải JSON hợp lệ (hoặc thiếu version) — bỏ qua,
-          // giữ version tự tăng cục bộ. Không log: NOTIFY do chính hệ thống gửi.
+        } catch (err) {
+          logger.debug({ err, userId }, "notification-events: parse payload lỗi")
         }
 
-        // Bỏ qua nếu tin nhắn xuất phát từ chính tiến trình này (vì đã được gọi trực tiếp)
         if (sourcePid === process.pid) return
 
         versions.set(userId, version)
@@ -42,8 +39,8 @@ export function subscribeNotifications(userId: string, listener: Listener): () =
         for (const fn of activeListeners) {
           try {
             fn({ version })
-          } catch {
-            // bỏ qua kết nối đã ngắt
+          } catch (err) {
+            logger.debug({ err, userId }, "notification-events: listener lỗi")
           }
         }
       })
@@ -81,19 +78,17 @@ export function publishNotification(userId: string): void {
   const version = notificationVersion(userId) + 1
   versions.set(userId, version)
 
-  // 1. Kích hoạt NGAY các listener trên TIẾN TRÌNH HIỆN TẠI (In-memory loopback tức thì)
   const listeners = channels.get(userId)
   if (listeners) {
     for (const listener of listeners) {
       try {
         listener({ version })
-      } catch {
-        // bỏ qua kết nối lỗi
+      } catch (err) {
+        logger.debug({ err, userId }, "notification-events: local listener lỗi")
       }
     }
   }
 
-  // 2. Đồng thời phát qua Postgres LISTEN/NOTIFY cho các TIẾN TRÌNH KHÁC
   const channelName = `notify_${userId}`
   void pubsub
     .publish(channelName, JSON.stringify({ version, sourcePid: process.pid }))

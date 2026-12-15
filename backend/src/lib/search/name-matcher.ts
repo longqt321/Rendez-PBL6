@@ -45,7 +45,6 @@ export async function nameCandidates(
   const prefix = prefixRows.map((r) => r.id)
   const tokens = tokenRows.map((r) => r.id)
 
-  // Trigram fuzzy fallback (pure pg_trgm, <5ms) when exact/prefix/all-tokens miss due to typos
   let fuzzy: string[] = []
   if (
     exact.length === 0 &&

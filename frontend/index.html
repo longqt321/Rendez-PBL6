@@ -14,7 +14,6 @@
       content="Rendez giúp bạn khám phá, lưu và chia sẻ địa điểm ăn uống ở Đà Nẵng cùng bạn bè — tìm quán theo khu vực, xem bản đồ, tạo phòng đi ăn và bỏ phiếu chọn quán."
     />
 
-    <!-- Open Graph (giá trị tuyệt đối dùng domain tạm — cập nhật khi có domain production thật) -->
     <meta property="og:site_name" content="Rendez" />
     <meta property="og:title" content="Rendez — Ăn gì hôm nay ở Đà Nẵng?" />
     <meta
@@ -28,7 +27,6 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="vi_VN" />
 
-    <!-- Twitter/X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Rendez — Ăn gì hôm nay ở Đà Nẵng?" />
     <meta
@@ -37,12 +35,23 @@
     />
     <meta name="twitter:image" content="__APP_ORIGIN__/og-image.png" />
 
-    <!-- Canonical -->
     <link rel="canonical" href="__APP_ORIGIN__/" />
 
-    <!-- theme-color khớp nền light/dark OKLCH của theme mặc định -->
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181411" />
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem("theme")
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+          var theme = !stored || stored === "system" ? (prefersDark ? "dark" : "light") : stored
+          var root = document.documentElement
+          root.classList.remove("light", "dark")
+          root.classList.add(theme)
+          root.style.colorScheme = theme
+        } catch (error) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

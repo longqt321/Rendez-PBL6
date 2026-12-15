@@ -2,8 +2,6 @@ import { Prisma } from "../../../generated/prisma/client"
 import { normalizeSearchText, synonymVariants } from "../search-synonyms"
 import { NAME_HAYSTACK } from "./name-matcher"
 
-// Materialized column backed by GIN index `places_search_text_trgm_idx` (migration 20261208163000)
-// Includes name, address, city, district, tags, and description.
 export const HAYSTACK = Prisma.sql`p.search_text`
 export const COMPACT_HAYSTACK = Prisma.sql`replace(p.search_text, ' ', '')`
 
@@ -140,10 +138,6 @@ export function fieldBoostedLexicalRank(variants: string[]): Prisma.Sql {
   return Prisma.sql`GREATEST(${Prisma.join([...nameScores, ...haystackScores], ", ")})`
 }
 
-/**
- * Xây chuỗi tsquery ('simple') cho cột `p.search_tsv` (weights A: name, B: tags, C: district/addr, D: desc).
- * Dùng OR giữa các token có nghĩa để tăng recall và để `ts_rank_cd` ưu tiên dòng khớp đủ nhiều token.
- */
 export function buildFtsTsQuery(query: string): string | null {
   const normalized = normalizeSearchText(query)
   const allTokens = normalized.split(" ").filter((t) => t.length > 0)

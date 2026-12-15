@@ -11,6 +11,7 @@ import { auth, verifyEmailCallbackUrl } from "../lib/auth"
 import { isLocalMediaFallbackEnabled, localMediaBaseUrl } from "../lib/media-storage"
 import { env } from "../env"
 import { ApiError } from "../lib/errors"
+import { logger } from "../lib/logger"
 import { recordAuditLogSafe } from "../lib/audit-log"
 import { prisma } from "../lib/prisma"
 import { clientIp, rateLimit } from "../lib/rate-limit"
@@ -60,7 +61,6 @@ function mapAuthError(error: unknown): never {
 }
 
 async function buildProfile(userId: string, viewerId: string | null) {
-  // Một nơi dựng hồ sơ: `lib/users.ts` đếm bài/follower/following thật (T5.4).
   const profile = await findProfileById(userId, viewerId)
   if (!profile) throw new ApiError(401, "Chưa đăng nhập")
   return profile
@@ -77,8 +77,6 @@ async function assertActiveUser(userId: string) {
     select: { deletedAt: true, bannedAt: true },
   })
   if (!user || user.deletedAt) {
-    // signInEmail đã tạo phiên trước khi ta kiểm được — xoá ngay để không còn
-    // cookie hợp lệ cho tài khoản đã xoá.
     await prisma.session.deleteMany({ where: { userId } })
     throw new ApiError(401, "Email hoặc mật khẩu không đúng")
   }
@@ -122,7 +120,7 @@ export function createAuthRouter() {
   })
 
   router.patch("/me", requireAuth, async (c) => {
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateMeInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -141,7 +139,7 @@ export function createAuthRouter() {
     "/session",
     rateLimit({ scope: "auth-session", limit: 20, windowSeconds: 60 }),
     async (c) => {
-      const raw = await c.req.json().catch(() => null)
+      const raw = await c.req.json<unknown>().catch(() => null)
       const parsed = loginInputSchema.safeParse(raw)
       if (!parsed.success) {
         throw new ApiError(400, "Cần email và mật khẩu để đăng nhập")
@@ -182,9 +180,8 @@ export function createAuthRouter() {
   router.delete("/session", requireAuth, async (c) => {
     try {
       await auth.api.signOut({ headers: c.req.raw.headers })
-    } catch {
-      // Phiên đã hết hạn ở DB vẫn coi như đăng xuất thành công — mục tiêu là
-      // client sạch cookie; không nuốt lỗi hạ tầng vì signOut chỉ xoá 1 dòng.
+    } catch (err) {
+      logger.debug({ err }, "signOut thất bại")
     }
     return c.json({ loggedOut: true })
   })
@@ -236,7 +233,7 @@ export function createAuthRouter() {
     "/register",
     rateLimit({ scope: "auth-register", limit: 20, windowSeconds: 60 }),
     async (c) => {
-      const raw = await c.req.json().catch(() => null)
+      const raw = await c.req.json<unknown>().catch(() => null)
       const parsed = registerInputSchema.safeParse(raw)
       if (!parsed.success) {
         throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -253,8 +250,7 @@ export function createAuthRouter() {
         const { headers, response } = await auth.api.signUpEmail({
           body: {
             ...signUpFields,
-            // Link trong mail xác thực redirect về trang FE (trustedOrigins đã
-            // gồm APP_ORIGIN) — mặc định của better-auth là "/" sẽ trỏ về API.
+
             callbackURL: verifyEmailCallbackUrl(),
           },
           headers: c.req.raw.headers,
@@ -268,7 +264,6 @@ export function createAuthRouter() {
           return c.json({ requiresVerification: true } as const, 201)
         }
 
-        // Nhánh dự phòng nếu sau này tắt requireEmailVerification: giữ hành vi cũ.
         const profile = await buildProfile(userId, userId)
         const sessionResult = c.json(profile, 201)
         for (const cookie of headers.getSetCookie()) {
@@ -277,8 +272,7 @@ export function createAuthRouter() {
         return sessionResult
       } catch (error) {
         if (error instanceof ApiError) throw error
-        // 422 "Failed to create user": có thể do đua handle (P2002 bị better-auth
-        // nuốt) — kiểm lại để trả 409 thay vì 400 chung chung.
+
         if (isAPIError(error) && error.statusCode === 422) {
           await assertHandleAvailable(parsed.data.handle)
         }

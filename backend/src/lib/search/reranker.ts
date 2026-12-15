@@ -23,7 +23,6 @@ const REDIS_RERANK_TTL_SECONDS = 15 * 60
 const EMBEDDING_SERVICE_URL = process.env.EMBEDDING_SERVICE_URL?.trim() || ""
 
 function isRerankerEnabled(): boolean {
-  // Mặc định tắt Cross-Encoder nặng trên CPU (~1.4s, ~1.5GB RAM); chỉ bật khi cấu hình tường minh.
   return process.env.RERANKER_ENABLED === "true" || process.env.RERANKER_ENABLED === "1"
 }
 
@@ -33,7 +32,6 @@ const rerankBreaker = circuitBreaker(handleAll, {
 })
 registerCircuitBreaker("reranker", rerankBreaker)
 
-// Guard độ trễ cold CPU (pool 20 docs ~700-1100ms), fallback mượt về RRF nếu vượt ngưỡng.
 const rerankPolicy = wrap(rerankBreaker, timeout(3_500, TimeoutStrategy.Aggressive))
 
 type RerankerInstance = {
@@ -86,8 +84,8 @@ export async function scorePairsLocal(query: string, docs: string[]): Promise<nu
           max_length: MAX_LENGTH,
         },
       )
-      const output = await loaded.model(inputs)
-      const logits = output.logits.data as Float32Array
+      const output = (await loaded.model(inputs)) as { logits: { data: Float32Array } }
+      const logits = output.logits.data
       return Array.from(logits, (x) => 1 / (1 + Math.exp(-x)))
     })
   } catch (err) {
@@ -132,10 +130,6 @@ export interface RerankDoc {
   text: string
 }
 
-/**
- * Chấm điểm Cross-Encoder cho danh sách ứng viên (tối đa RERANK_POOL).
- * Có cache 2 tầng (LRU RAM + Redis 15 phút) và circuit breaker fallback về null.
- */
 export async function rerankDocuments(
   query: string,
   candidates: RerankDoc[],
@@ -162,8 +156,8 @@ export async function rerankDocuments(
           return new Map(ids.map((id, i) => [id, scores[i]!]))
         }
       }
-    } catch {
-      /* bỏ qua lỗi cache Redis */
+    } catch (err) {
+      logger.debug({ err }, "reranker: đọc Redis cache thất bại")
     }
   }
 

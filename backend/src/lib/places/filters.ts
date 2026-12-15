@@ -60,14 +60,16 @@ export function parsePlaceFilters(query: Record<string, string | undefined>): Pl
 
   const sort: PlaceSort = requestedSort === "distance" && !hasCoords ? "newest" : requestedSort
 
+  const rawQTrimmed = query.q?.trim() ?? ""
   const cleanedQ = stripSearchQuery(query.q)
   const q = cleanedQ.length > 0 ? cleanedQ : undefined
+  const qStrippedToEmpty = rawQTrimmed.length > 0 && cleanedQ.length === 0
   const openNow = query.openNow === "true" || query.openNow === "1" ? true : undefined
 
   return {
     q,
     categories: category.categories,
-    categoriesMatchNothing: category.unmatchedOnly,
+    categoriesMatchNothing: category.unmatchedOnly || qStrippedToEmpty,
     districts: splitList(query.district),
     priceMax,
     ...(openNow ? { openNow: true } : {}),

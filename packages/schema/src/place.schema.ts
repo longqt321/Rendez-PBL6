@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 import type {
   DailyPick,
   DailyPicks,
@@ -10,8 +10,8 @@ import type {
   PlaceStatus,
   PlaceSuggestion,
   PlaceSummary,
-} from "./types/place"
-import type { RecommendedDishCount, ReviewTierSummary } from "./types/review"
+} from "./types/place";
+import type { RecommendedDishCount, ReviewTierSummary } from "./types/review";
 
 export const reviewTierSummarySchema = z.object({
   mustTryCount: z.number().int().min(0),
@@ -19,12 +19,12 @@ export const reviewTierSummarySchema = z.object({
   okCount: z.number().int().min(0),
   totalReviews: z.number().int().min(0),
   positiveRatio: z.number().int().min(0).max(100),
-}) satisfies z.ZodType<ReviewTierSummary>
+}) satisfies z.ZodType<ReviewTierSummary>;
 
 export const recommendedDishCountSchema = z.object({
   dishName: z.string(),
   count: z.number().int().min(1),
-}) satisfies z.ZodType<RecommendedDishCount>
+}) satisfies z.ZodType<RecommendedDishCount>;
 
 export const PLACE_CATEGORIES = [
   "cafe",
@@ -34,21 +34,23 @@ export const PLACE_CATEGORIES = [
   "dessert",
   "bar",
   "entertainment",
-] as const satisfies readonly PlaceCategory[]
+] as const satisfies readonly PlaceCategory[];
 
-export const placeCategorySchema = z.enum(PLACE_CATEGORIES) satisfies z.ZodType<PlaceCategory>
+export const placeCategorySchema = z.enum(
+  PLACE_CATEGORIES,
+) satisfies z.ZodType<PlaceCategory>;
 
 export const placeStatusSchema = z.enum([
   "open",
   "closed",
   "unknown",
-]) satisfies z.ZodType<PlaceStatus>
+]) satisfies z.ZodType<PlaceStatus>;
 
 export const placeMediaKindSchema = z.enum([
   "venue",
   "dish_real",
   "menu_price",
-]) satisfies z.ZodType<PlaceMediaKind>
+]) satisfies z.ZodType<PlaceMediaKind>;
 
 export const placeMediaItemSchema = z.object({
   id: z.string(),
@@ -58,7 +60,7 @@ export const placeMediaItemSchema = z.object({
   sourceType: z.enum(["place", "post"]),
   authorName: z.string().optional(),
   postId: z.string().optional(),
-}) satisfies z.ZodType<PlaceMediaItem>
+}) satisfies z.ZodType<PlaceMediaItem>;
 
 export const addPlaceImagesInputSchema = z.object({
   images: z
@@ -70,7 +72,7 @@ export const addPlaceImagesInputSchema = z.object({
     )
     .min(1)
     .max(3),
-})
+});
 
 export const placeSummarySchema = z.object({
   id: z.string(),
@@ -82,7 +84,7 @@ export const placeSummarySchema = z.object({
   isPublished: z.boolean(),
   lat: z.number().optional(),
   lng: z.number().optional(),
-}) satisfies z.ZodType<PlaceSummary>
+}) satisfies z.ZodType<PlaceSummary>;
 
 export const placeExplainSchema = z.object({
   model: z.string(),
@@ -93,7 +95,7 @@ export const placeExplainSchema = z.object({
       pct: z.number().int().min(0).max(100),
     }),
   ),
-}) satisfies z.ZodType<PlaceExplain>
+}) satisfies z.ZodType<PlaceExplain>;
 
 export const placeSchema = z.object({
   id: z.string(),
@@ -119,12 +121,12 @@ export const placeSchema = z.object({
   publishedAt: z.string().nullable(),
   note: z.string().nullable().optional(),
   explain: placeExplainSchema.optional(),
-}) satisfies z.ZodType<Place>
+}) satisfies z.ZodType<Place>;
 
 export const placeSuggestionSchema = z.object({
   place: placeSummarySchema,
   reason: z.string(),
-}) satisfies z.ZodType<PlaceSuggestion>
+}) satisfies z.ZodType<PlaceSuggestion>;
 
 export const dailyPickWhySchema = z.object({
   matchPercent: z.number().int().min(0).max(100),
@@ -132,15 +134,15 @@ export const dailyPickWhySchema = z.object({
   distanceKm: z.number().nullable(),
   openNow: z.boolean().nullable(),
   signals: z.array(z.string()).max(3),
-})
+});
 
 export const dailyPickSchema = z.object({
   place: placeSchema,
   reason: z.string(),
   why: dailyPickWhySchema.optional(),
-}) satisfies z.ZodType<DailyPick>
+}) satisfies z.ZodType<DailyPick>;
 
 export const dailyPicksSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
   items: z.array(dailyPickSchema).max(3),
-}) satisfies z.ZodType<DailyPicks>
+}) satisfies z.ZodType<DailyPicks>;

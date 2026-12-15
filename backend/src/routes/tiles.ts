@@ -36,7 +36,6 @@ const tileDiskCache = createStorage({
   driver: fsLiteDriver({ base: TILE_CACHE_DIR }),
 })
 
-// Hai circuit breaker độc lập cho OSM Primary và CartoDB Secondary
 const osmBreaker = circuitBreaker(handleAll, {
   halfOpenAfter: 30_000,
   breaker: new ConsecutiveBreaker(3),
@@ -64,7 +63,6 @@ let offlineFallbackPngPromise: Promise<Uint8Array> | null = null
 
 function getOfflineFallbackTile(): Promise<Uint8Array> {
   if (!offlineFallbackPngPromise) {
-    // Tạo 1 tile 256x256 PNG màu giấy ấm đồng bộ nền bản đồ Rendez kèm lưới nhẹ
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
       <rect width="256" height="256" fill="#f5f1e8"/>
       <path d="M 64 0 V 256 M 128 0 V 256 M 192 0 V 256 M 0 64 H 256 M 0 128 H 256 M 0 192 H 256" stroke="#eae3d5" stroke-width="1"/>
@@ -177,14 +175,12 @@ export function createTilesRouter() {
 
     const cacheKey = `${z}:${x}:${y}.png`
 
-    // Tầng 1: Memory LRU
     const memHit = tileMemoryCache.get(cacheKey)
     if (memHit) {
       c.set("cacheHit", true)
       return pngResponse(memHit, "public, max-age=604800, stale-while-revalidate=2592000")
     }
 
-    // Tầng 2: Persistent Disk Cache (unstorage fs-lite)
     const diskHit = await readDiskTile(cacheKey)
     if (diskHit) {
       tileMemoryCache.set(cacheKey, diskHit)
@@ -192,7 +188,6 @@ export function createTilesRouter() {
       return pngResponse(diskHit, "public, max-age=604800, stale-while-revalidate=2592000")
     }
 
-    // Tầng 3: Multi-CDN Failover (OSM -> CartoDB -> Offline Grid)
     const result = await fetchTileWithFallback(z, x, y)
     if (result.source !== "offline") {
       tileMemoryCache.set(cacheKey, result.bytes)
@@ -202,7 +197,6 @@ export function createTilesRouter() {
       return pngResponse(result.bytes, "public, max-age=604800, stale-while-revalidate=2592000")
     }
 
-    // Tile dự phòng offline chỉ giữ ngắn hạn trong HTTP cache để khi có mạng tự tải lại tile thật.
     return pngResponse(result.bytes, "public, max-age=60")
   })
 

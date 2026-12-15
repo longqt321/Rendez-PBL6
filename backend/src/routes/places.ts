@@ -80,13 +80,14 @@ export function invalidatePlacesReadCaches(): void {
   recommendedPlacesCache.clear()
 }
 
-export async function invalidateRecommendedCacheForActor(
+export function invalidateRecommendedCacheForActor(
   userId: string | null,
   anonId: string | null,
 ): Promise<void> {
   const prefix = userId ? `u:${userId}:` : anonId ? `${anonId}:` : null
-  if (!prefix) return
-  await recommendedPlacesCache.clear()
+  if (!prefix) return Promise.resolve()
+  recommendedPlacesCache.clear()
+  return Promise.resolve()
 }
 
 export function createPlacesRouter() {
@@ -102,9 +103,7 @@ export function createPlacesRouter() {
       if (rawCursor && !decoded) {
         throw new ApiError(400, "Cursor không hợp lệ")
       }
-      // Cursor hợp lệ nhưng thuộc kiểu sắp xếp khác (đổi sort / link cũ) → trả
-      // trang đầu thay vì 400: đổi sort là hành động hợp lệ, không được làm vỡ
-      // trang. Xem comment ngoại lệ trong `lib/cursor.ts`.
+
       const cursor = decoded?.kind === filters.sort ? decoded : null
 
       const startedAt = performance.now()
@@ -126,7 +125,6 @@ export function createPlacesRouter() {
       c.set("cacheHit", hit)
       const tookMs = Math.round(performance.now() - startedAt)
 
-      // Tín hiệu tìm kiếm cho recommendation (P0): chỉ ghi khi có `q` thật.
       if (filters.q !== undefined && filters.q.trim().length > 0) {
         void recordEventForRequest(c, "search_query", {
           query: filters.q,
@@ -151,11 +149,9 @@ export function createPlacesRouter() {
     },
   )
 
-  // Đứng trước `/places/:id` — nếu không `:id` sẽ nuốt cả "map"/"saved"/"suggestions".
   router.get("/places/suggestions", async (c) => {
     const caption = c.req.query("q") ?? ""
-    // Chặn query dài bất thường (lạm dụng/đo hiệu năng) — caption hợp lệ là
-    // nội dung bài đăng, không bao giờ tới 500 ký tự.
+
     if (caption.length > 500) return c.json({ suggestions: [] })
     if (caption.trim().length < MIN_CAPTION_CHARS) return c.json({ suggestions: [] })
 
@@ -171,8 +167,6 @@ export function createPlacesRouter() {
     ])
     const tookMs = Math.round(performance.now() - startedAt)
 
-    // Cache ứng dụng của danh sách ứng viên — gắn vào context để middleware
-    // metrics đếm `cacheHits` thật (không đoán).
     c.set("cacheHit", candidates.cacheHit)
 
     const ranked = rankPlaceSuggestions(
@@ -312,7 +306,6 @@ export function createPlacesRouter() {
     const place = await findPublicPlace(id)
     if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
-    // 2 bước: lấy top-50 gần nhất qua HNSW halfvec trước rồi mới re-rank theo metadata + affinity_cache
     const vectorRanked = await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe("SET LOCAL hnsw.iterative_scan = relaxed_order")
       return tx.$queryRaw<{ id: string }[]>`
@@ -386,7 +379,7 @@ export function createPlacesRouter() {
       return found
     })
     c.set("cacheHit", hit)
-    // Fire-and-forget: telemetry không được cộng round-trip DB vào latency.
+
     void recordEventForRequest(c, "place_detail_view", { placeId: id })
     return jsonWithCache(c, place, { maxAge: 60 })
   })

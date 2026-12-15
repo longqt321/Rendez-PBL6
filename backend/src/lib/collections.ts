@@ -86,16 +86,14 @@ export function toCollectionSummary(row: CollectionRow, targetPlaceId?: string |
     createdAt: row.created_at.toISOString(),
     likeCount: Number(row.like_count),
     likedByMe: row.liked_by_me,
-    // `containsPlace` CHỈ xuất hiện khi query có `?placeId=` (A6.5).
+
     ...(targetPlaceId ? { containsPlace: row.place_ids.includes(targetPlaceId) } : {}),
   }
 }
 
-/** Số bộ sưu tập trả về tối đa khi liệt kê (mặc định 50, cap 100). */
 export const DEFAULT_COLLECTION_LIMIT = 50
 const MAX_COLLECTION_LIMIT = 100
 
-/** Bộ sưu tập của một user (đã lọc private theo quyền xem). */
 export async function listCollectionsOfOwner(
   ownerId: string,
   viewerId: string | null,
@@ -118,7 +116,6 @@ export async function listCollectionsOfOwner(
   return records.map((record) => toCollectionRow(record as PrismaCollectionRecord))
 }
 
-/** Một bộ sưu tập nhìn được bởi viewer — private của người khác trả `null` (404). */
 export async function findCollection(
   id: string,
   viewerId: string | null,
@@ -131,7 +128,7 @@ export async function findCollection(
     },
     include: buildCollectionInclude(viewerId),
   })
-  return record ? toCollectionRow(record as PrismaCollectionRecord) : null
+  return record ? toCollectionRow(record) : null
 }
 
 export async function findCollectionById(
@@ -142,5 +139,5 @@ export async function findCollectionById(
     where: { id, deletedAt: null },
     include: buildCollectionInclude(viewerId),
   })
-  return record ? toCollectionRow(record as PrismaCollectionRecord) : null
+  return record ? toCollectionRow(record) : null
 }

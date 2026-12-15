@@ -71,7 +71,7 @@ function sendBatch(events: QueuedEvent[]): void {
       keepalive: true,
     }).catch(() => {})
   } catch {
-    // Telemetry không bao giờ làm hỏng tương tác người dùng.
+    return
   }
 }
 
@@ -115,7 +115,7 @@ export function trackEvent(input: TrackEventInput): void {
       flushTimer = setTimeout(flushEvents, FLUSH_INTERVAL_MS)
     }
   } catch {
-    // Telemetry không bao giờ làm hỏng tương tác người dùng.
+    return
   }
 }
 

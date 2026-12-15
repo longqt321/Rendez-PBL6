@@ -61,7 +61,6 @@ export function clientIp(headers: Headers, remoteAddress: string | undefined): s
     remoteAddress && remoteAddress.trim().length > 0 ? normalizeIp(remoteAddress) : undefined
   const fromTrustedProxy = normalizedRemote !== undefined && isTrustedProxyAddress(normalizedRemote)
 
-  // Chỉ đọc X-Forwarded-For / X-Real-IP khi kết nối đến từ trusted proxy (hoặc trong test in-process không có socket IP)
   if (fromTrustedProxy || normalizedRemote === undefined) {
     const forwarded = headers.get("x-forwarded-for")
     if (forwarded) {
@@ -69,7 +68,7 @@ export function clientIp(headers: Headers, remoteAddress: string | undefined): s
         .split(",")
         .map((part) => normalizeIp(part))
         .filter((part) => part.length > 0)
-      // Duyệt từ phải sang trái để lấy hop đầu tiên không phải trusted proxy (chống spoof X-Forwarded-For ở đầu chuỗi)
+
       for (let i = hops.length - 1; i >= 0; i--) {
         const hop = hops[i]!
         if (!isTrustedProxyAddress(hop)) return hop
@@ -88,7 +87,6 @@ interface BucketEntry {
   resetAt: number
 }
 
-// Dùng LRUCache chuẩn của cộng đồng để quản lý giới hạn bộ nhớ và TTL tự động
 const memoryBuckets = new LRUCache<string, BucketEntry>({
   max: 20_000,
   ttl: 3600 * 1000,
@@ -111,7 +109,6 @@ export function hitRateLimit(key: string, windowSeconds: number): { count: numbe
   return { count: entry.count, resetAt: new Date(entry.resetAt) }
 }
 
-// Script Lua nguyên tử cho Redis Rate Limiter: INCR + EXPIRE chỉ trong 1 round-trip, chống kẹt key TTL = -1
 const REDIS_RATE_LIMIT_LUA = `
 local current = redis.call("INCR", KEYS[1])
 local ttl = redis.call("TTL", KEYS[1])
@@ -150,10 +147,8 @@ export async function hitRateLimitAsync(
   return hitRateLimit(key, windowSeconds)
 }
 
-/** Middleware giới hạn theo IP (hoặc userId khi `byUser`) + scope; vượt trả 429 kèm `Retry-After`. */
 export function rateLimit(options: RateLimitOptions) {
   return createMiddleware<AppEnv>(async (c, next) => {
-    // Cờ BYPASS_RATE_LIMIT chỉ hợp lệ ngoài production (tránh tắt rate-limit nhầm trên prod).
     if (process.env.BYPASS_RATE_LIMIT === "1" && env.NODE_ENV !== "production") {
       await next()
       return

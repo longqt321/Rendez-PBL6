@@ -8,7 +8,6 @@ export function App() {
     <RootErrorBoundary>
       <AppProvider>
         <AppRouter />
-        {/* Overlay dev (Ctrl+Shift+D) — tự ẩn hoàn toàn ở bản PROD. */}
         <ApiDebugOverlay />
       </AppProvider>
     </RootErrorBoundary>

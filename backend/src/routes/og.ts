@@ -19,7 +19,6 @@ async function ogResponse(c: Context<AppEnv>, meta: OgMeta, status: 200 | 404): 
 export function createOgRouter() {
   const router = new Hono<AppEnv>()
 
-  // Quán dùng slug id từ dataset — sai format coi như không tồn tại.
   router.get("/og/place/:id", async (c) => {
     const id = c.req.param("id")
     const path = `/discover/${id}`
@@ -28,13 +27,11 @@ export function createOgRouter() {
     const found = await findPublicPlaceWithVersion(id)
     if (!found) return ogResponse(c, notFoundOgMeta(path), 404)
 
-    // `?v=` bust cache preview của nền tảng khi dữ liệu quán đổi.
     const version = Math.floor(found.updatedAt.getTime() / 1000)
 
     return ogResponse(c, placeOgMeta(found.place, version), 200)
   })
 
-  // Bài đăng dùng uuid — sai format cũng 404 HTML (không phải JSON lỗi).
   router.get("/og/post/:id", async (c) => {
     const rawId = c.req.param("id")
     const path = `/post/${rawId}`
@@ -43,12 +40,10 @@ export function createOgRouter() {
     try {
       id = requireUuid(rawId, "Không tìm thấy bài đăng")
     } catch (error) {
-      // `requireUuid` ném ApiError(JSON) — ở đây cần 404 dạng HTML meta.
       if (!(error instanceof ApiError)) throw error
       return ogResponse(c, notFoundOgMeta(path), 404)
     }
 
-    // Viewer null — bot chỉ thấy nội dung công khai, nhất quán với feed.
     const post = await findPost(id, null)
     if (!post) return ogResponse(c, notFoundOgMeta(path), 404)
 

@@ -1,10 +1,6 @@
 import type { MockCommentSeed } from "../types"
 import { MOCK_USERS } from "./users"
 
-/**
- * Bình luận của mock server — gắn vào các bài đăng trong `fixtures/posts.ts`.
- * `deleted` do mock server tự gán (`false` khi nạp), seed không cần khai.
- */
 export const MOCK_COMMENTS: MockCommentSeed[] = [
   {
     id: "c-mock-1",

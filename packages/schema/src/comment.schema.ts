@@ -1,6 +1,6 @@
-import { authorSchema } from "./post.schema"
-import { z } from "zod"
-import type { Comment } from "./types/comment"
+import { authorSchema } from "./post.schema";
+import { z } from "zod";
+import type { Comment } from "./types/comment";
 
 export const commentSchema = z.object({
   id: z.string(),
@@ -13,4 +13,4 @@ export const commentSchema = z.object({
   isMine: z.boolean(),
   parentId: z.string().nullable(),
   replyTo: z.object({ commentId: z.string(), handle: z.string() }).nullable(),
-}) satisfies z.ZodType<Comment>
+}) satisfies z.ZodType<Comment>;

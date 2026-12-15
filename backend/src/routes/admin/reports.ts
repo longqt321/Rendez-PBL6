@@ -1,10 +1,6 @@
 import { updateAdminReportInputSchema } from "@rendez/schema"
 import type { Hono } from "hono"
-import type {
-  PlaceStatus as PrismaPlaceStatus,
-  Prisma,
-  ReportStatus as PrismaReportStatus,
-} from "../../../generated/prisma/client"
+import type { Prisma, ReportStatus as PrismaReportStatus } from "../../../generated/prisma/client"
 import type { AppEnv } from "../../app"
 import { recordAuditLog } from "../../lib/audit-log"
 import { UUID_ID_RE, encodeCursor, requireUuid } from "../../lib/cursor"
@@ -82,7 +78,7 @@ export function registerAdminReportRoutes(router: Hono<AppEnv>): void {
 
   router.patch("/admin/reports/:id", requireRole("admin", "moderator"), async (c) => {
     const id = requireUuid(c.req.param("id"), "Không tìm thấy báo cáo")
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateAdminReportInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -125,7 +121,7 @@ export function registerAdminReportRoutes(router: Hono<AppEnv>): void {
           where: { id: existing.placeId },
           data: {
             ...(placeAction === "unpublish" ? { publishedAt: null } : {}),
-            ...(placeAction === "close" ? { status: "closed" as PrismaPlaceStatus } : {}),
+            ...(placeAction === "close" ? { status: "closed" } : {}),
             moderationStatus: placeAction !== "none" ? placeAction : "report_reviewed",
             moderatedBy: actorId,
             moderatedAt: now,

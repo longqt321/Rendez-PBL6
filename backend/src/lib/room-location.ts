@@ -20,7 +20,6 @@ function keyFor(roomCode: string, memberId: string): string {
   return `${KEY_PREFIX}${roomCode}:${memberId}`
 }
 
-/** Làm tròn 4 chữ số thập phân (~11m) để tránh lưu GPS chính xác từng mét. */
 function quantizeCoord(value: number): number {
   return Math.round(value * 10_000) / 10_000
 }

@@ -14,8 +14,7 @@ export function snapBounds(bounds: MapBounds): MapBounds {
   const maxLat = snap(bounds.maxLat + latPad)
   const minLng = snap(bounds.minLng - lngPad)
   const maxLng = snap(bounds.maxLng + lngPad)
-  // Khung suy biến (min == max sau khi làm tròn) sẽ lọc ra 0 kết quả — nới ít
-  // nhất một ô lưới mỗi phía để luôn có vùng tra cứu.
+
   return {
     minLat: Math.min(minLat, maxLat - BBOX_GRID),
     maxLat: Math.max(maxLat, minLat + BBOX_GRID),

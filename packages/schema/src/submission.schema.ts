@@ -1,8 +1,12 @@
-import { z } from "zod"
-import { placeCategorySchema } from "./place.schema"
-import type { PlaceSubmission, SubmissionStatus } from "./types/submission"
+import { z } from "zod";
+import { placeCategorySchema } from "./place.schema";
+import type { PlaceSubmission, SubmissionStatus } from "./types/submission";
 
-const submissionStatusSchema = z.enum(["pending", "reviewed", "dismissed"]) satisfies z.ZodType<SubmissionStatus>
+const submissionStatusSchema = z.enum([
+  "pending",
+  "reviewed",
+  "dismissed",
+]) satisfies z.ZodType<SubmissionStatus>;
 
 export const createPlaceSubmissionInputSchema = z.object({
   name: z.string().trim().min(2, "Tên địa điểm cần ít nhất 2 ký tự").max(120),
@@ -10,7 +14,10 @@ export const createPlaceSubmissionInputSchema = z.object({
   city: z.string().trim(),
   district: z.string().trim().optional(),
   category: placeCategorySchema,
-  priceLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]).nullable().optional(),
+  priceLevel: z
+    .union([z.literal(1), z.literal(2), z.literal(3)])
+    .nullable()
+    .optional(),
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
   openingHours: z.string().trim().max(100).optional(),
@@ -22,20 +29,27 @@ export const createPlaceSubmissionInputSchema = z.object({
       z
         .string()
         .url()
-        .refine((url) => /^https?:\/\//i.test(url), "URL ảnh phải bắt đầu bằng http:// hoặc https://"),
+        .refine(
+          (url) => /^https?:\/\//i.test(url),
+          "URL ảnh phải bắt đầu bằng http:// hoặc https://",
+        ),
     )
     .max(5)
     .optional(),
-})
+});
 
-export type CreatePlaceSubmissionInput = z.infer<typeof createPlaceSubmissionInputSchema>
+export type CreatePlaceSubmissionInput = z.infer<
+  typeof createPlaceSubmissionInputSchema
+>;
 
 export const reviewPlaceSubmissionInputSchema = z.object({
   status: z.enum(["reviewed", "dismissed"]),
   reviewNote: z.string().trim().max(500).optional(),
-})
+});
 
-export type ReviewPlaceSubmissionInput = z.infer<typeof reviewPlaceSubmissionInputSchema>
+export type ReviewPlaceSubmissionInput = z.infer<
+  typeof reviewPlaceSubmissionInputSchema
+>;
 
 export const placeSubmissionSchema = z.object({
   id: z.string(),
@@ -60,4 +74,4 @@ export const placeSubmissionSchema = z.object({
   createdPlaceId: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
-}) satisfies z.ZodType<PlaceSubmission>
+}) satisfies z.ZodType<PlaceSubmission>;

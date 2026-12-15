@@ -9,7 +9,6 @@ export function useDeleteReview(placeId: string) {
   return useMutation({
     mutationFn: () => deleteReview(placeId),
     onSuccess: () => {
-      // Xoá review của chính mình ra khỏi cache danh sách reviews ngay lập tức
       queryClient.setQueryData<Review[]>(["places", placeId, "reviews"], (items) => {
         if (!items) return []
         return items.filter((item) => !item.isMine)

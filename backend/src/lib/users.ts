@@ -77,7 +77,6 @@ export async function findProfileByHandle(
   return row ? countProfile(row.id, viewerId, row) : null
 }
 
-/** Hồ sơ theo id — dùng cho `/me` và sau khi follow (trả profile mới nhất). */
 export async function findProfileById(
   userId: string,
   viewerId: string | null,

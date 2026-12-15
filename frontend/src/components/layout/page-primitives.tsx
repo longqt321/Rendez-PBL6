@@ -25,7 +25,6 @@ const pageContainerVariants = cva("mx-auto w-full", {
 interface PageContainerProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof pageContainerVariants> {}
 
-/** Khung chứa chuẩn cho toàn bộ trang, đóng gói độ rộng và nhịp khoảng cách. */
 export function PageContainer({ size, padded, className, ...props }: Readonly<PageContainerProps>) {
   return <div className={cn(pageContainerVariants({ size, padded }), className)} {...props} />
 }
@@ -39,7 +38,6 @@ interface PageHeaderProps {
   readonly className?: string
 }
 
-/** Tiêu đề trang phong cách tạp chí (Editorial Header) dùng font Fraunces Display. */
 export function PageHeader({
   eyebrow,
   title,
@@ -93,7 +91,6 @@ const splitLayoutVariants = cva("grid items-start", {
 interface SplitLayoutProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof splitLayoutVariants> {}
 
-/** Bố cục 2 cột linh hoạt trên desktop, tự xếp dọc trên mobile. */
 export function SplitLayout({ ratio, gap, className, ...props }: Readonly<SplitLayoutProps>) {
   return <div className={cn(splitLayoutVariants({ ratio, gap }), className)} {...props} />
 }
@@ -196,7 +193,6 @@ const surfaceCardVariants = cva("rounded-surface border transition-shadow", {
 interface SurfaceCardProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof surfaceCardVariants> {}
 
-/** Khối bề mặt ngữ nghĩa đóng gói viền, nền và đổ bóng chuẩn của Rendez. */
 export function SurfaceCard({ variant, padding, className, ...props }: Readonly<SurfaceCardProps>) {
   return <div className={cn(surfaceCardVariants({ variant, padding }), className)} {...props} />
 }

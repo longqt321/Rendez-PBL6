@@ -5,10 +5,6 @@ export const OSM_TILE_URL = env.enableMocks
   ? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
   : `${env.apiBaseUrl.replace(/\/$/, "")}/tiles/{z}/{x}/{y}.png`
 
-/**
- * Tile dự phòng dạng SVG data URI đồng bộ màu giấy ấm Rendez: đảm bảo
- * bản đồ không bao giờ hiện ô vuông ảnh vỡ nếu cả server lẫn mạng đều gián đoạn.
- */
 export const FALLBACK_ERROR_TILE_URL =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(

@@ -14,7 +14,6 @@ export async function shareLink({ title, url }: ShareLinkOptions): Promise<Share
       await navigator.share({ title, url: absoluteUrl })
       return "shared"
     } catch (error) {
-      // Đóng hộp thoại chia sẻ là hành vi bình thường — không fallback sang copy.
       if (error instanceof DOMException && error.name === "AbortError") return "cancelled"
     }
   }

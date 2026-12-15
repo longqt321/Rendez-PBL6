@@ -17,20 +17,14 @@ export function FollowButton({ user }: FollowButtonProps) {
   const { data: me } = useMe()
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    // Nút nằm trong `Item` render thành `<a>` — chặn điều hướng để bấm follow
-    // không rời trang (preventDefault ở bất kỳ đâu trên đường lan sự kiện đều
-    // huỷ hành động mặc định của anchor).
     event.preventDefault()
     event.stopPropagation()
 
     if (!me) {
-      // `navigate` có thể trả Promise (react-router) — không chờ.
       void navigate(loginRedirectUrl(`${location.pathname}${location.search}`))
       return
     }
 
-    // Đo hiệu quả gợi ý (tim-nguoi.md §chỉ số) cần hạ tầng analytics thật —
-    // ghi BACKLOG, không dùng console.log chạy prod.
     setFollow.mutate({ followed: !user.followedByMe })
   }
 

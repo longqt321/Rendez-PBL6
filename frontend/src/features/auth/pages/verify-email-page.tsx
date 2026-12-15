@@ -13,7 +13,7 @@ import { mapAuthErrorMessage } from "../lib/auth-error-messages"
 
 function errorMessage(code: string): string {
   const mapped = mapAuthErrorMessage({ message: code, code })
-  // Mã lạ: `mapAuthErrorMessage` trả lại chính mã — thay bằng câu chung.
+
   return mapped === code ? "Không xác thực được email." : mapped
 }
 
@@ -60,8 +60,6 @@ export function VerifyEmailPage() {
     )
   }
 
-  // Không có `verified=1` (mở trực tiếp, link cắt mất tham số) hoặc có `?error=`
-  // (token sai/hết hạn) → đều là link không dùng được, kèm form gửi lại email.
   const reason = errorCode
     ? errorMessage(errorCode)
     : "Link không hợp lệ hoặc thiếu token xác thực."

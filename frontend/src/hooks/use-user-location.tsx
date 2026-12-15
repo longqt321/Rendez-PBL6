@@ -44,7 +44,7 @@ export const ACTIVE_LOCATION_SOURCE_STORAGE_KEY = "rendez.active-location-source
 const HIGH_ACCURACY_THRESHOLD_METERS = 150
 const SYNC_MAX_ACCURACY_METERS = 1000
 const SYNC_MIN_INTERVAL_MS = 60_000
-const SYNC_MIN_DISTANCE_KM = 0.05 // 50m
+const SYNC_MIN_DISTANCE_KM = 0.05
 let sharedLastMobileSync: { lat: number; lng: number; at: number } | null = null
 
 const GEOLOCATION_OPTIONS: PositionOptions = {
@@ -53,10 +53,6 @@ const GEOLOCATION_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
 }
 
-/**
- * Phát hiện thiết bị có phải điện thoại/tablet có GPS phần cứng hay không.
- * Laptop/Desktop thường chỉ ước lượng vị trí qua IP/Wi-Fi (dễ sai lệch hàng km).
- */
 export function detectHardwareGpsDevice(): boolean {
   if (typeof navigator === "undefined" || typeof window === "undefined") return false
   const navWithUaData = navigator as Navigator & {
@@ -79,7 +75,7 @@ export function writeStoredSourceKey(key: string | null): void {
       }),
     )
   } catch {
-    // Bỏ qua trong môi trường private/restricted storage
+    return
   }
 }
 
@@ -93,15 +89,6 @@ export interface ResolveLocationInput {
   landmarks: CityLandmark[]
 }
 
-/**
- * Thứ tự ưu tiên nguồn vị trí:
- * 1. Mốc được chọn thủ công (`anchor:<id>` hoặc `landmark:<id>`)
- * 2. Trên thiết bị có GPS phần cứng (Mobile): ưu tiên `device_gps` (accuracy <= 150m) trước `phone_synced`
- * 3. Trên Laptop/Desktop (không có GPS phần cứng): ưu tiên `phone_synced` từ điện thoại (kể cả trước khi bấm Gần tôi)
- * 4. Mốc cá nhân mặc định (`isDefault = true`)
- * 5. Vị trí ước lượng từ trình duyệt (khi đã yêu cầu `requested`)
- * 6. Tâm Đà Nẵng (`DANANG_CENTER`) khi có lỗi GPS
- */
 export function resolveLocationSource(input: ResolveLocationInput): ResolvedLocationSource | null {
   const {
     selectedSourceKey,
@@ -153,7 +140,6 @@ export function resolveLocationSource(input: ResolveLocationInput): ResolvedLoca
     }
   }
 
-  // Trên laptop (không có GPS phần cứng), ưu tiên dùng ngay vị trí đồng bộ từ điện thoại
   if (syncedLocation && (!hasHardwareGps || requested)) {
     return {
       kind: "phone_synced",
@@ -220,10 +206,6 @@ export async function syncLocationToServer(
   return loc
 }
 
-/**
- * Chạy ở cấp AppShell: nếu người dùng đang mở app trên Mobile và đã đăng nhập,
- * tự động lấy GPS 1 lần để đồng bộ sang tài khoản cho Laptop dùng.
- */
 export function useMobileGpsAutoSync() {
   const { data: me } = useMe()
   const qc = useQueryClient()
@@ -284,7 +266,6 @@ export function useUserLocationState(enabled: boolean): UseUserLocationResult {
     [qc],
   )
 
-  // Chỉ thiết bị có GPS phần cứng (Mobile) mới được phép đẩy vị trí lên /me/location.
   useEffect(() => {
     if (!enabled || !isAuthenticated || !hasHardwareGps) return
     if (geo?.latitude == null || geo?.longitude == null || geo.accuracy == null) return

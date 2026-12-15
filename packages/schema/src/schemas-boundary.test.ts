@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test"
-import fc from "fast-check"
+import { describe, expect, test } from "bun:test";
+import fc from "fast-check";
 import {
   castRoomVoteInputSchema,
   createAnchorInputSchema,
@@ -10,20 +10,41 @@ import {
   upsertReviewInputSchema,
   validatePostImageUrls,
   validateProfileImageUrl,
-} from "./index"
+} from "./index";
 
 describe("Zod schemas & validators — Boundary Value Analysis & Security", () => {
   test("updateAdminPlaceInputSchema: biên tọa độ và từ chối NaN/Infinity/vượt biên", () => {
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: 90, lng: 180 }).success).toBe(true)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: -90, lng: -180 }).success).toBe(true)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: 90.0001, lng: 108 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: -90.0001, lng: 108 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: 16, lng: 180.0001 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: Number.NaN, lng: 108 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ lat: Infinity, lng: 108 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ priceLevel: 0 }).success).toBe(false)
-    expect(updateAdminPlaceInputSchema.safeParse({ priceLevel: 5 }).success).toBe(false)
-  })
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: 90, lng: 180 }).success,
+    ).toBe(true);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: -90, lng: -180 }).success,
+    ).toBe(true);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: 90.0001, lng: 108 }).success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: -90.0001, lng: 108 })
+        .success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: 16, lng: 180.0001 }).success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: Number.NaN, lng: 108 })
+        .success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ lat: Infinity, lng: 108 })
+        .success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ priceLevel: 0 }).success,
+    ).toBe(false);
+    expect(
+      updateAdminPlaceInputSchema.safeParse({ priceLevel: 5 }).success,
+    ).toBe(false);
+  });
 
   test("createAnchorInputSchema: kiểm tra biên tọa độ, nhãn rỗng, kind không hợp lệ", () => {
     expect(
@@ -33,7 +54,7 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         lat: 16.0544,
         lng: 108.2022,
       }).success,
-    ).toBe(true)
+    ).toBe(true);
 
     expect(
       createAnchorInputSchema.safeParse({
@@ -42,7 +63,7 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         lat: 16.05,
         lng: 108.2,
       }).success,
-    ).toBe(false)
+    ).toBe(false);
 
     expect(
       createAnchorInputSchema.safeParse({
@@ -51,22 +72,28 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         lat: 16.05,
         lng: 108.2,
       }).success,
-    ).toBe(false)
-  })
+    ).toBe(false);
+  });
 
   test("castRoomVoteInputSchema: chặn danh sách phiếu rỗng hoặc rank âm/0", () => {
-    expect(castRoomVoteInputSchema.safeParse({ rankings: [] }).success).toBe(false)
+    expect(castRoomVoteInputSchema.safeParse({ rankings: [] }).success).toBe(
+      false,
+    );
     expect(
       castRoomVoteInputSchema.safeParse({
-        rankings: [{ candidateId: "00000000-0000-4000-8000-000000000001", rank: 0 }],
+        rankings: [
+          { candidateId: "00000000-0000-4000-8000-000000000001", rank: 0 },
+        ],
       }).success,
-    ).toBe(false)
+    ).toBe(false);
     expect(
       castRoomVoteInputSchema.safeParse({
-        rankings: [{ candidateId: "00000000-0000-4000-8000-000000000001", rank: -1 }],
+        rankings: [
+          { candidateId: "00000000-0000-4000-8000-000000000001", rank: -1 },
+        ],
       }).success,
-    ).toBe(false)
-  })
+    ).toBe(false);
+  });
 
   test("upsertReviewInputSchema: biên độ dài nội dung và số lượng món đề xuất", () => {
     expect(
@@ -75,27 +102,32 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         content: "Rất ngon",
         recommendedDishes: ["Mì Quảng", "Cao lầu", "Bánh xèo"],
       }).success,
-    ).toBe(true)
+    ).toBe(true);
 
     expect(
       upsertReviewInputSchema.safeParse({
         tier: "unknown",
         content: "Test",
       }).success,
-    ).toBe(false)
+    ).toBe(false);
 
     expect(
       upsertReviewInputSchema.safeParse({
         tier: "good",
         recommendedDishes: ["A", "B", "C", "D"],
       }).success,
-    ).toBe(false)
+    ).toBe(false);
 
-    // Hỗ trợ tối đa 5 quickTags & 5 ảnh http(s), nhưng chặn javascript:/data:
     expect(
       upsertReviewInputSchema.safeParse({
         tier: "must_try",
-        quickTags: ["Đồ ăn ngon", "Giá hợp lý", "Không gian đẹp", "Phục vụ thân thiện", "Yên tĩnh"],
+        quickTags: [
+          "Đồ ăn ngon",
+          "Giá hợp lý",
+          "Không gian đẹp",
+          "Phục vụ thân thiện",
+          "Yên tĩnh",
+        ],
         imageUrls: [
           "https://cdn.rendez.vn/places/u1/1.webp",
           "https://cdn.rendez.vn/places/u1/2.webp",
@@ -104,24 +136,23 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
           "https://cdn.rendez.vn/places/u1/5.webp",
         ],
       }).success,
-    ).toBe(true)
+    ).toBe(true);
 
     expect(
       upsertReviewInputSchema.safeParse({
         tier: "good",
         imageUrls: ["javascript:alert(1)"],
       }).success,
-    ).toBe(false)
+    ).toBe(false);
 
-    // Attachment DM chấp nhận ảnh nội bộ (/data/cold-start/...) và chặn javascript:
     expect(
       messageAttachmentSchema.safeParse({
         type: "place",
         id: "hawa-food",
         title: "Hawa's Food",
-        imageUrl: "/data/cold-start/images/hawa-1.webp",
+        imageUrl: "/data/images/venues/hawa-1.webp",
       }).success,
-    ).toBe(true)
+    ).toBe(true);
 
     expect(
       messageAttachmentSchema.safeParse({
@@ -130,7 +161,7 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         title: "Hawa's Food",
         imageUrl: "javascript:alert(1)",
       }).success,
-    ).toBe(false)
+    ).toBe(false);
 
     expect(
       createPlaceSubmissionInputSchema.safeParse({
@@ -140,46 +171,70 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
         category: "cafe",
         imageUrls: ["javascript:alert(1)"],
       }).success,
-    ).toBe(false)
-  })
+    ).toBe(false);
+  });
 
   test("validatePostImageUrls & validateProfileImageUrl: chặn javascript:, data:, cross-user IDOR, path traversal, trùng lặp", () => {
-    const publicBaseUrl = "https://cdn.rendez.vn"
-    const userId = "user-a-123"
-    const opts = { userId, publicBaseUrl }
+    const publicBaseUrl = "https://cdn.rendez.vn";
+    const userId = "user-a-123";
+    const opts = { userId, publicBaseUrl };
 
-    expect(validatePostImageUrls(["javascript:alert(1)"], opts).ok).toBe(false)
-    expect(validatePostImageUrls(["data:image/svg+xml,<svg/>"], opts).ok).toBe(false)
-    expect(validatePostImageUrls(["https://evil.example/posts/user-a-123/a.jpg"], opts).ok).toBe(false)
-    // Cross-user IDOR: dùng ảnh của user khác
-    expect(validatePostImageUrls(["https://cdn.rendez.vn/posts/user-b-999/a.jpg"], opts).ok).toBe(false)
-    // Path traversal: URL chuẩn hoá sẽ resolve `..` ra ngoài prefix posts/user-a-123/
+    expect(validatePostImageUrls(["javascript:alert(1)"], opts).ok).toBe(false);
+    expect(validatePostImageUrls(["data:image/svg+xml,<svg/>"], opts).ok).toBe(
+      false,
+    );
     expect(
-      validatePostImageUrls(["https://cdn.rendez.vn/posts/user-a-123/../../places/a.jpg"], opts).ok,
-    ).toBe(false)
-    // Query / userinfo injection
-    expect(
-      validatePostImageUrls(["https://cdn.rendez.vn/posts/user-a-123/a.webp?x=1"], opts).ok,
-    ).toBe(false)
-
-    const validUrl = "https://cdn.rendez.vn/posts/user-a-123/photo-1.webp"
-    expect(validatePostImageUrls([validUrl, validUrl], opts).ok).toBe(false)
-    expect(validatePostImageUrls([validUrl], opts).ok).toBe(true)
+      validatePostImageUrls(
+        ["https://evil.example/posts/user-a-123/a.jpg"],
+        opts,
+      ).ok,
+    ).toBe(false);
 
     expect(
-      validateProfileImageUrl("https://cdn.rendez.vn/avatars/user-a-123/u1.webp", {
-        ...opts,
-        folder: "avatars",
-      }).ok,
-    ).toBe(true)
-    // Cross-folder injection: dùng đường dẫn posts cho avatar phải bị chặn
+      validatePostImageUrls(
+        ["https://cdn.rendez.vn/posts/user-b-999/a.jpg"],
+        opts,
+      ).ok,
+    ).toBe(false);
+
     expect(
-      validateProfileImageUrl("https://cdn.rendez.vn/posts/user-a-123/u1.webp", {
-        ...opts,
-        folder: "avatars",
-      }).ok,
-    ).toBe(false)
-  })
+      validatePostImageUrls(
+        ["https://cdn.rendez.vn/posts/user-a-123/../../places/a.jpg"],
+        opts,
+      ).ok,
+    ).toBe(false);
+
+    expect(
+      validatePostImageUrls(
+        ["https://cdn.rendez.vn/posts/user-a-123/a.webp?x=1"],
+        opts,
+      ).ok,
+    ).toBe(false);
+
+    const validUrl = "https://cdn.rendez.vn/posts/user-a-123/photo-1.webp";
+    expect(validatePostImageUrls([validUrl, validUrl], opts).ok).toBe(false);
+    expect(validatePostImageUrls([validUrl], opts).ok).toBe(true);
+
+    expect(
+      validateProfileImageUrl(
+        "https://cdn.rendez.vn/avatars/user-a-123/u1.webp",
+        {
+          ...opts,
+          folder: "avatars",
+        },
+      ).ok,
+    ).toBe(true);
+
+    expect(
+      validateProfileImageUrl(
+        "https://cdn.rendez.vn/posts/user-a-123/u1.webp",
+        {
+          ...opts,
+          folder: "avatars",
+        },
+      ).ok,
+    ).toBe(false);
+  });
 
   test("updateMeInputSchema: fuzz tên và bio bằng fast-check không bao giờ throw", () => {
     fc.assert(
@@ -192,11 +247,11 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
             bio,
             location: "Đà Nẵng",
             privateProfile: false,
-          })
-          expect(typeof result.success).toBe("boolean")
+          });
+          expect(typeof result.success).toBe("boolean");
         },
       ),
       { numRuns: 150 },
-    )
-  })
-})
+    );
+  });
+});

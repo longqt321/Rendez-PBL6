@@ -16,20 +16,12 @@ function getEncryptionKey(): Buffer {
   return cachedKey
 }
 
-/**
- * Hash 1 chiều có khóa (HMAC-SHA256) dùng cho Redis key / định danh log,
- * không thể dịch ngược về userId gốc.
- */
 export function hmacIdentifier(namespace: string, value: string): string {
   return createHmac("sha256", getEncryptionKey())
     .update(`${namespace}:${value}`, "utf8")
     .digest("hex")
 }
 
-/**
- * Mã hóa JSON bằng AES-256-GCM kèm AAD gắn chặt với `userId`.
- * Nếu dữ liệu bị tráo sang `userId` khác hoặc chỉnh sửa, giải mã sẽ thất bại.
- */
 export function encryptJsonForUser(userId: string, payload: unknown): string {
   const iv = randomBytes(IV_BYTES)
   const cipher = createCipheriv(CIPHER_ALGO, getEncryptionKey(), iv)
@@ -47,7 +39,6 @@ export function encryptJsonForUser(userId: string, payload: unknown): string {
   ].join(".")
 }
 
-/** Giải mã chuỗi AES-256-GCM; trả về `null` nếu sai khóa, sai `userId` hoặc dữ liệu hỏng. */
 export function decryptJsonForUser<T>(userId: string, token: string): T | null {
   const parts = token.split(".")
   if (parts.length !== 4 || parts[0] !== VERSION_PREFIX) return null

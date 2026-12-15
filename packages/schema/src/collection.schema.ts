@@ -1,6 +1,6 @@
-import { z } from "zod"
-import { placeSchema } from "./place.schema"
-import type { Collection, CollectionSummary } from "./types/collection"
+import { z } from "zod";
+import { placeSchema } from "./place.schema";
+import type { Collection, CollectionSummary } from "./types/collection";
 
 export const collectionSummarySchema = z.object({
   id: z.string(),
@@ -13,7 +13,7 @@ export const collectionSummarySchema = z.object({
   containsPlace: z.boolean().optional(),
   likeCount: z.number(),
   likedByMe: z.boolean(),
-}) satisfies z.ZodType<CollectionSummary>
+}) satisfies z.ZodType<CollectionSummary>;
 
 export const collectionSchema = z.object({
   id: z.string(),
@@ -32,8 +32,8 @@ export const collectionSchema = z.object({
   isMine: z.boolean(),
   likeCount: z.number(),
   likedByMe: z.boolean(),
-}) satisfies z.ZodType<Collection>
+}) satisfies z.ZodType<Collection>;
 
 export const reorderCollectionPlacesSchema = z.object({
   placeIds: z.array(z.string().trim().min(1)).min(1).max(200),
-})
+});

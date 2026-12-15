@@ -60,7 +60,7 @@ export function createCollectionsRouter() {
   })
 
   router.get("/collections/liked", requireAuth, async (c) => {
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const collections = await prisma.collection.findMany({
       where: {
         deletedAt: null,
@@ -98,7 +98,7 @@ export function createCollectionsRouter() {
   })
 
   router.post("/collections", requireAuth, idempotency(), async (c) => {
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = createCollectionSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -124,7 +124,6 @@ export function createCollectionsRouter() {
     const id = c.req.param("id")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
 
-    // Route công khai — tự đọc phiên để tính `isMine`/`likedByMe`.
     const viewer = await getViewer(c)
     const viewerId = viewer?.id ?? null
     const row = await findCollection(id, viewerId)
@@ -167,11 +166,15 @@ export function createCollectionsRouter() {
     const placeId = c.req.param("placeId")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
 
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    const raw = await c.req.json().catch(() => null)
-    const note = typeof raw?.note === "string" ? raw.note.trim().slice(0, 500) : null
+    const raw = await c.req.json<unknown>().catch(() => null)
+    const rawNote =
+      typeof raw === "object" && raw !== null && "note" in raw
+        ? (raw as { note?: unknown }).note
+        : undefined
+    const note = typeof rawNote === "string" ? rawNote.trim().slice(0, 500) : null
 
     await prisma.collectionPlace.updateMany({
       where: { collectionId: id, placeId },
@@ -224,10 +227,10 @@ export function createCollectionsRouter() {
   router.post("/collections/:id/collaborators", requireAuth, async (c) => {
     const id = c.req.param("id")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = collaboratorInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Thiếu userId cộng tác viên")
@@ -255,7 +258,7 @@ export function createCollectionsRouter() {
     const targetUserId = c.req.param("targetUserId")
     requireUuid(id, "Không tìm thấy bộ sưu tập")
     requireUuid(targetUserId, "Mã người dùng cộng tác viên không hợp lệ")
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
     await prisma.collectionCollaborator.deleteMany({
@@ -272,7 +275,7 @@ export function createCollectionsRouter() {
     const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateCollectionSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -291,8 +294,6 @@ export function createCollectionsRouter() {
     const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    // Xoá mềm: bảng có `deleted_at` và mọi truy vấn đọc đều lọc theo nó — xoá
-    // cứng sẽ làm cột đó thành vô nghĩa và mất dữ liệu không khôi phục được.
     await prisma.collection.update({ where: { id }, data: { deletedAt: new Date() } })
     return c.json(true)
   })
@@ -333,7 +334,7 @@ export function createCollectionsRouter() {
     const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = setPlacesSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -376,7 +377,7 @@ export function createCollectionsRouter() {
 
     const row = await findCollectionById(id, userId)
     if (!row) throw new ApiError(404, "Không tìm thấy bộ sưu tập")
-    // Chỉ lần THÊM mới là tín hiệu "save" — bỏ khỏi bộ sưu tập không phải sở thích.
+
     if (member) {
       await recordEvent({
         eventType: "place_save",
@@ -395,7 +396,7 @@ export function createCollectionsRouter() {
     const userId = c.get("userId")
     await requireOwnedCollection(id, userId)
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = reorderCollectionPlacesSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Danh sách thứ tự không hợp lệ")

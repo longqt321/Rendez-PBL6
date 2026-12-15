@@ -1,10 +1,6 @@
 import type { MockCollection } from "../types"
 import { CURRENT_USER, MOCK_USERS } from "./users"
 
-/**
- * Bộ sưu tập của mock server — `placeIds` chỉ tham chiếu quán có trong dataset
- * cold-start (xem `data/cold-start/places.json`) để thẻ địa điểm render đúng.
- */
 export const MOCK_COLLECTIONS: MockCollection[] = [
   {
     id: "col-mock-1",

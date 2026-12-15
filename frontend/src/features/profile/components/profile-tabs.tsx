@@ -71,8 +71,6 @@ function PrivateProfileNotice() {
 }
 
 function ProfileTabContent({ profile, tab }: Readonly<{ profile: UserProfile; tab: ProfileTab }>) {
-  // Server trả 403 cho dữ liệu riêng của hồ sơ riêng tư — chặn trước khi gọi,
-  // tránh mỗi tab bắn request chỉ để nhận 403 (và để hook không gọi có điều kiện).
   if (profile.privateProfile && !profile.isMe) return <PrivateProfileNotice />
   return <ProfileTabContentInner profile={profile} tab={tab} />
 }

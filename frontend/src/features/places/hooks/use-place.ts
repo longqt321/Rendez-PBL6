@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getPlace } from "../api/get-place-detail"
+import { fetchPlaceDetail } from "../api/get-place-detail"
 
 export function placeQueryKey(id: string) {
   return ["places", id] as const
@@ -8,6 +8,6 @@ export function placeQueryKey(id: string) {
 export function usePlace(id: string) {
   return useQuery({
     queryKey: placeQueryKey(id),
-    queryFn: ({ signal }) => getPlace(id, signal),
+    queryFn: ({ signal }) => fetchPlaceDetail(id, signal),
   })
 }

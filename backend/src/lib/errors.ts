@@ -23,7 +23,7 @@ export interface ProblemDetails {
   detail: string
   instance?: string
   code?: string
-  /** Extension tương thích ngược với client/test đọc `body.message`. */
+
   message: string
 }
 
@@ -70,11 +70,6 @@ export function isNulByteError(error: unknown): boolean {
   return (cause as { originalCode?: unknown }).originalCode === "22021"
 }
 
-/**
- * Vi phạm unique constraint (P2002) — dùng class chính thức của Prisma thay vì
- * tự kiểm `"code" in error` kiểu duck-typing (trước đây rooms.ts và
- * suggestions-job.ts mỗi nơi viết một bản, dễ lệch nhau).
- */
 export function isUniqueViolation(error: unknown): error is Prisma.PrismaClientKnownRequestError {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"
 }

@@ -8,13 +8,12 @@ import { closeRedis } from "./lib/redis"
 
 const app = createApp()
 
-// Khởi tạo Postgres PubSub (LISTEN/NOTIFY) cho giao tiếp đa tiến trình SSE
 await pubsub.init().catch((err) => logger.error({ err }, "Lỗi khởi tạo PubSub"))
 await startQueue()
 
 const server = Bun.serve({
   port: env.PORT,
-  reusePort: true, // Cho phép nhiều tiến trình Bun bind cùng 1 cổng để tận dụng đa nhân CPU
+  reusePort: true,
   idleTimeout: 30,
 
   fetch: (request, bunServer) =>
@@ -37,7 +36,6 @@ async function shutdown(signal: string): Promise<void> {
   shuttingDown = true
   logger.info({ signal, pid: process.pid }, "Nhận tín hiệu tắt — đóng server")
 
-  // Force-exit guard: nếu kết nối SSE dài hạn không tự đóng sau 10s, ép thoát sạch để không treo deploy.
   const forceTimer = setTimeout(() => {
     logger.warn({ signal, pid: process.pid }, "Graceful shutdown quá 10s — ép thoát tiến trình")
     process.exit(1)

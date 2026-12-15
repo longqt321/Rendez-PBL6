@@ -34,7 +34,7 @@ let extractor: FeatureExtractionPipeline | null = null
 let initPromise: Promise<FeatureExtractionPipeline | null> | null = null
 
 async function getExtractor(): Promise<FeatureExtractionPipeline | null> {
-  if (EMBEDDING_SERVICE_URL) return null
+  if (EMBEDDING_SERVICE_URL || process.env.NODE_ENV === "test") return null
   if (extractor) return extractor
   initPromise ??= import("@huggingface/transformers")
     .then(({ pipeline, env }) => {
@@ -43,30 +43,25 @@ async function getExtractor(): Promise<FeatureExtractionPipeline | null> {
       return pipeline("feature-extraction", MODEL_ID, { dtype: "q8" })
     })
     .then((pipe) => {
-      extractor = pipe as FeatureExtractionPipeline
+      extractor = pipe
       return extractor
     })
     .catch((err) => {
       logger.warn({ err }, "embeddings: khởi tạo model thất bại")
-      initPromise = null // cho phép thử lại ở lần gọi sau
+      initPromise = null
       return null
     })
   return initPromise
 }
 
-/**
- * Warm-up tường minh model ONNX — chỉ gọi ở tiến trình API chính (`server.ts`),
- * tuyệt đối không chạy side-effect lúc import để CLI (`seed.ts`, `migrate`) và
- * các bài test không nạp 1.6 GB model vào RAM.
- */
 export async function warmEmbeddings(): Promise<void> {
   if (EMBEDDING_SERVICE_URL) return
   const pipe = await getExtractor()
   if (!pipe) return
   try {
     await embedQuery("warmup")
-  } catch {
-    /* đã bắt trong embedQuery */
+  } catch (err) {
+    logger.debug({ err }, "embeddings: warmup thất bại")
   }
 }
 
@@ -109,8 +104,8 @@ export async function encode(texts: string[]): Promise<Float32Array[] | null> {
         normalize: true,
       }),
     )
-    // Kết quả shape [batch, 1024] — tách từng dòng.
-    const dims = output.dims as number[]
+
+    const dims = output.dims
     const batchSize = dims[0] ?? texts.length
     const dim = dims[1] ?? MODEL_DIM
     const data = output.data as Float32Array
@@ -130,10 +125,6 @@ export async function encode(texts: string[]): Promise<Float32Array[] | null> {
 const queryCache = new LRUCache<string, Float32Array>({ max: QUERY_CACHE_MAX })
 const REDIS_QUERY_EMBED_TTL_SECONDS = 24 * 60 * 60
 
-/**
- * Chuẩn hoá khoá truy vấn trước khi băm cache (NFC, cắt biên, gộp khoảng trắng,
- * chuyển chữ thường) và vẫn giữ dấu tiếng Việt cho mô hình ngữ nghĩa e5.
- */
 export function normalizeEmbeddingCacheKey(text: string): string {
   return text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase()
 }
@@ -163,8 +154,8 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
           return vec
         }
       }
-    } catch {
-      // Redis cache miss/error không chặn đường tìm kiếm chính
+    } catch (err) {
+      logger.debug({ err }, "embeddings: đọc Redis cache thất bại")
     }
   }
 
@@ -189,10 +180,6 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
   }
 }
 
-/**
- * Embed một danh sách passage (prefix `passage: `) — dùng cho backfill script.
- * Trả mảng cùng độ dài đầu vào, phần tử `null` khi lỗi.
- */
 export async function embedPassages(texts: string[]): Promise<(Float32Array | null)[]> {
   if (texts.length === 0) return []
   const vecs = await encode(texts)
@@ -200,7 +187,6 @@ export async function embedPassages(texts: string[]): Promise<(Float32Array | nu
   return vecs
 }
 
-/** Vector → chuỗi `[a,b,c]` cho cast `::vector` của pgvector. */
 export function vectorToLiteral(vec: Float32Array): string {
   return `[${Array.from(vec).join(",")}]`
 }

@@ -65,10 +65,6 @@ export function selectWithCap(
   return { picked, overflow }
 }
 
-/**
- * Áp giới hạn `cap` quán mỗi ngành hàng ở vòng 1 để đa dạng danh sách;
- * nếu vòng 1 vẫn thiếu `< limit` thì bổ sung từ overflow theo đúng thứ tự điểm.
- */
 export function applyCategoryCap(rows: PlaceRow[], limit: number, cap = 3): PlaceRow[] {
   const counts = new Map<string, number>()
   const { picked, overflow } = selectWithCap(rows, limit, cap, counts)
@@ -79,7 +75,6 @@ export function applyCategoryCap(rows: PlaceRow[], limit: number, cap = 3): Plac
   return picked
 }
 
-/** MMR Diversity Reranker trên `place_embeddings` kèm category cap. */
 export async function rerankWithMmr(
   candidates: PlaceRow[],
   baseScores: Map<string, number>,
@@ -136,7 +131,6 @@ export async function rerankWithMmr(
 }
 
 export function getDaypartBoost(category: string, name: string, now = new Date()): number {
-  // Chuyển sang giờ Việt Nam (UTC+7)
   const vnHour = (now.getUTCHours() + 7 + now.getUTCMinutes() / 60) % 24
   const lowerName = name.toLowerCase()
   if (vnHour >= 5.5 && vnHour < 10.5) {
@@ -182,7 +176,7 @@ export function applyContextualScore(
       score += 0.08
     }
     score += getDaypartBoost(row.category, row.name, now)
-    // Giảm nhẹ điểm lặp với quán đã hiển thị/xem nhiều lần thay vì ẩn cứng 90 ngày
+
     const imp = impressionCounts?.get(row.id) ?? 0
     if (imp > 0) {
       score *= Math.pow(0.88, Math.min(imp, 5))

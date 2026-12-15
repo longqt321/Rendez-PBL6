@@ -10,13 +10,10 @@ const MAX_ROOM_CANDIDATES = 15
 
 export interface RankedBallot {
   memberId: string
-  /** Danh sách candidateId theo thứ tự ưu tiên từ #1 -> #3 */
+
   choices: string[]
 }
 
-/**
- * Instant-Runoff Voting (IRV) sử dụng thư viện chuẩn `votes`.
- */
 export function computeInstantRunoffWinner(
   candidateIds: string[],
   ballots: RankedBallot[],
@@ -43,7 +40,6 @@ export function computeInstantRunoffWinner(
   const topTier = ranking[0]
   if (!topTier || topTier.length === 0) return candidateIds[0] ?? null
 
-  // Nếu hòa ở hạng 1, ưu tiên theo thứ tự xuất hiện ban đầu trong candidateIds để giữ tính tất định.
   const topSet = new Set(topTier)
   return candidateIds.find((id) => topSet.has(id)) ?? topTier[0] ?? null
 }
@@ -76,7 +72,6 @@ export async function addRoomCandidate(
   if (existing) return findRoomByCode(code)
 
   await prisma.$transaction(async (tx) => {
-    // Khóa hàng phòng để tránh race condition khi 2 thành viên cùng thêm ứng viên thứ 15.
     const locked = await tx.$queryRaw<{ phase: string }[]>`
       SELECT phase FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
     `
@@ -362,10 +357,6 @@ export async function finalizeRoomVoting(code: string, ownerId: string, explicit
   return findRoomByCode(code)
 }
 
-/**
- * Vote +1 trực tiếp trên bất kỳ `placeId` nào (tự tạo `RoomCandidate` nếu chưa có),
- * không yêu cầu chuyển pha `voting` trước.
- */
 export async function quickVoteRoomPlace(code: string, memberId: string, placeId: string) {
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
@@ -428,9 +419,6 @@ export async function quickVoteRoomPlace(code: string, memberId: string, placeId
   return updated
 }
 
-/**
- * Chốt quán thắng cuộc 1 chạm (hoặc mở lại kèo nếu `reopen: true`), không bắt buộc qua pha `voting`.
- */
 export async function quickPickRoomWinner(
   code: string,
   ownerId: string,

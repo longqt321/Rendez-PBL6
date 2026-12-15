@@ -75,7 +75,7 @@ export function pairedBootstrap(diffs: number[], iterations = 10_000, seed = 42)
 export function holmCorrect(pValues: number[]): number[] {
   const order = pValues.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p)
   const m = pValues.length
-  const adjusted: number[] = new Array(m).fill(0)
+  const adjusted: number[] = Array.from({ length: m }, () => 0)
   let runningMax = 0
   order.forEach(({ p }, rank) => {
     const adj = Math.min(1, (m - rank) * p)

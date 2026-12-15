@@ -94,7 +94,7 @@ export function registerPlaceMediaRoutes(
     })
     if (!found) throw new ApiError(404, "Không tìm thấy địa điểm")
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = addPlaceImagesInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu ảnh không hợp lệ")

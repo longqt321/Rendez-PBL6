@@ -1,13 +1,17 @@
-import { z } from "zod"
+import { z } from "zod";
 import {
   MAX_PROFILE_BIO_LENGTH,
   MAX_PROFILE_LOCATION_LENGTH,
   MAX_PROFILE_NAME_LENGTH,
-} from "./constants"
-import { MAX_POST_IMAGE_URL_LENGTH } from "./post-images"
-import type { UserProfile, UserRole } from "./types/profile"
+} from "./constants";
+import { MAX_POST_IMAGE_URL_LENGTH } from "./post-images";
+import type { UserProfile, UserRole } from "./types/profile";
 
-export const userRoleSchema = z.enum(["user", "moderator", "admin"]) satisfies z.ZodType<UserRole>
+export const userRoleSchema = z.enum([
+  "user",
+  "moderator",
+  "admin",
+]) satisfies z.ZodType<UserRole>;
 
 export const userProfileSchema = z.object({
   id: z.string(),
@@ -28,7 +32,7 @@ export const userProfileSchema = z.object({
   isMe: z.boolean(),
   privateProfile: z.boolean(),
   role: userRoleSchema.optional(),
-}) satisfies z.ZodType<UserProfile>
+}) satisfies z.ZodType<UserProfile>;
 
 export const updateMeInputSchema = z.object({
   name: z.string().min(2).max(MAX_PROFILE_NAME_LENGTH),
@@ -38,16 +42,15 @@ export const updateMeInputSchema = z.object({
 
   avatarUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
   coverUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
-})
+});
 
 export const userSuggestionSchema = z.object({
-
   user: userProfileSchema,
   reason: z.string(),
-})
+});
 
 export const userSuggestionsSchema = z.object({
   items: z.array(userSuggestionSchema).max(5),
-})
+});
 
-export type UpdateMeInput = z.infer<typeof updateMeInputSchema>
+export type UpdateMeInput = z.infer<typeof updateMeInputSchema>;

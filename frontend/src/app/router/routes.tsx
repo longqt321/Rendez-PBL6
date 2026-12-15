@@ -90,10 +90,7 @@ export const routes: RouteObject[] = [
     path: "/",
     element: <Navigate to="/discover" replace />,
   },
-  /*
-   * Trang xác thực đứng NGOÀI `AppShell`: người dùng chưa đăng nhập không cần
-   * thanh điều hướng, và layout riêng giữ form gọn trên một cột.
-   */
+
   {
     path: "/login",
     element: (
@@ -139,11 +136,7 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorPage />,
   },
-  /*
-   * Trung tâm điều hành `/admin` đứng NGOÀI `AppShell` consumer:
-   * sử dụng `AdminShell` độc lập (sidebar quản trị + phân biệt môi trường Dev/Prod)
-   * và được lazy-load riêng để không làm tăng bundle cho người dùng cuối.
-   */
+
   {
     path: "/admin",
     element: (

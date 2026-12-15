@@ -13,22 +13,18 @@ function roomCookiePath(code: string): string {
   return `/api/v1/rooms/${code}`
 }
 
-/** Sinh token gốc mới — chỉ trả về client đúng một lần. */
 export function issueRoomToken(): string {
   return randomBytes(32).toString("base64url")
 }
 
-/** Hash để lưu DB / so khớp — HMAC có secret nên lộ DB cũng không dựng lại token. */
 export function hashRoomToken(rawToken: string): string {
   return createHmac("sha256", env.BETTER_AUTH_SECRET).update(rawToken).digest("hex")
 }
 
-/** Đọc token gốc từ cookie của đúng phòng. */
 export function readRoomToken(c: Context, code: string): string | undefined {
   return getCookie(c, roomCookieName(code))
 }
 
-/** Gắn cookie token cho phòng (HttpOnly, SameSite=Lax, Secure ở production). */
 export function setRoomTokenCookie(c: Context, code: string, rawToken: string): void {
   setCookie(c, roomCookieName(code), rawToken, {
     httpOnly: true,
@@ -39,7 +35,6 @@ export function setRoomTokenCookie(c: Context, code: string, rawToken: string): 
   })
 }
 
-/** Xoá cookie khi thành viên rời phòng. */
 export function clearRoomTokenCookie(c: Context, code: string): void {
   deleteCookie(c, roomCookieName(code), { path: roomCookiePath(code) })
 }

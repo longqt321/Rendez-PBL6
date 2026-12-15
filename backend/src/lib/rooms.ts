@@ -65,7 +65,6 @@ export async function createRoom(
       })
       return { room, guestToken }
     } catch (error) {
-      // P2002 = trùng mã phòng; thử mã khác. Lỗi khác phải nổi lên.
       if (isUniqueViolation(error)) continue
       throw error
     }
@@ -77,8 +76,6 @@ export async function findRoomByCode(code: string): Promise<RoomWithRelations | 
   const room = await prisma.room.findUnique({ where: { code }, include: ROOM_INCLUDE })
   if (!room) return null
 
-  // TTL token 24h không hoạt động: dọn token của thành viên quá hạn khi load
-  // phòng — token chết không thể dùng để mạo danh vĩnh viễn.
   const cutoff = new Date(Date.now() - ROOM_TOKEN_TTL_SECONDS * 1000)
   const staleIds = room.members
     .filter((member) => member.tokenHash !== null && member.lastSeenAt < cutoff)
@@ -94,7 +91,6 @@ export async function findRoomByCode(code: string): Promise<RoomWithRelations | 
 }
 
 export async function touchMemberSeen(memberId: string): Promise<void> {
-  // `updateMany` idempotent: thành viên vừa bị xoá không sinh lỗi P2025.
   await prisma.roomMember.updateMany({
     where: { id: memberId },
     data: { lastSeenAt: new Date() },
@@ -109,7 +105,6 @@ export async function joinRoom(
 ): Promise<{ room: RoomWithRelations; memberId: string; joined: boolean; guestToken?: string }> {
   const name = displayName.trim()
 
-  // Người dùng đã đăng nhập đã ở trong phòng → nhận diện lại ngay kể cả trên thiết bị khác (không báo 409 trùng tên).
   if (viewerId) {
     const existingByUser = room.members.find((member) => member.userId === viewerId)
     if (existingByUser) {
@@ -118,8 +113,6 @@ export async function joinRoom(
     }
   }
 
-  // Token cũ khớp thành viên nào đó → chính là người đó quay lại (reload/join
-  // lại): idempotent thật, không tạo thành viên trùng và không thể mạo danh.
   if (presentedToken) {
     const hash = hashRoomToken(presentedToken)
     const known = room.members.find((member) => member.tokenHash === hash)
@@ -147,8 +140,6 @@ export async function joinRoom(
     if (!updated) throw new Error("Phòng biến mất sau khi thêm thành viên")
     return { room: updated, memberId: member.id, joined: true, guestToken }
   } catch (error) {
-    // Unique (room_id, lower(display_name)) là chốt cuối cho race giữa hai
-    // request join cùng tên: lookup lại và trả thành viên đã có.
     if (isUniqueViolation(error)) {
       const existing = room.members.find(
         (member) => member.displayName.toLowerCase() === name.toLowerCase(),
@@ -204,7 +195,6 @@ export async function addProposal(
     autoApply?: boolean
   },
 ): Promise<RoomWithRelations> {
-  // Giới hạn mỗi thành viên tối đa 1 mức ngân sách trần `priceMax`: chọn mức mới tự động thay mức cũ.
   if (input.field === "priceMax" && input.kind === "include") {
     await prisma.roomProposal.deleteMany({
       where: {

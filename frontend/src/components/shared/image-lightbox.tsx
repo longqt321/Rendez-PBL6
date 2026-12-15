@@ -10,7 +10,6 @@ interface ImageLightboxProps {
   readonly altPrefix?: string
 }
 
-/** Hộp xem ảnh phóng to toàn màn hình dùng yet-another-react-lightbox. */
 export function ImageLightbox({
   images,
   index,

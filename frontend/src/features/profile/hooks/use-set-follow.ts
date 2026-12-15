@@ -27,7 +27,6 @@ export function useSetFollow(handle: string) {
         }
       })
 
-      // Kết quả tìm kiếm: mọi query key con của `["users","search"]` (mỗi `q` một key).
       const searchKeys = queryClient
         .getQueryCache()
         .findAll({ queryKey: ["users", "search"] })
@@ -57,7 +56,6 @@ export function useSetFollow(handle: string) {
         })
       }
 
-      // Gợi ý theo dõi: patch trực tiếp mảng items.
       const suggestionsKey = userSuggestionsQueryKey()
       const previousSuggestions = queryClient.getQueryData<UserSuggestion[]>(suggestionsKey)
       queryClient.setQueryData<UserSuggestion[]>(suggestionsKey, (items) =>
@@ -87,13 +85,10 @@ export function useSetFollow(handle: string) {
       if (context?.previousSuggestions !== undefined) {
         queryClient.setQueryData(userSuggestionsQueryKey(), context.previousSuggestions)
       }
-      // Không im lặng: rollback xong phải báo cho người dùng biết thao tác thất bại
-      // (cùng lớp lỗi V6-01 — trước đây nút tự nhảy về như thể app đơ).
+
       toast.error("Không thể cập nhật theo dõi", { description: error.message })
     },
     onSettled: () => {
-      // Invalidate theo prefix `["users"]`: làm mới hồ sơ, kết quả tìm kiếm lẫn
-      // gợi ý trong một lần (cùng prefix key).
       void queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })

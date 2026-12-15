@@ -100,7 +100,6 @@ export function rankPlaceSuggestions<T extends RankCandidate>(
     let score = 0
     const reasons: string[] = []
 
-    // 1. Tên địa điểm xuất hiện nguyên cụm trong bài — tín hiệu mạnh nhất.
     if (candidate.nameNorm.length >= 4 && hasNormalizedPhrase(captionNorm, candidate.nameNorm)) {
       score += 60
       reasons.push("Nhắc đúng tên quán trong bài")
@@ -112,7 +111,6 @@ export function rankPlaceSuggestions<T extends RankCandidate>(
       }
     }
 
-    // 2. Tag của địa điểm khớp với nội dung.
     const tagHitLabels: string[] = []
     let tagHitCount = 0
     candidate.tagsNorm.forEach((tag, idx) => {
@@ -131,7 +129,6 @@ export function rankPlaceSuggestions<T extends RankCandidate>(
       )
     }
 
-    // 3. Từ khoá loại hình xuất hiện trong bài.
     const categoryKeywords = CATEGORY_KEYWORDS[candidate.category].filter((keyword) =>
       hasNormalizedPhrase(captionNorm, keyword),
     )
@@ -140,7 +137,6 @@ export function rankPlaceSuggestions<T extends RankCandidate>(
       reasons.push(`Cùng nhóm ${CATEGORY_LABEL[candidate.category]}`)
     }
 
-    // 4. Quận / tên đường / thành phố được nhắc tới.
     if (
       candidate.district &&
       candidate.districtNorm &&
@@ -162,7 +158,6 @@ export function rankPlaceSuggestions<T extends RankCandidate>(
       reasons.push(`Tại ${candidate.city}`)
     }
 
-    // 5. Điểm đánh giá chỉ dùng để phá hoà, không lấn át tín hiệu nội dung.
     score += candidate.rating * 0.6
     score += Math.min(candidate.reviewCount, 5000) / 5000
 

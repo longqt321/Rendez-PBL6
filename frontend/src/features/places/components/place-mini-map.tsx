@@ -46,12 +46,6 @@ export function PlaceMiniMap({ place }: PlaceMiniMapProps) {
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
 
-  // Mount bản đồ LƯƠI: chỉ dựng MapContainer khi khung nằm trong tầm nhìn
-  // (useIntersectionObserver của @uidotdev/usehooks). Mini-map nằm dưới trang
-  // chi tiết — không mount là không tải tile OSM dù user không cuộn tới.
-  // `rootMargin` nới 200px để tile kịp sẵn trước khi khung hiện ra. Cuộn ra
-  // ngoài thì unmount; cuộn lại tile lấy từ HTTP cache của trình duyệt
-  // (max-age ~3,6 ngày — đã kiểm chứng bằng curl), không gọi lại OSM.
   const [observeRef, entry] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.1,
     rootMargin: "200px",

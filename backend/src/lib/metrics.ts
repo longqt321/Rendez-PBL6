@@ -46,7 +46,7 @@ export interface MetricsSnapshot {
 const startedAt = Date.now()
 
 const MAX_ROUTES = 200
-const MAX_TRACKABLE_MS = 3_600_000 // 1 giờ
+const MAX_TRACKABLE_MS = 3_600_000
 
 function createHistogram() {
   return hdr.build({

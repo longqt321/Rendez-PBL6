@@ -26,7 +26,7 @@ function getTransporter(): Transporter {
     transporter = nodemailer.createTransport({
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
-      // 465/2465 là SMTPS (SSL ngay từ byte đầu); 25/587/2587 dùng STARTTLS.
+
       secure: env.SMTP_PORT === 465 || env.SMTP_PORT === 2465,
       connectionTimeout: 3_500,
       socketTimeout: 4_000,
@@ -105,25 +105,17 @@ export function buildResetPasswordMail(input: ResetPasswordMailInput) {
   }
 }
 
-/**
- * Gửi mail đặt lại mật khẩu. Trả `false` khi chưa cấu hình SMTP (nơi gọi tự
- * fallback); lỗi mạng/SMTP thì ném ra để nơi gọi log và phản hồi trung tính.
- */
 export async function sendResetPasswordEmail(input: ResetPasswordMailInput): Promise<boolean> {
   return sendResilientMail(buildResetPasswordMail(input))
 }
 
 export interface VerifyEmailMailInput {
   to: string
-  /** Link xác thực do better-auth sinh (đã gồm token). */
+
   url: string
   name?: string
 }
 
-/**
- * Dựng nội dung mail xác thực email — cùng pattern với mail reset mật khẩu:
- * tách khỏi phần gửi để test nội dung mà không cần SMTP thật.
- */
 export function buildVerifyEmailMail(input: VerifyEmailMailInput) {
   const greeting = input.name?.trim() ? `Chào ${input.name.trim()},` : "Chào bạn,"
   const safeName = escapeHtml(input.name?.trim() || "bạn")
@@ -173,30 +165,20 @@ export function buildVerifyEmailMail(input: VerifyEmailMailInput) {
   }
 }
 
-/** Gửi mail xác thực email — hành vi trả về giống `sendResetPasswordEmail`. */
 export async function sendVerifyEmailEmail(input: VerifyEmailMailInput): Promise<boolean> {
   return sendResilientMail(buildVerifyEmailMail(input))
 }
 
 export interface AccountExistsMailInput {
   to: string
-  /** Tên hiển thị để chào — thiếu thì chào trung tính. */
+
   name?: string
-  /** Trang đăng nhập của FE (không kèm token). */
+
   loginUrl: string
-  /** Trang quên mật khẩu của FE (không kèm token). */
+
   forgotPasswordUrl: string
 }
 
-/**
- * Dựng mail "tài khoản đã tồn tại" — gửi khi có người đăng ký lại bằng email đã
- * có tài khoản ĐÃ xác thực.
- *
- * Vì sao không gửi link đặt lại mật khẩu kèm token: kẻ xấu có thể nhập email
- * người khác vào form đăng ký để "ép" hệ thống gửi mail đổi mật khẩu. Mail này
- * chỉ chứa link tới trang đăng nhập / quên mật khẩu, người dùng chủ động yêu
- * cầu link khi thật sự cần.
- */
 export function buildAccountExistsMail(input: AccountExistsMailInput) {
   const greeting = input.name?.trim() ? `Chào ${input.name.trim()},` : "Chào bạn,"
   const safeName = escapeHtml(input.name?.trim() || "bạn")
@@ -249,7 +231,6 @@ export function buildAccountExistsMail(input: AccountExistsMailInput) {
   }
 }
 
-/** Gửi mail "tài khoản đã tồn tại" — hành vi trả về giống mail xác thực. */
 export async function sendAccountExistsEmail(input: AccountExistsMailInput): Promise<boolean> {
   return sendResilientMail(buildAccountExistsMail(input))
 }

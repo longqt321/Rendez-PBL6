@@ -8,10 +8,6 @@ import { prisma } from "./prisma"
 const MODEL_ID = "Xenova/bge-m3"
 const DIM = 1024
 
-/**
- * Tính & cập nhật vector `halfvec(1024)` vào `place_embeddings` cho 1 địa điểm.
- * Dùng cho job `embed-place` (event-driven khi Admin tạo/sửa/duyệt quán).
- */
 export async function embedSinglePlace(placeId: string): Promise<boolean> {
   const rows = await prisma.$queryRaw<
     {

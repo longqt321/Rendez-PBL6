@@ -7,13 +7,6 @@ export function useAuthPageTitle(title: string): void {
   }, [title])
 }
 
-/**
- * Người ĐÃ đăng nhập không cần thấy form đăng nhập/đăng ký.
- *
- * Trả path cần điều hướng (`next` đã kiểm an toàn, mặc định `/discover`) hoặc
- * `null` khi chưa đăng nhập. `GET /me` 401 không retry (xem `query-provider`)
- * nên guest không phải chờ.
- */
 export function defaultAuthenticatedPath(role?: string | null): string {
   return role === "admin" || role === "moderator" ? "/admin" : "/discover"
 }

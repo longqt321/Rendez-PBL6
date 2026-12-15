@@ -1,11 +1,6 @@
 import type { MockPost } from "../types"
 import { CURRENT_USER, MOCK_USERS } from "./users"
 
-/**
- * Dữ liệu bài đăng của mock server — chỉ tham chiếu id quán có thật trong
- * dataset cold-start (`data/cold-start/places.json`). `place` không khai ở đây:
- * mock server tự tra từ `placeId` trong `toPostDto`.
- */
 export const MOCK_POSTS: MockPost[] = [
   {
     id: "p-mock-1",

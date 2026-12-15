@@ -29,12 +29,9 @@ export function parseRoomFilter(raw: unknown): RoomFilter {
     Array.isArray(input) ? input.filter((item): item is string => typeof item === "string") : []
 
   const priceRaw = Number(value.priceMax)
-  const priceMax =
-    priceRaw === 1 || priceRaw === 2 || priceRaw === 3 ? (priceRaw as 1 | 2 | 3) : undefined
+  const priceMax = priceRaw === 1 || priceRaw === 2 || priceRaw === 3 ? priceRaw : undefined
 
   return {
-    // Loại hình lạ (dữ liệu cũ/hỏng) bị bỏ qua thay vì làm sập route — filter
-    // JSONB không được phép biến một phòng thành 500.
     categories: list(value.categories)
       .map(parseApiCategory)
       .filter((item): item is RoomFilter["categories"][number] => item !== null),
@@ -58,7 +55,7 @@ export function serializeRoomFilter(filter: RoomFilter): Prisma.InputJsonValue {
     includeKeywords: filter.includeKeywords,
     excludeKeywords: filter.excludeKeywords,
     ...(filter.priceMax ? { priceMax: filter.priceMax } : {}),
-  } as Prisma.InputJsonValue
+  }
 }
 
 export const ROOM_INCLUDE = {

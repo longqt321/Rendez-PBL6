@@ -5,11 +5,7 @@ import {
   type PlaceCategory,
 } from "@rendez/schema"
 import type { Hono } from "hono"
-import type {
-  PlaceCategory as PrismaPlaceCategory,
-  PlaceStatus as PrismaPlaceStatus,
-  Prisma,
-} from "../../../generated/prisma/client"
+import type { PlaceCategory as PrismaPlaceCategory, Prisma } from "../../../generated/prisma/client"
 import type { AppEnv } from "../../app"
 import { recordAuditLog } from "../../lib/audit-log"
 import { SLUG_ID_RE, encodeCursor } from "../../lib/cursor"
@@ -115,7 +111,7 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
     const id = c.req.param("id")
     if (!SLUG_ID_RE.test(id)) throw new ApiError(404, "Không tìm thấy địa điểm")
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = updateAdminPlaceInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -144,7 +140,7 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
         }
       }
       if (input.status !== undefined && input.status !== existing.status) {
-        data.status = input.status as PrismaPlaceStatus
+        data.status = input.status
         changes.status = input.status
       }
       if (input.name !== undefined && input.name !== existing.name) {
@@ -265,13 +261,13 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
   })
 
   router.post("/admin/places", requireRole("admin", "moderator"), async (c) => {
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = createPlaceSubmissionInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
     }
 
-    const actorId = c.get("userId")!
+    const actorId = c.get("userId")
     const ip = reqIp(c)
     const input = parsed.data
 

@@ -15,8 +15,7 @@ export function RequireAuth({ children }: Readonly<{ children: React.ReactNode }
       const next = `${location.pathname}${location.search}`
       return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />
     }
-    // Lỗi khác 401 (mạng/5xx): phiên có thể vẫn còn — cho thử lại thay vì đá ra
-    // trang đăng nhập như thể đã mất phiên.
+
     return (
       <div className="mx-auto max-w-md px-4 py-20">
         <ErrorState title="Không tải được hồ sơ" onRetry={() => void refetch()} />

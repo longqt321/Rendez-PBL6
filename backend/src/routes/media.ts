@@ -47,7 +47,7 @@ export function createMediaRouter() {
   router.post(
     "/media",
     requireAuth,
-    // Nâng lên 60 URL/giờ/USER: đủ thoải mái khi đăng bài/demo liên tục mà vẫn chặn bot spam.
+
     rateLimit({ scope: "media", limit: 60, windowSeconds: 3600, byUser: true }),
     async (c) => {
       const localFallback = isLocalMediaFallbackEnabled()
@@ -55,7 +55,7 @@ export function createMediaRouter() {
         throw new ApiError(503, "Tính năng upload ảnh chưa được cấu hình")
       }
 
-      const raw = await c.req.json().catch(() => null)
+      const raw = await c.req.json<unknown>().catch(() => null)
       const parsed = mediaInputSchema.safeParse(raw)
       if (!parsed.success) {
         throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -114,7 +114,6 @@ export function createMediaRouter() {
         )
       }
 
-      // R2 chưa cấu hình → dùng thẳng kho lưu trữ local làm primary (trong suốt với client).
       logger.warn({ userId, key }, "R2 chưa cấu hình — dùng local media fallback storage")
       return c.json(
         {
@@ -134,7 +133,6 @@ export function createMediaRouter() {
     },
   )
 
-  /** Endpoint upload nội bộ dùng khi R2 chưa cấu hình hoặc client failover từ R2. */
   router.put("/media/upload/:folder/:userId/:filename", async (c) => {
     const folder = c.req.param("folder")
     const userId = c.req.param("userId")
@@ -166,7 +164,6 @@ export function createMediaRouter() {
       throw new ApiError(400, "Kích thước ảnh phải từ 1 byte đến 5MB")
     }
 
-    // Kiểm tra magic bytes & re-encode qua sharp (gỡ EXIF/payload ẩn) cho nhánh local upload
     const rawBytes = new Uint8Array(buf)
     let sanitized: Uint8Array
     try {
@@ -192,7 +189,6 @@ export function createMediaRouter() {
     return c.json({ ok: true, key }, 200)
   })
 
-  /** Phục vụ ảnh đã upload lên local storage với Cache-Control dài hạn. */
   router.get("/media/files/:folder/:userId/:filename", async (c) => {
     const folder = c.req.param("folder")
     const userId = c.req.param("userId")

@@ -12,8 +12,6 @@ import { buildFtsTsQuery, fieldBoostedLexicalRank, ftsRankSql, QUERY_STOPWORDS }
 import { rerankDocuments } from "./reranker"
 import { fuseRrfScored, calculateEgrfK } from "./rrf"
 import { CATEGORY_LABEL, parseApiCategory } from "../enums"
-import { scoreGatedLtr } from "../models/self-trained"
-import type { PlaceExplain } from "@rendez/schema"
 
 export const HYBRID_POOL = 50
 export const HYBRID_MAX_RESULTS = 100
@@ -63,7 +61,6 @@ function buildRichPlaceDoc(row: PlaceRow): string {
 function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
   let boost = 0
 
-  // 1. Soft tags preference boost (replaces hard AND filter on NL tags)
   if (filters.softTags && filters.softTags.length > 0 && row.tags.length > 0) {
     const placeTagsNorm = row.tags.map((t) => normalizeSearchText(t))
     let matched = 0
@@ -78,7 +75,6 @@ function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
     }
   }
 
-  // 2. Soft price preference (NULL-safe: never eliminates the 83.3% NULL-price places)
   if (filters.softPriceMax !== undefined && row.price_level !== null) {
     boost += row.price_level <= filters.softPriceMax ? 0.1 : -0.06
   }
@@ -86,7 +82,6 @@ function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
     boost += row.price_level >= filters.softPriceMin ? 0.14 : -0.06
   }
 
-  // 3. Geo-decay proximity boost when user coordinates are available
   if (
     filters.lat !== undefined &&
     filters.lng !== undefined &&
@@ -99,17 +94,12 @@ function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
     boost += weight * decay
   }
 
-  // 4. Subtle image + Wilson Score lower bound quality tie-breaker
   if (row.image_url) boost += 0.02
   boost += wilsonLowerBound(Number(row.positive_ratio), Number(row.review_count)) * 0.08
 
   return boost
 }
 
-/**
- * Wilson Score Lower Bound (z = 1.645, 90% confidence) cho tỷ lệ đánh giá tích cực.
- * Thay thế heuristic cảm tính: quán ít đánh giá tự co về mức an toàn, quán nhiều đánh giá tốt xếp cao hơn.
- */
 function wilsonLowerBound(positiveRatioPct: number, reviewCount: number): number {
   if (reviewCount <= 0) return 0
   const p = Math.max(0, Math.min(1, positiveRatioPct / 100))
@@ -121,9 +111,6 @@ function wilsonLowerBound(positiveRatioPct: number, reviewCount: number): number
   return Math.max(0, (center - margin) / denom)
 }
 
-/**
- * Chấm điểm thống kê theo trường (Field-Weighted Lexical + Phrase Bonus) — 0ms CPU, thay thế Cross-Encoder nặng.
- */
 function computeStatisticalFieldScore(row: PlaceRow, normalizedQuery: string): number {
   if (!normalizedQuery) return 0
   const tokens = normalizedQuery
@@ -212,7 +199,6 @@ async function runHybridPass(params: {
   const isPureIntentQuery = matchedPhrases.length > 0 && residualEntityTokens.length === 0
 
   const [dense, lexicalRows, ftsRows, names, structuredRows] = await Promise.all([
-    // Always embed FULL query (preserving category/dish context) rather than stripped residualText!
     denseCandidates(fullQuery, poolLimit, attrConditions),
     prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT p.id
@@ -235,10 +221,6 @@ async function runHybridPass(params: {
     structuredCandidates(intent, attrConditions, poolLimit),
   ])
 
-  // Evidence Extraction + Gating Controller (hiệu chỉnh S-5):
-  // - Chỉ triệt tiêu nhánh semantic/structured khi khớp CHÍNH XÁC tên quán (`hasExact`).
-  // - Khi chỉ khớp prefix hoặc 1-2 token tên quán (VD: "cà phê muối"), giữ nhánh ngữ nghĩa
-  //   & thuộc tính với trọng số cân bằng để không làm mất các quán có món trong tags/mô tả.
   const hasExact = names.exact.length > 0
   const hasPrefix = names.prefix.length > 0
   const hasTokens = names.tokens.length > 0
@@ -293,8 +275,7 @@ async function runHybridPass(params: {
     hasTokens ||
     hasFuzzy ||
     structuredRows.length > 0
-  // Khi không có tín hiệu từ khóa/cấu trúc nào, vẫn giữ ứng viên dense gần (distance <= 0.45)
-  // thay vì xóa trắng hoàn toàn cho câu 1 từ sau promotion (vd: "cafe muối" -> residual "muối").
+
   const filteredDense = dense
     ? hasAnyLexicalOrStructured
       ? dense
@@ -329,10 +310,8 @@ async function runHybridPass(params: {
       AND ${Prisma.join(attrConditions, " AND ")}
   `)
 
-  // Pre-sort by Stage 2 RRF before sending Top-K to Stage 3 Cross-Encoder Reranker
   rows.sort((a, b) => (scoreById.get(b.id) ?? 0) - (scoreById.get(a.id) ?? 0))
 
-  // Stage 3: Neural Cross-Encoder Reranking (skip when exact venue name matched)
   const rerankScores =
     hasExact && !isPureIntentQuery
       ? null
@@ -341,63 +320,15 @@ async function runHybridPass(params: {
           rows.map((row) => ({ id: row.id, text: buildRichPlaceDoc(row) })),
         )
 
-  // Stage 4: Intent-Conditioned Gated LTR (tự train) + Contextual Business Ranking
   const finalScoreById = new Map<string, number>()
-  const explainById = new Map<string, PlaceExplain>()
   const normalizedFull = normalizeSearchText(fullQuery)
-  const qTokens = normalizedFull
-    .split(/\s+/)
-    .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t))
-  const denseMap = new Map(
-    (filteredDense ?? []).map((c, idx) => [c.id, { sim: Math.max(0, 1 - c.distance), rank: idx }]),
-  )
-  const exactSet = new Set(names.exact)
-  const prefixSet = new Set(names.prefix)
-  const fuzzySet = new Set(names.fuzzy)
-  const queryMeta = [
-    hasExact || hasPrefix ? 1 : 0,
-    hasFuzzy ? 1 : 0,
-    intent.categories.length > 0 || intent.districts.length > 0 || intent.tags.length > 0 ? 1 : 0,
-    Math.min(1, qTokens.length / 6),
-  ]
-
   for (const row of rows) {
     const normRrf = (scoreById.get(row.id) ?? 0) / maxRrf
     const ceScore = rerankScores?.get(row.id)
     const fieldScore = computeStatisticalFieldScore(row, normalizedFull)
 
-    const dInfo = denseMap.get(row.id)
-    const nameNorm = normalizeSearchText(row.name)
-    const tagsNorm = normalizeSearchText((row.tags ?? []).join(" "))
-    const nameHits = qTokens.filter((t) => nameNorm.includes(t)).length
-    const tagHits = qTokens.filter((t) => tagsNorm.includes(t)).length
-    const catMatch =
-      intent.categories.length === 0 || intent.categories.includes(row.category as never) ? 1 : 0
-    const distMatch =
-      intent.districts.length === 0 || (row.district && intent.districts.includes(row.district))
-        ? 1
-        : 0
-    const feats = [
-      dInfo ? dInfo.sim : 0,
-      dInfo ? 1 / (1 + dInfo.rank / 10) : 0,
-      exactSet.has(row.id) ? 1 : 0,
-      prefixSet.has(row.id) ? 1 : 0,
-      qTokens.length > 0 ? nameHits / qTokens.length : 0,
-      fuzzySet.has(row.id) ? 1 : 0,
-      qTokens.length > 0 ? tagHits / qTokens.length : 0,
-      (catMatch + distMatch) / 2,
-      wilsonLowerBound(Number(row.positive_ratio), Number(row.review_count)),
-      row.image_url ? 1 : 0,
-    ]
-    const ltr = scoreGatedLtr(queryMeta, feats)
-    if (ltr) explainById.set(row.id, ltr.explain)
-
     const relevance =
-      ceScore !== undefined
-        ? 0.65 * ceScore + 0.35 * normRrf
-        : ltr
-          ? 0.55 * normRrf + 0.3 * ltr.score + 0.15 * fieldScore
-          : 0.72 * normRrf + 0.28 * fieldScore
+      ceScore !== undefined ? 0.65 * ceScore + 0.35 * normRrf : 0.72 * normRrf + 0.28 * fieldScore
     const contextBoost = computeContextualBoost(row, attrFilters)
     finalScoreById.set(row.id, relevance + contextBoost)
   }
@@ -410,7 +341,7 @@ async function runHybridPass(params: {
   })
 
   return {
-    items: rows.map((row) => ({ ...toPlaceDto(row), explain: explainById.get(row.id) })),
+    items: rows.map((row) => toPlaceDto(row)),
     total: rows.length,
   }
 }
@@ -429,8 +360,6 @@ export async function hybridSearch(
     getCorpusSize(),
   ])
 
-  // Entity Guard (S-1): nếu không khớp chính xác tên riêng 1 quán, promote bộ lọc cứng từ query
-  // và truyền phần text dư `residualQuery` vào lexical/FTS, nhưng luôn giữ fullQuery cho dense & reranker.
   const canPromote = guardNames.exact.length === 0 && promotion.hasPromotedConstraints
 
   if (canPromote) {
@@ -448,7 +377,6 @@ export async function hybridSearch(
       return promotedResult
     }
 
-    // Auto-Relaxation: nếu lọc cứng trả về 0, nới lỏng về điều kiện gốc và gắn cờ `relaxedFilters: true`.
     const fallbackResult = await runHybridPass({
       effectiveFilters: filters,
       fullQuery: filters.q,

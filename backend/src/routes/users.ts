@@ -23,7 +23,6 @@ import { rateLimit } from "../lib/rate-limit"
 const USERS_PAGE_SIZE = 20
 const PROFILE_POSTS_PAGE_SIZE = 5
 
-// 20 follow/unfollow mỗi phút/user — chặn spam theo dõi (V8-04).
 const FOLLOW_RATE_LIMIT = rateLimit({ scope: "follow", limit: 20, windowSeconds: 60, byUser: true })
 
 export function createUsersRouter() {
@@ -78,7 +77,6 @@ export function createUsersRouter() {
     const viewer = await getViewer(c)
     const viewerId = viewer?.id ?? null
 
-    // Đếm cho cả trang bằng GROUP BY (không N+1): bài, follower, following.
     const [postCounts, followerCounts, followingCounts, followedRows] = await Promise.all([
       prisma.post.groupBy({
         by: ["authorId"],
@@ -140,26 +138,18 @@ export function createUsersRouter() {
           : null,
       meta: {
         tookMs,
-        // Không có cache ứng dụng cho danh sách người dùng → false, không bịa.
+
         cacheHit: false,
         totalResults: Number(countRows[0]?.count ?? 0),
       },
     })
   })
 
-  /**
-   * Gợi ý người nên theo dõi — phải khai TRƯỚC `/users/:handle`, nếu không
-   * `suggestions` bị nuốt thành handle (cùng pattern `/places/suggestions`).
-   *
-   * `followedByMe` phụ thuộc người xem → `no-store`: không tầng cache nào được
-   * lưu body (kể cả `private, no-cache` vẫn cho trình duyệt lưu — V3-01).
-   */
   router.get("/users/suggestions", requireAuth, async (c) => {
     const startedAt = performance.now()
     const items = await suggestUsersToFollow(c.get("userId"))
     const tookMs = Math.round(performance.now() - startedAt)
-    // Toàn bộ gợi ý trả về trong một response (không phân trang) nên
-    // `totalResults` = số item. Không có cache ứng dụng → `cacheHit` false.
+
     return noStore(c, {
       items,
       next: null,
@@ -167,31 +157,22 @@ export function createUsersRouter() {
     })
   })
 
-  /** Hồ sơ công khai theo handle — 404 khi không tồn tại (A6.3). */
   router.get("/users/:handle", async (c) => {
     const handle = c.req.param("handle")
     const viewer = await getViewer(c)
     const profile = await findProfileByHandle(handle, viewer?.id ?? null)
     if (!profile) throw new ApiError(404, "Không tìm thấy người dùng")
-    // `followedByMe` phụ thuộc người xem → `private, no-cache` (không `max-age`):
-    // refetch sau khi theo dõi phải revalidate, nếu không trình duyệt trả body cũ
-    // trong cache và nút "Theo dõi" đứng im (V3-01).
+
     return jsonWithCache(c, profile, { maxAge: 15, scope: "private" })
   })
 
-  /**
-   * Bài đăng trên trang cá nhân — `tab=posts|saved|pinned`.
-   * Tab `saved`/`pinned` chỉ chủ hồ sơ xem được; người khác nhận trang RỖNG
-   * (khớp mock, không phải 403 — client không phân biệt).
-   */
   router.get("/users/:handle/posts", async (c) => {
     const handle = c.req.param("handle")
     const viewer = await getViewer(c)
     const viewerId = viewer?.id ?? null
     const profile = await findProfileByHandle(handle, viewerId)
     if (!profile) throw new ApiError(404, "Không tìm thấy người dùng")
-    // Hồ sơ riêng tư: bài đăng chỉ chủ sở hữu xem được (kể cả tab saved/pinned,
-    // vốn đã chặn người khác bằng trang rỗng — chặn sớm bằng 403 cho gọn).
+
     if (!canViewPrivateContent(profile.id, profile.privateProfile, viewerId)) {
       throw new ApiError(403, "Hồ sơ này ở chế độ riêng tư")
     }
@@ -223,14 +204,13 @@ export function createUsersRouter() {
     return c.json({ items: page.items, next: page.next ? encodeCursor(page.next) : null })
   })
 
-  /** Bộ sưu tập công khai của một người — ẩn private trừ khi xem chính mình. */
   router.get("/users/:handle/collections", async (c) => {
     const handle = c.req.param("handle")
     const viewer = await getViewer(c)
     const viewerId = viewer?.id ?? null
     const profile = await findProfileByHandle(handle, viewerId)
     if (!profile) throw new ApiError(404, "Không tìm thấy người dùng")
-    // Hồ sơ riêng tư: bộ sưu tập chỉ chủ sở hữu xem được.
+
     if (!canViewPrivateContent(profile.id, profile.privateProfile, viewerId)) {
       throw new ApiError(403, "Hồ sơ này ở chế độ riêng tư")
     }
@@ -239,7 +219,6 @@ export function createUsersRouter() {
     return c.json({ items: rows.map((row) => toCollectionSummary(row)), next: null })
   })
 
-  /** Theo dõi / bỏ theo dõi — idempotent, cấm tự theo dõi (400). */
   async function toggleFollow(c: Parameters<typeof getViewer>[0], followed: boolean) {
     const handle = c.req.param("handle") ?? ""
     const viewerId = c.get("userId")
@@ -268,10 +247,9 @@ export function createUsersRouter() {
     toggleFollow(c, false),
   )
 
-  /** Chặn người dùng */
   router.post("/users/:handle/block", requireAuth, async (c) => {
     const handle = c.req.param("handle")
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const targetUser = await prisma.user.findFirst({
       where: { handle: { equals: handle, mode: "insensitive" } },
       select: { id: true },
@@ -285,7 +263,7 @@ export function createUsersRouter() {
         create: { blockerId: userId, blockedId: targetUser.id },
         update: {},
       })
-      // Huỷ follow 2 chiều khi chặn
+
       await tx.follow.deleteMany({
         where: {
           OR: [
@@ -299,10 +277,9 @@ export function createUsersRouter() {
     return c.json({ ok: true, blocked: true })
   })
 
-  /** Bỏ chặn người dùng */
   router.delete("/users/:handle/block", requireAuth, async (c) => {
     const handle = c.req.param("handle")
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const targetUser = await prisma.user.findFirst({
       where: { handle: { equals: handle, mode: "insensitive" } },
       select: { id: true },
@@ -316,9 +293,8 @@ export function createUsersRouter() {
     return c.json({ ok: true, blocked: false })
   })
 
-  /** Đọc cài đặt tuỳ chọn nhận thông báo */
   router.get("/me/notification-prefs", requireAuth, async (c) => {
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { notificationPrefs: true },
@@ -326,16 +302,23 @@ export function createUsersRouter() {
     return c.json({ prefs: user?.notificationPrefs ?? {} })
   })
 
-  /** Cập nhật tuỳ chọn nhận thông báo */
   router.patch("/me/notification-prefs", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const raw = await c.req.json().catch(() => null)
+    const userId = c.get("userId")
+    const raw = await c.req.json<unknown>().catch(() => null)
     const current = await prisma.user.findUnique({
       where: { id: userId },
       select: { notificationPrefs: true },
     })
     const existing = (current?.notificationPrefs as Record<string, boolean> | null) ?? {}
-    const updated = { ...existing, ...(typeof raw === "object" && raw !== null ? raw : {}) }
+    const patchEntries: Record<string, boolean> = {}
+    if (typeof raw === "object" && raw !== null) {
+      for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof val === "boolean") {
+          patchEntries[key] = val
+        }
+      }
+    }
+    const updated: Record<string, boolean> = { ...existing, ...patchEntries }
 
     await prisma.user.update({
       where: { id: userId },

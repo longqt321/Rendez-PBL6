@@ -75,7 +75,6 @@ export function applyProposalToFilter(
   const value = proposal.value
 
   if (proposal.field === "category") {
-    // Giá trị lạ (dữ liệu cũ) bị bỏ qua — không ép kiểu mù vào enum.
     const category = parseApiCategory(value)
     if (!category) return filter
     return proposal.kind === "include"
@@ -106,11 +105,9 @@ export function applyProposalToFilter(
   }
 
   if (proposal.field === "priceMax") {
-    // "exclude" với mức giá không có nghĩa — chỉ ghi nhận khi là include.
     if (proposal.kind !== "include") return filter
     const parsed = Number(value)
-    // Giá trị lạ (dữ liệu cũ) KHÔNG được tự quy về 3 — bỏ qua đề xuất thay vì
-    // âm thầm áp một mức giá người dùng không chọn.
+
     if (parsed !== 1 && parsed !== 2 && parsed !== 3) return filter
     return { ...filter, priceMax: parsed }
   }
@@ -132,8 +129,6 @@ export function describeProposal(proposal: {
   }
   if (proposal.field === "district") return `${sign} Quận: ${proposal.value}`
   if (proposal.field === "priceMax") {
-    // Giá trị lạ thì hiện "—" — KHÔNG tự quy về 3 (trái với applyProposalToFilter,
-    // nơi giá trị lạ bị bỏ qua; mô tả phải phản ánh đúng điều đã xảy ra).
     const level = Number(proposal.value)
     const label = level === 1 || level === 2 || level === 3 ? "₫".repeat(level) : "—"
     return `＋ Mức giá tối đa: ${label}`

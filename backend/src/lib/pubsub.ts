@@ -46,12 +46,13 @@ class PostgresPubSub {
         this.scheduleReconnect()
       })
 
-      // Đăng ký lại toàn bộ channel song song nếu vừa reconnect
       await Promise.all(
         [...this.activeChannels].map((channel) =>
-          this.listenerClient?.query(`LISTEN "${channel}"`).catch((err) => {
-            logger.warn({ err, channel }, "PubSub: đăng ký lại LISTEN channel thất bại")
-          }),
+          this.listenerClient
+            ? this.listenerClient.query(`LISTEN "${channel}"`).catch((err) => {
+                logger.warn({ err, channel }, "PubSub: đăng ký lại LISTEN channel thất bại")
+              })
+            : Promise.resolve(),
         ),
       )
 
@@ -59,7 +60,9 @@ class PostgresPubSub {
       logger.info("Postgres PubSub (LISTEN/NOTIFY) đã sẵn sàng")
     } catch (err) {
       this.isConnecting = false
-      await this.cleanup().catch(() => {})
+      await this.cleanup().catch((cleanupErr) => {
+        logger.debug({ err: cleanupErr }, "PubSub: cleanup thất bại")
+      })
       logger.error({ err }, "Không thể kết nối Postgres PubSub — sẽ thử lại sau 3s")
       this.scheduleReconnect()
     }
@@ -118,7 +121,6 @@ class PostgresPubSub {
     const sanitized = channel.replace(/\W/g, "_")
     if (this.publisherClient) {
       try {
-        // Sử dụng quote_literal trong SQL để an toàn với payload JSON
         await this.publisherClient.query("SELECT pg_notify($1, $2)", [sanitized, payload])
       } catch (err) {
         logger.error({ err, channel: sanitized }, "Lỗi khi NOTIFY channel")
@@ -135,7 +137,18 @@ class PostgresPubSub {
     const pc = this.publisherClient
     this.listenerClient = null
     this.publisherClient = null
-    await Promise.all([lc?.end().catch(() => {}), pc?.end().catch(() => {})])
+    await Promise.all([
+      lc
+        ? lc.end().catch((err) => {
+            logger.debug({ err }, "PubSub: đóng listenerClient thất bại")
+          })
+        : Promise.resolve(),
+      pc
+        ? pc.end().catch((err) => {
+            logger.debug({ err }, "PubSub: đóng publisherClient thất bại")
+          })
+        : Promise.resolve(),
+    ])
   }
 }
 

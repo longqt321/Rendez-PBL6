@@ -51,8 +51,6 @@ export function createPlacePinIcon(
     </div>
   `
 
-  // Bề rộng icon co theo nhãn để Leaflet tính đúng vùng bấm; mốc neo luôn ở
-  // tâm chấm tròn (14,14) — nhãn nằm bên phải nên không lệch vị trí địa lý.
   const width = showLabel ? 200 : 28
 
   return L.divIcon({
@@ -70,7 +68,6 @@ export function getClusterSize(count: number): number {
   return 36
 }
 
-/** Cụm pin: vòng tròn hiện số quán bên trong, to dần theo số lượng. */
 export function createClusterIcon(count: number) {
   const size = getClusterSize(count)
   const html = `
@@ -86,7 +83,6 @@ export function createClusterIcon(count: number) {
   })
 }
 
-/** Marker hiển thị vị trí người dùng — HTML chuỗi vì Leaflet `divIcon` yêu cầu. */
 export function createUserLocationIcon() {
   const html = `
     <div class="relative flex items-center justify-center">
@@ -105,12 +101,3 @@ export function createUserLocationIcon() {
     iconAnchor: [18, 18],
   })
 }
-
-/**
- * Lớp pin có gom cụm (supercluster — thuật toán chuẩn của Mapbox, thuần JS nên
- * chạy tốt với React 19/react-leaflet v5, không cần plugin React).
- *
- * Ở zoom thấp, các quán sát nhau được gom thành một cụm hiện số lượng; bấm cụm
- * để phóng tới mức zoom mà cụm tách ra. Từ `LABEL_MIN_ZOOM` trở lên mới hiện
- * tên quán, nhờ vậy 286 pin không còn phủ kín bản đồ bằng chữ.
- */

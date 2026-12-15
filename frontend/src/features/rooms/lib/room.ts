@@ -20,14 +20,13 @@ export interface ParsedRoomProposalInput {
   value: string
 }
 
-/** Xoá mã phòng lọc đang hoạt động khỏi sessionStorage và đồng bộ `useRooms` trong cùng tab. */
 export function clearActiveRoom(): void {
   try {
     if (typeof window === "undefined") return
     window.sessionStorage.removeItem(ACTIVE_ROOM_KEY)
     window.dispatchEvent(new StorageEvent("storage", { key: ACTIVE_ROOM_KEY, newValue: null }))
   } catch {
-    // Storage bị chặn hoặc môi trường không có window - bỏ qua.
+    return
   }
 }
 
@@ -38,7 +37,7 @@ export function describeProposal(proposal: Pick<RoomProposal, "kind" | "field" |
   if (proposal.field === "district") return `${sign} Quận: ${proposal.value}`
   if (proposal.field === "priceMax") {
     const level = Number(proposal.value)
-    // Giá trị lạ thì hiện "—" - không tự quy về mức 3 (khớp backend).
+
     const label = level === 1 || level === 2 || level === 3 ? priceLevelLabel(level) : "—"
     return `＋ Mức giá tối đa: ${label}`
   }
@@ -107,10 +106,6 @@ export function roomFilterChips(room: Room): RoomFilterChip[] {
   return chips
 }
 
-/**
- * Chuyển đổi câu gõ tự nhiên của thành viên thành danh sách các đề xuất phòng có cấu trúc.
- * Hỗ trợ dấu phẩy để tách nhiều từ khoá (VD: "cà phê Sơn Trà, yên tĩnh, không hải sản").
- */
 export function naturalQueryToProposalInputs(rawInput: string): ParsedRoomProposalInput[] {
   const trimmed = rawInput.trim()
   if (!trimmed) return []
@@ -126,7 +121,6 @@ export function naturalQueryToProposalInputs(rawInput: string): ParsedRoomPropos
     results.push({ ...item, value: cleanValue })
   }
 
-  // Tách theo dấu phẩy/chấm phẩy để xử lý chính xác nhiều vế ("yên tĩnh, view biển")
   const clauses = trimmed
     .split(/[,;]+/)
     .map((s) => s.trim())

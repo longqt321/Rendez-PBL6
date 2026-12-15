@@ -22,7 +22,6 @@ if (typeof window !== "undefined" && !window.matchMedia) {
   })
 }
 
-// jsdom chưa có ResizeObserver — base-ui dùng cho popover/tooltip.
 if (typeof window !== "undefined" && !("ResizeObserver" in window)) {
   class ResizeObserverMock {
     private readonly elements = new Set<Element>()

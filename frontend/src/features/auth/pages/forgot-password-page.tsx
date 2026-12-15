@@ -12,7 +12,6 @@ import { useAuthPageTitle } from "../hooks/use-auth-page"
 import { AuthLayout } from "../components/auth-layout"
 
 const forgotSchema = z.object({
-  // Rỗng là "chưa nhập", không phải "email sai định dạng" (V1-11).
   email: z
     .string()
     .trim()

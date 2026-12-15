@@ -67,10 +67,9 @@ function toSubmissionDto(row: {
 export function createSubmissionsRouter() {
   const router = new Hono<AppEnv>()
 
-  /** Người dùng gửi đề xuất địa điểm mới */
   router.post("/places/submissions", requireAuth, async (c) => {
-    const userId = c.get("userId")!
-    const raw = await c.req.json().catch(() => null)
+    const userId = c.get("userId")
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = createPlaceSubmissionInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -100,9 +99,8 @@ export function createSubmissionsRouter() {
     return c.json(toSubmissionDto(created), 201)
   })
 
-  /** Danh sách địa điểm đã đề xuất của người dùng */
   router.get("/me/submissions", requireAuth, async (c) => {
-    const userId = c.get("userId")!
+    const userId = c.get("userId")
     const rows = await prisma.placeSubmission.findMany({
       where: { submitterId: userId },
       orderBy: { createdAt: "desc" },
@@ -110,7 +108,6 @@ export function createSubmissionsRouter() {
     return c.json({ items: rows.map(toSubmissionDto) })
   })
 
-  /** Admin duyệt danh sách đề xuất */
   router.get("/admin/submissions", requireRole("admin", "moderator"), async (c) => {
     const status = c.req.query("status")
     const validStatus =
@@ -126,12 +123,11 @@ export function createSubmissionsRouter() {
     return c.json({ items: rows.map(toSubmissionDto) })
   })
 
-  /** Admin phê duyệt hoặc từ chối đề xuất */
   router.patch("/admin/submissions/:id", requireRole("admin", "moderator"), async (c) => {
     const id = c.req.param("id")
-    const reviewerId = c.get("userId")!
+    const reviewerId = c.get("userId")
 
-    const raw = await c.req.json().catch(() => null)
+    const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = reviewPlaceSubmissionInputSchema.safeParse(raw)
     if (!parsed.success) {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
@@ -148,7 +144,6 @@ export function createSubmissionsRouter() {
       let createdPlaceId: string | null = submission.createdPlaceId
 
       if (status === "reviewed" && !createdPlaceId) {
-        // Tự động tạo địa điểm công khai khi duyệt đề xuất
         const baseSlug = slugify(submission.name)
         const slug = `${baseSlug}-${submission.id.slice(0, 6)}`
 

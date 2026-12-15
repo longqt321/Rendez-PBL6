@@ -142,7 +142,6 @@ export interface ListPostsParams {
   pageSize: number
 }
 
-/** Feed phân trang keyset `(created_at, id)` giảm dần. */
 export async function listPosts(
   params: ListPostsParams,
 ): Promise<{ items: PostDto[]; next: Cursor | null }> {
@@ -184,7 +183,6 @@ export async function listPosts(
   }
 
   if (params.filter === "for-you") {
-    // Hybrid IG/Threads ranking: time-decay + địa điểm + ảnh + comment/save + độ hợp gu tác giả
     const viewerUuid = params.viewerId
     const rows: PostRow[] = await query
       .orderBy(
@@ -234,7 +232,6 @@ export async function listPosts(
   }
 }
 
-/** Một bài đăng còn sống — `null` khi không tồn tại/đã xoá. */
 export async function findPost(id: string, viewerId: string | null): Promise<PostDto | null> {
   const row = await basePostsQuery(viewerId)
     .where("p.id", "=", id)

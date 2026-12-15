@@ -48,7 +48,6 @@ export async function getRoomRecommendations(
 ): Promise<RoomRecommendationsResult> {
   const dto = await toRoomDtoAsync(room, viewerId, myMemberId)
 
-  // 1. Tính điểm trung tâm (centroid) từ các thành viên đã chia sẻ vị trí
   const membersWithCoords = dto.members.filter(
     (m): m is typeof m & { lat: number; lng: number } =>
       typeof m.lat === "number" && typeof m.lng === "number",
@@ -61,7 +60,6 @@ export async function getRoomRecommendations(
         }
       : null
 
-  // 2. Gom tiêu chí riêng theo từng thành viên
   const prefsByMember = new Map<string, MemberPrefSummary>()
   const activeProposals = room.proposals.filter((p) => p.status !== "dismissed")
   for (const p of activeProposals) {
@@ -98,7 +96,6 @@ export async function getRoomRecommendations(
     (p) => p.categories.size > 0 || p.districts.size > 0 || p.priceMax !== null || p.openNow,
   ).length
 
-  // 3. Lấy ứng viên đã ghim + tập quán công khai đang mở
   const pinnedByPlaceId = new Map(room.candidates.map((c) => [c.placeId, c]))
   const votesByCandidateId = new Map<string, { count: number; votedByMe: boolean }>()
   for (const v of room.votes) {
@@ -148,7 +145,6 @@ export async function getRoomRecommendations(
       if (ok) matchCount += 1
     }
 
-    // Nếu không phải quán được thành viên chủ động ghim và bị exclude -> bỏ qua
     if (excludedCount > 0 && !pinned) continue
 
     let avgDistanceKm: number | null = null

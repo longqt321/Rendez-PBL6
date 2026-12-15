@@ -19,31 +19,31 @@ const SHOWCASE_VENUES: readonly ShowcaseVenue[] = [
     id: "dau-ngot-cafe",
     name: "Dâu Ngọt Café",
     district: "Sơn Trà",
-    imageUrl: "/data/cold-start/images/venues/dau-ngot-cafe-1-800.webp",
+    imageUrl: "/data/images/venues/dau-ngot-cafe-1-800.webp",
   },
   {
     id: "wonderlust-coffee",
     name: "Wonderlust Coffee & Store",
     district: "Hải Châu",
-    imageUrl: "/data/cold-start/images/venues/wonderlust-coffee-gm-1-800.webp",
+    imageUrl: "/data/images/venues/wonderlust-coffee-gm-1-800.webp",
   },
   {
     id: "mi-quang-1a",
     name: "Mì Quảng 1A",
     district: "Hải Châu",
-    imageUrl: "/data/cold-start/images/venues/mi-quang-1a-gm-1-800.webp",
+    imageUrl: "/data/images/venues/mi-quang-1a-gm-1-800.webp",
   },
   {
     id: "hai-san-moc-quan",
     name: "Hải sản Mộc Quán",
     district: "Sơn Trà",
-    imageUrl: "/data/cold-start/images/venues/hai-san-moc-quan-gm-1-800.webp",
+    imageUrl: "/data/images/venues/hai-san-moc-quan-gm-1-800.webp",
   },
   {
     id: "reply-1988-cafe",
     name: "Reply 1988 Café",
     district: "Hải Châu",
-    imageUrl: "/data/cold-start/images/venues/reply-1988-cafe-gm-1-800.webp",
+    imageUrl: "/data/images/venues/reply-1988-cafe-gm-1-800.webp",
   },
 ]
 
@@ -162,7 +162,6 @@ export function AuthLayout({
         </div>
       </StickyAside>
 
-      {/* Cột phải: Form xác thực tập trung */}
       <main className="flex flex-col items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex items-center justify-between">

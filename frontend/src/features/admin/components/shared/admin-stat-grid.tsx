@@ -9,7 +9,6 @@ export interface AdminStatItem {
   readonly fullWidth?: boolean
 }
 
-/** Lưới chỉ số thống nhất dùng primitive `Item` của Rendez (thay các khối `div` tự ghép border). */
 export function AdminStatGrid({
   items,
   columns = 2,

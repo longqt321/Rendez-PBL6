@@ -1,4 +1,3 @@
-
 export const PLACE_REPORT_REASONS = [
   "closed",
   "wrong-info",
@@ -6,15 +5,15 @@ export const PLACE_REPORT_REASONS = [
   "outdated_menu",
   "wrong_image",
   "other",
-] as const
+] as const;
 
-export type PlaceReportReason = (typeof PLACE_REPORT_REASONS)[number]
+export type PlaceReportReason = (typeof PLACE_REPORT_REASONS)[number];
 
 export interface PlaceReport {
-  id: string
-  placeId: string
-  reason: PlaceReportReason
+  id: string;
+  placeId: string;
+  reason: PlaceReportReason;
 
-  detail: string | null
-  createdAt: string
+  detail: string | null;
+  createdAt: string;
 }

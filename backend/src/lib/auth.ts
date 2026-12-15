@@ -61,11 +61,9 @@ export const auth = betterAuth({
           return
         }
       } catch (error) {
-        // Lỗi SMTP không được lộ ra API (chống dò email) — chỉ log cho người vận hành.
         logger.error({ err: error, userId: user.id }, "Gửi email đặt lại mật khẩu thất bại")
       }
       if (env.NODE_ENV === "production") {
-        // Production không log token (ai đọc log lấy được thì reset hộ người khác).
         logger.warn({ userId: user.id }, "Yêu cầu đặt lại mật khẩu — chưa cấu hình SMTP")
         return
       }
@@ -100,7 +98,6 @@ export const auth = betterAuth({
           return
         }
       } catch (error) {
-        // Lỗi SMTP không được lộ ra API (chống dò email) — chỉ log cho người vận hành.
         logger.error({ err: error, userId: user.id }, "Gửi email xác thực thất bại")
       }
       if (!sent && env.NODE_ENV !== "production" && process.env.DEMO_AUTO_VERIFY_EMAIL === "true") {
@@ -112,7 +109,6 @@ export const auth = betterAuth({
         return
       }
       if (env.NODE_ENV === "production") {
-        // Production không log token (ai đọc log lấy được thì xác thực hộ người khác).
         logger.warn({ userId: user.id }, "Yêu cầu xác thực email — chưa cấu hình SMTP")
         return
       }
@@ -179,7 +175,6 @@ export async function notifyExistingUserSignUp(user: {
     forgotPasswordUrl: new URL("/forgot-password", env.APP_ORIGIN).toString(),
   })
   if (!sent && env.NODE_ENV !== "production") {
-    // Dev chưa có SMTP: không có mail thật, ghi nhận để người vận hành biết.
     logger.warn({ userId: user.id }, "Đăng ký trùng email đã xác thực — chưa cấu hình SMTP")
   }
   return "account-exists-mail"

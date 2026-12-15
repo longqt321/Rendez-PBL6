@@ -28,21 +28,16 @@ if (!parsed.success) {
 
 const raw = parsed.data
 
-/**
- * Kết nối trực tiếp Backend thật khi dev & production; chỉ bật mock in-memory
- * trong môi trường test (vitest), E2E mock, hoặc khi truyền `VITE_ENABLE_MOCKS=true` (`bun run dev:mock`).
- */
 const isTestMode = import.meta.env.MODE === "test"
 const enableMocks =
   raw.VITE_ENABLE_MOCKS === "true" || (isTestMode && raw.VITE_ENABLE_MOCKS !== "false")
 
-/** Tự đăng nhập user giả ở dev (mock phải bật); cờ `false` tắt để test 401. */
 const devBypassAuth = enableMocks && raw.VITE_DEV_BYPASS_AUTH !== "false"
 
 export const env = {
   apiBaseUrl: raw.VITE_API_BASE_URL,
   enableMocks,
   devBypassAuth,
-  /** Kịch bản lỗi của mock server — chỉ có ý nghĩa khi `enableMocks`. */
+
   mockScenario: raw.VITE_MOCK_SCENARIO ?? "ok",
 } as const

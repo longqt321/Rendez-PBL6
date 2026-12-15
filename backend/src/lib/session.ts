@@ -32,7 +32,7 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   }
 
   c.set("userId", user.id)
-  c.set("userRole", record.role as UserRole)
+  c.set("userRole", record.role)
   await next()
 })
 

@@ -170,7 +170,6 @@ export function ReviewForm({
           </div>
         </div>
 
-        {/* Progressive disclosure: chỉ mở phần món nên gọi & ghi chú khi đã chọn 1 mức */}
         {tier ? (
           <div className="flex flex-col gap-3 rounded-surface border border-border/60 bg-muted/30 p-3">
             <div className="flex flex-col gap-2">

@@ -127,7 +127,6 @@ export async function listSavedPlaces(
   return { items: page.map(toPlaceDto), next, total: Number(countRow?.total ?? 0) }
 }
 
-/** Hydrate danh sách địa điểm công khai theo mảng `ids` (giữ đúng thứ tự đầu vào, tránh N+1). */
 export async function listPublicPlacesByIds(ids: string[]): Promise<PlaceDto[]> {
   if (ids.length === 0) return []
   const uniqueIds = Array.from(new Set(ids))

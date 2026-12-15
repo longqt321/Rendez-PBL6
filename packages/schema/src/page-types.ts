@@ -1,23 +1,22 @@
-
-import type { ParsedFilterChip } from "./natural-query"
+import type { ParsedFilterChip } from "./natural-query";
 
 export interface PageMeta {
-  tookMs: number
+  tookMs: number;
 
-  cacheHit: boolean
+  cacheHit: boolean;
 
-  totalResults: number
+  totalResults: number;
 
-  didYouMean?: string | null
+  didYouMean?: string | null;
 
-  parsedFilters?: ParsedFilterChip[]
+  parsedFilters?: ParsedFilterChip[];
 
-  relaxedFilters?: boolean
+  relaxedFilters?: boolean;
 }
 
 export interface Page<T> {
-  items: T[]
-  next: string | null
+  items: T[];
+  next: string | null;
 
-  meta?: PageMeta
+  meta?: PageMeta;
 }

@@ -174,9 +174,6 @@ export async function listPlacesPaginated(
 }> {
   const promotion = promotePlaceFilters(filters)
 
-  // S-2 Pure-Intent SQL Fast-Path: khi query 100% bóc thành bộ lọc SQL cứng
-  // và không trùng chính xác tên quán, chạy SQL index trực tiếp (< 3ms)
-  // hỗ trợ đầy đủ mọi kiểu sort & cursor pagination vô hạn.
   if (filters.q && promotion.isPureSqlFastPath) {
     const baseConditions = buildConditionsFn({ ...filters, q: undefined })
     const exactMatch = await hasExactVenueName(filters.q, baseConditions)
@@ -190,7 +187,7 @@ export async function listPlacesPaginated(
       if (fastPage.total > 0 || cursor !== null) {
         return fastPage
       }
-      // Nếu fast-path trả 0 trên trang 1 (vd tên quán bắt đầu bằng cụm đó ở quận khác), rơi về hybrid fallback.
+
       const fallback = await hybridSearch(
         filters as PlaceFilters & { q: string },
         buildConditionsFn,
@@ -206,8 +203,6 @@ export async function listPlacesPaginated(
     }
   }
 
-  // Chạy Hybrid Search cho mọi truy vấn text trang 1 (kể cả khi có lat/lng hoặc sort=distance,
-  // vì Stage 4 đã tích hợp geo-decay mà không làm mất ngữ nghĩa tìm kiếm).
   if (filters.q && !cursor && (filters.sort === "newest" || filters.sort === "distance")) {
     const hybrid = await hybridSearch(filters as PlaceFilters & { q: string }, buildConditionsFn)
     if (hybrid) {
@@ -224,8 +219,6 @@ export async function listPlacesPaginated(
     }
   }
 
-  // Với sort=rating / sort=distance hoặc cursor > 1 khi có `q`, vẫn áp dụng promotedFilters
-  // (bộ lọc cứng bóc từ q + residualQuery) thay vì ép `AND` tất cả từ quận/giá vào `HAYSTACK`.
   const sqlFilters =
     filters.q && promotion.hasPromotedConstraints ? promotion.promotedFilters : filters
   const page = await runSqlPaginated(sqlFilters, cursor, pageSize, buildConditionsFn)

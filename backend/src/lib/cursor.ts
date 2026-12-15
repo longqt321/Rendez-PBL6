@@ -71,8 +71,6 @@ export function encodePlaceCursor(cursor: EncodablePlaceCursor): string {
       payload = `rating|${cursor.rating}|${cursor.reviewCount}|${toIsoTimestamp(cursor.createdAt)}|${cursor.id}`
       break
     case "distance":
-      // Khoảng cách rỗng = dòng cuối trang thiếu toạ độ (NULL) — giữ nguyên
-      // thông tin đó để trang sau biết phải lấy các dòng NULL có id lớn hơn.
       payload = `distance|${cursor.distance ?? ""}|${cursor.id}`
       break
   }
@@ -103,7 +101,7 @@ function decodeDistance(parts: string[], idPattern: RegExp): PlaceCursor | null 
   const id = parts[2]!
   if (!idPattern.test(id)) return null
   const distance = parseFiniteNumber(parts[1]!)
-  // Chuỗi không rỗng nhưng không phải số → cursor hỏng.
+
   if (parts[1] !== "" && distance === null) return null
   return { kind: "distance", distance, id }
 }

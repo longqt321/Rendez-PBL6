@@ -3,6 +3,7 @@ import { streamSSE, type SSEStreamingApi } from "hono/streaming"
 import type { AppEnv } from "../app"
 import { UUID_ID_RE, decodeCursor, encodeCursor, requireUuid } from "../lib/cursor"
 import { ApiError } from "../lib/errors"
+import { logger } from "../lib/logger"
 import { prisma } from "../lib/prisma"
 import { findNotificationById, listAllNotifications, listNotifications } from "../lib/notifications"
 import { requireAuth } from "../lib/session"
@@ -17,10 +18,11 @@ async function streamNotificationEvents(stream: SSEStreamingApi, userId: string)
   let unsubscribe = () => {}
   const closed = new Promise<void>((resolve) => {
     unsubscribe = subscribeNotifications(userId, (event) => {
-      // Ghi lỗi chỉ xảy ra khi client đã ngắt — `onAbort` đã dọn subscriber.
       void stream
         .writeSSE({ event: "notification-created", data: JSON.stringify(event) })
-        .catch(() => {})
+        .catch((err) => {
+          logger.debug({ err, userId }, "SSE notification-created write thất bại")
+        })
     })
     stream.onAbort(() => {
       unsubscribe()
@@ -28,14 +30,15 @@ async function streamNotificationEvents(stream: SSEStreamingApi, userId: string)
     })
   })
 
-  // Subscribe TRƯỚC khi đọc version để không mất update giữa hai bước.
   await stream.writeSSE({
     event: "notification-created",
     data: JSON.stringify({ version: notificationVersion(userId) }),
   })
 
   const heartbeat = setInterval(() => {
-    void stream.writeSSE({ event: "ping", data: "{}" }).catch(() => {})
+    void stream.writeSSE({ event: "ping", data: "{}" }).catch((err) => {
+      logger.debug({ err, userId }, "SSE notification ping thất bại")
+    })
   }, SSE_HEARTBEAT_MS)
 
   await closed

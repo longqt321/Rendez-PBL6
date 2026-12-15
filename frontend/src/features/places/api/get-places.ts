@@ -45,16 +45,13 @@ function resolveDistrict(room: DiscoverFilters["room"], district?: string) {
 export function placesQueryParams(filters: DiscoverFilters) {
   const room = filters.room
   return {
-    // Khi có phòng: category/district lấy từ danh sách của phòng (nhiều phần
-    // tử phân tách dấu phẩy), bỏ qua filter cá nhân trên URL.
     category: resolveCategory(room, filters.category),
     district: resolveDistrict(room, filters.district),
     q: room ? undefined : filters.query.trim() || undefined,
-    // Phòng có priceMax thì thắng filter giá cá nhân (thứ tự ưu tiên hiện có).
+
     priceMax: room?.priceMax ?? filters.priceMax,
     openNow: filters.openNow ? "true" : undefined,
-    // `/places/map` bỏ qua sort phía server — gửi cũng vô hại, giữ một nguồn
-    // dựng params duy nhất cho cả lưới lẫn bản đồ.
+
     sort: filters.sort && filters.sort !== "newest" ? filters.sort : undefined,
     lat: filters.sort === "distance" ? filters.coords?.lat : undefined,
     lng: filters.sort === "distance" ? filters.coords?.lng : undefined,

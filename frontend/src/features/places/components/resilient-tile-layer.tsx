@@ -4,12 +4,6 @@ import "leaflet.tilelayer.fallback"
 import { TileLayer, useMap } from "react-leaflet"
 import { OSM_TILE_LAYER_PROPS, OSM_TILE_URL } from "../lib/map-tiles"
 
-/**
- * Bọc `L.tileLayer.fallback` (plugin cộng đồng `leaflet.tilelayer.fallback`):
- * khi tile mức zoom cao tạm lỗi hoặc chưa có trong cache offline, tự động
- * scale mượt từ tile cha ở mức zoom thấp hơn; đồng thời giữ nguyên tương thích
- * mock `<TileLayer />` trong môi trường test jsdom.
- */
 export function ResilientTileLayer() {
   const map = useMap()
   const isRealLeafletMap =

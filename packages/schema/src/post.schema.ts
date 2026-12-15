@@ -1,6 +1,6 @@
-import { placeSummarySchema } from "./place.schema"
-import { z } from "zod"
-import type { Author, Post } from "./types/post"
+import { placeSummarySchema } from "./place.schema";
+import { z } from "zod";
+import type { Author, Post } from "./types/post";
 
 export const authorSchema = z.object({
   id: z.string(),
@@ -8,7 +8,7 @@ export const authorSchema = z.object({
   handle: z.string(),
   initials: z.string(),
   avatarUrl: z.string().nullable().optional(),
-}) satisfies z.ZodType<Author>
+}) satisfies z.ZodType<Author>;
 
 export const postSchema = z.object({
   id: z.string(),
@@ -23,7 +23,7 @@ export const postSchema = z.object({
   likedByMe: z.boolean(),
   savedByMe: z.boolean(),
   images: z.array(z.string()),
-}) satisfies z.ZodType<Post>
+}) satisfies z.ZodType<Post>;
 
 export const updatePostInputSchema = z
   .object({
@@ -32,4 +32,4 @@ export const updatePostInputSchema = z
   })
   .refine((v) => v.caption !== undefined || v.pinned !== undefined, {
     message: "Cần cung cấp nội dung hoặc trạng thái ghim",
-  })
+  });

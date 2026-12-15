@@ -4,7 +4,7 @@ import type { PlaceFilters } from "./types"
 export interface QueryPromotionResult {
   parsed: ParsedNaturalQuery | null
   promotedFilters: PlaceFilters
-  /** True khi toàn bộ câu truy vấn phân rã gọn về điều kiện SQL cứng (loại hình, quận, mức giá, loại trừ) và không còn từ khoá/tag/24-7 dư. */
+
   isPureSqlFastPath: boolean
   hasPromotedConstraints: boolean
 }
@@ -23,8 +23,7 @@ export function promotePlaceFilters(filters: PlaceFilters): QueryPromotionResult
   const parsed = parseNaturalFilterQuery(rawQ)
   const categories = filters.categories.length > 0 ? filters.categories : parsed.categories
   const districts = filters.districts.length > 0 ? filters.districts : parsed.districts
-  // Explicit UI priceMax stays a hard filter; NL-inferred priceMax/priceMin become soft boosts
-  // so 83.3% places with price_level IS NULL are not silently dropped.
+
   const priceMax = filters.priceMax
   const softPriceMax = filters.priceMax === undefined ? parsed.priceMax : undefined
   const softPriceMin = filters.priceMin === undefined ? parsed.priceMin : undefined
@@ -33,7 +32,7 @@ export function promotePlaceFilters(filters: PlaceFilters): QueryPromotionResult
   ]
   const excludeDistricts = [...new Set([...filters.excludeDistricts, ...parsed.excludeDistricts])]
   const excludeKeywords = [...new Set([...filters.excludeKeywords, ...parsed.excludeKeywords])]
-  // NL-inferred tags become soft preferences instead of hard AND filters.
+
   const softTags = [...new Set([...(filters.softTags ?? []), ...parsed.tags])]
   const alwaysOpen = Boolean(filters.alwaysOpen || parsed.alwaysOpen)
   const openLate = Boolean(filters.openLate || parsed.openLate)
@@ -55,7 +54,6 @@ export function promotePlaceFilters(filters: PlaceFilters): QueryPromotionResult
     openLate ||
     Boolean(landmarkQuery)
 
-  // Only take the pure SQL fast-path when there is no residual query AND no soft/temporal/landmark cues.
   const isPureSqlFastPath =
     parsed.residualQuery.length === 0 &&
     hasHardConstraints &&
