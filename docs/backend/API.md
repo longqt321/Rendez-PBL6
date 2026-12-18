@@ -13,7 +13,7 @@
 | Hạng mục | Quy ước |
 |---|---|
 | Base URL (dev) | `http://localhost:8000/api/v1` |
-| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/session` hoặc `/auth/verify-email`; `/register` không tạo phiên trừ khi `DEMO_AUTO_VERIFY_EMAIL=true` và SMTP chưa gửi được mail) |
+| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/session` hoặc `/auth/verify-email`; `/register` không tạo phiên; nếu SMTP lỗi và `DEMO_AUTO_VERIFY_EMAIL=true` ngoài production thì email được kích hoạt tự động nhưng response vẫn có thể yêu cầu xác thực — đăng nhập lại để vào app) |
 | Định dạng | JSON UTF-8; request có body phải gửi `Content-Type: application/json` |
 | Lỗi | `{ "message": "..." }` + status 400/401/403/404/409/413/429/500 |
 | Request id | Mọi response có header `X-Request-Id` (UUID), log server dùng cùng id |

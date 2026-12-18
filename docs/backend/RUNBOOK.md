@@ -55,7 +55,7 @@ CORS. `bun run dev:all` khởi động cả Postgres/Redis, migration rồi hai 
 | `TRUSTED_PROXIES` | — | rỗng | CSV IP/mạng proxy tin tưởng (để lấy IP client thật cho rate limit); rỗng = chỉ tin socket trực tiếp |
 | `REDIS_URL` | — | `redis://127.0.0.1:6379` | Rate limit, cache, dedupe `/events`, vị trí GPS đồng bộ; rỗng → fallback in-memory |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | rỗng | Đủ cặp → bật đăng nhập Google OAuth (nút hiện ở trang đăng nhập/đăng ký) |
-| `DEMO_AUTO_VERIFY_EMAIL` | — | `false` (compose) | Chỉ khi `true` + `NODE_ENV != production` + SMTP gửi thất bại mới tự đánh dấu email đã xác thực; demo SMTP thật để **`false`** |
+| `DEMO_AUTO_VERIFY_EMAIL` | — | `false` (`backend/.env.example`, `compose.yaml`) | Chỉ khi `true` + `NODE_ENV != production` + SMTP gửi thất bại mới tự đánh dấu email đã xác thực; SMTP gửi thành công vẫn bắt buộc bấm link. Demo local đặt `true` trong root `.env` làm fallback; production luôn bỏ qua cờ này |
 | `DATA_DIR` | — | source `backend/data` / `backend/data` theo cwd | Thư mục runtime: model `models/hetero-lightgcn.json`, ảnh upload `uploads/`, tile cache; trong Docker là `/app/backend/data` |
 | `MEDIA_LOCAL_FALLBACK` | — | bật | `false` → tắt kho ảnh cục bộ `DATA_DIR/uploads`; khi đó thiếu R2 sẽ trả `503` |
 | `EMBEDDING_SERVICE_URL` | — | rỗng | URL `ml-service` (vd `http://ml-service:8001`) cho `/embed`; rỗng → nạp model local trong tiến trình |
@@ -67,6 +67,10 @@ CORS. `bun run dev:all` khởi động cả Postgres/Redis, migration rồi hai 
 
 Env được validate **một lần lúc boot** (`backend/src/env.ts`); sai → process thoát ngay
 với thông báo rõ, không chạy nửa vời.
+
+`compose.yaml` nạp `backend/.env` qua `env_file`, nhưng ghi đè `DEMO_AUTO_VERIFY_EMAIL`,
+`APP_ORIGIN`, `BETTER_AUTH_URL` bằng giá trị interpolate từ root `.env`/shell. Sửa 3 biến này xong
+phải recreate `api`; riêng `APP_ORIGIN` còn phải build lại `web` (`VITE_APP_ORIGIN`).
 
 ## 4. Migration và seed
 
@@ -145,7 +149,8 @@ mỗi lần chạy giành khóa `pg_try_advisory_lock` để an toàn khi có nh
 | `/media` trả 503 | thiếu R2 **và** `MEDIA_LOCAL_FALLBACK=false` | điền 4 biến `R2_*`, hoặc bỏ cờ tắt fallback — hướng dẫn: [R2-SETUP.md](./R2-SETUP.md) |
 | Upload ảnh báo lỗi CORS trong console | bucket chưa có CORS Policy | thêm CORS Policy cho bucket (mục 3 của R2-SETUP.md) |
 | Không nhận được mail quên mật khẩu | chưa cấu hình SMTP hoặc key/domain sai | điền `SMTP_*` + `MAIL_FROM` — hướng dẫn: [SMTP-SETUP.md](./SMTP-SETUP.md); xem log `Gửi email đặt lại mật khẩu thất bại` |
-| Không nhận được mail xác thực khi đăng ký | chưa cấu hình SMTP | như trên; dev xem log `DEV ONLY — link xác thực email`, lỗi gửi xem log `Gửi email xác thực thất bại` |
+| Không nhận được mail xác thực khi đăng ký | chưa cấu hình SMTP | như trên; dev xem log `DEV ONLY — link xác thực email` (khi `DEMO_AUTO_VERIFY_EMAIL=false`), lỗi gửi xem log `Gửi email xác thực thất bại` |
+| Đăng ký báo cần xác thực nhưng không có mail, đăng nhập lại được | SMTP gửi thất bại + `DEMO_AUTO_VERIFY_EMAIL=true` (non-prod) đã tự kích hoạt email | xem log `DEMO_AUTO_VERIFY_EMAIL=true — tự động kích hoạt...`; sửa SMTP để nhận mail thật; muốn chặn cứng luồng chờ xác thực thì đặt `false` rồi recreate `api` |
 | Đăng nhập báo "Email chưa được xác thực" | user tạo trước khi bật verification mà migration backfill chưa chạy | chạy `bun run db:deploy` (migration `20261112010000_email_verified_backfill`); hoặc gửi lại mail xác thực từ trang đăng nhập |
 | 429 liên tục khi test tay | rate limit Redis (khoá `rl:*`, fallback in-memory) theo IP/tài khoản | chờ hết cửa sổ, xoá khoá `rl:*` trong Redis (hoặc đặt `BYPASS_RATE_LIMIT=1` khi chạy test/load-test) |
 | SSE không nhận cập nhật | `pubsub` chưa init hoặc kết nối DB lỗi | Sự kiện phòng/thông báo đi qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`); kiểm tra log `pubsub.init()` và kết nối Postgres |

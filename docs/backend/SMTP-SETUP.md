@@ -10,8 +10,8 @@
 > `POST /api/v1/auth/request-password-reset` (quên mật khẩu).
 >
 > Backend dùng **nodemailer** với SMTP chuẩn, nên đổi nhà cung cấp chỉ cần đổi biến môi
-> trường. Khi chưa có SMTP, dev/test ghi link vào log (`DEV ONLY — ...`); production không ghi
-> token và mail không gửi được.
+> trường. Khi chưa có SMTP, dev/test ghi link vào log (`DEV ONLY — ...`) nếu
+> `DEMO_AUTO_VERIFY_EMAIL=false`; production không ghi token và mail không gửi được.
 
 ## Chọn cách gửi mail
 
@@ -49,7 +49,8 @@ SMTP_PORT=465
 SMTP_USER=your.account@gmail.com
 SMTP_PASSWORD=abcdefghijklmnop
 MAIL_FROM=Rendez <your.account@gmail.com>
-DEMO_AUTO_VERIFY_EMAIL=false
+# Local/demo: chỉ fallback tự kích hoạt khi SMTP gửi thất bại; mail gửi thành công vẫn bắt buộc bấm link.
+DEMO_AUTO_VERIFY_EMAIL=true
 ```
 
 - `SMTP_PORT=465` dùng SMTPS (backend tự đặt `secure: true`); nếu bị chặn cổng, thử `587`
@@ -105,7 +106,7 @@ SMTP_PORT=465
 SMTP_USER=resend
 SMTP_PASSWORD=re_xxxxxxxxxxxx
 MAIL_FROM=Rendez <no-reply@mail.tenmien.vn>
-DEMO_AUTO_VERIFY_EMAIL=false
+DEMO_AUTO_VERIFY_EMAIL=true
 ```
 
 ### 2.4 Test nhanh khi chưa muốn xác minh domain
@@ -118,12 +119,18 @@ dùng để tự thử luồng, không gửi được cho người khác.
 `mailConfigured` bật khi có đủ `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`.
 `SMTP_PORT` mặc định `465`. Không commit credentials: `.env` đã nằm trong `.gitignore`.
 
-`DEMO_AUTO_VERIFY_EMAIL`: mặc định `false` (kể cả `compose.yaml`). Chỉ khi đặt `true`,
-`NODE_ENV != production` **và** gửi mail thất bại thì backend mới tự đánh dấu email đã xác thực.
-Demo với SMTP thật phải để **`false`** để kiểm thử đúng luồng nhận mail.
+`DEMO_AUTO_VERIFY_EMAIL`: mặc định `false` trong `backend/.env.example` và `compose.yaml`.
+Khi đặt `true` (chỉ có tác dụng khi `NODE_ENV != production`): nếu SMTP gửi **thành công**, mail
+thật vẫn gửi và tài khoản vẫn phải bấm link xác thực; chỉ khi SMTP gửi thất bại hoặc chưa cấu
+hình thì backend mới tự đánh dấu email đã xác thực (log `DEMO_AUTO_VERIFY_EMAIL=true — tự động
+kích hoạt...`). **Demo local hiện đặt `true`** trong root `.env` để không chặn nếu Gmail SMTP lỗi;
+response `/register` khi đó vẫn có thể báo `requiresVerification: true`, chỉ cần đăng nhập lại.
+Muốn kiểm thử chặt luồng chờ xác thực thì đặt `false` rồi recreate `api`. Production luôn bỏ qua
+cờ này.
 
-- **Local:** điền vào `backend/.env`; `compose.yaml` đọc qua `env_file`, `bun run dev:api` cũng
-  đọc file này.
+- **Local:** điền `SMTP_*` + `MAIL_FROM` vào `backend/.env`; `compose.yaml` đọc qua `env_file`
+  nhưng ghi đè `DEMO_AUTO_VERIFY_EMAIL` bằng giá trị từ root `.env`/shell. `bun run dev:api`
+  đọc trực tiếp `backend/.env`.
 - **Production:** thêm cùng các biến vào env file cạnh compose (`/srv/rendez/.env`) và truyền
   `--env-file` (xem `docs/HUONG-DAN-CHAY-VA-NGHIEM-THU.md` mục 2). `deploy/compose.prod.yml` đã
   map sẵn `SMTP_*` + `MAIL_FROM` vào container `api`; production không log link/token khi gửi
@@ -154,9 +161,13 @@ cd backend && bun run dev
 3. Gửi lại mail xác thực: `POST /api/v1/auth/send-verification-email` với `{"email":"..."}`.
 4. Nếu dùng Resend: kiểm tra **Emails** (https://resend.com/emails) — mail gửi qua SMTP cũng
    xuất hiện ở đây. Với Gmail: kiểm tra hộp thư **Đã gửi** của tài khoản.
-5. Nếu chưa cấu hình SMTP (dev/test): xem log API
+5. Nếu chưa cấu hình SMTP (dev/test) và `DEMO_AUTO_VERIFY_EMAIL=false`: xem log API
    `docker compose logs api | grep "DEV ONLY"` để lấy link xác thực/đặt lại mật khẩu.
    Production không bao giờ ghi token/link vào log.
+6. Nếu muốn kiểm tra fallback (SMTP lỗi): log có `Gửi email xác thực thất bại` và
+   `DEMO_AUTO_VERIFY_EMAIL=true — tự động kích hoạt...`; tài khoản đã `emailVerified=true`,
+   đăng nhập lại sẽ vào app. Khi SMTP hoạt động bình thường, log có
+   `Đã gửi email xác thực` / `Đã gửi email đặt lại mật khẩu`.
 
 Lỗi thường gặp:
 
@@ -170,6 +181,7 @@ Lỗi thường gặp:
 | Resend `535`/auth failed | API key sai, hết hạn hoặc đã revoke | tạo key mới trong **API keys** |
 | Mail vào spam | thiếu DKIM/SPF/DMARC (Resend) hoặc gửi từ Gmail tới người lạ | kiểm tra DNS/DMARC; nhờ người nhận kiểm tra Spam; tránh gửi hàng loạt |
 | Đăng nhập báo email chưa xác thực | chưa bấm link hoặc mail chưa gửi tới người nhận | gửi lại mail xác thực; kiểm tra log `Gửi email ... thất bại` |
+| Đăng ký báo cần xác thực nhưng không có mail, đăng nhập lại được ngay | SMTP lỗi + `DEMO_AUTO_VERIFY_EMAIL=true` đã tự kích hoạt email | xem log `Gửi email ... thất bại` để sửa SMTP; muốn chặn cứng luồng chờ xác thực thì đặt `DEMO_AUTO_VERIFY_EMAIL=false` rồi recreate `api` |
 | Log `Gửi email ... thất bại` | lỗi SMTP/circuit breaker sau 2 lần lỗi liên tiếp | sửa cấu hình; breaker nửa mở sau 60 giây, timeout mỗi lần 4 giây |
 
 ## 5. Ghi chú vận hành
@@ -183,4 +195,6 @@ Lỗi thường gặp:
 - **Rate limit:** `request-password-reset` và `send-verification-email` có rate limit riêng để
   tránh spam/cạn quota từ một IP/người dùng.
 - **Bỏ qua SMTP khi dev:** để trống `SMTP_*` API vẫn chạy bình thường và in link `DEV ONLY`
-  vào log; không dùng `DEMO_AUTO_VERIFY_EMAIL=true` cho kịch bản demo chính.
+  vào log (khi `DEMO_AUTO_VERIFY_EMAIL=false`). Demo local hiện đặt
+  `DEMO_AUTO_VERIFY_EMAIL=true` làm fallback khi SMTP lỗi; SMTP gửi thành công vẫn gửi mail thật
+  và bắt buộc xác thực. Production luôn tắt fallback này.

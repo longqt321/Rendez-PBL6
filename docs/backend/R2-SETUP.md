@@ -6,6 +6,11 @@
 > [API tokens](https://developers.cloudflare.com/r2/api/tokens/).
 > Nếu tên mục khác đi, tìm theo từ khoá trong ngoặc.
 >
+> **Demo local hiện tại không bật R2:** 5 biến `R2_*` đang được comment/tắt trong
+> `backend/.env`, ảnh upload lưu kho cục bộ `deploy/runtime/api-data/uploads` (container
+> `/app/backend/data/uploads`) và phục vụ qua `${APP_ORIGIN}/api/v1/media/files/...`.
+> Tài liệu này dùng khi muốn bật Cloudflare R2 thật.
+>
 > **Không bắt buộc để chạy thử:** API có sẵn kho cục bộ `DATA_DIR/uploads` (mặc định
 > `backend/data/uploads`) khi `MEDIA_LOCAL_FALLBACK` bật (mặc định bật, trừ `NODE_ENV=test`).
 > Thiếu R2 thì `POST /api/v1/media` trả URL upload nội bộ thay vì lỗi; chỉ khi đặt

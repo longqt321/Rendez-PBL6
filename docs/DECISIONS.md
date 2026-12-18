@@ -2,7 +2,7 @@
 
 > **Cập nhật 2026-12-17 — Đóng băng phạm vi đồ án.** Các quyết định cũ ghi "Đã áp dụng" về những
 > tính năng đã bị cắt sau đây được hiểu là **lịch sử**; nguồn sự thật hiện hành là bảng dưới,
-> `docs/BACKLOG.md` và D-070 → D-072.
+> `docs/BACKLOG.md` và D-070 → D-073.
 
 ## Trạng thái tính năng hiện hành (2026-12-17)
 
@@ -14,7 +14,7 @@
 | Phòng nhóm: đề xuất, tiêu chí, bỏ phiếu 3 chế độ, chốt quán, SSE | **Đang dùng** | |
 | Cộng đồng: bài đăng, bình luận, follow, thông báo SSE, đề xuất quán | **Đang dùng** | Không còn DM |
 | Quản trị `/admin`: Tổng quan, Báo cáo, Đề xuất quán, Địa điểm, Người dùng | **Đang dùng** | 5 tab; giữ `AuditLog` |
-| R2 (presigned PUT) + SMTP thật cho xác thực email/quên mật khẩu | **Đang dùng — P0 demo** | `DEMO_AUTO_VERIFY_EMAIL=false` |
+| SMTP thật cho xác thực email/quên mật khẩu; upload ảnh kho cục bộ (fallback) hoặc R2 | **Đang dùng — P0 demo** | Demo local: Gmail SMTP + `DEMO_AUTO_VERIFY_EMAIL=true` (chỉ fallback khi SMTP lỗi); R2 tắt, ảnh lưu `DATA_DIR/uploads` |
 | Landmarks thành phố + đồng bộ GPS `/me/location` | **Đang dùng** | Bỏ điểm neo cá nhân |
 | Direct messages (`/messages`, `DirectMessage`, block) | **Đã cắt (2026-12-17)** | Gỡ schema, API, UI, thông báo |
 | Daily picks (`/places/daily-picks`, `DailyPick`, cron) | **Đã cắt (2026-12-17)** | |
@@ -3295,3 +3295,31 @@ Các quyết định đã triển khai trong tháng 12/2026, gom về đây đ�
 6. **Bảo mật/chuẩn hoá**: RFC 9457, IETF `RateLimit-*`, WCAG 2.2 AA, CSP/security headers, che PII
    admin, `DEMO_AUTO_VERIFY_EMAIL` khoá khỏi production, `@turf/distance` thay haversine tự viết,
    Kysely + Prisma native cho CRUD, ESLint type-aware toàn 3 workspace.
+
+---
+
+## D-073 — Chốt cấu hình demo local: Gmail SMTP + fallback auto-verify, ảnh lưu local, Funnel HTTPS (2026-12-18)
+
+**Ngày:** 2026-12-18
+**Trạng thái:** Đã áp dụng
+
+### Quyết định
+- Dùng Gmail SMTP thật (`smtp.gmail.com:465`, App Password) cho xác thực email và đặt lại mật khẩu.
+- `DEMO_AUTO_VERIFY_EMAIL=true` chỉ là fallback ngoài production khi SMTP gửi thất bại/chưa cấu
+  hình; SMTP gửi thành công vẫn bắt buộc bấm link trong mail. Production luôn bỏ qua cờ này.
+- Demo local tắt Cloudflare R2 (comment 5 biến `R2_*` trong `backend/.env`): ảnh upload lưu
+  `DATA_DIR/uploads` (`deploy/runtime/api-data/uploads` trong compose) và trả URL theo `APP_ORIGIN`
+  qua `/api/v1/media/files/...`.
+- Root `.env` (gitignored) ghi đè qua compose interpolation: `APP_ORIGIN`/`BETTER_AUTH_URL` trỏ
+  `https://hoangngan.tailc69000.ts.net`, `DEMO_AUTO_VERIFY_EMAIL=true`; `web` build với
+  `VITE_APP_ORIGIN` cùng domain; Tailscale Funnel proxy về `https://localhost:5173`.
+- Đổi `APP_ORIGIN` phải build lại `web`; đổi biến môi trường API phải recreate `api`.
+
+### Kiểm chứng
+- Gmail SMTP thật gửi mail xác thực thật (`201 {"requiresVerification":true}`, log
+  `Đã gửi email xác thực`, DB `email_verified=false`), link verify mở qua Funnel về
+  `/verify-email?verified=1`.
+- Khi SMTP lỗi + `DEMO_AUTO_VERIFY_EMAIL=true`: tài khoản tự `email_verified=true`, đăng nhập lại 200.
+- Upload local: `POST /api/v1/media` 201, `PUT` 200, `GET /api/v1/media/files/...` 200 qua cả
+  localhost và Funnel; không có request tới R2.
+- Dữ liệu test đã dọn; DB giữ catalog 1.729 quán / 1.564 ảnh; R2 bucket thật chưa kiểm thử live.

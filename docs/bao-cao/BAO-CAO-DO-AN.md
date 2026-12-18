@@ -1763,7 +1763,7 @@ Chiến lược kiểm thử tự động gồm bốn tầng (Hình 2.1). Các k
 | 3. Frontend Unit & Component | Vitest, Testing Library, `fast-check` | 51 tệp | 233/233 ca đạt (51/51 tệp) | 100% | Cô lập vai trò Quản trị/Người dùng, tách bộ lọc URL, tính điểm nhóm, hoàn tác lạc quan |
 | 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 22 tệp | 51/51 ca đạt (22/22 tệp, project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE |
 
-Tổng bốn tầng: **129 tệp và 709 ca kiểm thử** trên mã nguồn hiện hành, tất cả đều đạt 100%; không còn ca lỗi tiền tồn tại trong `backend/test/places.test.ts`. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 1.630 mức giá dạng khoảng VNĐ thành bậc 1–3; (iii) ca `frontend/e2e/discover-sort.spec.ts` đếm toàn bộ thẻ `h3` của trang (gồm cả 3 thẻ dải *Gợi ý hôm nay* vốn ẩn khi bật `sort=distance`) — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề.
+Tổng bốn tầng: **129 tệp và 709 ca kiểm thử** trên mã nguồn hiện hành, tất cả đều đạt 100%; không còn ca lỗi tiền tồn tại trong `backend/test/places.test.ts`. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 1.630 mức giá dạng khoảng VNĐ thành bậc 1–3; (iii) ca kiểm thử sắp xếp khám phá đếm toàn bộ tiêu đề thẻ trên trang thay vì chỉ vùng kết quả — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề thẻ.
 
 Quá trình viết ca kiểm thử biên, ngoại lệ và tương tranh đã phát hiện và xử lý triệt để các lỗi thực tế: (1) thiếu khóa `post_id` khiến công việc quét lại tạo thông báo đề xuất địa điểm trùng; (2) tranh chấp TOCTOU cho phép phiếu bầu ghi nhận muộn sau khi chốt phòng; (3) bộ đếm tương tác có thể giảm âm khi hoàn tác lạc quan gặp lỗi mạng; và (4) xung đột vùng nhận con trỏ của thanh công cụ nổi với nút phóng to bản đồ cùng trạng thái đóng menu chọn quận.
 
@@ -2112,8 +2112,8 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 6. **Độ phủ siêu dữ liệu hình ảnh.** 165/1.729 địa điểm (9,5%) chưa có ảnh thật và dùng placeholder theo hạng mục.
 7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,94 GB).
 8. **Môi trường đo tải.** k6 chạy trên cùng máy chủ vật lý gây tranh chấp CPU ở mức tải cực đại; các số liệu mục 4.5.1–4.5.2 gắn với ảnh chụp 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB, chưa đo lại trên `compose.yaml` hiện hành.
-9. **Tích hợp hạ tầng đám mây ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai. Cloudflare R2 và SMTP thật đã được cấu hình qua biến môi trường trong `backend/.env`, có cài đặt mã nguồn và kiểm chứng ở lớp hợp đồng giao tiếp (52/52 tệp kiểm thử API đạt), nhưng chưa chạy kiểm thử live với bucket và hộp thư thật; tile bản đồ production chưa có SLA và chứng chỉ TLS trên tên miền thật.
-10. **Phạm vi chạy E2E.** Đợt chạy gần nhất chỉ thực hiện project `mock` (22 tệp, 51 ca); nhánh E2E nối backend thật qua `E2E_BACKEND_URL` cần PostgreSQL thật và tài khoản kiểm thử, chưa chạy lại trong đợt này.
+9. **Tích hợp hạ tầng ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai. Luồng xác thực email đã được kiểm chứng live qua Gmail SMTP thật (gửi mail thật, mở link xác thực qua HTTPS công khai, và cơ chế dự phòng tự kích hoạt khi gửi thất bại); upload ảnh đã được kiểm chứng live với kho cục bộ qua HTTPS công khai. Cloudflare R2 mới được kiểm chứng ở lớp hợp đồng giao tiếp (52/52 tệp kiểm thử API đạt), chưa chạy với bucket thật; tile bản đồ production chưa có SLA và chứng chỉ TLS trên tên miền riêng.
+10. **Phạm vi chạy E2E.** Đã chạy cả project `mock` (22 tệp, 51 ca) và nhánh nối backend thật qua `E2E_BACKEND_URL` (47 ca đạt, 4 ca bỏ qua có chủ đích); CI vẫn chưa chạy nhánh backend thật vì cần PostgreSQL thật và tài khoản kiểm thử.
 
 ## 5.3. Hướng phát triển
 
@@ -2124,7 +2124,7 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 5. Tự động đồng bộ vector nhúng `bge-m3` theo sự kiện ngay khi quản trị viên tạo/cập nhật/phê duyệt địa điểm.
 6. Bổ sung CI chạy nhánh E2E nối backend thật (`E2E_BACKEND_URL`) trên PostgreSQL thật để phủ các luồng xác thực, đặt lại mật khẩu và Cổng quản trị.
 7. Bổ sung nốt ảnh thật cho 165 địa điểm còn thiếu và mở rộng E2E cho `/admin`.
-8. Hoàn tất kiểm thử nghiệm thu live trên hạ tầng đám mây thật (Cloudflare R2, SMTP sản xuất, tile bản đồ có SLA, TLS tự động).
+8. Hoàn tất kiểm thử nghiệm thu live trên hạ tầng đám mây thật (Cloudflare R2 bucket thật, SMTP với tên miền sản xuất, tile bản đồ có SLA, TLS tự động trên tên miền riêng).
 
 
 

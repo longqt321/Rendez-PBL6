@@ -34,7 +34,7 @@ Marker gom cụm theo mức zoom, đồng bộ với bộ lọc trên URL nên c
 
 ![Phòng nhóm với xếp hạng ứng viên](docs/readme/rooms.png)
 
-Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / `good` / `ok` / `not_for_me`), và trang quản trị kiểm duyệt. Đăng ký/quên mật khẩu gửi mail thật qua SMTP, ảnh upload trực tiếp lên Cloudflare R2 bằng presigned URL (có fallback kho cục bộ khi dev).
+Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / `good` / `ok` / `not_for_me`), và trang quản trị kiểm duyệt. Đăng ký/quên mật khẩu gửi mail thật qua SMTP, ảnh upload trực tiếp lên Cloudflare R2 bằng presigned URL hoặc lưu kho cục bộ (fallback mặc định khi chưa cấu hình R2).
 
 ![Bảng tin cộng đồng](docs/readme/social.png)
 
@@ -46,7 +46,7 @@ Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / 
 | Database | PostgreSQL 17, 38 model, 14 enum, 37 migration |
 | Backend | Hono 4 trên Bun, 15 router module + `/healthz` + better-auth, 52 file test |
 | Frontend | React 19 + Vite, 51 file test (233 test), 22 spec Playwright (mock) |
-| Dịch vụ nền | Redis 7 (rate-limit, cache), `croner` với advisory lock Postgres cho 4 job định kỳ, ML service Python lo embedding `bge-m3` và huấn luyện LightGCN; SMTP gửi mail thật, Cloudflare R2 lưu ảnh |
+| Dịch vụ nền | Redis 7 (rate-limit, cache), `croner` với advisory lock Postgres cho 4 job định kỳ, ML service Python lo embedding `bge-m3` và huấn luyện LightGCN; SMTP gửi mail thật, lưu ảnh Cloudflare R2 hoặc kho cục bộ |
 
 Chi tiết stack và quyết định kiến trúc: [`docs/STACK.md`](docs/STACK.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md).
 

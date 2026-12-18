@@ -7,7 +7,7 @@ Ngày **2026-12-17**, toàn bộ file HTML stale đã được xoá khỏi tài 
 Nguồn sự thật hiện hành:
 
 - `docs/bao-cao/BAO-CAO-DO-AN.md` — kiến trúc, ERD, luồng xử lý và số liệu đã đồng bộ.
-- `docs/STACK.md` — stack thực tế (bge-m3 1024 chiều, 38 model/14 enum/37 migration, 15 router, 5 tab quản trị, R2 + SMTP thật).
+- `docs/STACK.md` — stack thực tế (bge-m3 1024 chiều, 38 model/14 enum/37 migration, 15 router, 5 tab quản trị, R2/kho cục bộ + SMTP thật).
 - `docs/DECISIONS.md` — bảng trạng thái tính năng hiện hành và D-070 → D-072.
 - `docs/backend/API.md` — hợp đồng API sau khi bỏ DM/daily-picks/anchors/geocode/block/collaborators/telemetry.
 

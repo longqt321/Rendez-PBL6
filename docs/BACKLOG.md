@@ -1,6 +1,6 @@
 # BACKLOG
 
-Cập nhật 2026-12-17 sau đợt **đóng băng phạm vi** phục vụ báo cáo đồ án.
+Cập nhật 2026-12-18 sau đợt **đóng băng phạm vi** phục vụ báo cáo đồ án và chốt cấu hình demo local.
 
 Phạm vi bảo vệ: **Rendez = tìm quán Đà Nẵng + chốt quán nhóm**, 2 trục AI: (1) tìm kiếm lai ghép tiếng Việt (FTS + `pg_trgm` + vector `bge-m3` 1024d + RRF), (2) gợi ý Hetero-Geo-LightGCN. Kịch bản demo chỉ gồm 5 tuyến: Khám phá/Tìm kiếm, Chi tiết/Đánh giá, Bản đồ, Phòng nhóm, Cộng đồng + Quản trị.
 
@@ -13,11 +13,15 @@ Phạm vi bảo vệ: **Rendez = tìm quán Đà Nẵng + chốt quán nhóm**, 
 - [x] **Sửa đường chạy Docker/data/embedding**:
   - Thêm `backend/src/lib/data-dir.ts` (`DATA_DIR`, fallback source/project data); `self-trained.ts` đọc `models/hetero-lightgcn.json` và `media-storage.ts` ghi `uploads/` qua `DATA_DIR`.
   - `backend/Dockerfile`: đặt `DATA_DIR=/app/backend/data`, copy `hetero-lightgcn.json`, migrate chạy `seed.ts` rồi `embed-places.ts`; compose mount read-only `backend/data/models` vào api.
-  - `compose.yaml`: migrate chờ `ml-service` healthy và truyền `EMBEDDING_SERVICE_URL=http://ml-service:8001`; `DEMO_AUTO_VERIFY_EMAIL` mặc định `false`; `ml-service` healthcheck start-period 120s.
+  - `compose.yaml`: migrate chờ `ml-service` healthy và truyền `EMBEDDING_SERVICE_URL=http://ml-service:8001`; `DEMO_AUTO_VERIFY_EMAIL` mặc định `false` (demo local override `true` trong root `.env`); `ml-service` healthcheck start-period 120s.
   - `frontend/Dockerfile`: copy thêm `data/images` để `copy-cold-start-images.mjs` có ảnh thật khi build sạch.
-- [ ] **Xác minh live R2 + SMTP thật cho demo**:
-  - Biến môi trường R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`) và SMTP (`SMTP_HOST/PORT/USER/PASSWORD`, `MAIL_FROM`) đã điền trong `backend/.env`; cần xác nhận bucket có CORS PUT cho origin frontend và `DEMO_AUTO_VERIFY_EMAIL=false`.
-  - Chưa chạy kiểm thử live: đăng ký nhận mail xác thực, quên mật khẩu nhận mail đặt lại, upload ảnh bài viết/avatar lên R2 công khai.
+- [x] **Xác minh live SMTP thật + upload local cho demo (2026-12-18)**:
+  - Gmail SMTP thật (`smtp.gmail.com:465`, App Password) trong `backend/.env`; root `.env` đặt `DEMO_AUTO_VERIFY_EMAIL=true`, `APP_ORIGIN`/`BETTER_AUTH_URL` trỏ `https://hoangngan.tailc69000.ts.net`.
+  - Đã kiểm live: đăng ký gửi mail thật (`201 {"requiresVerification":true}`, log `Đã gửi email xác thực`, DB `email_verified=false`), mở link verify qua Funnel → `/verify-email?verified=1`, `/api/v1/me` 200; khi SMTP lỗi + `DEMO_AUTO_VERIFY_EMAIL=true` tài khoản tự verify (`email_verified=true`, login 200).
+  - 5 biến `R2_*` đã comment/tắt; upload ảnh lưu cục bộ `deploy/runtime/api-data/uploads`, kiểm live `POST /api/v1/media` 201 → `PUT` 200 → ảnh `/api/v1/media/files/posts/...png` GET 200 qua cả localhost và Funnel, không có request R2.
+  - Đã dọn dữ liệu test (users/posts/post_images/verifications/accounts/sessions = 0; giữ 1.729 places + 1.564 ảnh catalog; uploads rỗng; Redis 0 key).
+- [ ] **Xác minh live Cloudflare R2 (không dùng ở demo local, tuỳ chọn production)**:
+  - Code path R2 có test hợp đồng nhưng chưa kiểm thử với bucket thật; khi bật cần xác nhận CORS PUT cho origin frontend và ảnh public qua `R2_PUBLIC_BASE_URL`.
 - [x] **Đồng bộ tài liệu**: `README.md`, `docs/STACK.md`, `docs/BACKLOG.md`, `docs/DECISIONS.md`, `docs/CONVENTIONS.md`, `docs/backend/API.md`, `docs/backend/RUNBOOK.md`, `docs/HUONG-DAN-CHAY-VA-NGHIEM-THU.md`, `docs/RESEARCH-PROTOCOL.md`, `docs/EVAL-PROTOCOL.md`, `docs/bao-cao/BAO-CAO-DO-AN.md`; archive/xoá `docs/diagrams/*.html` cũ và ghi trạng thái tại `docs/diagrams/README.md`.
 - [ ] **Chạy kiểm tra cuối & ghi số liệu thật vào báo cáo**: đã đạt `typecheck`, `lint`, `format:check`, `check:banned`, `lint:py`, `lint:sh`, `lint:yaml`, `lint:ci`, `test` frontend (51 tệp/233 ca), `test:api` (52 tệp/402 ca), schema (4 tệp/23 ca) và e2e mock (22 spec/51 ca). Còn lại: xác minh `docker compose up -d --build` trên volume sạch (seed + embed 1.729 quán) và thời gian embed.
 - [ ] **Tổng duyệt demo 5 tuyến**: Khám phá/Tìm kiếm không dấu, Chi tiết/Đánh giá, Bản đồ, Phòng nhóm (SSE + chốt quán), Cộng đồng + Quản trị; chuẩn bị DB seed sạch trước giờ báo cáo.
