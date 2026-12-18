@@ -39,7 +39,7 @@ function getTransporter(): Transporter {
 async function sendResilientMail(
   message: Parameters<Transporter["sendMail"]>[0],
 ): Promise<boolean> {
-  if (!env.mailConfigured) return false
+  if (env.NODE_ENV === "test" || !env.mailConfigured) return false
   await mailerPolicy.execute(() => getTransporter().sendMail(message))
   return true
 }
