@@ -18,7 +18,7 @@ Rendez làm ba việc đó trên một bộ dữ liệu 1.729 quán thật ở �
 
 ### Tìm kiếm tiếng Việt không dấu, kết hợp ngữ nghĩa
 
-Hai nhánh chạy song song: `pg_trgm` cho khớp từ mờ và `pgvector` với HNSW 384 chiều cho khớp ngữ nghĩa, hợp nhất bằng Reciprocal Rank Fusion có trọng số. Truy vấn "quán nướng ngoài trời" vẫn tìm ra quán BBQ sân vườn dù không có chữ nào trùng.
+Hai nhánh chạy song song: `pg_trgm`/FTS cho khớp từ mờ và `pgvector` với `halfvec(1024)` (`Xenova/bge-m3`, HNSW lượng tử nhị phân) cho khớp ngữ nghĩa, hợp nhất bằng Reciprocal Rank Fusion có trọng số. Truy vấn "quán nướng ngoài trời" vẫn tìm ra quán BBQ sân vườn dù không có chữ nào trùng.
 
 ![Màn hình tìm kiếm không dấu](docs/readme/search.png)
 
@@ -34,7 +34,7 @@ Marker gom cụm theo mức zoom, đồng bộ với bộ lọc trên URL nên c
 
 ![Phòng nhóm với xếp hạng ứng viên](docs/readme/rooms.png)
 
-Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / `good` / `ok` / `not_for_me`), tin nhắn trực tiếp, và trang quản trị kiểm duyệt.
+Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / `good` / `ok` / `not_for_me`), và trang quản trị kiểm duyệt. Đăng ký/quên mật khẩu gửi mail thật qua SMTP, ảnh upload trực tiếp lên Cloudflare R2 bằng presigned URL (có fallback kho cục bộ khi dev).
 
 ![Bảng tin cộng đồng](docs/readme/social.png)
 
@@ -43,10 +43,10 @@ Ngoài ra còn có bảng tin cộng đồng, đánh giá 4 mức (`must_try` / 
 | Hạng mục | Số liệu |
 |---|---|
 | Dữ liệu địa điểm | 1.729 quán (`data/places.json`), 7 hạng mục, 12 phường Đà Nẵng sau sáp nhập 01/07/2025; 1.564/1.729 có ảnh thật nội bộ (`90,5%`, 165 quán dùng placeholder, trong đó 18 ảnh Street View bị Google trả 403) |
-| Database | PostgreSQL 17, 43 model, 15 enum, 36 migration |
-| Backend | Hono 4 trên Bun, 17 router module + `/healthz` + better-auth, 52 file test |
-| Frontend | React 19 + Vite, 49 file test, 24 spec Playwright (49 test mock pass với `--workers=1`) |
-| Dịch vụ nền | Redis 7 (rate-limit, cache, observability), `croner` với advisory lock Postgres cho 4 job định kỳ, ML service Python lo embedding và huấn luyện LightGCN |
+| Database | PostgreSQL 17, 38 model, 14 enum, 37 migration |
+| Backend | Hono 4 trên Bun, 15 router module + `/healthz` + better-auth, 52 file test |
+| Frontend | React 19 + Vite, 51 file test (233 test), 22 spec Playwright (mock) |
+| Dịch vụ nền | Redis 7 (rate-limit, cache), `croner` với advisory lock Postgres cho 4 job định kỳ, ML service Python lo embedding `bge-m3` và huấn luyện LightGCN; SMTP gửi mail thật, Cloudflare R2 lưu ảnh |
 
 Chi tiết stack và quyết định kiến trúc: [`docs/STACK.md`](docs/STACK.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -57,8 +57,9 @@ Cần Bun và Docker.
 ```bash
 bun install
 bun run db:up        # Postgres 17 + Redis 7
-bun run db:migrate   # chạy 36 migration
+bun run db:migrate   # chạy 37 migration
 bun run db:seed      # nạp 1.729 địa điểm (idempotent, chạy lại không nhân đôi)
+cd backend && bun run scripts/embed-places.ts   # nạp vector bge-m3 (1.729 quán)
 bun run dev:api      # API tại :8000, cần backend/.env
 bun run dev          # frontend tại :5173, nối backend thật
 ```

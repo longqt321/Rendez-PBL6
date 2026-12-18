@@ -20,9 +20,9 @@ Tài liệu hướng dẫn cấu hình và vận hành hệ thống Rendez trên
 | `CORS_ORIGINS` | Danh sách origin frontend được phép |
 | `APP_ORIGIN` | URL HTTPS công khai của frontend (dùng tạo canonical/OG và biến build `VITE_APP_ORIGIN`) |
 
-Biến tùy chọn: `SMTP_*` + `MAIL_FROM` (gửi email xác thực và đặt lại mật khẩu), 5 biến Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (bật nút đăng nhập Google) và `MEDIA_LOCAL_FALLBACK` (`"false"` để tắt kho ảnh cục bộ).
+Biến tùy chọn: `SMTP_*` + `MAIL_FROM` (gửi email xác thực và đặt lại mật khẩu — xem [`docs/backend/SMTP-SETUP.md`](../docs/backend/SMTP-SETUP.md)), 5 biến Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` — xem [`docs/backend/R2-SETUP.md`](../docs/backend/R2-SETUP.md)), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (bật nút đăng nhập Google) và `MEDIA_LOCAL_FALLBACK` (`"false"` để tắt kho ảnh cục bộ).
 
-Về lưu trữ ảnh: khi thiếu cấu hình R2, API **tự động chuyển sang kho cục bộ** `backend/data/uploads` (`MEDIA_LOCAL_FALLBACK` mặc định bật ngoài môi trường `test`) nên `POST /api/v1/media` vẫn hoạt động. Chỉ khi đặt `MEDIA_LOCAL_FALLBACK=false` **và** thiếu R2 thì endpoint mới trả `503`. Cần mount volume bền vững cho `backend/data/uploads` nếu dùng chế độ này ở production.
+Về lưu trữ ảnh: khi thiếu cấu hình R2, API **tự động chuyển sang kho cục bộ** `DATA_DIR/uploads` (local: `backend/data/uploads`; trong container: `/app/backend/data/uploads` thuộc volume `api_data`). `MEDIA_LOCAL_FALLBACK` mặc định bật ngoài môi trường `test` nên `POST /api/v1/media` vẫn hoạt động; chỉ khi đặt `MEDIA_LOCAL_FALLBACK=false` **và** thiếu R2 thì endpoint mới trả `503`.
 
 ```bash
 cp deploy/.env.example /srv/rendez/.env   # điền giá trị thật, không commit vào git
@@ -49,7 +49,7 @@ docker compose --env-file /srv/rendez/.env \
 ## 4. Kiến trúc triển khai
 
 - Caddy là điểm vào duy nhất (cổng 80/443), phục vụ file tĩnh từ `./frontend/dist` và reverse proxy các tiền tố `/api/v1/*`, `/healthz`, `/readyz` về `api:8000` (API không mở cổng ra ngoài). Hai route `/discover/:id` và `/post/:id` được rewrite sang `/api/v1/og/*` khi User-Agent là bot mạng xã hội để trả thẻ preview Open Graph.
-- `deploy/Caddyfile` tắt nén gzip cho `/api/v1/rooms/*/events` và `/api/v1/notifications/events` để SSE không bị đệm. Luồng `/api/v1/messages/events` (tin nhắn trực tiếp) **chưa** nằm trong danh sách loại trừ này — cần bổ sung khi triển khai DM thời gian thực sau Caddy.
+- `deploy/Caddyfile` tắt nén gzip cho `/api/v1/rooms/*/events` và `/api/v1/notifications/events` để SSE không bị đệm. Hai luồng SSE hiện hành đều không còn nhắn tin trực tiếp.
 - Service `web` (nginx dev) tắt ở production (`entrypoint: ["true"]`, `restart: "no"`).
 - Tệp `robots.txt` và `sitemap.xml` được sinh tự động khi build từ `VITE_APP_ORIGIN` (`frontend/vite.config.ts`).
 

@@ -1,6 +1,6 @@
 # Frontend — Rendez
 
-SPA khám phá địa điểm ăn uống tại Đà Nẵng, tương tác bản đồ, mạng xã hội, tin nhắn trực tiếp và điều phối phòng nhóm. Kết nối trực tiếp backend qua proxy `/api/v1` khi dev và production; chỉ bật mock in-memory khi chạy unit test hoặc `bun run dev:mock`.
+SPA khám phá địa điểm ăn uống tại Đà Nẵng, tương tác bản đồ, mạng xã hội và điều phối phòng nhóm. Kết nối trực tiếp backend qua proxy `/api/v1` khi dev và production; chỉ bật mock in-memory khi chạy unit test hoặc `bun run dev:mock`.
 
 ## Stack
 
@@ -23,8 +23,8 @@ bun run dev:mock       # http://localhost:5173 (chạy độc lập bằng mock 
 | `bun run typecheck`               | Kiểm tra kiểu TypeScript (`tsc -b --pretty`)                 |
 | `bun run lint`                    | ESLint                                                       |
 | `bun run format` / `format:check` | Prettier                                                     |
-| `bun run test` / `test:watch`     | Vitest (55 tệp unit/component test, 247/247 ca đạt)          |
-| `bun run e2e`                     | Playwright E2E (21 spec / 49 ca, 49/49 đạt ở project `mock`) |
+| `bun run test` / `test:watch`     | Vitest (51 tệp unit/component test, 233/233 ca đạt)          |
+| `bun run e2e`                     | Playwright E2E (22 spec / 51 ca, 51/51 đạt ở project `mock`) |
 
 ## Biến môi trường
 
@@ -45,7 +45,7 @@ Xem mẫu tại `.env.example`.
 src/
 ├── app/          # Providers, router, cấu hình cấp ứng dụng
 ├── components/   # layout (app-shell, shell-nav, top-bar), shared, ui (shadcn)
-├── features/     # admin, auth, collections, location, messages, notification,
+├── features/     # admin, auth, collections, location, notification,
 │                 # not-found, places, profile, rooms, saved, search, settings, social, static
 │   └── <feature>/{api,components,hooks,lib,pages,types}
 ├── hooks/        # Hooks dùng chung (breakpoint, geolocation, infinite-scroll)
