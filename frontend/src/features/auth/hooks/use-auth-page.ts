@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useMe } from "@/features/profile/hooks/use-me"
 
 export function useAuthPageTitle(title: string): void {
@@ -13,5 +13,7 @@ export function defaultAuthenticatedPath(role?: string | null): string {
 
 export function useAuthenticatedRedirect(next?: string | null): string | null {
   const { data: me } = useMe()
-  return me ? (next ?? defaultAuthenticatedPath(me.role)) : null
+  const [initialNext] = useState(next)
+  if (!me) return null
+  return initialNext ?? defaultAuthenticatedPath(me.role)
 }
