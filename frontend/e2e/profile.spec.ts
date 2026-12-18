@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("hồ sơ của tôi có nút Sửa hồ sơ thay cho Nhắn tin", async ({ page }) => {
   await page.goto("/profile")

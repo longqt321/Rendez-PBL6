@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
+
+test.skip(!!process.env.E2E_BACKEND_URL, "Chỉ chạy project mock")
 
 test("hiển thị ErrorState khi server lỗi và phục hồi thành công khi bấm Thử lại", async ({
   page,

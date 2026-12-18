@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("hiện trang 404 và trạng thái không tìm thấy", async ({ page }) => {
   await page.goto("/route-khong-co")

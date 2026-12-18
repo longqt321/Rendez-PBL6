@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
+
+test.use({ freshSession: true })
+
+const backendRun = !!process.env.E2E_BACKEND_URL
+const query = backendRun ? "quanghuy" : "lananh"
+const expectedName = backendRun ? "Quang Huy" : "Lan Anh"
 
 const peopleResults = (page: import("@playwright/test").Page) =>
   page.getByRole("list", { name: "Kết quả tìm kiếm người dùng" })
@@ -7,11 +13,11 @@ const suggestions = (page: import("@playwright/test").Page) =>
   page.getByRole("region", { name: "Gợi ý theo dõi" })
 
 test("tab Người: theo dõi rồi bỏ theo dõi ngay trong kết quả", async ({ page }) => {
-  await page.goto("/search?q=lananh")
+  await page.goto(`/search?q=${query}`)
   await page.getByRole("tab", { name: "Người" }).click()
 
   const row = peopleResults(page).getByRole("listitem").first()
-  await expect(row).toContainText("Lan Anh")
+  await expect(row).toContainText(expectedName)
 
   await row.getByRole("button", { name: "Theo dõi", exact: true }).click()
   await expect(row.getByRole("button", { name: "Đang theo dõi" })).toBeVisible()
@@ -21,7 +27,7 @@ test("tab Người: theo dõi rồi bỏ theo dõi ngay trong kết quả", asyn
 })
 
 test("khối Gợi ý theo dõi hiện với dữ liệu mock", async ({ page }) => {
-  await page.goto("/search?q=lananh")
+  await page.goto(`/search?q=${query}`)
   await page.getByRole("tab", { name: "Người" }).click()
 
   await expect(suggestions(page)).toBeVisible()
@@ -32,7 +38,8 @@ test("khối Gợi ý theo dõi hiện với dữ liệu mock", async ({ page })
 })
 
 test("theo dõi hết gợi ý → khối biến mất", async ({ page }) => {
-  await page.goto("/search?q=lananh")
+  test.skip(backendRun, "Dữ liệu seed thật có nhiều hơn 5 gợi ý")
+  await page.goto(`/search?q=${query}`)
   await page.getByRole("tab", { name: "Người" }).click()
 
   await expect(suggestions(page).getByRole("listitem").first()).toBeVisible()
@@ -56,16 +63,18 @@ test("guest bấm theo dõi → về /login kèm next", async ({ page }) => {
   await menuButton.click()
   await page.getByRole("menuitem", { name: "Đăng xuất" }).click()
 
-  await expect(menuButton.locator("svg.lucide-user")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible()
 
-  await page.evaluate(() => {
-    window.history.pushState(null, "", "/search?q=lananh")
+  await page.evaluate((q) => {
+    window.history.pushState(null, "", `/search?q=${q}`)
     window.dispatchEvent(new PopStateEvent("popstate"))
-  })
+  }, query)
   await page.getByRole("tab", { name: "Người" }).click()
 
   await expect(suggestions(page)).toBeHidden()
 
   await peopleResults(page).getByRole("button", { name: "Theo dõi", exact: true }).first().click()
-  await expect(page).toHaveURL(/\/login\?next=%2Fsearch%3Fq%3Dlananh/u)
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/login" && url.searchParams.get("next") === `/search?q=${query}`,
+  )
 })

@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "./e2e",
 
   retries: 0,
+  workers: 2,
   reporter: [["list"]],
   globalSetup: backendURL ? "./e2e/global-setup.ts" : undefined,
 
@@ -36,7 +37,6 @@ export default defineConfig({
             name: "backend",
             use: {
               ...devices["Desktop Chrome"],
-              storageState: "e2e/.auth/backend.json",
             },
           },
         ]

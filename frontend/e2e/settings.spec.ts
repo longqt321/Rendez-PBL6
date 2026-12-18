@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("lưu cài đặt hồ sơ và thấy toast xác nhận", async ({ page }) => {
   await page.goto("/settings")

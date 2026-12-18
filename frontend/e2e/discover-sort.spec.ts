@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 async function chooseSort(page: import("@playwright/test").Page, label: string) {
   await page.getByRole("button", { name: /^(Sắp xếp|Đánh giá cao)$/u }).click()

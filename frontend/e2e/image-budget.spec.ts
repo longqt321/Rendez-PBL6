@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("cold load /discover: ảnh card là .webp và tổng transfer ảnh < 1,5 MB", async ({ page }) => {
   await page.addInitScript(() => {

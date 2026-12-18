@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("mini-map chỉ mount khi cuộn tới", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 420 })

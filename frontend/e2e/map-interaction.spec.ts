@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 const VISIBLE_MARKERS = ".custom-place-marker, .place-cluster-marker"
 

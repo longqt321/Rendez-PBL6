@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("tab Địa điểm hiện các quán đã lưu trong bộ sưu tập", async ({ page }) => {
   await page.goto("/discover")

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 // Khám phá: lưới card quán từ mock cold-start + điều hướng sang trang chi tiết.
 test("hiện card quán thật và mở được trang chi tiết", async ({ page }) => {

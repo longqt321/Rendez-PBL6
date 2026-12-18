@@ -1,5 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
+
 import { e2eAccount } from "./credentials.js"
+
+test.use({ freshSession: true })
 
 test("đăng xuất rồi đăng nhập lại qua form /login", async ({ page }) => {
   const account = e2eAccount()

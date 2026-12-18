@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 test("tài khoản người dùng thường mở /admin bị chặn với màn hình không có quyền", async ({
   page,
@@ -25,6 +25,6 @@ test("đăng nhập bằng tài khoản admin vào được bảng điều khi�
   await page.getByRole("button", { name: "Đăng nhập" }).click()
 
   await expect(page).toHaveURL(/\/admin/u)
-  await expect(page.getByRole("button", { name: "Tổng quan" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Báo cáo" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Tổng quan", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Báo cáo", exact: true })).toBeVisible()
 })

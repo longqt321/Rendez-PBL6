@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures.js"
 
 const postLinks = (page: import("@playwright/test").Page) => page.locator('a[href^="/post/"]')
 
@@ -80,16 +80,22 @@ test("đăng bài kèm ảnh qua composer", async ({ page }) => {
 
   await page.getByRole("button", { name: "Đăng bài" }).click()
 
+  const firstImage = page.locator('img[alt^="Ảnh 1/2 của bài đăng"]').first()
   if (process.env.E2E_BACKEND_URL) {
-    await expect(page.locator("#main").getByText("Tính năng ảnh chưa được cấu hình")).toBeVisible()
-    await expect(composer).toHaveValue("Bài kiểm tra có ảnh đính kèm")
-    await expect(page.locator('img[alt^="Ảnh sẽ đính kèm"]')).toHaveCount(2)
-    return
+    const unavailable = page.locator("#main").getByText("Tính năng ảnh chưa được cấu hình")
+    await expect
+      .poll(async () => (await unavailable.isVisible()) || (await firstImage.isVisible()), {
+        timeout: 15_000,
+      })
+      .toBe(true)
+    if (await unavailable.isVisible()) {
+      await expect(composer).toHaveValue("Bài kiểm tra có ảnh đính kèm")
+      await expect(page.locator('img[alt^="Ảnh sẽ đính kèm"]')).toHaveCount(2)
+      return
+    }
   }
 
   await expect(composer).toHaveValue("")
-
-  const firstImage = page.locator('img[alt^="Ảnh 1/2 của bài đăng"]').first()
   await expect(firstImage).toBeVisible()
 
   await expect
