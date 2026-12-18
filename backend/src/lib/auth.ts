@@ -100,7 +100,12 @@ export const auth = betterAuth({
       } catch (error) {
         logger.error({ err: error, userId: user.id }, "Gửi email xác thực thất bại")
       }
-      if (!sent && env.NODE_ENV !== "production" && process.env.DEMO_AUTO_VERIFY_EMAIL === "true") {
+      if (
+        !sent &&
+        env.NODE_ENV !== "production" &&
+        env.NODE_ENV !== "test" &&
+        process.env.DEMO_AUTO_VERIFY_EMAIL === "true"
+      ) {
         await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } })
         logger.warn(
           { userId: user.id },

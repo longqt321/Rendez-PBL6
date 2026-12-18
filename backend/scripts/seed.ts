@@ -689,6 +689,7 @@ async function main(): Promise<void> {
           collectedAt: true,
           imageKind: true,
           imageNote: true,
+          publishedAt: true,
           _count: { select: { placeTags: true } },
         },
       })
@@ -736,6 +737,7 @@ async function main(): Promise<void> {
         lng: existing.lng ?? row.data.lng,
         district: existing.district ?? row.data.district,
         priceLevel: existing.priceLevel ?? row.data.priceLevel,
+        publishedAt: row.data.publishedAt,
       }
       return { id: row.raw.id, data, existing }
     })

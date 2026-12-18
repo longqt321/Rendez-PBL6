@@ -14,6 +14,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
+  process.env.DEMO_AUTO_VERIFY_EMAIL = "false"
 
   process.env.CORS_ORIGINS = "http://localhost:5173"
 
