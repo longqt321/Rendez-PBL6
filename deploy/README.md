@@ -20,9 +20,19 @@ Tài liệu hướng dẫn cấu hình và vận hành hệ thống Rendez trên
 | `CORS_ORIGINS` | Danh sách origin frontend được phép |
 | `APP_ORIGIN` | URL HTTPS công khai của frontend (dùng tạo canonical/OG và biến build `VITE_APP_ORIGIN`) |
 
-Biến tùy chọn: `SMTP_*` + `MAIL_FROM` (gửi email xác thực và đặt lại mật khẩu — xem [`docs/backend/SMTP-SETUP.md`](../docs/backend/SMTP-SETUP.md)), 5 biến Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` — xem [`docs/backend/R2-SETUP.md`](../docs/backend/R2-SETUP.md)), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (bật nút đăng nhập Google) và `MEDIA_LOCAL_FALLBACK` (`"false"` để tắt kho ảnh cục bộ).
+Biến tùy chọn được `deploy/compose.prod.yml` truyền vào container API: `SMTP_*` + `MAIL_FROM`
+(gửi email xác thực và đặt lại mật khẩu — xem [`docs/backend/SMTP-SETUP.md`](../docs/backend/SMTP-SETUP.md))
+và 5 biến Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+`R2_BUCKET`, `R2_PUBLIC_BASE_URL` — xem [`docs/backend/R2-SETUP.md`](../docs/backend/R2-SETUP.md)).
+API cũng hỗ trợ `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (bật đăng nhập Google) và
+`MEDIA_LOCAL_FALLBACK` (`"false"` để tắt kho ảnh cục bộ), nhưng **`deploy/compose.prod.yml`
+hiện chưa map hai nhóm biến này vào `api.environment`**; muốn dùng ở production phải bổ sung
+vào file compose (hoặc cấu hình tương ứng) rồi triển khai lại.
 
-Về lưu trữ ảnh: khi thiếu cấu hình R2, API **tự động chuyển sang kho cục bộ** `DATA_DIR/uploads` (local: `backend/data/uploads`; trong container: `/app/backend/data/uploads` thuộc volume `api_data`). `MEDIA_LOCAL_FALLBACK` mặc định bật ngoài môi trường `test` nên `POST /api/v1/media` vẫn hoạt động; chỉ khi đặt `MEDIA_LOCAL_FALLBACK=false` **và** thiếu R2 thì endpoint mới trả `503`.
+Về lưu trữ ảnh: khi thiếu cấu hình R2, API **tự động chuyển sang kho cục bộ** `DATA_DIR/uploads`
+(local: `backend/data/uploads`; trong container: `/app/backend/data/uploads` thuộc volume `api_data`).
+`MEDIA_LOCAL_FALLBACK` mặc định bật ngoài môi trường `test` nên `POST /api/v1/media` vẫn hoạt động;
+chỉ khi đặt `MEDIA_LOCAL_FALLBACK=false` **và** thiếu R2 thì endpoint mới trả `503`.
 
 ```bash
 cp deploy/.env.example /srv/rendez/.env   # điền giá trị thật, không commit vào git

@@ -2,7 +2,7 @@
 
 > Trạng thái: Phase 0–8 đã cài đặt và có integration test trên Postgres thật.
 > Mọi route mount dưới `/api/v1` (quyết định K1). Lỗi luôn có shape `{ "message": string }`
-> (D6). Ngày cập nhật: 2026-12-17 (đồng bộ sau đợt cắt phạm vi).
+> (D6). Ngày cập nhật: 2026-12-18 (đồng bộ sau khi đối chiếu mã nguồn).
 >
 > Backend mount **15 router module** trong `backend/src/routes/index.ts` (`auth`, `places`, `users`,
 > `posts`, `notifications`, `reviews`, `collections`, `rooms`, `media`, `tiles`, `og`, `events`,
@@ -154,7 +154,7 @@ Ràng buộc đầu vào:
 | GET | `/places/:id/media` | — | `{items: PlaceMediaItem[], next: null}` — thư viện ảnh phân loại (`venue`, `dish_real`, `menu_price`) |
 | GET | `/places/:id/similar` | — | `{items: Place[]}` tối đa 6 quán cùng hạng mục, ưu tiên cùng địa bàn rồi theo tỷ lệ tích cực |
 | POST | `/places/:id/images` | ✔ | `{images: [{url, kind}]}` (1–3 ảnh) → `201 {items}`; cần `Idempotency-Key`; URL phải thuộc `places/<userId>/` |
-| GET | `/places/:id/reviews` | — | `{items: Review[], next: null}` mới nhất trước |
+| GET | `/places/:id/reviews?limit=&tier=` | — | `{items: Review[], next: null}` mới nhất trước; `limit` 1–100 (mặc định theo schema), `tier` lọc theo 4 mức |
 | POST | `/places/:id/reviews` | ✔ | upsert 1 user 1 review (A7.4) → `201 Review` |
 | DELETE | `/places/:id/reviews` | ✔ | Xoá mềm đánh giá của chính mình tại địa điểm → `204 No Content` |
 | POST | `/places/:id/reports` | ✔ | `201 PlaceReport`; unique (place, reason, reporter) |
@@ -375,6 +375,9 @@ HMAC-SHA256(token, BETTER_AUTH_SECRET). Mọi mutation xác thực actor từ ph
 | POST | `/rooms/:code/proposals/:id/dismiss` | — | Đánh dấu bỏ qua tiêu chí |
 | POST | `/rooms/:code/filter` | — | `{categories?, districts?, maxPrice?, includeKeywords?}` — cập nhật bộ lọc chung của phòng và tính lại bảng xếp hạng ứng viên |
 | POST | `/rooms/:code/voting/start`, `/votes`, `/voting/finalize` | ✔ / Thành viên | Khởi động bỏ phiếu, ghi phiếu bầu (`FOR UPDATE`) và chốt kết quả. `RoomVotingMode` gồm 3 chế độ: `swipe_match`, `ranked_choice` (IRV) và `random_wheel` |
+| GET | `/rooms/:code/recommendations` | — | Bảng xếp hạng ứng viên của phòng theo bộ lọc/tiêu chí hiện tại (tính lại phía server) |
+| POST | `/rooms/:code/quick-vote` | — | `{placeId}` — bật/tắt bình chọn "thích" cho một quán (tự thêm vào danh sách ứng viên nếu chưa có) |
+| POST | `/rooms/:code/quick-pick` | ✔ | `{placeId?, reopen?}` — chủ phòng chốt nhanh quán thắng hoặc mở lại phòng |
 | DELETE | `/rooms/:code/members/:memberId` | — | Rời phòng hoặc chủ phòng xóa thành viên khác (tự rời → xóa cookie token) |
 | GET | `/rooms/:code/events` | — | SSE trung tính: `event: room-updated` + `{"version":n}`, `event: ping` mỗi 15s |
 
@@ -397,7 +400,7 @@ HMAC-SHA256(token, BETTER_AUTH_SECRET). Mọi mutation xác thực actor từ ph
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
 | POST | `/media` | ✔ | `{folder: "posts"\|"places"\|"avatars"\|"covers", contentType, contentLength?}` → `201 {uploadUrl, publicUrl, key, expiresAt, headers}` (kèm `fallbackUploadUrl`/`fallbackPublicUrl` khi fallback bật) |
-| PUT | `/media/upload/:folder/:userId/:filename` | — | Nhận tệp vào **kho cục bộ** `backend/data/uploads`; xác thực bằng chữ ký HMAC-SHA256 (`?expires=&contentType=&sig=`) sinh từ `BETTER_AUTH_SECRET` |
+| PUT | `/media/upload/:folder/:userId/:filename` | — | Nhận tệp vào **kho cục bộ** `DATA_DIR/uploads` (local `backend/data/uploads`, container `/app/backend/data/uploads`); xác thực bằng chữ ký HMAC-SHA256 (`?expires=&contentType=&sig=`) sinh từ `BETTER_AUTH_SECRET` |
 | GET | `/media/files/:folder/:userId/:filename` | — | Phục vụ ảnh cục bộ với `Cache-Control: public, max-age=31536000, immutable` + `Cross-Origin-Resource-Policy: cross-origin` |
 
 - Chỉ nhận `image/jpeg|png|webp|avif`, tối đa **5 MB**; khoá object do server sinh
@@ -443,10 +446,10 @@ client bỏ qua bước PUT, dùng thẳng `publicUrl`.
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
-| GET | `/tiles/:z/:x/:file` | — | `:file` dạng `<y>.png`. Ba tầng cache: LRU trong bộ nhớ → cache đĩa → tải từ OSM (fallback Carto). `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`; zoom/khung toạ độ sai → `400` |
+| GET | `/tiles/:z/:x/:file` | — | `:file` dạng `<y>.png` (zoom 10–19). Cache 2 tầng: LRU RAM (500 tile, TTL 24 giờ) → cache đĩa (`backend/data/tile-cache`, container `/app/backend/data/tile-cache`). Upstream OSM (`tile.openstreetmap.org`) → fallback CartoDB Voyager → tile lưới offline. `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000` (tile offline `max-age=60`); zoom/khung toạ độ sai → `400` |
 
-Hai nguồn tile được bảo vệ bằng `osmBreaker` và `cartoBreaker` (`cockatiel`) để tránh treo request
-khi nhà cung cấp bản đồ gặp sự cố.
+Upstream OSM và Carto được bảo vệ bằng `osmBreaker` (retry `maxAttempts: 2`) và `cartoBreaker`
+(`cockatiel`) để tránh treo request khi nhà cung cấp bản đồ gặp sự cố.
 
 ## 10c. Cổng quản trị (`/admin/*`)
 
@@ -459,8 +462,10 @@ khi nhà cung cấp bản đồ gặp sự cố.
 | GET / PATCH | `/admin/users` (`/:id`) | `admin` | Danh sách người dùng, đổi vai trò / khoá tài khoản |
 
 > **Giới hạn đã biết:** tạo/sửa địa điểm ở `/admin/places` và phê duyệt `/admin/submissions`
-> hiện **chưa** ghi mảng `tags` vào `place_tags`, chưa xoá cache đọc và chưa tự tính lại vector
-> nhúng — cần chạy `backend/scripts/embed-places.ts` sau khi thêm/sửa quán.
+> hiện **chưa** ghi mảng `tags` vào `place_tags`. `/admin/places` có xoá cache đọc
+> (`invalidateSuggestionCache` + `invalidatePlacesReadCaches`) nhưng **chưa** tự tính lại vector
+> nhúng — cần chạy `backend/scripts/embed-places.ts` sau khi thêm/sửa quán; duyệt
+> `/admin/submissions` có gọi `enqueueEmbedPlace` nền nhưng chưa xoá cache đọc ngay.
 
 ## 10d. Sự kiện tương tác (`/events`)
 

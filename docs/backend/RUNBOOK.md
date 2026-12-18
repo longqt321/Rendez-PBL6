@@ -1,7 +1,7 @@
 # RUNBOOK — vận hành backend Rendez
 
 > Đối tượng: người chạy/dev backend. Mọi lệnh chạy từ thư mục gốc repo
-> (`~/Projects/rendez`) trừ khi ghi khác. Cập nhật: 2026-12-17.
+> (`~/Projects/rendez`) trừ khi ghi khác. Cập nhật: 2026-12-18.
 
 ## 1. Yêu cầu môi trường
 
@@ -51,12 +51,12 @@ CORS. `bun run dev:all` khởi động cả Postgres/Redis, migration rồi hai 
 | `LOG_LEVEL` | — | `info` | `fatal\|error\|warn\|info\|debug\|trace` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | — | rỗng | Đủ 4 → bật presigned URL R2; thiếu → dùng kho cục bộ (xem `MEDIA_LOCAL_FALLBACK`) |
 | `R2_PUBLIC_BASE_URL` | — | rỗng | Domain đọc ảnh công khai (Custom Domain hoặc `r2.dev`); thiếu thì `publicUrl` trả endpoint storage không đọc công khai được |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | — | rỗng | Đủ → gửi mail xác thực đăng ký **và** đặt lại mật khẩu thật; thiếu → dev log link, production chỉ ghi nhận |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | — | rỗng | Đủ → gửi mail xác thực đăng ký **và** đặt lại mật khẩu thật; thiếu → dev log link khi `DEMO_AUTO_VERIFY_EMAIL=false` (nếu `true` thì fallback tự xác thực), production chỉ ghi nhận |
 | `TRUSTED_PROXIES` | — | rỗng | CSV IP/mạng proxy tin tưởng (để lấy IP client thật cho rate limit); rỗng = chỉ tin socket trực tiếp |
-| `REDIS_URL` | — | `redis://127.0.0.1:6379` | Rate limit, cache, dedupe `/events`, vị trí GPS đồng bộ; rỗng → fallback in-memory |
+| `REDIS_URL` | — | rỗng (`env.ts`); `dev:api` ở root mặc định `redis://127.0.0.1:6379` | Rate limit, cache, dedupe `/events`, vị trí GPS đồng bộ; rỗng → fallback in-memory |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | rỗng | Đủ cặp → bật đăng nhập Google OAuth (nút hiện ở trang đăng nhập/đăng ký) |
 | `DEMO_AUTO_VERIFY_EMAIL` | — | `false` (`backend/.env.example`, `compose.yaml`) | Chỉ khi `true` + `NODE_ENV != production` + SMTP gửi thất bại mới tự đánh dấu email đã xác thực; SMTP gửi thành công vẫn bắt buộc bấm link. Demo local đặt `true` trong root `.env` làm fallback; production luôn bỏ qua cờ này |
-| `DATA_DIR` | — | source `backend/data` / `backend/data` theo cwd | Thư mục runtime: model `models/hetero-lightgcn.json`, ảnh upload `uploads/`, tile cache; trong Docker là `/app/backend/data` |
+| `DATA_DIR` | — | source `backend/data` / `backend/data` theo cwd | Thư mục runtime cho model `models/hetero-lightgcn.json` và ảnh upload `uploads/`; trong Docker là `/app/backend/data` (tile cache hiện tính theo cwd, không đọc `DATA_DIR`) |
 | `MEDIA_LOCAL_FALLBACK` | — | bật | `false` → tắt kho ảnh cục bộ `DATA_DIR/uploads`; khi đó thiếu R2 sẽ trả `503` |
 | `EMBEDDING_SERVICE_URL` | — | rỗng | URL `ml-service` (vd `http://ml-service:8001`) cho `/embed`; rỗng → nạp model local trong tiến trình |
 | `TRANSFORMERS_CACHE_DIR` | — | `$TMPDIR/rendez-transformers-cache` | Thư mục cache model `Xenova/bge-m3` khi nạp local |
@@ -106,14 +106,15 @@ bun run typecheck              # tsc --noEmit
 
 ```bash
 export BETTER_AUTH_SECRET=$(openssl rand -hex 32)   # production BẮT BUỘC
-docker compose build                                 # api + migrate
-docker compose up -d                                 # postgres → migrate → api
+docker compose build                                 # api + migrate + web + ml-service
+docker compose up -d                                 # postgres/redis/ml-service → migrate → api/web
 docker compose ps
 docker compose logs -f api
 ```
 
-Thứ tự khởi động: `postgres` (healthy) → `migrate` (one-shot, `prisma migrate deploy`) →
-`api` (`depends_on: service_completed_successfully`).
+Thứ tự khởi động: `postgres` + `redis` + `ml-service` (healthy) → `migrate` (one-shot:
+`prisma migrate deploy → seed.ts → embed-places.ts`) → `api` (`depends_on:
+service_completed_successfully`) và `web`.
 
 - Image runtime chạy bằng user `bun`, không chứa devDependency.
 - Healthcheck của container gọi `/healthz`; dùng `/readyz` cho load balancer.
@@ -182,9 +183,10 @@ Bốn cầu dao `cockatiel` bảo vệ phần phụ thuộc ngoài: `encodeBreak
 `mailerBreaker` (SMTP), `osmBreaker` & `cartoBreaker` (tile bản đồ). Trạng thái cầu dao ghi qua
 metric/log nội bộ (không còn route `/admin/observability`).
 
-> Khi quản trị thêm/sửa địa điểm ở `/admin/places` hoặc duyệt đề xuất ở `/admin/submissions`,
-> hiện phải chạy tay `bun run backend/scripts/embed-places.ts` để cập nhật vector ngữ nghĩa cho
-> nhánh tìm kiếm dense — hệ thống **không** tự re-embed.
+> Khi quản trị thêm/sửa địa điểm trực tiếp ở `/admin/places`, vector ngữ nghĩa cho nhánh tìm kiếm
+> dense **không** tự cập nhật: phải chạy tay `cd backend && bun run scripts/embed-places.ts`
+> (hoặc gọi lại script sau khi sửa). Route `/admin/places` có xoá cache đọc; route duyệt
+> `/admin/submissions` có enqueue embed nền nhưng không ghi `place_tags` và không xoá cache đọc ngay.
 
 ## 11. Runbook Benchmark Thực nghiệm (Search & Recommendation)
 

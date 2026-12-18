@@ -17,9 +17,9 @@ bun install                # cài dependency workspace (lần đầu)
 docker compose up -d       # postgres + redis + migrate + API :8000 + web :5173
 ```
 
-Thứ tự khởi động tự động: `postgres` + `redis` (healthy) → `migrate` (chạy migration một
-lần rồi thoát) → `api` (chờ migrate xong) → `web` (nginx phục vụ frontend tĩnh
-và proxy `/api` vào API). Mở:
+Thứ tự khởi động tự động: `postgres` + `redis` + `ml-service` (healthy) → `migrate` (chạy
+migration, seed và embed-places một lần rồi thoát) → `api` (chờ migrate xong) → `web` (nginx
+phục vụ frontend tĩnh và proxy `/api` vào API). Mở:
 
 | URL | Là gì |
 | --- | --- |
@@ -186,7 +186,7 @@ curl -I https://<domain>/api/v1/places # có ETag + Cache-Control
 > [!WARNING]
 > Chạy local không xin được chứng chỉ Let's Encrypt (cần domain công khai).
 > Cấu hình prod này **chưa được chạy trên máy chủ thật** — chỉ đã kiểm cú pháp
-> và luồng logic (xem `deploy/README.md` mục 5 "Chưa xác minh").
+> và luồng logic (xem `deploy/README.md`).
 
 ### Bước 6 — Kiểm tra an toàn sau khi chạy
 
@@ -290,7 +290,7 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
 | 22 | Đăng bài kèm ảnh | Bấm nút ảnh trong ô soạn → chọn file → Đăng | Ảnh hiện trên bài. Demo local không cấu hình R2: API tự dùng kho cục bộ `DATA_DIR/uploads` (`MEDIA_LOCAL_FALLBACK`, container lưu tại `deploy/runtime/api-data/uploads`) và trả URL qua `/api/v1/media/files/...`. Chỉ báo "Tính năng ảnh chưa được cấu hình" khi tắt fallback và thiếu R2 |
 | 23 | Gắn địa điểm | Trong ô soạn → gõ tên quán → chọn gợi ý → Đăng | Bài hiện chip địa điểm; bấm vào mở `/discover/:id`. Sau vài phút job nền có thể gửi thông báo đề xuất địa điểm nếu bài chưa gắn |
 | 24 | Like / bình luận / lưu | Trên một bài: bấm tim, viết bình luận, bấm "Lưu bài" | Số tim +1 (bấm lại để bỏ), bình luận hiện trong thread, bài vào `/saved` tab "Đã lưu" |
-| 25 | Chia sẻ + OG preview | Bấm "Chia sẻ" trên bài → copy link `/post/:id` → dán vào [Sharing Debugger của Facebook](https://developers.facebook.com/tools/debug/) | Debugger hiện tiêu đề/mô tả/ảnh OG của bài. Cần domain public https (prod). **Chưa xác minh**: chưa có domain thật để chạy debugger |
+| 25 | Chia sẻ + OG preview | Bấm "Chia sẻ" trên bài → copy link `/post/:id` → dán vào [Sharing Debugger của Facebook](https://developers.facebook.com/tools/debug/) | Debugger hiện tiêu đề/mô tả/ảnh OG của bài. Cần domain public https; **chưa chạy thử** với domain công khai thật |
 | 26 | Feed theo tab | Chuyển tab Tất cả / Chưa gắn địa điểm / Đang theo dõi / Của tôi | Mỗi tab lọc đúng; tab "Đang theo dõi" chỉ hiện khi đã đăng nhập |
 
 ### 4.6 Theo dõi người dùng
@@ -386,7 +386,7 @@ ngay từ ngoài, nhánh dev bị tree-shake khỏi bundle production.
    mono kiểu:
 
    ```
-   GET /api/v1/places · 17ms · cache: MISS · 511 kết quả
+   GET /api/v1/places · 17ms · cache: MISS · 1.728 kết quả
    ```
 
    Số liệu đọc thẳng từ `meta` server trả (`tookMs`, `cacheHit`, `totalResults`,
@@ -456,7 +456,7 @@ curl -s "http://localhost:8000/api/v1/places/suggestions?q=hôm nay ăn gì" | j
 | # | Chức năng | Bước thao tác | Kết quả mong đợi |
 |---|---|---|---|
 | 67 | Gửi đề xuất | Cuối trang `/discover` → "Đề xuất địa điểm mới" → điền tên/địa chỉ/địa bàn/loại hình/toạ độ/giờ mở | Toast thành công; đề xuất vào hàng chờ duyệt (`POST /places/submissions`) |
-| 68 | Xem lịch sử | `/saved` → mục đề xuất của tôi | Hiện trạng thái `pending` / `reviewed` / `dismissed` (`GET /me/submissions`) |
+| 68 | Lịch sử đề xuất (API) | Gọi `GET /api/v1/me/submissions` khi đã đăng nhập | Trả danh sách đề xuất của mình với trạng thái `pending` / `reviewed` / `dismissed`. Giao diện hiện chưa có tab lịch sử riêng trong `/saved`; admin vẫn thấy đề xuất ở tab "Đề xuất quán" |
 
 ---
 
@@ -488,7 +488,7 @@ Nguồn: `backend/.env.example`, `deploy/.env.example`, `deploy/compose.prod.yml
 | `SMTP_PASSWORD` | tuỳ chọn | Password SMTP | Gmail App Password 16 ký tự, hoặc API key Resend `re_...` |
 | `MAIL_FROM` | tuỳ chọn | Địa chỉ From | `Rendez <your.account@gmail.com>` (Gmail) hoặc thuộc domain đã xác minh (Resend) |
 | `DEMO_AUTO_VERIFY_EMAIL` | — | Chỉ fallback khi SMTP lỗi (chỉ có tác dụng ngoài production): `true` → tự đánh dấu email đã xác thực khi gửi mail thất bại; SMTP gửi thành công vẫn bắt buộc bấm link. Demo local đặt `true` trong root `.env`; production luôn bỏ qua | `true` (demo) / `false` (mặc định) |
-| `DATA_DIR` | — | Thư mục dữ liệu runtime (model LightGCN, upload local, tile cache); Docker đặt `/app/backend/data` | `/app/backend/data` |
+| `DATA_DIR` | — | Thư mục dữ liệu runtime cho model LightGCN (`models/`) và upload local (`uploads/`); Docker đặt `/app/backend/data`. Tile cache hiện tính theo cwd (`backend/data/tile-cache` hoặc `/app/backend/data/tile-cache`), không đọc biến này | `/app/backend/data` |
 | `MEDIA_LOCAL_FALLBACK` | — | Mặc định bật (trừ `NODE_ENV=test`); `false` → tắt kho ảnh cục bộ `DATA_DIR/uploads`, khi đó thiếu R2 mới trả `503` | bật |
 | `EMBEDDING_SERVICE_URL` | — | URL `ml-service` cho `/embed` | `http://ml-service:8001` |
 
@@ -558,7 +558,7 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử (ngoài ra project P
 
 - **Cấu hình production trên VPS thật** (Docker + domain + TLS Let's Encrypt):
   cấu hình đã được kiểm cú pháp và luồng logic, **chưa chạy trên máy chủ thật**
-  (`deploy/README.md` mục 4).
+  (xem `deploy/README.md`).
 - **Facebook Sharing Debugger**: cần domain public https; chưa chạy thử với
   domain thật.
 - **SMTP thật**: đã kiểm chứng live Gmail SMTP (2026-12-18): đăng ký nhận mail xác thực thật
@@ -583,9 +583,11 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử (ngoài ra project P
 3. **Lệch khoá tuỳ chọn thông báo:** FE gửi `{ roomActivity, marketingUpdates }`,
    backend `isNotificationEnabled` lại kiểm tra theo `NotificationType`; thêm nữa
    `createActorNotification` chưa gọi hàm lọc → tắt thông báo chưa có hiệu lực đầy đủ.
-4. **Duyệt/tạo địa điểm chưa đồng bộ dữ liệu dẫn xuất:** `admin/places` và
-   `PATCH /admin/submissions/:id` chưa ghi `tags` vào `place_tags`, chưa xoá cache đọc, chưa
-   tự chạy lại `embed-places.ts`.
+4. **Duyệt/tạo địa điểm chưa đồng bộ đầy đủ dữ liệu dẫn xuất:** cả `/admin/places` và
+   `PATCH /admin/submissions/:id` chưa ghi `tags` vào `place_tags`. `/admin/places` có xoá cache
+   đọc (`invalidateSuggestionCache` + `invalidatePlacesReadCaches`) nhưng không tự enqueue embed
+   (phải chạy tay `backend/scripts/embed-places.ts`); duyệt `/admin/submissions` có gọi
+   `enqueueEmbedPlace` nền nhưng không xoá cache đọc ngay.
 5. **Quyền phụ trợ:** câu mô tả "hồ sơ riêng tư" trong `/settings`
    nói người theo dõi xem được nhưng backend chỉ cho chính chủ.
 6. **Chi tiết nhỏ:** `POST /rooms/:code/voting/finalize` phát `eventType: "voting_started"`

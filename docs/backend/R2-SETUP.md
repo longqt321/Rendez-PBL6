@@ -128,7 +128,9 @@ Thêm cùng 5 biến trên vào file env cạnh compose và truyền bằng `--e
 `docs/HUONG-DAN-CHAY-VA-NGHIEM-THU.md` mục 2). `deploy/compose.prod.yml` đã map sẵn các biến
 `R2_*` vào container `api`.
 
-Tuỳ chọn thêm `MEDIA_LOCAL_FALLBACK=false` để tắt kho cục bộ dự phòng ở production.
+Tuỳ chọn thêm `MEDIA_LOCAL_FALLBACK=false` để tắt kho cục bộ dự phòng ở production — lưu ý
+`deploy/compose.prod.yml` hiện **chưa** map biến này vào `api.environment`, nên phải bổ sung vào
+file compose (giống các biến `R2_*`) rồi triển khai lại thì mới có tác dụng.
 
 ## 6. Khởi động lại và kiểm tra
 

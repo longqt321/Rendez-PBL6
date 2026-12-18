@@ -622,7 +622,7 @@ Bảng 3.1 liệt kê 25 yêu cầu chức năng còn trong phạm vi bảo vệ
 | FR-08 | Xem chi tiết địa điểm: ảnh món ăn, thực đơn, giờ mở cửa, liên hệ, đánh giá và các quán tương tự | Khách, Thành viên | Cao |
 | FR-09 | Đăng bài trải nghiệm kèm nhiều ảnh và gắn thẻ địa điểm | Thành viên | Cao |
 | FR-10 | Tự động phát hiện địa điểm được nhắc tới trong bài đăng và gắn thẻ | Hệ thống | Trung bình |
-| FR-11 | Thích, lưu bài đăng, bình luận nhiều cấp và thích bình luận | Thành viên | Cao |
+| FR-11 | Thích, lưu bài đăng, bình luận/trả lời 1 cấp và thích bình luận | Thành viên | Cao |
 | FR-12 | Viết đánh giá theo bốn mức hài lòng kèm món nên thử, ảnh thực tế và bình chọn hữu ích | Thành viên | Cao |
 | FR-13 | Báo cáo địa điểm hoặc nội dung vi phạm | Thành viên | Trung bình |
 | FR-14 | Tạo bộ sưu tập, sắp xếp thứ tự, ghi chú từng địa điểm và thả tim bộ sưu tập | Thành viên | Trung bình |
@@ -734,7 +734,7 @@ Bảng 3.3 tổng hợp 20 use case cùng tiền điều kiện và hậu điề
 | UC-06 | Lọc và xem bản đồ | Khách, Thành viên | Không có | Chọn quận, hạng mục, mức giá hoặc trạng thái mở cửa → đồng bộ danh sách và cụm ghim | Danh sách và bản đồ khớp chung điều kiện lọc | FR-06, FR-07 |
 | UC-07 | Xem chi tiết địa điểm | Khách, Thành viên | Địa điểm đã công bố | Mở trang chi tiết → xem thư viện ảnh phân loại, giờ mở cửa, đánh giá và quán tương tự | Hiển thị đầy đủ thông tin; ghi nhận lượt xem | FR-08, FR-21 |
 | UC-08 | Đăng bài kèm ảnh | Thành viên | Đã đăng nhập | Soạn nội dung, chọn gợi ý địa điểm nếu cần, đính kèm ảnh và đăng bài | Bài đăng mới hiển thị trên bảng tin cộng đồng | FR-09, FR-19 |
-| UC-09 | Tương tác bài viết | Thành viên | Bài đăng tồn tại; đã đăng nhập | Thích, lưu bài viết hoặc gửi bình luận phản hồi nhiều cấp | Bộ đếm cập nhật và gửi thông báo tới tác giả | FR-11 |
+| UC-09 | Tương tác bài viết | Thành viên | Bài đăng tồn tại; đã đăng nhập | Thích, lưu bài viết hoặc gửi bình luận hoặc trả lời 1 cấp | Bộ đếm cập nhật và gửi thông báo tới tác giả | FR-11 |
 | UC-10 | Đánh giá 4 mức & Hữu ích | Thành viên | Đã đăng nhập; địa điểm công khai | Chọn 1 trong 4 mức hài lòng, món nên thử, ảnh thực tế; người khác bình chọn hữu ích | Phân bố 4 mức, tỷ lệ tích cực và số bình chọn cập nhật | FR-12 |
 | UC-11 | Quản lý bộ sưu tập | Thành viên | Đã đăng nhập | Tạo danh sách mới, thêm/sắp xếp quán, ghi chú từng quán và thả tim bộ sưu tập | Bộ sưu tập lưu thay đổi ở chế độ công khai hoặc riêng tư | FR-14 |
 | UC-12 | Nhận & tùy chỉnh thông báo | Thành viên | Đã đăng nhập | Theo dõi thông báo đẩy trực tiếp, đánh dấu đã đọc và bật/tắt nhóm thông báo | Trạng thái đã đọc và tùy chọn thông báo áp dụng ngay | FR-15 |
@@ -1305,7 +1305,7 @@ Lược đồ cơ sở dữ liệu gồm **38 bảng (14 kiểu liệt kê Enum)
 | Tài khoản và phiên | 4 | Quản lý thông tin người dùng, phiên đăng nhập, tài khoản liên kết và mã xác thực |
 | Quan hệ xã hội | 1 | Lưu quan hệ theo dõi một chiều giữa người dùng |
 | Địa điểm, đánh giá & đề xuất | 12 | Thông tin quán, ảnh, thẻ phân loại, nguồn thu thập, đánh giá 4 mức kèm ảnh/bình chọn hữu ích, báo cáo, đề xuất mới và vector `halfvec(1024)` |
-| Nội dung và tương tác | 7 | Bài đăng cộng đồng, ảnh bài đăng, lượt thích/lưu, bình luận nhiều cấp và nhật ký sự kiện tương tác phân vùng theo tháng |
+| Nội dung và tương tác | 7 | Bài đăng cộng đồng, ảnh bài đăng, lượt thích/lưu, bình luận/trả lời 1 cấp và nhật ký sự kiện tương tác phân vùng theo tháng |
 | Bộ sưu tập | 3 | Danh sách địa điểm cá nhân, ghi chú từng quán và lượt thích bộ sưu tập |
 | Phòng nhóm cộng tác | 5 | Phòng nhóm, thành viên kèm tọa độ, đề xuất tiêu chí, ứng viên và phiếu bầu |
 | Thông báo | 2 | Lưu thông báo chung và thông báo gợi ý gắn địa điểm tự động |
@@ -1532,8 +1532,8 @@ flowchart TD
         Map --> Detail
         Home --> Social["Bảng tin cộng đồng"]
         Social --> Post["Chi tiết bài viết"]
+        Home --> SuggestPlace["Đề xuất địa điểm mới"]
         Detail --> Saved["Đã lưu và Bộ sưu tập"]
-        Saved --> SuggestPlace["Đề xuất địa điểm mới"]
         Saved --> Collection["Chi tiết bộ sưu tập"]
         Home --> RoomsLobby["Sảnh phòng nhóm"]
         RoomsLobby --> Room["Phòng nhóm cộng tác"]
@@ -1692,7 +1692,7 @@ Bảng 4.2 tổng hợp 17 phân hệ chức năng đã hoàn thiện theo từn
 | Tìm kiếm lai ghép | Chạy song song các nhánh tín hiệu (trigram GIN, FTS, vector HNSW nhị phân, bốn mức khớp tên, suy luận cấu trúc), chọn trọng số theo bằng chứng định danh và gợi ý sửa lỗi từ khoá |
 | **Gợi ý đồ thị (tự huấn luyện)** | **Nạp mô hình tự huấn luyện từ `hetero-lightgcn.json` (cấu hình `hetero-geo-lightgcn` được chọn theo validation), chấm điểm $\sigma(\mathbf{e}_u^\top\mathbf{e}_i)$ và cộng $0{,}22$ vào điểm bối cảnh của nhánh `affinity`, kèm giải thích ba yếu tố cho người dùng** |
 | Gợi ý cá nhân hóa (DES) | Tính điểm Bayes điều chỉnh độ đầy đủ hồ sơ, nhiễu theo khung giờ và tổng hợp hồ sơ sở thích |
-| Bài đăng cộng đồng | Tạo, xem, xoá, thích, lưu, bình luận nhiều cấp và tự động phát hiện địa điểm qua tác vụ nền |
+| Bài đăng cộng đồng | Tạo, xem, xoá, thích, lưu, bình luận/trả lời 1 cấp và tự động phát hiện địa điểm qua tác vụ nền |
 | Đánh giá 4 mức & Hữu ích | Đánh giá theo bốn mức hài lòng kèm món đề xuất, ảnh thực tế, bình chọn hữu ích và báo cáo vi phạm |
 | Đề xuất địa điểm cộng đồng | Thành viên gửi đề xuất quán mới vào hàng chờ; quản trị viên thẩm định và phê duyệt công bố |
 | Bộ sưu tập | Tạo, sửa, sắp xếp thứ tự địa điểm, ghi chú từng quán và thích bộ sưu tập công khai |
@@ -1810,7 +1810,7 @@ Các độ trễ đơn lẻ đều thấp hơn từ 9 đến 16 lần so với n
 
 ### 4.5.2. Kiểm thử tải tăng dần
 
-Kịch bản kiểm thử tải k6 mô phỏng bốn thao tác hỗn hợp theo tỷ trọng: tìm kiếm (35%), xem gợi ý (25%), duyệt bản đồ (25%) và xem chi tiết (15%), với khoảng nghỉ ngẫu nhiên 1–3 giây giữa các lượt. Tải tăng dần qua năm mốc và giữ ổn định 30 giây mỗi mốc (40 giây ở mốc 5.000 người dùng).
+Kịch bản kiểm thử tải k6 mô phỏng bốn thao tác hỗn hợp theo tỷ trọng: tìm kiếm (35%), xem gợi ý (25%), duyệt bản đồ (25%) và xem chi tiết (15%), với khoảng nghỉ ngẫu nhiên 1–3 giây giữa các lượt. Tải tăng dần qua năm mốc và giữ ổn định 30 giây mỗi mốc (40 giây ở mốc 5.000 người dùng). Các script k6 dùng cho phép đo này đã được gỡ khỏi mã nguồn ngày 17/12/2026 trong đợt dọn tính năng/endpoint; bảng dưới là ảnh chụp lịch sử và cần viết lại kịch bản nếu muốn đo lại trên `compose.yaml` hiện hành.
 
 **Bảng 4.7: Kết quả kiểm thử tải tăng dần trên k6**
 
@@ -2110,7 +2110,7 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 4. **Đánh đổi độ phủ catalog.** Catalog coverage@10 giảm từ 0,1387 (BPR-MF) xuống 0,0724 (`hetero-geo-lightgcn+cov`), tức các biến thể có điểm xếp hạng cao hơn lại **tập trung điểm vào ít địa điểm hơn**. Đây là đánh đổi cần theo dõi và là lý do tầng phục vụ vẫn giữ một suất khám phá riêng trong `rerankWithMmr`.
 5. **Kết quả ngoài miền có giới hạn.** Trên MovieLens-1M, mô hình với hồ sơ thuộc tính đạt R@10 = 0,0540 (**+30,1% so với `lightgcn` cùng miền**) nhưng vẫn **thấp hơn lọc cộng tác item-item (0,0710)** do 120 epoch chưa hội tụ đủ trên 562.719 cặp (gấp 83 lần dữ liệu Rendez), và do IDF **không có gì để khai thác** khi chỉ có 18 thể loại phổ biến. Thí nghiệm này dùng để **kiểm chứng cài đặt và phân định thành phần phổ quát**, không dùng để tuyên bố ưu thế trên miền phim.
 6. **Độ phủ siêu dữ liệu hình ảnh.** 165/1.729 địa điểm (9,5%) chưa có ảnh thật và dùng placeholder theo hạng mục.
-7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,94 GB).
+7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,94 GB). Duyệt đề xuất đưa vào hàng đợi nền `enqueueEmbedPlace`; tạo/sửa trực tiếp ở `/admin/places` chưa tự enqueue mà cần chạy tay `embed-places.ts`.
 8. **Môi trường đo tải.** k6 chạy trên cùng máy chủ vật lý gây tranh chấp CPU ở mức tải cực đại; các số liệu mục 4.5.1–4.5.2 gắn với ảnh chụp 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB, chưa đo lại trên `compose.yaml` hiện hành.
 9. **Tích hợp hạ tầng ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai. Luồng xác thực email đã được kiểm chứng live qua Gmail SMTP thật (gửi mail thật, mở link xác thực qua HTTPS công khai, và cơ chế dự phòng tự kích hoạt khi gửi thất bại); upload ảnh đã được kiểm chứng live với kho cục bộ qua HTTPS công khai. Cloudflare R2 mới được kiểm chứng ở lớp hợp đồng giao tiếp (52/52 tệp kiểm thử API đạt), chưa chạy với bucket thật; tile bản đồ production chưa có SLA và chứng chỉ TLS trên tên miền riêng.
 10. **Phạm vi chạy E2E.** Đã chạy cả project `mock` (22 tệp, 51 ca) và nhánh nối backend thật qua `E2E_BACKEND_URL` (47 ca đạt, 4 ca bỏ qua có chủ đích); CI vẫn chưa chạy nhánh backend thật vì cần PostgreSQL thật và tài khoản kiểm thử.
@@ -2226,16 +2226,16 @@ Bảng A.1 tổng hợp 15 nhóm API nghiệp vụ chính của hệ thống tư
 
 | STT | Router | Đường dẫn (`/api/v1/...`) | Phương thức | Mô tả chức năng | Xác thực |
 |---|---|---|---|---|---|
-| 1 | `auth` | `/register`, `/session`, `/auth/providers`, `/auth/send-verification-email`, `/auth/request-password-reset`, `/me`, `/me/notification-prefs` | GET, POST, PATCH, DELETE | Đăng ký kèm điều khoản, đăng nhập/xuất, kiểm tra OAuth, gửi email xác thực/đặt lại mật khẩu, hồ sơ của tôi và cấu hình thông báo | Công khai / Có phiên / Bắt buộc |
+| 1 | `auth` | `/register`, `/session`, `/auth/providers`, `/auth/send-verification-email`, `/auth/request-password-reset`, `/me` | GET, POST, PATCH, DELETE | Đăng ký kèm điều khoản, đăng nhập/xuất, kiểm tra OAuth, gửi email xác thực/đặt lại mật khẩu và hồ sơ của tôi | Công khai / Có phiên / Bắt buộc |
 | 2 | `places` | `/places`, `/places/map`, `/places/saved`, `/places/suggestions`, `/places/recommended`, `/places/:id`, `/places/:id/posts`, `/places/:id/similar`, `/places/:id/media`, `/places/:id/images` | GET, POST | Danh sách/tìm kiếm lai ghép, bản đồ, đã lưu, gợi ý soạn bài, gợi ý DES, chi tiết, bài viết gắn quán, thư viện ảnh và đóng góp ảnh quán | Công khai / Bắt buộc (`/saved`, `POST`) |
 | 3 | `users` | `/users`, `/users/suggestions`, `/users/:handle`, `/users/:handle/posts`, `/users/:handle/collections`, `/users/:handle/follow`, `/me/notification-prefs` | GET, POST, PATCH, DELETE | Tìm kiếm người dùng, gợi ý kết nối, hồ sơ công khai, bài đăng/bộ sưu tập theo tab và theo dõi | Công khai (`GET`) / Bắt buộc |
-| 4 | `posts` | `/posts`, `/posts/:id`, `/posts/:id/place`, `/posts/:id/like`, `/posts/:id/save`, `/posts/:id/comments`, `/comments/:id/like`, `/comments/:id` | GET, POST, PATCH, DELETE | Bảng tin cộng đồng, tạo/xem/sửa/xoá bài viết, gắn địa điểm, thích/lưu, bình luận nhiều cấp và thích bình luận | Công khai (`GET`) / Bắt buộc |
+| 4 | `posts` | `/posts`, `/posts/:id`, `/posts/:id/place`, `/posts/:id/like`, `/posts/:id/save`, `/posts/:id/comments`, `/comments/:id/like`, `/comments/:id` | GET, POST, PATCH, DELETE | Bảng tin cộng đồng, tạo/xem/sửa/xoá bài viết, gắn địa điểm, thích/lưu, bình luận/trả lời 1 cấp, thích bình luận | Công khai (`GET`) / Bắt buộc |
 | 5 | `notifications` | `/notifications`, `/notifications/:id`, `/notifications/events` | GET, PATCH | Danh sách thông báo, đánh dấu đã đọc và luồng đẩy SSE | Bắt buộc |
 | 6 | `reviews` | `/places/:id/reviews`, `/reviews/:id/helpful`, `/users/:handle/reviews`, `/places/:id/reports` | GET, POST, DELETE | Đánh giá 4 mức (có chống trùng), bình chọn hữu ích, danh sách đánh giá công khai và báo cáo vi phạm | Công khai (`GET`) / Bắt buộc |
 | 7 | `collections` | `/collections`, `/collections/liked`, `/collections/:id`, `/collections/:id/places`, `/collections/:id/places/:placeId`, `/collections/:id/reorder`, `/collections/:id/like` | GET, POST, PATCH, DELETE | Quản lý bộ sưu tập, danh sách đã thích, ghi chú quán, sắp xếp và thích bộ sưu tập công khai | Công khai (`GET`) / Bắt buộc |
-| 8 | `rooms` | `/rooms`, `/rooms/mine`, `/rooms/:code`, `/rooms/:code/join`, `/rooms/:code/me/location`, `/rooms/:code/candidates`, `/rooms/:code/proposals`, `/rooms/:code/filter`, `/rooms/:code/voting/*`, `/rooms/:code/events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, bộ lọc, bỏ phiếu, SSE và rời phòng | Thành viên phòng / Token phòng |
-| 9 | `media` | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký (R2 hoặc kho cục bộ dự phòng), tải tệp lên và phân phát ảnh cục bộ | Bắt buộc (`POST`/`PUT`) |
-| 10 | `tiles` | `/tiles/:z/:x/:file` | GET | Proxy tile bản đồ chống SSRF kèm ba tầng cache và cầu dao | Công khai |
+| 8 | `rooms` | `/rooms`, `/rooms/mine`, `/rooms/:code`, `/rooms/:code/join`, `/rooms/:code/me/location`, `/rooms/:code/candidates`, `/rooms/:code/proposals`, `/rooms/:code/filter`, `/rooms/:code/voting/*`, `/rooms/:code/recommendations`, `/rooms/:code/quick-vote`, `/rooms/:code/quick-pick`, `/rooms/:code/events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, bộ lọc, bỏ phiếu/chốt nhanh, SSE và rời phòng | Thành viên phòng / Token phòng |
+| 9 | `media` | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký (R2 hoặc kho cục bộ dự phòng), tải tệp lên qua URL ký HMAC và phân phát ảnh cục bộ | Bắt buộc (`POST`) / Chữ ký URL (`PUT`) |
+| 10 | `tiles` | `/tiles/:z/:x/:file` | GET | Proxy tile bản đồ chống SSRF, cache LRU + đĩa, fallback OSM → Carto → tile lưới offline và cầu dao | Công khai |
 | 11 | `og` | `/og/place/:id`, `/og/post/:id` | GET | Sinh thẻ xem trước Open Graph cho bot mạng xã hội | Công khai |
 | 12 | `events` | `/events` | POST | Thu thập sự kiện tương tác người dùng từ trình duyệt | Công khai |
 | 13 | `admin` | `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users` | GET, POST, PATCH | 5 phân hệ vận hành Cổng quản trị | Quản trị viên / Kiểm duyệt viên |
@@ -2285,7 +2285,7 @@ Phụ lục này bổ sung đặc tả chi tiết cho hai use case mở rộng (
 | Tên use case | UC-19 — Cộng đồng đề xuất thêm địa điểm mới |
 | Tác nhân chính | Thành viên |
 | Tiền điều kiện | Thành viên đã đăng nhập giao diện người dùng |
-| Luồng sự kiện chính | 1. Thành viên mở hộp thoại Đề xuất địa điểm mới tại trang Đã lưu.<br>2. Nhập tên quán, địa chỉ, quận, hạng mục, mức giá, chọn tọa độ trên bản đồ hoặc nhập tọa độ, kèm giờ mở cửa.<br>3. Gửi đề xuất; hệ thống kiểm chứng dữ liệu qua `@rendez/schema` và lưu vào hàng chờ kiểm duyệt.<br>4. Thành viên theo dõi trạng thái xử lý của các đề xuất đã gửi trong mục đề xuất của tôi. |
+| Luồng sự kiện chính | 1. Thành viên mở hộp thoại Đề xuất địa điểm mới ở cuối trang Khám phá (`/discover`).<br>2. Nhập tên quán, địa chỉ, quận, hạng mục, mức giá, chọn tọa độ trên bản đồ hoặc nhập tọa độ, kèm giờ mở cửa.<br>3. Gửi đề xuất; hệ thống kiểm chứng dữ liệu qua `@rendez/schema` và lưu vào hàng chờ kiểm duyệt.<br>4. Đề xuất được lưu để tra cứu trạng thái qua API `GET /me/submissions` (giao diện hiện chưa có màn hình lịch sử riêng). |
 | Luồng thay thế | 2a. Thiếu trường bắt buộc hoặc tọa độ nằm ngoài phạm vi hợp lệ: biểu mẫu thông báo lỗi chi tiết ngay tại trường nhập trước khi gửi. |
 | Hậu điều kiện | Đề xuất được lưu ở trạng thái chờ kiểm duyệt và hiển thị ngay trong hàng chờ của Cổng quản trị. |
 
@@ -2547,7 +2547,7 @@ Phụ lục này lưu trữ đầy đủ 22 màn hình phụ trợ (chi tiết t
 
 ![Trang Đã lưu](hinh/fig-4-11-saved.png)
 
-*Hình D.9: Trang Đã lưu (`/saved`) quản lý địa điểm, bộ sưu tập và nút đề xuất địa điểm mới*
+*Hình D.9: Trang Đã lưu (`/saved`) quản lý bài viết, địa điểm và bộ sưu tập đã lưu*
 
 ![Hộp thoại Đề xuất địa điểm mới](hinh/fig-4-12-suggest-place-dialog.png)
 
@@ -2577,7 +2577,7 @@ Phụ lục này lưu trữ đầy đủ 22 màn hình phụ trợ (chi tiết t
 
 ![Trang Chi tiết bài viết](hinh/fig-4-19-post-detail.png)
 
-*Hình D.16: Trang Chi tiết bài viết (`/post/:id`) kèm luồng bình luận nhiều cấp*
+*Hình D.16: Trang Chi tiết bài viết (`/post/:id`) kèm luồng bình luận/trả lời 1 cấp*
 
 ![Trung tâm Thông báo](hinh/fig-4-22-notifications.png)
 

@@ -30,14 +30,14 @@ bun run dev:mock       # http://localhost:5173 (chạy độc lập bằng mock 
 
 Xem mẫu tại `.env.example`.
 
-| Biến                   | Ý nghĩa                                                                                                                                |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`    | Base URL API trình duyệt gọi (mặc định `/api/v1`).                                                                                     |
-| `VITE_PROXY_TARGET`    | Đích thật của proxy `/api` ở dev server (mặc định `http://localhost:8000`).                                                            |
-| `VITE_ENABLE_MOCKS`    | `"true"` để bật mock adapter (`src/mocks/`); mặc định tắt ở dev/prod, bật tự động trong `MODE === "test"`.                             |
-| `VITE_DEV_BYPASS_AUTH` | Chỉ có ý nghĩa khi mock bật: bỏ trống/`"true"` để mock tự trả user giả cho `GET /me`, đặt `"false"` để thấy trạng thái chưa đăng nhập. |
-| `VITE_MOCK_SCENARIO`   | Kịch bản lỗi của mock server: `ok`, `slow`, `empty`, `server-error`, `unauthorized`, `offline`. Đổi giá trị cần restart dev server.    |
-| `VITE_APP_ORIGIN`      | Origin công khai khi build production để sinh canonical/OG, `robots.txt` và `sitemap.xml` (`vite.config.ts`).                          |
+| Biến                   | Ý nghĩa                                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`    | Base URL API trình duyệt gọi (mặc định `/api/v1`).                                                                                                       |
+| `VITE_PROXY_TARGET`    | Đích thật của proxy `/api` ở dev server (mặc định `http://localhost:8000`).                                                                              |
+| `VITE_ENABLE_MOCKS`    | `"true"` để bật mock adapter (`src/mocks/`); mặc định tắt ở dev/prod, bật tự động trong `MODE === "test"`.                                               |
+| `VITE_DEV_BYPASS_AUTH` | Chỉ có ý nghĩa khi mock bật: bỏ trống/`"true"` để mock tự trả user giả cho `GET /me`, đặt `"false"` để thấy trạng thái chưa đăng nhập.                   |
+| `VITE_MOCK_SCENARIO`   | Kịch bản lỗi của mock server: `ok`, `slow`, `empty`, `server-error`, `unauthorized`, `offline`, `media-unavailable`. Đổi giá trị cần restart dev server. |
+| `VITE_APP_ORIGIN`      | Origin công khai khi build production để sinh canonical/OG, `robots.txt` và `sitemap.xml` (`vite.config.ts`).                                            |
 
 ## Cấu trúc thư mục
 
@@ -48,7 +48,7 @@ src/
 ├── features/     # admin, auth, collections, location, notification,
 │                 # not-found, places, profile, rooms, saved, search, settings, social, static
 │   └── <feature>/{api,components,hooks,lib,pages,types}
-├── hooks/        # Hooks dùng chung (breakpoint, geolocation, infinite-scroll)
+├── hooks/        # Hooks dùng chung (breakpoint, geolocation, infinite-scroll, multi-image-upload)
 ├── lib/          # axios, env, format, constants, telemetry, share, utils
 ├── mocks/        # Mock server & fixtures (chỉ nạp khi VITE_ENABLE_MOCKS=true)
 └── test/         # Setup Vitest & query test helpers

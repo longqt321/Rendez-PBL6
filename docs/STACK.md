@@ -111,7 +111,7 @@ src/
 │   ├── social/             # /social, /post/:id
 │   └── static/             # /terms, /privacy
 │
-├── hooks/                  # use-infinite-scroll, use-breakpoint, use-user-location (+ geolocation-watcher.tsx)
+├── hooks/                  # use-infinite-scroll, use-breakpoint, use-multi-image-upload, use-user-location (+ geolocation-watcher.tsx)
 ├── lib/                    # tiện ích & cấu hình thư viện dùng chung
 │   ├── axios.ts            # axios instance (interceptor auth, trace id)
 │   ├── api-contracts.ts    # kiểu request/response bám `@rendez/schema`
@@ -127,7 +127,7 @@ src/
 ├── mocks/                  # mock in-memory — CHỈ nạp khi `VITE_ENABLE_MOCKS=true` (test, `dev:mock`, E2E)
 │   ├── server.ts           # axios adapter định tuyến sang `mocks/server/*`
 │   ├── server/             # routes-places, routes-social-auth, routes-rooms, routes-admin, db-core…
-│   ├── scenarios.ts        # kịch bản ok/slow/empty/server-error/unauthorized/offline
+│   ├── scenarios.ts        # kịch bản ok/slow/empty/server-error/unauthorized/offline/media-unavailable
 │   ├── ranking.ts          # xếp hạng mô phỏng server
 │   ├── text.ts             # chuẩn hoá tiếng Việt phía server
 │   ├── types.ts            # type bản ghi nội bộ
@@ -154,7 +154,7 @@ src/
 | `/profile`           | `features/profile`            | Hồ sơ của mình (bắt buộc đăng nhập)                                       |
 | `/u/:handle`         | `features/profile`            | Hồ sơ người khác (follow, kiểm tra riêng tư)                              |
 | `/search`            | `features/search`             | Đọc `?q=` từ URL, tab Địa điểm / Bài đăng / Người; `q` rỗng → `/discover` |
-| `/saved`             | `features/saved`              | Bài viết, địa điểm và bộ sưu tập đã lưu (kèm nút Đề xuất địa điểm)     |
+| `/saved`             | `features/saved`              | Bài viết, địa điểm và bộ sưu tập đã lưu (bắt buộc đăng nhập)             |
 | `/collections/:id`   | `features/collections`        | Chi tiết bộ sưu tập, sắp xếp thứ tự và ghi chú từng địa điểm            |
 | `/rooms`             | `features/rooms`              | Sảnh tạo hoặc nhập mã tham gia phòng nhóm                                 |
 | `/rooms/:code`       | `features/rooms`              | Phòng nhóm cộng tác: bản đồ pin thành viên, đề xuất quán & tiêu chí (SSE) |
@@ -202,7 +202,7 @@ Component → hook → features/*/api/*.ts → lib/axios → mocks/server.ts (ad
 | ----------------------- | ----------------------------------------------------------------------- |
 | `mocks/server.ts`       | Adapter định tuyến request sang các module `mocks/server/*`              |
 | `mocks/server/*.ts`     | `routes-places`, `routes-social-auth`, `routes-rooms`, `routes-admin`, `db-core`, `http-utils` |
-| `mocks/scenarios.ts`    | Kịch bản `ok` / `slow` / `empty` / `server-error` / `unauthorized` / `offline` (`VITE_MOCK_SCENARIO`) |
+| `mocks/scenarios.ts`    | Kịch bản `ok` / `slow` / `empty` / `server-error` / `unauthorized` / `offline` / `media-unavailable` (`VITE_MOCK_SCENARIO`) |
 | `mocks/ranking.ts`      | Xếp hạng đề xuất mô phỏng — **logic server**, frontend không import      |
 | `mocks/text.ts`         | Chuẩn hoá tiếng Việt phía server                                        |
 | `mocks/fixtures/`       | Dữ liệu mẫu: `posts`, `users`, `reviews`, `comments`, `collections`, `notifications` |
@@ -251,7 +251,7 @@ Chỉ dùng biến thể `wght.css` (trục `wght`) cho tiêu đề `.font-displ
 | `pino` | `10.4.0` | Structured JSON logger + `redact` PII + `mixin` gắn `request_id`/`trace_id` |
 | `cockatiel` | `^4.0.0` | Timeout & circuit breaker cho 4 phụ thuộc ngoài: embeddings (`encodeBreaker`), SMTP (`mailerBreaker`), tile OSM (`osmBreaker`) và Carto (`cartoBreaker`) |
 | `@huggingface/transformers` + `onnxruntime-node` | `4.3.2` / `1.31.1` | Embedding `Xenova/bge-m3` (1024 chiều, int8 ONNX) qua `ml-service` HTTP; fallback local khi dev |
-| `unstorage` (`fs-lite` driver) | `^2.0.0-beta.0` | Kho ảnh cục bộ `backend/data/uploads` làm fallback khi chưa cấu hình R2 (`MEDIA_LOCAL_FALLBACK`) |
+| `unstorage` (`fs-lite` driver) | `^2.0.0-beta.0` | Kho ảnh cục bộ `DATA_DIR/uploads` (mặc định `backend/data/uploads`, Docker `/app/backend/data/uploads`) làm fallback khi chưa cấu hình R2 (`MEDIA_LOCAL_FALLBACK`) |
 | `aws4fetch` | `^1.0.20` | Ký AWS SigV4 cho presigned PUT lên Cloudflare R2 (TTL 600 giây, `backend/src/lib/r2.ts`) |
 | `nodemailer` | `^10.5.0` | Gửi email xác thực đăng ký và đặt lại mật khẩu qua SMTP |
 | `@turf/boolean-point-in-polygon` / `@turf/helpers` | `7.4.0` | Kiểm định toạ độ nằm trong đa giác 12 địa bàn Đà Nẵng khi làm sạch corpus |

@@ -1,10 +1,10 @@
 # DECISIONS
 
-> **Cập nhật 2026-12-17 — Đóng băng phạm vi đồ án.** Các quyết định cũ ghi "Đã áp dụng" về những
+> **Cập nhật 2026-12-18 — Đóng băng phạm vi đồ án.** Các quyết định cũ ghi "Đã áp dụng" về những
 > tính năng đã bị cắt sau đây được hiểu là **lịch sử**; nguồn sự thật hiện hành là bảng dưới,
 > `docs/BACKLOG.md` và D-070 → D-073.
 
-## Trạng thái tính năng hiện hành (2026-12-17)
+## Trạng thái tính năng hiện hành (2026-12-18)
 
 | Nhóm | Trạng thái | Ghi chú |
 |---|---|---|

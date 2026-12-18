@@ -88,8 +88,7 @@ Cấm `amber-*`, `emerald-*`, `blue-*`, `red-*`, `green-*`, `slate-*`, `bg-white
 | Điểm đánh giá (sao)      | `text-star` `fill-star`                           |
 | Nền trên ảnh / kính mờ   | `bg-background/80 backdrop-blur`                  |
 
-Màu mới phải thêm biến vào **cả 4 khối skin** trong `src/index.css`
-(`:root`, `.dark`, `[data-skin="retro"]`, `[data-skin="retro"].dark`) rồi map qua
+Màu mới phải thêm biến vào **cả 2 khối** trong `src/index.css` (`:root`, `.dark`) rồi map qua
 `@theme inline` (`--color-<tên>: var(--<tên>)`).
 
 ## 4. Cỡ chữ
