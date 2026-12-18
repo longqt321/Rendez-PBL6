@@ -47,11 +47,6 @@ class EmbedRequest(BaseModel):
     texts: list[str]
 
 
-class RerankRequest(BaseModel):
-    query: str
-    docs: list[str]
-
-
 @app.get("/health")
 def health():
     return {"ok": state["session"] is not None, "model": EMBED_MODEL_ID, "quantized": True}
@@ -85,9 +80,3 @@ def embed(req: EmbedRequest):
     norms = np.maximum(norms, 1e-12)
     normalized = (cls_vecs / norms).astype(np.float32)
     return {"vectors": normalized.tolist()}
-
-
-@app.post("/rerank")
-def rerank(req: RerankRequest):
-
-    raise HTTPException(status_code=503, detail="Reranker disabled in <=4GB RAM profile")

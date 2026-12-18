@@ -1,3 +1,4 @@
+import { distance } from "@turf/distance"
 import { Prisma } from "../../../generated/prisma/client"
 import { prisma } from "../prisma"
 import { normalizeSearchText, synonymVariants } from "../search-synonyms"
@@ -9,9 +10,7 @@ import { denseCandidates } from "./dense"
 import { nameCandidates } from "./name-matcher"
 import { structuredCandidates } from "./intent"
 import { buildFtsTsQuery, fieldBoostedLexicalRank, ftsRankSql, QUERY_STOPWORDS } from "./lexical"
-import { rerankDocuments } from "./reranker"
 import { fuseRrfScored, calculateEgrfK } from "./rrf"
-import { CATEGORY_LABEL, parseApiCategory } from "../enums"
 
 export const HYBRID_POOL = 50
 export const HYBRID_MAX_RESULTS = 100
@@ -32,30 +31,6 @@ async function getCorpusSize(): Promise<number> {
   const value = Number(rows[0]?.count ?? 0)
   cachedCorpusSize = { value, expiresAt: now + CORPUS_SIZE_TTL_MS }
   return value
-}
-
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const dLat = toRad(lat2 - lat1)
-  const dLng = toRad(lng2 - lng1)
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-}
-
-function buildRichPlaceDoc(row: PlaceRow): string {
-  const apiCat = parseApiCategory(row.category)
-  const catLabel = apiCat ? CATEGORY_LABEL[apiCat] : row.category
-  const parts = [
-    row.name.trim(),
-    catLabel,
-    row.district ?? "",
-    row.address,
-    (row.tags ?? []).join(", "),
-    row.description ? row.description.trim().slice(0, 220) : "",
-  ].filter((part) => part.length > 0)
-  return parts.join(" | ")
 }
 
 function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
@@ -88,7 +63,9 @@ function computeContextualBoost(row: PlaceRow, filters: PlaceFilters): number {
     row.lat !== null &&
     row.lng !== null
   ) {
-    const distKm = haversineKm(filters.lat, filters.lng, row.lat, row.lng)
+    const distKm = distance([filters.lng, filters.lat], [row.lng, row.lat], {
+      units: "kilometers",
+    })
     const decay = Math.exp(-distKm / 4.0)
     const weight = filters.sort === "distance" ? 0.35 : 0.14
     boost += weight * decay
@@ -312,23 +289,12 @@ async function runHybridPass(params: {
 
   rows.sort((a, b) => (scoreById.get(b.id) ?? 0) - (scoreById.get(a.id) ?? 0))
 
-  const rerankScores =
-    hasExact && !isPureIntentQuery
-      ? null
-      : await rerankDocuments(
-          fullQuery,
-          rows.map((row) => ({ id: row.id, text: buildRichPlaceDoc(row) })),
-        )
-
   const finalScoreById = new Map<string, number>()
   const normalizedFull = normalizeSearchText(fullQuery)
   for (const row of rows) {
     const normRrf = (scoreById.get(row.id) ?? 0) / maxRrf
-    const ceScore = rerankScores?.get(row.id)
     const fieldScore = computeStatisticalFieldScore(row, normalizedFull)
-
-    const relevance =
-      ceScore !== undefined ? 0.65 * ceScore + 0.35 * normRrf : 0.72 * normRrf + 0.28 * fieldScore
+    const relevance = 0.72 * normRrf + 0.28 * fieldScore
     const contextBoost = computeContextualBoost(row, attrFilters)
     finalScoreById.set(row.id, relevance + contextBoost)
   }
