@@ -19,6 +19,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 COPY frontend frontend
 
 COPY data/places.json data/places.json
+COPY data/images data/images
 
 ARG VITE_APP_ORIGIN=""
 ARG VITE_ENABLE_MOCKS="false"

@@ -46,9 +46,9 @@ FROM prisma-gen AS migrator
 WORKDIR /app/backend
 COPY backend/src src
 COPY backend/scripts scripts
-COPY data/places.json data/places.json
+COPY data/places.json /app/data/places.json
 USER bun
-CMD ["sh", "-c", "bun run db:deploy && bun run scripts/seed.ts"]
+CMD ["sh", "-c", "bun run db:deploy && bun run scripts/seed.ts && bun run scripts/embed-places.ts"]
 
 FROM prisma-gen AS builder
 WORKDIR /app/backend
@@ -59,7 +59,8 @@ RUN bun build src/server.ts --target bun --outdir dist \
 
 FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    DATA_DIR=/app/backend/data
 
 COPY --from=prod-deps /app/node_modules node_modules
 COPY --from=prod-deps /app/backend/node_modules backend/node_modules
@@ -67,6 +68,7 @@ COPY --from=builder /app/backend/dist backend/dist
 COPY --from=builder /app/backend/generated backend/generated
 COPY --from=builder /app/backend/package.json backend/package.json
 COPY --from=builder /app/packages packages
+COPY backend/data/models/hetero-lightgcn.json backend/data/models/hetero-lightgcn.json
 RUN mkdir -p /app/backend/data/uploads /app/backend/data/tile-cache && chown -R bun:bun /app/backend/data
 
 USER bun

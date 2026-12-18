@@ -113,6 +113,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       SEED_MODE: ${SEED_MODE:-dev}
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
     volumes:
       - ./deploy/runtime/model-cache:/home/bun/.cache:rw
     read_only: true
@@ -129,6 +130,8 @@ services:
     logging: *default-logging
     depends_on:
       postgres:
+        condition: service_healthy
+      ml-service:
         condition: service_healthy
     restart: "no"
 
@@ -149,7 +152,7 @@ services:
 
 
       NODE_ENV: ${NODE_ENV:-development}
-      DEMO_AUTO_VERIFY_EMAIL: ${DEMO_AUTO_VERIFY_EMAIL:-true}
+      DEMO_AUTO_VERIFY_EMAIL: ${DEMO_AUTO_VERIFY_EMAIL:-false}
       PORT: "8000"
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-rendez-dev-secret-0123456789abcdef}
@@ -159,7 +162,7 @@ services:
 
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,https://localhost:5173,http://localhost:5199,https://hoangngan.tailc69000.ts.net}
 
-      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:5173}
+      APP_ORIGIN: ${APP_ORIGIN:-https://localhost:5173}
 
 
 
@@ -171,6 +174,7 @@ services:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./deploy/runtime/api-data:/app/backend/data:rw
+      - ./backend/data/models:/app/backend/data/models:ro
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=128m
@@ -207,8 +211,8 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=128m
     cpus: 1.0
-    mem_limit: 900m
-    memswap_limit: 900m
+    mem_limit: 1536m
+    memswap_limit: 1536m
     pids_limit: 128
     restart: unless-stopped
     security_opt:
@@ -226,7 +230,7 @@ services:
       dockerfile: frontend/Dockerfile
       args:
 
-        VITE_APP_ORIGIN: ${APP_ORIGIN:-}
+        VITE_APP_ORIGIN: ${APP_ORIGIN:-https://localhost:5173}
     container_name: rendez-web
     ports:
       - "127.0.0.1:${WEB_PORT:-5173}:443"
