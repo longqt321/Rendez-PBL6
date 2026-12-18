@@ -120,11 +120,9 @@ export function NotificationBellButton() {
                   ? `Gợi ý quán cho bài đăng của bạn: ${n.suggestions[0]?.place.name ?? ""}`
                   : n.kind === "system"
                     ? n.title
-                    : n.kind === "direct-message"
-                      ? `${n.actorName} đã gửi tin nhắn cho bạn`
-                      : n.kind === "room-event"
-                        ? `Phòng ${n.roomName}: ${n.eventType === "room_finalized" ? "Đã chốt quán" : "Mở bình chọn"}`
-                        : `${n.actorName} ${n.kind === "like" ? "đã thích bài đăng" : n.kind === "comment" ? "đã bình luận" : "đã theo dõi bạn"}`
+                    : n.kind === "room-event"
+                      ? `Phòng ${n.roomName}: ${n.eventType === "room_finalized" ? "Đã chốt quán" : "Mở bình chọn"}`
+                      : `${n.actorName} ${n.kind === "like" ? "đã thích bài đăng" : n.kind === "comment" ? "đã bình luận" : "đã theo dõi bạn"}`
 
               return (
                 <Link

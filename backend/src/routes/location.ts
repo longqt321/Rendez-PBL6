@@ -18,27 +18,6 @@ import { requireAuth } from "../lib/session"
 
 const SYNCED_LOCATION_TTL_SECONDS = 4 * 60 * 60
 const SYNCED_LOCATION_KEY_PREFIX = "user:location:"
-const GEOCODE_CACHE_TTL_MS = 60 * 60 * 1000
-
-export interface GeocodeSuggestion {
-  id: string
-  name: string
-  address: string
-  lat: number
-  lng: number
-}
-
-const geocodeCache = new LRUCache<string, GeocodeSuggestion[]>({
-  max: 500,
-  ttl: GEOCODE_CACHE_TTL_MS,
-})
-
-const GEOCODE_RATE_LIMIT = rateLimit({
-  scope: "geocode",
-  limit: 30,
-  windowSeconds: 60,
-  byUser: true,
-})
 
 const memoryLocations = new LRUCache<string, string>({
   max: 5_000,
@@ -110,67 +89,6 @@ async function deleteSyncedLocation(userId: string): Promise<void> {
 
 export function createLocationRouter() {
   const router = new Hono<AppEnv>()
-
-  router.get("/geocode", requireAuth, GEOCODE_RATE_LIMIT, async (c) => {
-    const q = (c.req.query("q") ?? "").trim()
-    if (q.length < 2 || q.length > 120) {
-      return noStore(c, { items: [] as GeocodeSuggestion[] })
-    }
-
-    const cacheKey = q.toLowerCase()
-    const cached = geocodeCache.get(cacheKey)
-    if (cached) {
-      return jsonWithCache(c, { items: cached }, { maxAge: 300, scope: "private" })
-    }
-
-    const url = new URL("https://nominatim.openstreetmap.org/search")
-    url.searchParams.set("format", "jsonv2")
-    url.searchParams.set("q", q)
-    url.searchParams.set("countrycodes", "vn")
-    url.searchParams.set("viewbox", "107.9,16.25,108.4,15.9")
-    url.searchParams.set("bounded", "0")
-    url.searchParams.set("limit", "6")
-    url.searchParams.set("accept-language", "vi")
-
-    try {
-      const res = await fetch(url.toString(), {
-        headers: { "User-Agent": "RendezApp/1.0 (https://rendez.local)" },
-        signal: AbortSignal.timeout(5000),
-      })
-      if (!res.ok) {
-        logger.warn({ status: res.status }, "Nominatim geocode trả về lỗi")
-        return noStore(c, { items: [] as GeocodeSuggestion[] })
-      }
-      const rows = (await res.json()) as Array<{
-        place_id: number
-        name?: string
-        display_name: string
-        lat: string
-        lon: string
-      }>
-      const items: GeocodeSuggestion[] = rows
-        .map((row) => {
-          const lat = Number.parseFloat(row.lat)
-          const lng = Number.parseFloat(row.lon)
-          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
-          const firstSegment = row.display_name.split(",")[0]?.trim() || row.display_name
-          return {
-            id: String(row.place_id),
-            name: row.name?.trim() || firstSegment,
-            address: row.display_name,
-            lat,
-            lng,
-          }
-        })
-        .filter((x): x is GeocodeSuggestion => x !== null)
-
-      geocodeCache.set(cacheKey, items)
-      return jsonWithCache(c, { items }, { maxAge: 300, scope: "private" })
-    } catch (err) {
-      logger.warn({ err }, "Không thể gọi Nominatim geocode")
-      return noStore(c, { items: [] as GeocodeSuggestion[] })
-    }
-  })
 
   router.get("/landmarks", async (c) => {
     const q = c.req.query("q")?.trim()

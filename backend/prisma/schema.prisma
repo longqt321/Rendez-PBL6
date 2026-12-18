@@ -96,22 +96,12 @@ enum ReportStatus {
   @@map("report_status")
 }
 
-enum AnchorKind {
-  home
-  work
-  school
-  custom
-
-  @@map("anchor_kind")
-}
-
 enum NotificationType {
   place_suggestion @map("place-suggestion")
   like
   comment
   follow
   system
-  direct_message   @map("direct-message")
   room_event       @map("room-event")
 
   @@map("notification_type")
@@ -199,17 +189,11 @@ model User {
   idempotencyKeys  IdempotencyKey[]
   interactionEvents InteractionEvent[]
   auditLogs        AuditLog[]
-  locationAnchors  UserLocationAnchor[]
-  sentMessages     DirectMessage[] @relation("MessageSender")
-  receivedMessages DirectMessage[] @relation("MessageRecipient")
   notificationPrefs Json            @default("{}") @map("notification_prefs")
 
-  helpfulReviewVotes       ReviewHelpfulVote[]
-  submissions              PlaceSubmission[]        @relation("UserSubmissions")
-  reviewedSubmissions      PlaceSubmission[]        @relation("ReviewedSubmissions")
-  collaboratingCollections CollectionCollaborator[]
-  blockedUsers             UserBlock[]              @relation("BlockedUsers")
-  blockedByUsers           UserBlock[]              @relation("BlockedByUsers")
+  helpfulReviewVotes  ReviewHelpfulVote[]
+  submissions         PlaceSubmission[]   @relation("UserSubmissions")
+  reviewedSubmissions PlaceSubmission[]   @relation("ReviewedSubmissions")
 
   @@map("users")
 }
@@ -345,7 +329,6 @@ model Place {
   reports         PlaceReport[]
   posts           Post[]
   collectionItems CollectionPlace[]
-  dailyPicks      DailyPick[]
   embeddings      PlaceEmbedding[]
   interactionEvents InteractionEvent[]
   affinityCache   AffinityCache?
@@ -628,7 +611,6 @@ model Collection {
   owner User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   items CollectionPlace[]
   likes CollectionLike[]
-  collaborators CollectionCollaborator[]
 
   @@index([ownerId, createdAt(sort: Desc)])
   @@map("collections")
@@ -850,30 +832,7 @@ model IdempotencyKey {
 }
 
 // ---------------------------------------------------------------------------
-// 21. daily_picks — "Gợi ý hôm nay": 3 quán mỗi ngày (Daily Picks)
-// ---------------------------------------------------------------------------
-
-model DailyPick {
-  id        String   @id @default(uuid()) @db.Uuid
-  /// Ngày theo Asia/Ho_Chi_Minh — job tính bằng `pickDate` chứ không dùng now().
-  pickDate  DateTime @map("pick_date") @db.Date
-  /// 1..3 — thứ tự hiển thị trên dải gợi ý.
-  position  Int
-  placeId   String   @map("place_id")
-  place     Place    @relation(fields: [placeId], references: [id])
-  /// Lý do ngắn do job dựng từ dữ liệu thật ("Quán mới", "Nhiều đánh giá"…).
-  reason    String
-  createdAt DateTime @default(now()) @map("created_at")
-
-  /// Idempotence: 3 slot/ngày — job chạy lại không nhân đôi slot.
-  @@unique([pickDate, position])
-  /// Bất biến nghiệp vụ: một quán không xuất hiện 2 lần trong cùng ngày.
-  @@unique([pickDate, placeId])
-  @@map("daily_picks")
-}
-
-// ---------------------------------------------------------------------------
-// 22. place_embeddings — vector e5-small cho hybrid search + content-based rec
+// 21. place_embeddings — vector bge-m3 cho hybrid search + content-based rec
 // (migration 20261113080000). Field `embedding` là `Unsupported`: Prisma KHÔNG
 // trả field này qua model API — mọi thao tác vector phải dùng `$queryRaw`.
 // ---------------------------------------------------------------------------
@@ -959,27 +918,7 @@ model AuditLog {
 }
 
 // ---------------------------------------------------------------------------
-// 26. user_location_anchors — mốc vị trí cá nhân (nhà riêng, công ty, trường học)
-// ---------------------------------------------------------------------------
-
-model UserLocationAnchor {
-  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String     @map("user_id") @db.Uuid
-  label           String     @db.VarChar(60)
-  kind            AnchorKind @default(custom)
-  encryptedCoords String     @map("encrypted_coords")
-  isDefault       Boolean    @default(false) @map("is_default")
-  createdAt       DateTime   @default(now()) @map("created_at")
-  updatedAt       DateTime   @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("user_location_anchors")
-}
-
-// ---------------------------------------------------------------------------
-// 27. city_landmarks — mốc địa danh nổi tiếng của thành phố (công khai)
+// 26. city_landmarks — mốc địa danh nổi tiếng của thành phố (công khai)
 // ---------------------------------------------------------------------------
 
 model CityLandmark {
@@ -997,28 +936,7 @@ model CityLandmark {
 }
 
 // ---------------------------------------------------------------------------
-// 28. direct_messages — tin nhắn trực tiếp giữa hai người dùng
-// ---------------------------------------------------------------------------
-
-model DirectMessage {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  senderId    String    @map("sender_id") @db.Uuid
-  recipientId String    @map("recipient_id") @db.Uuid
-  body        String    @db.VarChar(1000)
-  attachment  Json?
-  readAt      DateTime? @map("read_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-
-  sender    User @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  recipient User @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
-
-  @@index([senderId, recipientId, createdAt(sort: Desc)])
-  @@index([recipientId, readAt, createdAt(sort: Desc)])
-  @@map("direct_messages")
-}
-
-// ---------------------------------------------------------------------------
-// 29. review_images & review_helpful_votes
+// 27. review_images & review_helpful_votes
 // ---------------------------------------------------------------------------
 
 model ReviewImage {
@@ -1048,7 +966,7 @@ model ReviewHelpfulVote {
 }
 
 // ---------------------------------------------------------------------------
-// 30. place_submissions
+// 28. place_submissions
 // ---------------------------------------------------------------------------
 
 model PlaceSubmission {
@@ -1081,38 +999,4 @@ model PlaceSubmission {
   @@index([status, createdAt])
   @@index([submitterId])
   @@map("place_submissions")
-}
-
-// ---------------------------------------------------------------------------
-// 31. collection_collaborators
-// ---------------------------------------------------------------------------
-
-model CollectionCollaborator {
-  collectionId String   @map("collection_id") @db.Uuid
-  userId       String   @map("user_id") @db.Uuid
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([collectionId, userId])
-  @@index([userId])
-  @@map("collection_collaborators")
-}
-
-// ---------------------------------------------------------------------------
-// 32. user_blocks
-// ---------------------------------------------------------------------------
-
-model UserBlock {
-  blockerId String   @map("blocker_id") @db.Uuid
-  blockedId String   @map("blocked_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-
-  blocker User @relation("BlockedUsers", fields: [blockerId], references: [id], onDelete: Cascade)
-  blocked User @relation("BlockedByUsers", fields: [blockedId], references: [id], onDelete: Cascade)
-
-  @@id([blockerId, blockedId])
-  @@index([blockedId])
-  @@map("user_blocks")
 }

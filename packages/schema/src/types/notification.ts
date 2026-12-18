@@ -31,15 +31,6 @@ export interface SystemNotification extends NotificationBase {
   body: string;
 }
 
-export interface DirectMessageNotification extends NotificationBase {
-  kind: "direct-message";
-  actorName: string;
-  actorInitials: string;
-  actorHandle?: string;
-  actorAvatarUrl?: string | null;
-  messageExcerpt?: string;
-}
-
 export interface RoomEventNotification extends NotificationBase {
   kind: "room-event";
   roomCode: string;
@@ -52,5 +43,4 @@ export type AppNotification =
   | PlaceSuggestionNotification
   | ActorNotification
   | SystemNotification
-  | DirectMessageNotification
   | RoomEventNotification;

@@ -1,7 +1,5 @@
 import { z } from "zod";
 import type {
-  DailyPick,
-  DailyPicks,
   Place,
   PlaceCategory,
   PlaceExplain,
@@ -127,22 +125,3 @@ export const placeSuggestionSchema = z.object({
   place: placeSummarySchema,
   reason: z.string(),
 }) satisfies z.ZodType<PlaceSuggestion>;
-
-export const dailyPickWhySchema = z.object({
-  matchPercent: z.number().int().min(0).max(100),
-  district: z.string().optional(),
-  distanceKm: z.number().nullable(),
-  openNow: z.boolean().nullable(),
-  signals: z.array(z.string()).max(3),
-});
-
-export const dailyPickSchema = z.object({
-  place: placeSchema,
-  reason: z.string(),
-  why: dailyPickWhySchema.optional(),
-}) satisfies z.ZodType<DailyPick>;
-
-export const dailyPicksSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
-  items: z.array(dailyPickSchema).max(3),
-}) satisfies z.ZodType<DailyPicks>;

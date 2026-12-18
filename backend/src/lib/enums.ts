@@ -86,7 +86,6 @@ const NOTIFICATION_TO_PRISMA: Record<NotificationKind, NotificationType> = {
   comment: "comment",
   follow: "follow",
   system: "system",
-  "direct-message": "direct_message",
   "room-event": "room_event",
 }
 
@@ -97,7 +96,6 @@ export function toPrismaNotificationType(kind: NotificationKind): NotificationTy
 export function toApiNotificationType(value: string): NotificationKind {
   const normalized = value.replaceAll("-", "_")
   if (normalized === "place_suggestion") return "place-suggestion"
-  if (normalized === "direct_message") return "direct-message"
   if (normalized === "room_event") return "room-event"
   if (
     normalized === "like" ||

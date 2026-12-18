@@ -247,52 +247,6 @@ export function createUsersRouter() {
     toggleFollow(c, false),
   )
 
-  router.post("/users/:handle/block", requireAuth, async (c) => {
-    const handle = c.req.param("handle")
-    const userId = c.get("userId")
-    const targetUser = await prisma.user.findFirst({
-      where: { handle: { equals: handle, mode: "insensitive" } },
-      select: { id: true },
-    })
-    if (!targetUser) throw new ApiError(404, "Không tìm thấy người dùng")
-    if (targetUser.id === userId) throw new ApiError(400, "Không thể tự chặn chính mình")
-
-    await prisma.$transaction(async (tx) => {
-      await tx.userBlock.upsert({
-        where: { blockerId_blockedId: { blockerId: userId, blockedId: targetUser.id } },
-        create: { blockerId: userId, blockedId: targetUser.id },
-        update: {},
-      })
-
-      await tx.follow.deleteMany({
-        where: {
-          OR: [
-            { followerId: userId, followingId: targetUser.id },
-            { followerId: targetUser.id, followingId: userId },
-          ],
-        },
-      })
-    })
-
-    return c.json({ ok: true, blocked: true })
-  })
-
-  router.delete("/users/:handle/block", requireAuth, async (c) => {
-    const handle = c.req.param("handle")
-    const userId = c.get("userId")
-    const targetUser = await prisma.user.findFirst({
-      where: { handle: { equals: handle, mode: "insensitive" } },
-      select: { id: true },
-    })
-    if (!targetUser) throw new ApiError(404, "Không tìm thấy người dùng")
-
-    await prisma.userBlock.deleteMany({
-      where: { blockerId: userId, blockedId: targetUser.id },
-    })
-
-    return c.json({ ok: true, blocked: false })
-  })
-
   router.get("/me/notification-prefs", requireAuth, async (c) => {
     const userId = c.get("userId")
     const user = await prisma.user.findUnique({

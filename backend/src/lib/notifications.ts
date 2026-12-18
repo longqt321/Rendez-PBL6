@@ -6,7 +6,7 @@ import { prisma } from "./prisma"
 import { formatInitials } from "./profile"
 
 export type NotificationKind =
-  "place-suggestion" | "like" | "comment" | "follow" | "system" | "direct-message" | "room-event"
+  "place-suggestion" | "like" | "comment" | "follow" | "system" | "room-event"
 
 interface ActorPayload {
   actorId?: string
@@ -16,15 +16,6 @@ interface ActorPayload {
   actorAvatarUrl?: string | null
   postId?: string
   excerpt?: string
-}
-
-interface DirectMessagePayload {
-  actorId?: string
-  actorName: string
-  actorInitials: string
-  actorHandle?: string
-  actorAvatarUrl?: string | null
-  messageExcerpt?: string
 }
 
 interface RoomEventPayload {
@@ -173,33 +164,6 @@ export async function isNotificationEnabled(
   return true
 }
 
-export async function createDirectMessageNotification(params: {
-  userId: string
-  actor: { id: string; name: string; handle?: string; avatarUrl?: string | null }
-  messageExcerpt?: string
-}): Promise<void> {
-  if (params.actor.id === params.userId) return
-  if (!(await isNotificationEnabled(params.userId, "direct-message"))) return
-
-  const payload: Prisma.InputJsonObject = {
-    actorId: params.actor.id,
-    actorName: params.actor.name,
-    actorInitials: formatInitials(params.actor.name),
-    ...(params.actor.handle ? { actorHandle: params.actor.handle } : {}),
-    ...(params.actor.avatarUrl !== undefined ? { actorAvatarUrl: params.actor.avatarUrl } : {}),
-    ...(params.messageExcerpt ? { messageExcerpt: params.messageExcerpt } : {}),
-  }
-
-  await prisma.notification.create({
-    data: {
-      userId: params.userId,
-      type: toPrismaNotificationType("direct-message"),
-      payload,
-    },
-  })
-  publishNotification(params.userId)
-}
-
 export async function createRoomEventNotification(params: {
   userId: string
   roomCode: string
@@ -271,18 +235,6 @@ export function toNotificationDto(row: NotificationRow) {
     case "system": {
       const payload = row.payload as SystemPayload
       return { ...base, kind: "system" as const, title: payload.title, body: payload.body }
-    }
-    case "direct-message": {
-      const payload = row.payload as DirectMessagePayload
-      return {
-        ...base,
-        kind: "direct-message" as const,
-        actorName: payload.actorName,
-        actorInitials: payload.actorInitials,
-        ...(payload.actorHandle ? { actorHandle: payload.actorHandle } : {}),
-        ...(payload.actorAvatarUrl !== undefined ? { actorAvatarUrl: payload.actorAvatarUrl } : {}),
-        ...(payload.messageExcerpt ? { messageExcerpt: payload.messageExcerpt } : {}),
-      }
     }
     case "room-event": {
       const payload = row.payload as RoomEventPayload

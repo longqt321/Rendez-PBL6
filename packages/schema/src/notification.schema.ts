@@ -34,17 +34,6 @@ export const notificationSchema = z.union([
     body: z.string(),
   }),
   z.object({
-    kind: z.literal("direct-message"),
-    id: z.string(),
-    createdAt: z.string(),
-    read: z.boolean(),
-    actorName: z.string(),
-    actorInitials: z.string(),
-    actorHandle: z.string().optional(),
-    actorAvatarUrl: z.string().nullable().optional(),
-    messageExcerpt: z.string().optional(),
-  }),
-  z.object({
     kind: z.literal("room-event"),
     id: z.string(),
     createdAt: z.string(),

@@ -23,7 +23,7 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-describe("Location anchors, landmarks & synced GPS", () => {
+describe("City landmarks & synced GPS", () => {
   test("GET /landmarks trả về danh sách địa danh công khai của thành phố", async () => {
     const res = await app.request("/api/v1/landmarks")
     expect(res.status).toBe(200)

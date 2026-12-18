@@ -2,9 +2,7 @@ import { describe, expect, test } from "bun:test";
 import fc from "fast-check";
 import {
   castRoomVoteInputSchema,
-  createAnchorInputSchema,
   createPlaceSubmissionInputSchema,
-  messageAttachmentSchema,
   updateAdminPlaceInputSchema,
   updateMeInputSchema,
   upsertReviewInputSchema,
@@ -43,35 +41,6 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
     ).toBe(false);
     expect(
       updateAdminPlaceInputSchema.safeParse({ priceLevel: 5 }).success,
-    ).toBe(false);
-  });
-
-  test("createAnchorInputSchema: kiểm tra biên tọa độ, nhãn rỗng, kind không hợp lệ", () => {
-    expect(
-      createAnchorInputSchema.safeParse({
-        kind: "home",
-        label: "Nhà riêng",
-        lat: 16.0544,
-        lng: 108.2022,
-      }).success,
-    ).toBe(true);
-
-    expect(
-      createAnchorInputSchema.safeParse({
-        kind: "invalid_kind",
-        label: "Nhà",
-        lat: 16.05,
-        lng: 108.2,
-      }).success,
-    ).toBe(false);
-
-    expect(
-      createAnchorInputSchema.safeParse({
-        kind: "home",
-        label: "   ",
-        lat: 16.05,
-        lng: 108.2,
-      }).success,
     ).toBe(false);
   });
 
@@ -142,24 +111,6 @@ describe("Zod schemas & validators — Boundary Value Analysis & Security", () =
       upsertReviewInputSchema.safeParse({
         tier: "good",
         imageUrls: ["javascript:alert(1)"],
-      }).success,
-    ).toBe(false);
-
-    expect(
-      messageAttachmentSchema.safeParse({
-        type: "place",
-        id: "hawa-food",
-        title: "Hawa's Food",
-        imageUrl: "/data/images/venues/hawa-1.webp",
-      }).success,
-    ).toBe(true);
-
-    expect(
-      messageAttachmentSchema.safeParse({
-        type: "place",
-        id: "hawa-food",
-        title: "Hawa's Food",
-        imageUrl: "javascript:alert(1)",
       }).success,
     ).toBe(false);
 

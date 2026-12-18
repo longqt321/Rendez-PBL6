@@ -1,4 +1,3 @@
-
 import { join } from "node:path"
 import { hashPassword } from "better-auth/crypto"
 import type { PlaceCategory, PlaceStatus } from "@rendez/schema"
@@ -57,7 +56,6 @@ interface ColdStartDataset {
   places: ColdStartPlace[]
 }
 
-
 interface PlaceRow {
   createdAt: Date
   name: string
@@ -83,7 +81,6 @@ interface PlaceRow {
   imageNote: string | null
   publishedAt: Date | null
 }
-
 
 const CATEGORY_MAP: Record<string, PlaceCategory> = {
   restaurant: "restaurant",
@@ -186,12 +183,10 @@ function publishedAtFor(id: string): Date {
   return new Date(PUBLISHED_AT.getTime() - daysAgo * 24 * 60 * 60 * 1_000)
 }
 
-
 const PRICE_TIER_MAX_VND: readonly [1 | 2 | 3, number][] = [
   [1, 100_000],
   [2, 200_000],
 ]
-
 
 export function parsePriceLevel(raw: unknown): 1 | 2 | 3 | null {
   if (raw === 1 || raw === 2 || raw === 3) return raw
@@ -223,9 +218,7 @@ export function parsePriceLevel(raw: unknown): 1 | 2 | 3 | null {
 
 export function priceLevelFor(raw: unknown, mode: SeedMode): 1 | 2 | 3 | null {
   const parsed = parsePriceLevel(
-    raw && typeof raw === "object" && "priceLevel" in raw
-      ? (raw).priceLevel
-      : undefined,
+    raw && typeof raw === "object" && "priceLevel" in raw ? raw.priceLevel : undefined,
   )
   if (parsed !== null) return parsed
 
@@ -245,7 +238,6 @@ function toStatus(raw: string): PlaceStatus {
   return raw === "open" || raw === "closed" ? raw : "unknown"
 }
 
-
 function mergeTags(tags: string[], vibes: string[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
@@ -262,7 +254,6 @@ function uniqueNames(values: readonly (string | null | undefined)[]): string[] {
   return [...new Set(values.map((value) => value?.trim() ?? "").filter(Boolean))]
 }
 
-
 function chunk<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = []
   for (let index = 0; index < items.length; index += size) {
@@ -273,7 +264,6 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 
 const WRITE_CHUNK = 2_000
 const CONCURRENT_UPDATES = 25
-
 
 async function loadTagIds(names: readonly string[]): Promise<Map<string, string>> {
   if (names.length === 0) return new Map()
@@ -300,7 +290,6 @@ async function loadSourceIds(names: readonly string[]): Promise<Map<string, stri
   })
   return new Map(rows.map((row) => [row.name, row.id]))
 }
-
 
 function sameValue(current: unknown, next: unknown): boolean {
   if (current instanceof Date || next instanceof Date) {
@@ -421,7 +410,6 @@ async function seedDevFixtures(
     },
   ]
 
-
   for (const [idx, place] of publishedImagePlaces.slice(0, 6).entries()) {
     const reviewerA = DEV_USERS[(idx % 2) + 1]!
     const reviewerB = DEV_USERS[((idx + 1) % 2) + 1]!
@@ -445,7 +433,6 @@ async function seedDevFixtures(
       })
     }
   }
-
 
   const existingPostCount = await prisma.post.count()
   if (existingPostCount === 0 && publishedImagePlaces.length >= 3) {
@@ -620,8 +607,6 @@ async function main(): Promise<void> {
 
   const unpublishedIds = mode === "prod" ? new Set<string>() : pickUnpublishedIds(places)
 
-
-
   const prepared = places.map((raw, position) => {
     const mappedCategory = CATEGORY_MAP[raw.category] ?? "restaurant"
     const data: PlaceRow = {
@@ -730,7 +715,6 @@ async function main(): Promise<void> {
         return { id: row.raw.id, data: { ...row.data }, existing }
       }
 
-
       const data: PlaceUpdateData = {
         geoSource: row.data.geoSource,
         geoPrecision: row.data.geoPrecision,
@@ -756,7 +740,6 @@ async function main(): Promise<void> {
       batch.map((update) => prisma.place.update({ where: { id: update.id }, data: update.data })),
     ),
   )
-
 
   const tagTargets =
     mode === "prod"
@@ -785,7 +768,6 @@ async function main(): Promise<void> {
   )
 
   const sourceTargets = prepared.filter((row) => row.sources.length > 0)
-
 
   for (const batch of chunk([...existingPlaces.keys()], WRITE_CHUNK)) {
     await prisma.placeSource.deleteMany({ where: { placeId: { in: batch } } })
@@ -828,11 +810,7 @@ async function main(): Promise<void> {
   )
   const images = newImages.length
 
-
   if (mode !== "prod") {
-    await prisma.dailyPick.deleteMany({
-      where: { placeId: { notIn: datasetIds } },
-    })
     await prisma.placeEmbedding.deleteMany({
       where: { placeId: { notIn: datasetIds } },
     })
@@ -851,8 +829,6 @@ async function main(): Promise<void> {
       console.info(`[seed] Dọn ${stale.count} place cũ không còn trong dataset.`)
     }
   }
-
-
 
   if (mode !== "prod") {
     const staleImages = [...existingImages.values()].filter(

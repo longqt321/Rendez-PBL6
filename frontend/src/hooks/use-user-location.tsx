@@ -10,7 +10,7 @@ import {
 } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocalStorage, type GeolocationState } from "@uidotdev/usehooks"
-import type { CityLandmark, SyncedLocation, UserLocationAnchor } from "@rendez/schema"
+import type { CityLandmark, SyncedLocation } from "@rendez/schema"
 import { upsertSyncedLocation } from "@/features/location/api/location-api"
 import {
   LOCATION_QUERY_KEYS,
@@ -25,13 +25,7 @@ import { GeolocationWatcher } from "./geolocation-watcher"
 export type UserCoordinates = Coordinates
 
 export type LocationSourceKind =
-  | "manual_anchor"
-  | "manual_landmark"
-  | "device_gps"
-  | "phone_synced"
-  | "default_anchor"
-  | "device_coarse"
-  | "fallback_center"
+  "manual_landmark" | "device_gps" | "phone_synced" | "device_coarse" | "fallback_center"
 
 export interface ResolvedLocationSource {
   kind: LocationSourceKind
@@ -85,7 +79,6 @@ export interface ResolveLocationInput {
   selectedSourceKey: string | null
   geo: GeolocationState | null
   syncedLocation: SyncedLocation | null
-  anchors: UserLocationAnchor[]
   landmarks: CityLandmark[]
 }
 
@@ -94,23 +87,10 @@ export function resolveLocationSource(input: ResolveLocationInput): ResolvedLoca
     selectedSourceKey,
     geo,
     syncedLocation,
-    anchors,
     landmarks,
     requested,
     hasHardwareGps = true,
   } = input
-
-  if (selectedSourceKey?.startsWith("anchor:")) {
-    const id = selectedSourceKey.slice("anchor:".length)
-    const found = anchors.find((a) => a.id === id)
-    if (found) {
-      return {
-        kind: "manual_anchor",
-        label: found.label,
-        coordinates: { lat: found.lat, lng: found.lng },
-      }
-    }
-  }
 
   if (selectedSourceKey?.startsWith("landmark:")) {
     const id = selectedSourceKey.slice("landmark:".length)
@@ -146,15 +126,6 @@ export function resolveLocationSource(input: ResolveLocationInput): ResolvedLoca
       label: "Từ điện thoại",
       coordinates: { lat: syncedLocation.lat, lng: syncedLocation.lng },
       updatedAt: syncedLocation.updatedAt,
-    }
-  }
-
-  const defaultAnchor = anchors.find((a) => a.isDefault)
-  if (defaultAnchor && (!hasHardwareGps || requested)) {
-    return {
-      kind: "default_anchor",
-      label: defaultAnchor.label,
-      coordinates: { lat: defaultAnchor.lat, lng: defaultAnchor.lng },
     }
   }
 
@@ -256,7 +227,6 @@ export function useUserLocationState(enabled: boolean): UseUserLocationResult {
   )
 
   const { data: landmarks = [] } = useLandmarks()
-  const anchors = useMemo<UserLocationAnchor[]>(() => [], [])
   const { data: syncedLocation = null } = useSyncedLocation(isAuthenticated)
 
   const pushMobileGps = useCallback(
@@ -282,10 +252,9 @@ export function useUserLocationState(enabled: boolean): UseUserLocationResult {
         selectedSourceKey,
         geo,
         syncedLocation,
-        anchors,
         landmarks,
       }),
-    [requested, hasHardwareGps, selectedSourceKey, geo, syncedLocation, anchors, landmarks],
+    [requested, hasHardwareGps, selectedSourceKey, geo, syncedLocation, landmarks],
   )
 
   const coordinates = resolvedSource?.coordinates ?? null

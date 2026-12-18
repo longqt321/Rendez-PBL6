@@ -91,28 +91,3 @@ export interface PlaceSuggestion {
 
   reason: string;
 }
-
-export interface DailyPickWhy {
-  matchPercent: number;
-
-  district?: string;
-
-  distanceKm: number | null;
-
-  openNow: boolean | null;
-
-  signals: string[];
-}
-
-export interface DailyPick {
-  place: Place;
-  reason: string;
-
-  why?: DailyPickWhy;
-}
-
-export interface DailyPicks {
-  date: string;
-
-  items: DailyPick[];
-}

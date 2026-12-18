@@ -1,19 +1,7 @@
 import { describe, expect, it } from "vitest"
-import type { CityLandmark, SyncedLocation, UserLocationAnchor } from "@rendez/schema"
+import type { CityLandmark, SyncedLocation } from "@rendez/schema"
 import { DANANG_CENTER } from "@/lib/constants"
 import { resolveLocationSource } from "./use-user-location"
-
-const anchorHome: UserLocationAnchor = {
-  id: "11111111-1111-4111-8111-111111111111",
-  label: "Nhà riêng",
-  kind: "home",
-  lat: 16.051,
-  lng: 108.201,
-  address: null,
-  isDefault: true,
-  createdAt: "2026-11-22T00:00:00.000Z",
-  updatedAt: "2026-11-22T00:00:00.000Z",
-}
 
 const landmarkDragon: CityLandmark = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -35,24 +23,12 @@ const syncedPhone: SyncedLocation = {
 const emptyGeo = null
 
 describe("resolveLocationSource", () => {
-  it("ưu tiên mốc cá nhân hoặc địa danh thành phố được chọn thủ công ngay cả khi chưa bật GPS", () => {
-    const resAnchor = resolveLocationSource({
-      requested: false,
-      selectedSourceKey: `anchor:${anchorHome.id}`,
-      geo: emptyGeo,
-      syncedLocation: syncedPhone,
-      anchors: [anchorHome],
-      landmarks: [landmarkDragon],
-    })
-    expect(resAnchor?.kind).toBe("manual_anchor")
-    expect(resAnchor?.coordinates).toEqual({ lat: anchorHome.lat, lng: anchorHome.lng })
-
+  it("ưu tiên địa danh thành phố được chọn thủ công ngay cả khi chưa bật GPS", () => {
     const resLandmark = resolveLocationSource({
       requested: false,
       selectedSourceKey: `landmark:${landmarkDragon.id}`,
       geo: emptyGeo,
       syncedLocation: syncedPhone,
-      anchors: [anchorHome],
       landmarks: [landmarkDragon],
     })
     expect(resLandmark?.kind).toBe("manual_landmark")
@@ -76,7 +52,6 @@ describe("resolveLocationSource", () => {
         error: null,
       },
       syncedLocation: syncedPhone,
-      anchors: [anchorHome],
       landmarks: [landmarkDragon],
     })
     expect(res?.kind).toBe("device_gps")
@@ -100,7 +75,6 @@ describe("resolveLocationSource", () => {
         error: null,
       },
       syncedLocation: syncedPhone,
-      anchors: [anchorHome],
       landmarks: [landmarkDragon],
     })
     expect(res?.kind).toBe("phone_synced")
@@ -125,24 +99,13 @@ describe("resolveLocationSource", () => {
         error: null,
       },
       syncedLocation: syncedPhone,
-      anchors: [anchorHome],
       landmarks: [landmarkDragon],
     })
     expect(res?.kind).toBe("phone_synced")
     expect(res?.coordinates).toEqual({ lat: syncedPhone.lat, lng: syncedPhone.lng })
   })
 
-  it("rơi về mốc mặc định, rồi GPS thô, rồi DANANG_CENTER khi không có nguồn tốt hơn", () => {
-    const resDefault = resolveLocationSource({
-      requested: true,
-      selectedSourceKey: null,
-      geo: emptyGeo,
-      syncedLocation: null,
-      anchors: [anchorHome],
-      landmarks: [landmarkDragon],
-    })
-    expect(resDefault?.kind).toBe("default_anchor")
-
+  it("rơi về DANANG_CENTER khi không có nguồn tốt hơn", () => {
     const resFallback = resolveLocationSource({
       requested: true,
       selectedSourceKey: null,
@@ -165,7 +128,6 @@ describe("resolveLocationSource", () => {
         },
       },
       syncedLocation: null,
-      anchors: [],
       landmarks: [],
     })
     expect(resFallback?.kind).toBe("fallback_center")

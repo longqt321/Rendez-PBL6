@@ -8,9 +8,6 @@ export type {
   PlaceStatus,
   PlaceSummary,
   PlaceSuggestion,
-  DailyPick,
-  DailyPickWhy,
-  DailyPicks,
 } from "./types/place";
 export {
   PLACE_REPORT_REASONS,
@@ -72,7 +69,6 @@ export type {
   ActorNotification,
   PlaceSuggestionNotification,
   SystemNotification,
-  DirectMessageNotification,
   RoomEventNotification,
 } from "./types/notification";
 export type { PlaceSubmission, SubmissionStatus } from "./types/submission";
@@ -105,8 +101,6 @@ export {
   placeExplainSchema,
   placeSummarySchema,
   placeSuggestionSchema,
-  dailyPickSchema,
-  dailyPicksSchema,
 } from "./place.schema";
 export { postSchema, authorSchema, updatePostInputSchema } from "./post.schema";
 export {
@@ -161,18 +155,6 @@ export {
   reorderCollectionPlacesSchema,
 } from "./collection.schema";
 export {
-  directMessagePeerSchema,
-  directMessageSchema,
-  conversationSummarySchema,
-  sendDirectMessageInputSchema,
-  messageAttachmentSchema,
-  type MessageAttachment,
-  type DirectMessagePeer,
-  type DirectMessage,
-  type ConversationSummary,
-  type SendDirectMessageInput,
-} from "./message.schema";
-export {
   roomSchema,
   roomSummarySchema,
   roomMemberSchema,
@@ -224,17 +206,9 @@ export {
   type SanitizeSearchResult,
 } from "./search-sanitize";
 export {
-  anchorKindSchema,
-  userLocationAnchorSchema,
-  createAnchorInputSchema,
-  updateAnchorInputSchema,
   cityLandmarkSchema,
   syncedLocationSchema,
   upsertSyncedLocationInputSchema,
-  type AnchorKind,
-  type UserLocationAnchor,
-  type CreateAnchorInput,
-  type UpdateAnchorInput,
   type CityLandmark,
   type SyncedLocation,
   type UpsertSyncedLocationInput,

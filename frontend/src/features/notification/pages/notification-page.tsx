@@ -6,7 +6,6 @@ import {
   HeartIcon,
   InfoIcon,
   MessageCircleIcon,
-  MessageSquareIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react"
@@ -41,7 +40,6 @@ import { useNotifications } from "../hooks/use-notifications"
 import type {
   ActorNotification,
   AppNotification,
-  DirectMessageNotification,
   RoomEventNotification,
   SystemNotification,
 } from "../types/notification"
@@ -168,57 +166,6 @@ function SystemRow({ notification }: Readonly<{ notification: SystemNotification
           {formatRelativeTime(notification.createdAt)}
         </ItemDescription>
       </ItemContent>
-    </Item>
-  )
-}
-
-function DirectMessageRow({ notification }: Readonly<{ notification: DirectMessageNotification }>) {
-  const markRead = useMarkNotificationRead()
-  const handleActivate = () => {
-    if (!notification.read) markRead.mutate(notification.id)
-  }
-  const targetHref = "/notification"
-
-  return (
-    <Item
-      variant="outline"
-      size="sm"
-      render={<Link to={targetHref} onClick={handleActivate} />}
-      className={cn(
-        "items-start rounded-surface p-3.5",
-        notification.read ? "border-border bg-card" : "border-primary/50 bg-primary/5",
-      )}
-    >
-      <ItemMedia>
-        <Avatar>
-          {notification.actorAvatarUrl ? (
-            <AvatarImage src={notification.actorAvatarUrl} alt={notification.actorName} />
-          ) : null}
-          <AvatarFallback className="bg-accent text-xs font-bold text-accent-foreground">
-            {notification.actorInitials}
-          </AvatarFallback>
-          {notification.read ? null : <AvatarBadge aria-hidden="true" />}
-        </Avatar>
-      </ItemMedia>
-      <ItemContent className="gap-1">
-        <ItemTitle className="line-clamp-none block w-full text-sm leading-relaxed">
-          <span className="font-semibold">{notification.actorName}</span> đã gửi tin nhắn trực tiếp
-          cho bạn
-        </ItemTitle>
-        {notification.messageExcerpt ? (
-          <ItemDescription className="line-clamp-2 border-l-2 border-primary/40 pl-2.5 text-xs italic">
-            “{notification.messageExcerpt}”
-          </ItemDescription>
-        ) : null}
-        <ItemDescription className="text-xs">
-          {formatRelativeTime(notification.createdAt)}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <span className="grid size-8 place-items-center rounded-full bg-primary/12 text-primary">
-          <MessageSquareIcon className="size-4 shrink-0" aria-hidden="true" />
-        </span>
-      </ItemActions>
     </Item>
   )
 }
@@ -472,8 +419,6 @@ function OtherActivitySection({ notifications }: Readonly<{ notifications: Other
               {index > 0 ? <ItemSeparator className="hidden" /> : null}
               {notification.kind === "system" ? (
                 <SystemRow notification={notification} />
-              ) : notification.kind === "direct-message" ? (
-                <DirectMessageRow notification={notification} />
               ) : notification.kind === "room-event" ? (
                 <RoomEventRow notification={notification} />
               ) : (
