@@ -635,11 +635,17 @@ async function main(): Promise<void> {
       publishedAt: unpublishedIds.has(raw.id) ? null : publishedAtFor(raw.id),
     }
 
-    const paths = (raw.images?.length ?? 0) > 0 ? raw.images : raw.image ? [raw.image] : []
+    const paths = (raw.image ? [raw.image] : (raw.images ?? []))
+      .filter((path) => !/^https?:\/\//i.test(path.trim()))
+      .map((path) => {
+        const trimmed = path.trim().replace(/^\/+/, "")
+        if (!trimmed) return ""
+        return `/${trimmed.startsWith("data/") ? trimmed : `data/${trimmed}`}`
+      })
+      .filter((url, index, all) => url.length > 0 && all.indexOf(url) === index)
     const mediaKind: PrismaPlaceMediaKind =
       raw.imageKind === "dish_real" || raw.imageKind === "menu_price" ? raw.imageKind : "venue"
-    const images = paths.map((path, imagePosition) => {
-      const url = `/${path}`
+    const images = paths.map((url, imagePosition) => {
       const key = `${raw.id}\u0000${url}`
       imagesInDataset.add(key)
       return {

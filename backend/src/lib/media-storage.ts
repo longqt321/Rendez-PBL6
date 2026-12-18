@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
-import { join } from "node:path"
 import { createStorage } from "unstorage"
 import fsLiteDriver from "unstorage/drivers/fs-lite"
 import { env } from "../env"
+import { dataPath } from "./data-dir"
 
-const UPLOAD_ROOT = join(import.meta.dir, "../../data/uploads")
+const UPLOAD_ROOT = dataPath("uploads")
 
 const localMediaStorage = createStorage({
   driver: fsLiteDriver({ base: UPLOAD_ROOT }),
@@ -35,8 +35,12 @@ export function isLocalMediaFallbackEnabled(): boolean {
   )
 }
 
+function publicOrigin(): string {
+  return env.APP_ORIGIN.replace(/\/$/, "")
+}
+
 export function localMediaBaseUrl(): string {
-  return `${env.BETTER_AUTH_URL.replace(/\/$/, "")}/api/v1/media/files`
+  return `${publicOrigin()}/api/v1/media/files`
 }
 
 export function signLocalUploadUrl(params: {
@@ -47,7 +51,7 @@ export function signLocalUploadUrl(params: {
   const expiresMs = Date.now() + params.expiresInSeconds * 1000
   const expiresSec = Math.floor(expiresMs / 1000)
   const sig = signPayload(params.key, params.contentType, expiresSec)
-  const base = env.BETTER_AUTH_URL.replace(/\/$/, "")
+  const base = publicOrigin()
   const query = new URLSearchParams({
     expires: String(expiresSec),
     contentType: params.contentType,

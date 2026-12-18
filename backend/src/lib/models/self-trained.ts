@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { PlaceExplain, PlaceExplainFactor } from "@rendez/schema"
+import { dataPath } from "../data-dir"
 
 interface HeteroLightGcnArtifact {
   model: string
@@ -9,7 +10,7 @@ interface HeteroLightGcnArtifact {
   placeEmbeddings: Record<string, number[]>
 }
 
-const MODELS_DIR = join(import.meta.dir, "..", "..", "..", "data", "models")
+const MODELS_DIR = dataPath("models")
 
 let lightGcnCache: HeteroLightGcnArtifact | null | undefined
 
