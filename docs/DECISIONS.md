@@ -1,5 +1,32 @@
 # DECISIONS
 
+> **Cập nhật 2026-12-17 — Đóng băng phạm vi đồ án.** Các quyết định cũ ghi "Đã áp dụng" về những
+> tính năng đã bị cắt sau đây được hiểu là **lịch sử**; nguồn sự thật hiện hành là bảng dưới,
+> `docs/BACKLOG.md` và D-070 → D-072.
+
+## Trạng thái tính năng hiện hành (2026-12-17)
+
+| Nhóm | Trạng thái | Ghi chú |
+|---|---|---|
+| Tìm kiếm tiếng Việt lai (không dấu, FTS + trigram + vector `bge-m3` 1024d + EGRF/RRF) | **Đang dùng** | Cốt lõi trục AI 1 |
+| Gợi ý Hetero-Geo-LightGCN + EASE^R/Bell-Koren + DES cold-start | **Đang dùng** | Cốt lõi trục AI 2; không còn Gated LTR |
+| Khám phá, tìm kiếm, bản đồ cụm, chi tiết địa điểm, đánh giá 4 mức, bộ sưu tập (like, ghi chú, sắp xếp) | **Đang dùng** | 5 tuyến demo |
+| Phòng nhóm: đề xuất, tiêu chí, bỏ phiếu 3 chế độ, chốt quán, SSE | **Đang dùng** | |
+| Cộng đồng: bài đăng, bình luận, follow, thông báo SSE, đề xuất quán | **Đang dùng** | Không còn DM |
+| Quản trị `/admin`: Tổng quan, Báo cáo, Đề xuất quán, Địa điểm, Người dùng | **Đang dùng** | 5 tab; giữ `AuditLog` |
+| R2 (presigned PUT) + SMTP thật cho xác thực email/quên mật khẩu | **Đang dùng — P0 demo** | `DEMO_AUTO_VERIFY_EMAIL=false` |
+| Landmarks thành phố + đồng bộ GPS `/me/location` | **Đang dùng** | Bỏ điểm neo cá nhân |
+| Direct messages (`/messages`, `DirectMessage`, block) | **Đã cắt (2026-12-17)** | Gỡ schema, API, UI, thông báo |
+| Daily picks (`/places/daily-picks`, `DailyPick`, cron) | **Đã cắt (2026-12-17)** | |
+| Location anchors cá nhân (`/me/anchors`, `UserLocationAnchor`) | **Đã cắt (2026-12-17)** | |
+| Collection collaborators, user block | **Đã cắt (2026-12-17)** | |
+| Geocode endpoint (`/geocode`) | **Đã cắt (2026-12-17)** | |
+| Cross-encoder reranker (`RERANKER_ENABLED`, `/rerank`, `reranker.ts`) | **Đã cắt (2026-12-17)** | |
+| Telemetry/RUM (`web-vitals`, `POST /telemetry`) và Observability/AuditLogs UI | **Đã cắt (trước đó)** | Giữ `AuditLog` phía server |
+| `pg-boss` + worker/cluster | **Đã cắt (2026-12-10)** | Thay bằng `croner` + advisory lock, 1 tiến trình Bun |
+| Skin `retro` / `data-skin`, Command Palette `⌘K` | **Đã cắt (2026-12-10)** | Chỉ còn sáng/tối |
+
+
 ## D-001 — Dùng `cn` thay vì `clsx` + `tailwind-merge`
 
 **Ngày:** 2026-11-06
@@ -267,7 +294,7 @@ Nếu muốn sạch console: chuyển sang phương án 2.
 ## D-009 — Skin thứ hai "retro" bằng token CSS + `data-skin`, thêm font Fraunces
 
 **Ngày:** 2026-11-07
-**Trạng thái:** Đã áp dụng
+**Trạng thái:** Đã cắt (2026-12-17 — skin retro bị gỡ 2026-12-10; chỉ còn sáng/tối và font Fraunces cho tiêu đề)
 
 ### Bối cảnh
 
@@ -908,7 +935,7 @@ Không thêm dependency npm. `package.json`, `bun.lock` không đổi. Bảng m�
 ## D-017 — Hai skin chỉ khác MÀU; mọi kích thước dùng chung một nguồn
 
 **Ngày:** 2026-11-07
-**Trạng thái:** Đã áp dụng
+**Trạng thái:** Đã cắt (2026-12-17 — chỉ còn 1 bộ token sáng/tối)
 **Liên quan:** D-016, L-006, L-007
 
 ### Bối cảnh
@@ -2039,7 +2066,7 @@ khi sửa code. Cần hồi quy tự động chạy được trên mock (dev) l�
 ## D-043 — Hoàn thiện 3 luồng bị treo: PATCH /me, địa điểm đã lưu, nút Nhắn tin
 
 **Ngày:** 2026-11-09
-**Trạng thái:** Đã áp dụng
+**Trạng thái:** Một phần — Đã cắt phần nhắn tin (2026-12-17); PATCH /me và địa điểm đã lưu vẫn dùng
 
 ### Bối cảnh
 
@@ -2971,6 +2998,8 @@ runtime, dọn khi có dịp.
 
 ## D-061 — Nền tảng search + rec: pgvector, e5-small self-host, RRF k=60, không dùng rating sao — 2026-11-13
 
+> **Lịch sử:** model `e5-small` 384 chiều đã thay bằng `Xenova/bge-m3` 1024 chiều (`halfvec(1024)`) từ 2026-12-08; RRF vẫn giữ nhưng nâng lên EGRF/RRF có trọng số.
+
 **Bối cảnh:** cần hạ tầng đo lường tương tác (P0) và search ngữ nghĩa (P1) cho giai đoạn
 demo/bảo vệ. Corpus 344 POI, dữ liệu text ngắn (tên + địa chỉ + tags) nên lexical
 (`pg_trgm`) đã tốt với truy vấn đúng từ khoá nhưng hụt khi người dùng gõ câu mô tả
@@ -3187,3 +3216,82 @@ Trước đây, các thuật toán Search (RRF) và Recommendation (DES) chỉ t
 - **Recommendation (DES)**:
   - Cold-Start: Recall@10 đạt **6.1%** trên tập nội bộ và **5.3%** trên MovieLens, giải quyết điểm tê liệt của CF.
   - DES-Hybrid: Recall@10 đạt **4.4%** trên Yelp RecSys (tăng +25.7% so với CF thuần túy, Paired Bootstrap $p < 10^{-4}$).
+
+
+---
+
+## D-070 — Đóng băng phạm vi đồ án & cắt dead code (2026-12-17)
+
+**Ngày:** 2026-12-17
+**Trạng thái:** Đã áp dụng
+
+### Bối cảnh
+Trước báo cáo, sản phẩm bị phình bởi nhiều tính năng dở dang/nhiều nguồn dữ liệu lệch với tài liệu
+(DM, daily picks, điểm neo cá nhân, geocode, reranker, collaborators, block), trong khi phần cốt lõi
+và demo 5 tuyến cần được giữ ổn định, tài liệu phải phản ánh đúng mã nguồn.
+
+### Quyết định
+- Phạm vi bảo vệ: **Rendez = tìm quán Đà Nẵng + chốt quán nhóm**, 2 trục AI: tìm kiếm lai ghép
+  tiếng Việt và gợi ý Hetero-Geo-LightGCN. Demo gồm 5 tuyến: Khám phá/Tìm kiếm, Chi tiết/Đánh giá,
+  Bản đồ, Phòng nhóm, Cộng đồng + Quản trị.
+- Cắt khỏi code (schema, migration, API, UI, test, script): direct messages, daily picks, location
+  anchors cá nhân, user block, collection collaborators, `/geocode`, cross-encoder reranker,
+  duplicate `haversineKm` (dùng `@turf/distance`), 2 script k6 gọi endpoint đã bỏ.
+- Migration `20261217090000_remove_dead_features` drop 5 bảng + enum `anchor_kind`, bỏ giá trị
+  `direct-message` khỏi `notification_type`; schema còn 38 model / 14 enum / 37 migration.
+- Giữ nguyên có chủ đích: `AuditLog`, check-in dialog, collection likes, landmarks + `/me/location`
+  GPS sync, toàn bộ UI components.
+- Gỡ `docs/diagrams/*.html` cũ (stale) khỏi tài liệu; ghi trạng thái tại `docs/diagrams/README.md`.
+
+### Hệ quả
+- `bun run db:generate` và DB sạch cần chạy migration mới; tài liệu nguồn sự thật là
+  `docs/BACKLOG.md` + bảng trạng thái đầu file + `docs/bao-cao/BAO-CAO-DO-AN.md`.
+
+---
+
+## D-071 — R2 + SMTP thật là P0 demo; đường chạy Docker dùng `DATA_DIR` + embed khi seed (2026-12-17)
+
+**Ngày:** 2026-12-17
+**Trạng thái:** Đã áp dụng
+
+### Quyết định
+- Giữ Cloudflare R2 (presigned PUT) và SMTP thật cho kịch bản xác thực email, quên mật khẩu, upload
+  ảnh; compose đặt `DEMO_AUTO_VERIFY_EMAIL=false` và đọc `backend/.env` qua `env_file`.
+- Thêm `backend/src/lib/data-dir.ts` (`DATA_DIR`) cho model `models/hetero-lightgcn.json`, ảnh upload
+  `uploads/` và tile cache để chạy đúng trong container read-only.
+- `backend/Dockerfile` copy `hetero-lightgcn.json`, đặt `DATA_DIR=/app/backend/data`; service migrate
+  chạy `migrate deploy → seed → embed-places` và chờ `ml-service` healthy
+  (`EMBEDDING_SERVICE_URL=http://ml-service:8001`).
+- `frontend/Dockerfile` copy thêm `data/images` để build sạch có ảnh cold-start.
+
+### Hệ quả
+- Clone sạch + `docker compose up -d --build` tạo DB đầy đủ 1.729 quán kèm embedding `bge-m3`.
+- Không commit secret; cấu hình thật chỉ nằm trong `backend/.env`/`deploy/.env`.
+
+---
+
+## D-072 — Ghi nhận các quyết định tháng 12 trước đây chỉ nằm trong BACKLOG
+
+**Ngày:** 2026-12-17
+**Trạng thái:** Đã áp dụng
+
+Các quyết định đã triển khai trong tháng 12/2026, gom về đây để `DECISIONS.md` là nguồn đầy đủ:
+1. **Rút gọn "Just Use Postgres"**: bỏ `pg-boss`, `bullmq`, Redis Streams, `worker.ts`, cluster
+   `start-cluster.sh`, `user_embeddings`; dùng 1 tiến trình Bun + `croner` + `pg_try_advisory_lock`
+   cho 4 cron; giữ `ml-service` offline (`bge-m3` int8).
+2. **Search**: nâng vector lên `halfvec(1024)` (`bge-m3`), HNSW `bit_hamming_ops` + rescore, FTS
+   weighted + `pg_trgm` `word_similarity`, field-weighted Wilson score; tắt/bỏ reranker; chốt bộ
+   `search-eval-v10` trên corpus 1.729.
+3. **Recommendation**: EASE^R/Bell-Koren shrinkage item-item, Multi-Interest + Dayparting,
+   MMR + exploration, DES cold-start; xoá Gated LTR (không có ý nghĩa thống kê, p=0.1244);
+   Hetero-Geo-LightGCN chọn theo validation, tách train/val/test, sửa lỗi L2 regularization,
+   thêm trọng số IDF + hồ sơ thuộc tính; sửa khóa `anon:<id>` khi export.
+4. **UI/UX**: redesign 5 pha (top-bar 1 tầng, PlaceCard v2, `/map` split view + bottom sheet,
+   review dropzone, room voting 3 chế độ, food tour map); Admin còn 5 tab; bỏ skin `retro`,
+   Command Palette `⌘K`, `DevRuntimeCard`, `@dnd-kit`; bỏ tab "Đã thích"/`SuggestPlaceDialog`
+   trùng lặp; gộp phòng nhóm thành 1 màn hình (recommendations/quick-vote/quick-pick).
+5. **Dữ liệu**: hợp nhất nguồn duy nhất `data/places.json` (1.729 quán, 12 phường 2025, 7 hạng
+   mục), `data/images` 1.564/1.729 ảnh thật + biến thể WebP 400w/800w; 165 quán placeholder.
+6. **Bảo mật/chuẩn hoá**: RFC 9457, IETF `RateLimit-*`, WCAG 2.2 AA, CSP/security headers, che PII
+   admin, `DEMO_AUTO_VERIFY_EMAIL` khoá khỏi production, `@turf/distance` thay haversine tự viết,
+   Kysely + Prisma native cho CRUD, ESLint type-aware toàn 3 workspace.

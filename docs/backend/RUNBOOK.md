@@ -1,7 +1,7 @@
 # RUNBOOK — vận hành backend Rendez
 
 > Đối tượng: người chạy/dev backend. Mọi lệnh chạy từ thư mục gốc repo
-> (`~/Projects/rendez`) trừ khi ghi khác. Cập nhật: 2026-12-05.
+> (`~/Projects/rendez`) trừ khi ghi khác. Cập nhật: 2026-12-17.
 
 ## 1. Yêu cầu môi trường
 
@@ -20,8 +20,9 @@ cd backend
 cp .env.example .env                   # nếu chưa có; điền BETTER_AUTH_SECRET >= 32 ký tự
 bun install                            # từ root nếu chưa: bun install
 bunx prisma migrate deploy             # áp migration đã commit
-bun run seed                           # corpus 512 POI (idempotent, SEED_MODE=dev|prod|test)
-                                       # dev/test/mock: 511 công khai (1 quán chưa duyệt); prod: 512/512
+bun run seed                           # corpus 1.729 POI (idempotent, SEED_MODE=dev|prod|test)
+                                       # dev/test/mock: 1.728 công khai (1 quán chưa duyệt); prod: 1.729/1.729
+bun run scripts/embed-places.ts        # nạp vector bge-m3 1024d (cần ml-service hoặc model local)
 bun run dev                            # API ở http://localhost:8000, watch mode
 ```
 
@@ -46,20 +47,19 @@ CORS. `bun run dev:all` khởi động cả Postgres/Redis, migration rồi hai 
 | `BETTER_AUTH_SECRET` | ✔ (prod) | secret dev | ≥ 32 ký tự; production **phải** đổi |
 | `BETTER_AUTH_URL` | — | `http://localhost:8000` | Dùng dựng cookie/callback |
 | `CORS_ORIGINS` | — | rỗng | CSV origin FE; rỗng = không CORS (dev qua proxy) |
-| `APP_ORIGIN` | — | `http://localhost:5173` | Origin FE — đích redirect của link xác thực email; tự thêm vào `trustedOrigins` |
+| `APP_ORIGIN` | — | `http://localhost:5173` (`env.ts`), `https://localhost:5173` trong `compose.yaml` | Origin FE — đích redirect của link xác thực email; tự thêm vào `trustedOrigins` |
 | `LOG_LEVEL` | — | `info` | `fatal\|error\|warn\|info\|debug\|trace` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | — | rỗng | Đủ 4 → bật presigned URL R2; thiếu → dùng kho cục bộ (xem `MEDIA_LOCAL_FALLBACK`) |
-| `R2_PUBLIC_BASE_URL` | — | rỗng | Domain đọc ảnh công khai |
+| `R2_PUBLIC_BASE_URL` | — | rỗng | Domain đọc ảnh công khai (Custom Domain hoặc `r2.dev`); thiếu thì `publicUrl` trả endpoint storage không đọc công khai được |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | — | rỗng | Đủ → gửi mail xác thực đăng ký **và** đặt lại mật khẩu thật; thiếu → dev log link, production chỉ ghi nhận |
 | `TRUSTED_PROXIES` | — | rỗng | CSV IP/mạng proxy tin tưởng (để lấy IP client thật cho rate limit); rỗng = chỉ tin socket trực tiếp |
-| `REDIS_URL` | — | `redis://127.0.0.1:6379` | Rate limit, cache, dedupe `/events`, ring buffer quan sát; rỗng → fallback in-memory |
+| `REDIS_URL` | — | `redis://127.0.0.1:6379` | Rate limit, cache, dedupe `/events`, vị trí GPS đồng bộ; rỗng → fallback in-memory |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | rỗng | Đủ cặp → bật đăng nhập Google OAuth (nút hiện ở trang đăng nhập/đăng ký) |
-| `DEMO_AUTO_VERIFY_EMAIL` | — | rỗng | `true` → tự đánh dấu email đã xác thực khi đăng ký (chỉ dùng cho môi trường demo) |
-| `MEDIA_LOCAL_FALLBACK` | — | bật | `false` → tắt kho ảnh cục bộ `backend/data/uploads`; khi đó thiếu R2 sẽ trả `503` |
-| `WORKER_DISABLED` | — | rỗng | `true`/`1` → không chạy `pg-boss` và cửa sổ nhúng (dùng cho worker phụ trong cluster) |
-| `EMBEDDING_INTERNAL_PORT` | — | `0` | > 0 → mở HTTP `/embed` nội bộ `127.0.0.1` cho các worker khác gọi |
-| `EMBEDDING_SERVICE_URL` | — | rỗng | Worker phụ trỏ tới `/embed` của worker chính thay vì nạp model riêng |
-| `TRANSFORMERS_CACHE_DIR` | — | `$TMPDIR/rendez-transformers-cache` | Thư mục cache model `Xenova/multilingual-e5-small` |
+| `DEMO_AUTO_VERIFY_EMAIL` | — | `false` (compose) | Chỉ khi `true` + `NODE_ENV != production` + SMTP gửi thất bại mới tự đánh dấu email đã xác thực; demo SMTP thật để **`false`** |
+| `DATA_DIR` | — | source `backend/data` / `backend/data` theo cwd | Thư mục runtime: model `models/hetero-lightgcn.json`, ảnh upload `uploads/`, tile cache; trong Docker là `/app/backend/data` |
+| `MEDIA_LOCAL_FALLBACK` | — | bật | `false` → tắt kho ảnh cục bộ `DATA_DIR/uploads`; khi đó thiếu R2 sẽ trả `503` |
+| `EMBEDDING_SERVICE_URL` | — | rỗng | URL `ml-service` (vd `http://ml-service:8001`) cho `/embed`; rỗng → nạp model local trong tiến trình |
+| `TRANSFORMERS_CACHE_DIR` | — | `$TMPDIR/rendez-transformers-cache` | Thư mục cache model `Xenova/bge-m3` khi nạp local |
 | `SEED_MODE` | — | theo `NODE_ENV` | `dev` \| `prod` \| `test` — quyết định mức làm giàu dữ liệu seed |
 | `SEED_ADMIN_EMAIL` | — | rỗng | Email được nâng lên vai trò `admin` sau khi seed |
 | `APP_ENV` | — | theo `NODE_ENV` | Cờ môi trường hiển thị trên `/admin/overview` và dùng cho ẩn PII log |
@@ -84,7 +84,7 @@ Quy tắc: migration đã commit là bất biến. Cần đổi schema → migra
 
 ```bash
 cd backend
-bun run test                   # 53 file test / 419 ca qua scripts/test-all.sh (Testcontainers Postgres 17 thật)
+bun run test                   # 52 file test qua scripts/test-all.sh (Testcontainers Postgres 17 thật)
 bun test --parallel=1          # chạy trực tiếp; bắt buộc tuần tự
 bun run typecheck              # tsc --noEmit
 ```
@@ -93,7 +93,7 @@ bun run typecheck              # tsc --noEmit
   sẽ khiến file sau dùng connection của container đã bị file trước dừng (ECONNREFUSED).
 - Mỗi file test: start container → `prisma migrate deploy` → seed → chạy → stop container.
   Cần Docker đang chạy; tốn ~8s/file.
-- Đo thực tế trên mã nguồn hiện hành: **421/421 ca đạt, 53/53 tệp đạt** (8.235 assertions).
+- Chạy `scripts/test-all.sh` tuần tự từng file; kiểm tra lại số ca thực tế sau mỗi lần đổi schema/route.
 - Nhóm kết nối dùng chung: `src/lib/prisma.ts` tạo `PrismaPg(pgPool, { disposeExternalPool: true })`
   để `prisma.$disconnect()` đóng luôn pool. Thiếu cờ này, mọi script CLI và tiến trình test
   treo thêm đúng `idleTimeoutMillis` (30s) sau khi in dòng kết thúc.
@@ -113,27 +113,25 @@ Thứ tự khởi động: `postgres` (healthy) → `migrate` (one-shot, `prisma
 
 - Image runtime chạy bằng user `bun`, không chứa devDependency.
 - Healthcheck của container gọi `/healthz`; dùng `/readyz` cho load balancer.
-- Seed **không** tự chạy trong container — chạy tay khi cần:
-  `docker compose run --rm migrate bun run seed`.
+- Service `migrate` chạy `prisma migrate deploy` → `seed.ts` → `embed-places.ts` (gọi `ml-service` healthy trước khi xong). Seed idempotent; có thể chạy lại tay: `docker compose run --rm migrate bun run seed`.
 
-## 7. Job nền (pg-boss)
+## 7. Job nền (`croner` + advisory lock)
 
-Năm hàng đợi, mỗi hàng đợi có DLQ riêng (`<queue>-dlq`). Múi giờ `Asia/Ho_Chi_Minh` cho mọi cron:
+Một tiến trình Bun đơn chạy 4 cron trong `backend/src/lib/queue.ts`, múi giờ `Asia/Ho_Chi_Minh`;
+mỗi lần chạy giành khóa `pg_try_advisory_lock` để an toàn khi có nhiều instance:
 
-| Queue | Cron | Retry | Việc làm |
-|---|---|---|---|
-| `place-detect` | `*/5 * * * *` | 5 lần, backoff, delay 60s | Phát hiện địa điểm trong bài chưa gắn thẻ |
-| `daily-picks` | `5 0 * * *` | 5 lần, backoff, delay 300s | Chọn 3 quán gợi ý cho ngày mới |
-| `refresh-affinity` | `30 3 * * *` | 3 lần, backoff, delay 600s | Tính lại cache item-item affinity |
-| `event-retention` | `0 4 * * *` | 3 lần, backoff, delay 600s | Tạo partition tháng T+1, xoá partition > 180 ngày |
-| `auth-cleanup` | `15 4 * * *` | 3 lần, backoff, delay 600s | Xoá session/verification/idempotency hết hạn |
+| Tên | Cron | Việc làm |
+|---|---|---|
+| `place-detect` | `*/5 * * * *` | Phát hiện địa điểm trong bài chưa gắn thẻ |
+| `refresh-affinity` | `30 3 * * *` | Tính lại cache item-item affinity |
+| `event-retention` | `0 4 * * *` | Tạo partition tháng T+1, xoá partition > 180 ngày |
+| `auth-cleanup` | `15 4 * * *` | Xoá session/verification/idempotency hết hạn |
 
-- Cả 4 cron hằng ngày đặt `missed: "once"` — server downtime qua mốc cron sẽ chạy bù 1 lần khi lên lại.
-- Sau khi tạo bài chưa gắn địa điểm, route đẩy thêm 1 job `place-detect` cho riêng bài đó (độ trễ thấp).
+- Không còn hàng đợi `pg-boss`, DLQ hay `daily-picks`.
 - Idempotence: bảng `place_suggestion_notifications` khoá chính `post_id` — một bài chỉ
   được thông báo một lần.
-- Chỉ tiến trình đầu trong cluster chạy worker; các tiến trình còn lại đặt `WORKER_DISABLED=true`.
-- Xem job: `docker exec rendez-postgres psql -U rendez -d rendez -c "select name, state, count(*) from pgboss.job group by 1,2;"`
+- Sau khi tạo bài chưa gắn địa điểm, route gọi `enqueuePlaceDetect` (chạy nền ngay, không chờ cron).
+- Theo dõi qua log Pino `... xong`; không có bảng job để query.
 
 ## 8. Sự cố thường gặp
 
@@ -150,7 +148,7 @@ Năm hàng đợi, mỗi hàng đợi có DLQ riêng (`<queue>-dlq`). Múi giờ
 | Không nhận được mail xác thực khi đăng ký | chưa cấu hình SMTP | như trên; dev xem log `DEV ONLY — link xác thực email`, lỗi gửi xem log `Gửi email xác thực thất bại` |
 | Đăng nhập báo "Email chưa được xác thực" | user tạo trước khi bật verification mà migration backfill chưa chạy | chạy `bun run db:deploy` (migration `20261112010000_email_verified_backfill`); hoặc gửi lại mail xác thực từ trang đăng nhập |
 | 429 liên tục khi test tay | rate limit Redis (khoá `rl:*`, fallback in-memory) theo IP/tài khoản | chờ hết cửa sổ, xoá khoá `rl:*` trong Redis (hoặc đặt `BYPASS_RATE_LIMIT=1` khi chạy test/load-test) |
-| SSE không nhận cập nhật khi API đa tiến trình | chưa bật pub/sub qua Postgres | từ 2026-12, sự kiện phòng/thông báo/tin nhắn đã đi qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`) nên chạy nhiều tiến trình bun (`reusePort: true`, `scripts/start-cluster.sh`) vẫn đồng bộ; kiểm tra log khởi tạo `pubsub.init()` nếu vẫn lỗi |
+| SSE không nhận cập nhật | `pubsub` chưa init hoặc kết nối DB lỗi | Sự kiện phòng/thông báo đi qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`); kiểm tra log `pubsub.init()` và kết nối Postgres |
 | `422 Idempotency-Key` | client gửi lại cùng key với payload khác | dùng key mới cho request khác nội dung |
 | `409` khi POST có `Idempotency-Key` | request trước cùng key còn `pending` | đợi request đầu hoàn tất hoặc gửi key mới |
 
@@ -160,7 +158,6 @@ Năm hàng đợi, mỗi hàng đợi có DLQ riêng (`<queue>-dlq`). Múi giờ
 docker exec -it rendez-postgres psql -U rendez -d rendez
 \dt                                  # danh sách bảng
 select count(*) from places;
-select count(*) from pgboss.job;
 select count(*) from idempotency_keys where expires_at < now();   -- key hết hạn chờ dọn
 ```
 
@@ -170,16 +167,15 @@ select count(*) from idempotency_keys where expires_at < now();   -- key hết h
 
 ## 10. Graceful shutdown
 
-`SIGTERM`/`SIGINT` (`src/server.ts`) → `server.stop()` (ngừng nhận request) → `embeddingServer?.stop()`
-→ `pubsub.cleanup()` → `stopQueue()` (`pg-boss stop({graceful:true})`, chỉ khi worker bật) →
-`prisma.$disconnect()` → `closeRedis()` → thoát. Thời gian chờ tối đa do orchestrator quyết định
-(khuyến nghị 30s).
+`SIGTERM`/`SIGINT` (`src/server.ts`) → `server.stop()` (ngừng nhận request) → `stopQueue()` (dừng croner) →
+`pubsub.cleanup()` → `prisma.$disconnect()` → `closeRedis()` → thoát. Có force-exit sau 10s;
+thời gian chờ tối đa do orchestrator quyết định (khuyến nghị 30s).
 
 ## 10b. Circuit breaker & vector nhúng
 
 Bốn cầu dao `cockatiel` bảo vệ phần phụ thuộc ngoài: `encodeBreaker` (embeddings),
-`mailerBreaker` (SMTP), `osmBreaker` & `cartoBreaker` (tile bản đồ). Trạng thái từng cầu dao xem
-tại `GET /admin/observability` (`circuitBreakers`).
+`mailerBreaker` (SMTP), `osmBreaker` & `cartoBreaker` (tile bản đồ). Trạng thái cầu dao ghi qua
+metric/log nội bộ (không còn route `/admin/observability`).
 
 > Khi quản trị thêm/sửa địa điểm ở `/admin/places` hoặc duyệt đề xuất ở `/admin/submissions`,
 > hiện phải chạy tay `bun run backend/scripts/embed-places.ts` để cập nhật vector ngữ nghĩa cho
@@ -187,13 +183,13 @@ tại `GET /admin/observability` (`circuitBreakers`).
 
 ## 11. Runbook Benchmark Thực nghiệm (Search & Recommendation)
 
-> Các baseline trong `backend/data/eval/` đều đóng băng trước đợt mở rộng corpus lên 512 địa điểm:
+> Các baseline lịch sử trong `backend/data/eval/` (v7, v9) đóng băng trước khi corpus lên 1.729 địa điểm;
 > `search-eval-v7` gồm 344 truy vấn với 357 định danh địa điểm, `rec-eval-baseline` gồm
 > 279 tác nhân eval trên catalog 355 địa điểm. `backend/scripts/eval-search.ts` và
 > `gen-yelp-queries.ts` đã được chuyển sang đối chiếu thẻ qua bảng nối `place_tags`/`tags` (thay
 > cho cột `places.tags` đã bị xoá ở migration `20261121190000_normalize_tags_3nf_partial_indexes_locking`)
 > và dùng chung biểu thức `HAYSTACK` của `src/lib/search/lexical.ts`, nên chạy lại được trên lược
-> đồ 3NF; muốn đo trên corpus 512 địa điểm vẫn phải đóng băng bộ `v8` theo `EVAL-PROTOCOL.md`.
+> đồ 3NF; bộ chuẩn báo cáo hiện hành là `search-eval-v10` (344 truy vấn, 1.729 địa điểm); quy trình tạo bộ mới ở `EVAL-PROTOCOL.md`.
 
 ### 11.1 Benchmark Tìm kiếm (Search)
 

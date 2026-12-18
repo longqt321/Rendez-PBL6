@@ -53,7 +53,7 @@ Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót. Nhóm mong nh�
 
 ## TÓM TẮT
 
-Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), quản lý tập dữ liệu thực tế gồm **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) của Đà Nẵng theo địa giới hành chính 2025, với toạ độ địa lý và mức giá phủ 1.729/1.729 địa điểm (1.564/1.729 có ảnh thật lưu nội bộ kèm biến thể WebP 400w/800w, đạt 90,5%; 165 địa điểm còn lại dùng placeholder theo hạng mục, gồm 18 URL Street View bị Google trả 403). Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối (cô lập hoàn toàn với Cổng quản trị), tầng dịch vụ API phân nhóm theo miền nghiệp vụ, tầng lưu trữ cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector (`halfvec(1024)` + HNSW), lập lịch tác vụ nền qua `croner` + `pg_try_advisory_lock` trong một tiến trình Bun đơn và luồng đồng bộ thời gian thực qua SSE. Toàn bộ hạ tầng đóng gói và triển khai trên một máy chủ đơn (`compose.yaml` cục bộ giới hạn ~2,32 GB RAM), còn `deploy/compose.prod.yml` thay nginx bằng Caddy cho production. Riêng bài đo tải ở Chương 4 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB (API 2 nhân / 1 GB).
+Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), quản lý tập dữ liệu thực tế gồm **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) của Đà Nẵng theo địa giới hành chính 2025, với toạ độ địa lý và mức giá phủ 1.729/1.729 địa điểm (1.564/1.729 có ảnh thật lưu nội bộ kèm biến thể WebP 400w/800w, đạt 90,5%; 165 địa điểm còn lại dùng placeholder theo hạng mục, gồm 18 URL Street View bị Google trả 403). Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối (cô lập hoàn toàn với Cổng quản trị), tầng dịch vụ API phân nhóm theo miền nghiệp vụ, tầng lưu trữ cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector (`halfvec(1024)` + HNSW), lập lịch tác vụ nền qua `croner` + `pg_try_advisory_lock` trong một tiến trình Bun đơn và luồng đồng bộ thời gian thực qua SSE. Toàn bộ hạ tầng đóng gói và triển khai trên một máy chủ đơn (`compose.yaml` cục bộ giới hạn ~2,94 GB RAM / 3.008 MB), còn `deploy/compose.prod.yml` thay nginx bằng Caddy cho production. Riêng bài đo tải ở Chương 4 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB (API 2 nhân / 1 GB).
 
 Trọng tâm trí tuệ nhân tạo của đồ án là một mô hình **tự huấn luyện từ đầu, không dùng trọng số tiền huấn luyện**, đặt tại tầng gợi ý: **Hetero-Geo-LightGCN**. Mô hình biểu diễn dữ liệu tương tác của Rendez thành **đồ thị không đồng nhất ba tầng** gồm nút người dùng, nút địa điểm và nút thuộc tính (hạng mục, địa bàn, bậc giá, thẻ phân loại), lan truyền thông điệp nhiều lớp trên từng quan hệ với **trọng số IDF trên cạnh thuộc tính** rồi trộn có trọng số, và tối ưu bằng BPR có **biên địa lý–giá** phạt các cặp âm khác hạng mục/khác địa bàn. Toàn bộ ma trận nhúng được cài đặt bằng NumPy và scipy, huấn luyện trên dữ liệu tương tác thật của hệ thống (`interaction_events`, 6.811 sự kiện, 357 tác nhân, 1.729 địa điểm) chứ không nạp bất kỳ mô hình có sẵn nào. Giao thức đánh giá tách **train/validation/test** theo trục thời gian (sự kiện cuối cùng của mỗi tác nhân là test, sự kiện áp chót là validation), trọng số quan hệ và epoch được chọn **chỉ trên validation**, test chỉ chấm một lần, lặp **5 seed (42–46)** và báo cáo trung bình ± độ lệch chuẩn. Trên 213 tác nhân test, `lightgcn` thuần (đã sửa lỗi điều chuẩn, xem §3.6.3) đạt nDCG@10 = 0,0363 ± 0,0073 và R@10 = 0,0770 ± 0,0118. Mô hình đề xuất vượt baseline này trên **cả năm chỉ số**, với hai mức đóng góp tách bạch được:
 
@@ -62,9 +62,9 @@ Trọng tâm trí tuệ nhân tạo của đồ án là một mô hình **tự h
 
 Cấu hình cho kết quả test cao nhất là `hetero-geo-lightgcn+cov+profile` (nDCG@10 = 0,0521 ± 0,0083, **+43,5%**; R@5 = 0,0592, **+61,7%**; thắng 5/5 seed ở R@5, R@10 và nDCG@10) nhưng **xếp thứ ba trên validation** nên không được chọn — giao thức đăng ký trước bắt buộc chọn trên validation và test chỉ được chấm một lần, nên con số đó được báo cáo như bằng chứng về trần trên của họ mô hình chứ không phải cấu hình triển khai. Cơ chế tạo ra bước nhảy được xác định rõ và không phải tinh chỉnh siêu tham số: (i) sửa lỗi điều chuẩn L2 bị cộng lặp trong từng bước SGD, khiến hệ số điều chuẩn hiệu dụng lớn gấp ~6.385 lần và mô hình thiếu khớp nặng; (ii) gán trọng số **nghịch tần suất tài liệu (IDF)** cho cạnh địa điểm–thuộc tính, để thuộc tính đặc trưng (`tag:vegan`, `dist:Hải Châu`) không bị pha loãng bởi thuộc tính phủ rộng (`cat:nhà_hàng`); (iii) thêm **hồ sơ thuộc tính IDF** vào hàm chấm điểm, bổ sung tín hiệu nội dung cho địa điểm chưa từng xuất hiện trong lịch sử — đúng tình huống của toàn bộ tập test trong giao thức để-một-ra theo thời gian. Thí nghiệm ngoài miền trên MovieLens-1M (562.719 cặp huấn luyện, 3.533 phim, thể loại là nút thuộc tính) cho R@10 = 0,0420 với cấu hình IDF và **0,0540 khi bật hồ sơ thuộc tính** — tức **+30,1% so với `lightgcn` cùng miền** và **+56,5% so với DES thuần (0,0345)**. Đáng chú ý là IDF **không cải thiện gì trên miền phim** (18 thể loại đều phổ biến nên trọng số gần như đồng đều, `lightgcn` và `hetero-geo-lightgcn` chênh 0,0005) trong khi **hồ sơ thuộc tính cải thiện +28,6%** — một kiểm chứng chéo cho thấy thành phần nào của mô hình là phổ quát và thành phần nào gắn chặt với cấu trúc miền địa điểm.
 
-Bên cạnh trục gợi ý, đồ án hoàn thiện một **hệ thống tìm kiếm lai ghép** ở vai trò kỹ thuật hệ thống (không phải đóng góp huấn luyện): bộ phân tích ngôn ngữ tự nhiên tiếng Việt trong `@rendez/schema`, bóc tách ràng buộc kèm ngoại lệ đồng âm/phủ định, cơ chế bảo vệ thực thể + tự động nới lỏng, và hợp nhất nhiều luồng tín hiệu (từ khoá trigram, FTS, vector `Xenova/bge-m3` $d=1024$ với chỉ mục HNSW lượng tử nhị phân, khớp tên ba mức, suy luận cấu trúc) có trọng số chọn theo bằng chứng định danh, cùng Cross-Encoder `bge-reranker-v2-m3-ONNX` tùy chọn. Trên bộ kiểm chuẩn đóng băng **search-eval-v10** (344 truy vấn, 1.611 định danh được gán nhãn lại trên corpus 1.729 địa điểm, checksum `dca860d9…`), phương án lai ghép đầy đủ đạt **P@5 = 0,638**, **nDCG@10 = 0,791**, **R@10 = 0,746**, **MRR = 0,765**; so với RRF hai nhánh (0,595) chênh lệch $+0,043$ với khoảng tin cậy 95% $[0,022; 0,063]$ và $p_{\text{Holm}} < 0{,}001$ qua paired bootstrap 10.000 vòng, so với nhánh ngữ nghĩa thuần (0,585) chênh lệch $+0,053$ $[0,029; 0,078]$. Thuật toán lập lịch phơi bày tất định **DES (Deterministic Exposure Scheduling)** kết hợp mô hình Bayes thích ứng 5 thành phần độ đầy đủ hồ sơ, nhiễu băm khung 1 giờ, Multi-Interest + Dayparting và nhánh lọc cộng tác EASE$^R$ cùng dự phòng vector nội dung `pgvector`. Trên tập tương tác lịch sử thưa, DES kết hợp đạt R@10 là **0,044** — cải thiện **+25,7%** so với lọc cộng tác thuần (`0,035`, $p \approx 0$). Đối với nhóm đi ăn uống cùng nhau, phòng nhóm cộng tác sử dụng toán tử OR nội thành viên, tính khoảng cách công bằng và xếp hạng ứng viên theo thời gian thực trên 1 màn hình duy nhất.
+Bên cạnh trục gợi ý, đồ án hoàn thiện một **hệ thống tìm kiếm lai ghép** ở vai trò kỹ thuật hệ thống (không phải đóng góp huấn luyện): bộ phân tích ngôn ngữ tự nhiên tiếng Việt trong `@rendez/schema`, bóc tách ràng buộc kèm ngoại lệ đồng âm/phủ định, cơ chế bảo vệ thực thể + tự động nới lỏng, và hợp nhất nhiều luồng tín hiệu (từ khoá trigram, FTS, vector `Xenova/bge-m3` $d=1024$ với chỉ mục HNSW lượng tử nhị phân + rescore, khớp tên bốn mức, suy luận cấu trúc) có trọng số chọn theo bằng chứng định danh. Trên bộ kiểm chuẩn đóng băng **search-eval-v10** (344 truy vấn, 1.611 định danh được gán nhãn lại trên corpus 1.729 địa điểm, checksum `dca860d9…`), phương án lai ghép đầy đủ đạt **P@5 = 0,638**, **nDCG@10 = 0,791**, **R@10 = 0,746**, **MRR = 0,765**; so với RRF hai nhánh (0,595) chênh lệch $+0,043$ với khoảng tin cậy 95% $[0,022; 0,063]$ và $p_{\text{Holm}} < 0{,}001$ qua paired bootstrap 10.000 vòng, so với nhánh ngữ nghĩa thuần (0,585) chênh lệch $+0,053$ $[0,029; 0,078]$. Thuật toán lập lịch phơi bày tất định **DES (Deterministic Exposure Scheduling)** kết hợp mô hình Bayes thích ứng 5 thành phần độ đầy đủ hồ sơ, nhiễu băm khung 1 giờ, Multi-Interest + Dayparting và nhánh lọc cộng tác EASE$^R$ cùng dự phòng vector nội dung `pgvector`. Trên tập tương tác lịch sử thưa, DES kết hợp đạt R@10 là **0,044** — cải thiện **+25,7%** so với lọc cộng tác thuần (`0,035`, $p \approx 0$). Đối với nhóm đi ăn uống cùng nhau, phòng nhóm cộng tác sử dụng toán tử OR nội thành viên, tính khoảng cách công bằng và xếp hạng ứng viên theo thời gian thực trên 1 màn hình duy nhất.
 
-Kiểm thử tải thực hiện trên cấu hình giới hạn 2 nhân cho tầng dịch vụ API (ảnh chụp dữ liệu đóng băng 358 địa điểm). Thời gian phản hồi phân vị 95 đạt 420 ms ở mức 1.000 người dùng đồng thời và 1.250 ms ở mức 2.000 người dùng đồng thời; hệ thống duy trì 0% lỗi máy chủ tới mức 3.000 người dùng. Bên cạnh đó, chiến lược kiểm thử tự động bốn tầng đã chạy đầy đủ trên mã nguồn hiện hành gồm **132 tệp với 737 ca kiểm thử**: tầng lược đồ và bất biến thuộc tính trên 3 tệp, tầng tích hợp API và tương tranh trên PostgreSQL thật trên 53 tệp, tầng unit/component giao diện trên 55 tệp và tầng Playwright đầu cuối trên 21 tệp; lần chạy đầy đủ gần nhất còn **3 ca lỗi tiền tồn tại** ở `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), đã xác nhận tái hiện trên HEAD sạch và được nêu nguyên trạng ở mục 5.2. Kết quả này có được sau khi xử lý tận gốc ba khiếm khuyết về nạp mức giá, vòng đời kết nối và phạm vi bộ chọn kiểm thử (mục 4.4). Cần lưu ý rằng các số liệu hiệu năng ở Chương 4 được đo trên ảnh chụp dữ liệu đóng băng 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB; corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,32 GB. Ngược lại, toàn bộ số liệu **độ chính xác thuật toán** trong Chương 4 được chạy mới trong đợt này trên corpus 1.729 địa điểm.
+Kiểm thử tải thực hiện trên cấu hình giới hạn 2 nhân cho tầng dịch vụ API (ảnh chụp dữ liệu đóng băng 358 địa điểm). Thời gian phản hồi phân vị 95 đạt 420 ms ở mức 1.000 người dùng đồng thời và 1.250 ms ở mức 2.000 người dùng đồng thời; hệ thống duy trì 0% lỗi máy chủ tới mức 3.000 người dùng. Bên cạnh đó, chiến lược kiểm thử tự động bốn tầng đã chạy đầy đủ trên mã nguồn hiện hành và đều đạt 100%: **129 tệp với 709 ca kiểm thử**, gồm tầng lược đồ và bất biến thuộc tính trên 4 tệp (23 ca), tầng tích hợp API và tương tranh trên PostgreSQL thật trên 52 tệp (402 ca, 11.933 lời gọi `expect`), tầng unit/component giao diện trên 51 tệp (233 ca) và tầng Playwright đầu cuối trên 22 tệp (51 ca, project `mock`). Kết quả này có được sau khi xử lý tận gốc ba khiếm khuyết về nạp mức giá, vòng đời kết nối và phạm vi bộ chọn kiểm thử (mục 4.4). Cần lưu ý rằng các số liệu hiệu năng ở Chương 4 được đo trên ảnh chụp dữ liệu đóng băng 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB; corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,94 GB. Ngược lại, toàn bộ số liệu **độ chính xác thuật toán** trong Chương 4 được chạy mới trong đợt này trên corpus 1.729 địa điểm.
 
 **Từ khoá:** tìm kiếm lai ghép, tìm kiếm ngữ nghĩa, xử lý ngôn ngữ tự nhiên tiếng Việt, cold-start, deterministic exposure scheduling, PostgreSQL, phòng nhóm đa tiêu chí, kiểm thử theo tính chất.
 
@@ -72,7 +72,7 @@ Kiểm thử tải thực hiện trên cấu hình giới hạn 2 nhân cho tầ
 
 ## ABSTRACT
 
-This project builds Rendez, a social network for place discovery in Da Nang covering 1,729 verified venues across 7 categories and 12 administrative wards of Da Nang under the 2025 boundary scheme, with geographic coordinates and price levels present for all 1,729 venues (1,564/1,729 with locally hosted photos and 400w/800w WebP variants, 90.5%; the remaining 165 venues use category placeholders, including 18 Street View URLs blocked with HTTP 403). Organized as a layered monorepo, the architecture cleanly isolates the consumer web application from a dedicated admin portal, exposes domain-grouped backend services over a 3NF relational and `halfvec(1024)` vector database, runs scheduled background jobs via `croner` + `pg_try_advisory_lock` in a single Bun process, and streams real-time collaboration via Server-Sent Events (SSE). The full stack runs on a single host (`compose.yaml` caps the local stack within ~2.32 GB RAM), while `deploy/compose.prod.yml` swaps nginx for Caddy in production. The Chapter 4 load test was measured on the earlier 5-core / 3.5 GB experimental snapshot (API 2 cores / 1 GB).
+This project builds Rendez, a social network for place discovery in Da Nang covering 1,729 verified venues across 7 categories and 12 administrative wards of Da Nang under the 2025 boundary scheme, with geographic coordinates and price levels present for all 1,729 venues (1,564/1,729 with locally hosted photos and 400w/800w WebP variants, 90.5%; the remaining 165 venues use category placeholders, including 18 Street View URLs blocked with HTTP 403). Organized as a layered monorepo, the architecture cleanly isolates the consumer web application from a dedicated admin portal, exposes domain-grouped backend services over a 3NF relational and `halfvec(1024)` vector database, runs scheduled background jobs via `croner` + `pg_try_advisory_lock` in a single Bun process, and streams real-time collaboration via Server-Sent Events (SSE). The full stack runs on a single host (`compose.yaml` caps the local stack within ~2.94 GB RAM / 3,008 MB), while `deploy/compose.prod.yml` swaps nginx for Caddy in production. The Chapter 4 load test was measured on the earlier 5-core / 3.5 GB experimental snapshot (API 2 cores / 1 GB).
 
 The AI centerpiece of this project is a model **trained from scratch, with no pretrained weights**, placed in the recommendation layer: **Hetero-Geo-LightGCN**. It maps Rendez interaction data into a **three-tier heterogeneous graph** of user nodes, venue nodes, and attribute nodes (category, ward, price tier, tags), propagates messages over each relation for several layers, mixes them with validation-selected relation weights, and optimises a BPR objective with a **geo-price margin** that penalises negative samples from a different category or ward. All embeddings are implemented in NumPy and scipy and trained on the platform's own interaction data (`interaction_events`: 6,811 events, 357 actors, 1,729 venues) with no off-the-shelf model loaded. Evaluation uses a strict **train/validation/test** temporal split (last event per actor = test, second-to-last = validation); relation weights and the epoch are chosen **on validation only**, the test set is scored once, and every configuration is repeated over **5 seeds (42–46)** with mean ± std reported. On 213 test actors, vanilla LightGCN (with the regularisation fix described in §3.6.3) reaches nDCG@10 = 0.0363 ± 0.0073 and R@10 = 0.0770 ± 0.0118. The proposed model beats this baseline on **all five metrics**, at two separable levels of contribution:
 
@@ -81,9 +81,9 @@ The AI centerpiece of this project is a model **trained from scratch, with no pr
 
 The highest test score comes from `hetero-geo-lightgcn+cov+profile` (nDCG@10 = 0.0521 ± 0.0083, **+43.5%**; R@5 = 0.0592, **+61.7%**; winning 5/5 seeds on R@5, R@10 and nDCG@10), but it **ranks third on validation** and is therefore not selected — the pre-registered protocol selects on validation and scores test once, so that figure is reported as evidence of the family's upper bound rather than as the deployed configuration. The mechanism behind the lift is identified and is not hyper-parameter tuning: (i) a regularisation bug where the L2 term was added inside every SGD step, inflating the effective coefficient by roughly 6,385× and leaving the model badly underfitted; (ii) **inverse-document-frequency (IDF) weighting** on venue–attribute edges so that discriminative attributes (`tag:vegan`, `dist:Hai Chau`) are not diluted by broad ones (`cat:restaurant`); (iii) an **IDF attribute profile** added at scoring time, supplying content signal for venues absent from a user's history — exactly the situation of every test item under the temporal leave-one-out protocol. An out-of-domain run on MovieLens-1M (562,719 training pairs, 3,533 movies, genres as attribute nodes) reaches R@10 = 0.0420 with the IDF configuration and **0.0540 once the attribute profile is enabled** — i.e. **+30.1% over same-domain `lightgcn`** and **+56.5% over vanilla DES (0.0345)**. Notably IDF yields **no gain in the movie domain** (all 18 genres are popular, so weights are near-uniform and `lightgcn` vs `hetero-geo-lightgcn` differ by only 0.0005) whereas the **attribute profile adds +28.6%** — a cross-check separating which components are domain-agnostic and which are tied to the venue structure.
 
-Alongside the recommendation axis, the project delivers a **hybrid retrieval system** in a systems-engineering role (not a training contribution): a diacritic-aware Vietnamese natural query parser (`@rendez/schema`), entity-guarded constraint promotion with auto-relaxation, and fusion of several evidence streams (GIN trigram lexical, Postgres FTS, `Xenova/bge-m3` $d=1024$ vectors over a binary-quantised HNSW index, three-tier name matching, structured intent inference) with weights selected by identification state, plus an optional `bge-reranker-v2-m3-ONNX` cross-encoder. On the frozen **search-eval-v10** benchmark (344 queries, 1,611 re-labelled venue ids on the 1,729-venue corpus, checksum `dca860d9…`), the full hybrid reaches **P@5 = 0.638**, **nDCG@10 = 0.791**, **R@10 = 0.746**, **MRR = 0.765**; against two-branch RRF (0.595) the paired-bootstrap gain is $+0.043$ with a 95% CI of $[0.022, 0.063]$ and $p_{\text{Holm}} < 0.001$, and against dense-only (0.585) it is $+0.053$ $[0.029, 0.078]$. Deterministic Exposure Scheduling (DES) couples a five-factor completeness-modulated Bayesian cold-start prior, one-hour deterministic jitter, Multi-Interest + Dayparting signals, and EASE$^R$ collaborative filtering with `pgvector` content fallback; on the sparse historical interaction benchmark, combined DES achieves Recall@10 of 0.044 — a **+25.7% relative gain** over item-item collaborative filtering (0.035, $p \approx 0$). Collaborative rooms compute fair distances and live group rankings on a unified single-screen workflow.
+Alongside the recommendation axis, the project delivers a **hybrid retrieval system** in a systems-engineering role (not a training contribution): a diacritic-aware Vietnamese natural query parser (`@rendez/schema`), entity-guarded constraint promotion with auto-relaxation, and fusion of several evidence streams (GIN trigram lexical, Postgres FTS, `Xenova/bge-m3` $d=1024$ vectors over a binary-quantised HNSW index with exact rescore, four-tier name matching, structured intent inference) with weights selected by identification state. On the frozen **search-eval-v10** benchmark (344 queries, 1,611 re-labelled venue ids on the 1,729-venue corpus, checksum `dca860d9…`), the full hybrid reaches **P@5 = 0.638**, **nDCG@10 = 0.791**, **R@10 = 0.746**, **MRR = 0.765**; against two-branch RRF (0.595) the paired-bootstrap gain is $+0.043$ with a 95% CI of $[0.022, 0.063]$ and $p_{\text{Holm}} < 0.001$, and against dense-only (0.585) it is $+0.053$ $[0.029, 0.078]$. Deterministic Exposure Scheduling (DES) couples a five-factor completeness-modulated Bayesian cold-start prior, one-hour deterministic jitter, Multi-Interest + Dayparting signals, and EASE$^R$ collaborative filtering with `pgvector` content fallback; on the sparse historical interaction benchmark, combined DES achieves Recall@10 of 0.044 — a **+25.7% relative gain** over item-item collaborative filtering (0.035, $p \approx 0$). Collaborative rooms compute fair distances and live group rankings on a unified single-screen workflow.
 
-Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms at 1,000 concurrent users and 1,250 ms at 2,000, with zero server errors up to 3,000 concurrent users, all measured on a frozen 358-venue data snapshot. Furthermore, the four-tier automated test suite was executed in full on the current source tree: **132 files and 737 test cases** — schema/property tiers across 3 files, backend integration/concurrency cases on real PostgreSQL across 53 files, frontend unit/component cases across 55 files, and Playwright end-to-end cases across 21 files; the latest full run still leaves **3 pre-existing failures** in `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), reproduced on a clean HEAD and reported as-is in section 5.2. The clean baseline followed root-cause fixes for price-tier ingestion, the connection lifecycle, and the end-to-end card selector scope (section 4.4). All performance measurements in Chapter 4 were taken on a frozen 358-venue snapshot under the earlier 5-core / 3.5 GB configuration; the live corpus has since grown to **1,729 venues** and `compose.yaml` now caps the stack at ~2.32 GB. By contrast, every accuracy figure in Chapter 4 was re-measured in this revision on the 1,729-venue corpus.
+Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms at 1,000 concurrent users and 1,250 ms at 2,000, with zero server errors up to 3,000 concurrent users, all measured on a frozen 358-venue data snapshot. Furthermore, the four-tier automated test suite was executed in full on the current source tree with every tier at 100%: **129 files and 709 test cases** — schema/property tests across 4 files (23 cases), backend integration/concurrency cases on real PostgreSQL across 52 files (402 cases, 11,933 assertions), frontend unit/component cases across 51 files (233 cases), and Playwright end-to-end cases across 22 files (51 cases, `mock` project). The clean baseline followed root-cause fixes for price-tier ingestion, the connection lifecycle, and the end-to-end card selector scope (section 4.4). All performance measurements in Chapter 4 were taken on a frozen 358-venue snapshot under the earlier 5-core / 3.5 GB configuration; the live corpus has since grown to **1,729 venues** and `compose.yaml` now caps the stack at ~2.94 GB (3,008 MB). By contrast, every accuracy figure in Chapter 4 was re-measured in this revision on the 1,729-venue corpus.
 
 **Keywords:** hybrid search, semantic search, Vietnamese NLP, cold-start, deterministic exposure scheduling, PostgreSQL, collaborative rooms, property-based testing.
 
@@ -155,7 +155,6 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | BVA | Boundary Value Analysis | Phân tích giá trị biên trong kiểm thử |
 | CAS | Compare-And-Swap | Cập nhật có kiểm tra giá trị kỳ vọng |
 | CF | Collaborative Filtering | Lọc cộng tác |
-| CWV | Core Web Vitals | Bộ chỉ số trải nghiệm trang web (LCP, INP, CLS) |
 | DES | Deterministic Exposure Scheduling | Thuật toán lập lịch phơi bày tất định trong gợi ý cold-start |
 | Hệ thống lai ghép | Chọn trọng số theo bằng chứng định danh | Thuật toán tìm kiếm của đồ án |
 | EP | Equivalence Partitioning | Phân vùng tương đương trong kiểm thử |
@@ -169,7 +168,6 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | RBAC | Role-Based Access Control | Kiểm soát truy cập dựa trên vai trò |
 | RED | Rate, Errors, Duration | Ba chỉ số giám sát dịch vụ (tần suất, lỗi, độ trễ) |
 | RRF | Reciprocal Rank Fusion | Hợp nhất xếp hạng nghịch đảo |
-| RUM | Real User Monitoring | Giám sát trải nghiệm từ trình duyệt người dùng thật |
 | SSE | Server-Sent Events | Sự kiện do máy chủ đẩy xuống |
 | SSRF | Server-Side Request Forgery | Tấn công giả mạo yêu cầu từ phía máy chủ |
 | TLS | Transport Layer Security | Bảo mật tầng truyền tải |
@@ -202,9 +200,9 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng 2.1 | So sánh phương án hàng đợi tác vụ |
 | Bảng 2.2 | So sánh phương án tìm kiếm văn bản |
 | Bảng 2.3 | Thư viện chuẩn cộng đồng thay thế mã tự viết theo nguyên tắc Package-First |
-| Bảng 3.1 | Yêu cầu chức năng (27 yêu cầu FR-01 đến FR-27) |
+| Bảng 3.1 | Yêu cầu chức năng (25 yêu cầu còn phạm vi: FR-01–FR-23, FR-26–FR-27) |
 | Bảng 3.2 | Yêu cầu phi chức năng |
-| Bảng 3.3 | Đặc tả use case tổng hợp (21 use case) |
+| Bảng 3.3 | Đặc tả use case tổng hợp (20 use case) |
 | Bảng 3.4 | Đặc tả use case Tìm kiếm địa điểm (UC-05) |
 | Bảng 3.5 | Đặc tả use case Đăng bài và phát hiện địa điểm (UC-08) |
 | Bảng 3.6 | Đặc tả use case Đánh giá 4 mức và bình chọn hữu ích (UC-10) |
@@ -212,7 +210,7 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng 3.8 | Trọng số các chế độ bằng chứng định danh của hệ thống tìm kiếm |
 | Bảng 3.9 | Siêu tham số và quy trình huấn luyện Hetero-Geo-LightGCN |
 | Bảng 3.10 | Trọng số điểm tương tác hành vi trong hệ thống gợi ý DES |
-| Bảng 3.11 | Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền) |
+| Bảng 3.11 | Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (38 bảng, 9 miền) |
 | Bảng 3.12 | Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (1.729 địa điểm) |
 | Bảng 3.13 | Thiết kế bảo mật theo lớp tấn công |
 | Bảng 4.1 | Môi trường cài đặt và đo lường |
@@ -231,15 +229,14 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Bảng 4.14 | Paired bootstrap ở mức tác nhân (10.000 vòng, 213 tác nhân) |
 | Bảng 4.15 | Kết quả ngoài miền trên MovieLens-1M so với các baseline |
 | Bảng 5.1 | Đối chiếu mục tiêu và kết quả |
-| Bảng A.1 | Danh mục các nhóm API endpoint của hệ thống (19 nhóm route) |
+| Bảng A.1 | Danh mục các nhóm API endpoint của hệ thống (15 router module) |
 | Bảng A.2 | Đặc tả chi tiết API Tìm kiếm và lọc địa điểm |
 | Bảng A.3 | Đặc tả chi tiết API Đăng bài và kích hoạt phát hiện địa điểm |
 | Bảng A.4 | Đặc tả chi tiết API Áp dụng đề xuất phòng nhóm thời gian thực |
-| Bảng B.1 | Đặc tả use case Nhắn tin trực tiếp thời gian thực (UC-18) |
 | Bảng B.2 | Đặc tả use case Đề xuất địa điểm mới từ cộng đồng (UC-19) |
-| Bảng B.3 | Đặc tả use case Kiểm duyệt, xử lý đề xuất và giám sát quản trị (UC-20) |
+| Bảng B.3 | Đặc tả use case Kiểm duyệt và xử lý đề xuất quản trị (UC-20) |
 | Bảng C.1 | Mô tả cấu trúc chi tiết bảng Địa điểm (`places`) |
-| Bảng C.2 | Tổng hợp 15 kiểu liệt kê (Enum) trong cơ sở dữ liệu |
+| Bảng C.2 | Tổng hợp 14 kiểu liệt kê (Enum) trong cơ sở dữ liệu |
 
 
 
@@ -262,8 +259,8 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Hình 3.13 | Sơ đồ thực thể liên kết cốt lõi theo miền nghiệp vụ |
 | Hình 3.14 | Sơ đồ điều hướng tách biệt giữa Ứng dụng người dùng và Cổng quản trị |
 | Hình 3.15 | Biểu đồ trạng thái vòng đời phòng nhóm cộng tác |
-| Hình 3.16 | Luồng ưu tiên 6 tầng định vị và đồng bộ GPS mã hóa AES-256-GCM |
-| Hình 3.17 | Kiến trúc quan sát vận hành và cảnh báo hệ thống |
+| Hình 3.16 | Luồng ưu tiên 5 tầng định vị và đồng bộ GPS mã hóa AES-256-GCM |
+| Hình 3.17 | Kiến trúc vận hành gọn và giám sát nhẹ của hệ thống |
 | Hình 4.1 | Biểu đồ thời gian phản hồi phân vị 95 theo mức tải đồng thời |
 | Hình 4.2 | Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ v10 |
 | Hình 4.3 | Biểu đồ độ triệu hồi tại 10 trên tập địa điểm đối chứng |
@@ -276,10 +273,10 @@ Load testing under a 2-core API cap measures a 95th-percentile latency of 420 ms
 | Hình 4.10 | Phòng nhóm cộng tác 1 màn hình với xếp hạng ứng viên, bình chọn nhanh và điểm trung tâm |
 | Hình 4.11 | Cổng quản trị độc lập (`/admin`) — Tab Tổng quan vận hành |
 | Hình 4.12 | Ablation Hetero-Geo-LightGCN trên tập test Rendez (8 cấu hình, 5 seed, mean ± std) |
-| Hình C.1 | Sơ đồ ERD phân rã miền Tài khoản, Định vị và Kiểm toán |
+| Hình C.1 | Sơ đồ ERD phân rã miền Tài khoản và Kiểm toán |
 | Hình C.2 | Sơ đồ ERD phân rã miền Phòng nhóm cộng tác và Bỏ phiếu |
-| Hình C.3 | Sơ đồ ERD phân rã miền Nhắn tin, Đánh giá 4 mức, Đề xuất quán và Cộng tác |
-| Hình D.1 – Hình D.25 | Toàn bộ ảnh chụp 25 màn hình phụ trợ (Phụ lục D) |
+| Hình C.3 | Sơ đồ ERD phân rã miền Đánh giá 4 mức, Đề xuất quán và Bộ sưu tập |
+| Hình D.1 – Hình D.22 | Toàn bộ ảnh chụp 22 màn hình phụ trợ (Phụ lục D) |
 
 *(Số trang cập nhật tự động theo trường danh mục khi kết xuất trên Word/Google Docs.)*
 
@@ -309,7 +306,7 @@ Ba ứng dụng trên mỗi cái mạnh ở một lĩnh vực nhưng không chuy
 
 Từ ba nhu cầu trên, đồ án đặt năm mục tiêu. Mỗi mục tiêu gắn với một phép đo cụ thể để kết quả kiểm chứng được:
 
-1. Xây dựng mạng xã hội địa điểm có đủ nghiệp vụ: tài khoản, bài đăng, đánh giá 4 mức, bộ sưu tập, tin nhắn trực tiếp, thông báo và phòng nhóm cộng tác theo vị trí.
+1. Xây dựng mạng xã hội địa điểm có đủ nghiệp vụ: tài khoản, bài đăng, đánh giá 4 mức, bộ sưu tập, thông báo và phòng nhóm cộng tác theo vị trí.
 2. Xây dựng thuật toán tìm kiếm hiểu ý định theo ngữ nghĩa, đồng thời chịu được tiếng Việt không dấu và lỗi gõ; đo bằng độ chính xác tại 5 trên tập truy vấn nội bộ.
 3. Xây dựng thuật toán gợi ý hoạt động khi chưa có lịch sử tương tác; đo bằng độ triệu hồi tại 10 trên tập đối chứng.
 4. Đo thời gian phản hồi của hệ thống dưới tải tăng dần trên cấu hình giới hạn tài nguyên.
@@ -322,10 +319,10 @@ Mục tiêu số hai là trọng tâm kỹ thuật. Năng lực hiểu ý địn
 Hệ thống phục vụ năm nhóm tác nhân, phân biệt theo mức độ tham gia và đặc quyền thao tác:
 
 - **Khách vãng lai:** Người chưa có tài khoản, vào để tìm địa điểm, xem bản đồ và xem chi tiết địa điểm. Nhóm này chiếm phần lớn lưu lượng và cần có kết quả ngay mà không phải đăng ký.
-- **Thành viên:** Người đã có tài khoản, ngoài các thao tác của khách còn đăng bài, viết đánh giá, tạo bộ sưu tập, nhắn tin trực tiếp, gửi đề xuất địa điểm mới và nhận thông báo. Đây là nhóm tạo ra dữ liệu tương tác nuôi thuật toán gợi ý.
+- **Thành viên:** Người đã có tài khoản, ngoài các thao tác của khách còn đăng bài, viết đánh giá, tạo bộ sưu tập, gửi đề xuất địa điểm mới và nhận thông báo. Đây là nhóm tạo ra dữ liệu tương tác nuôi thuật toán gợi ý.
 - **Khách trong phòng:** Người được mời vào một phòng nhóm bằng mã mời 6 ký tự để cùng đề xuất quán và tiêu chí cho một cuộc hẹn, không bắt buộc có tài khoản.
 - **Quản trị viên:** Người vận hành hệ thống qua Cổng quản trị độc lập để xử lý báo cáo vi phạm, thẩm định đề xuất địa điểm mới, quản lý người dùng và theo dõi chỉ số vận hành.
-- **Hệ thống:** Thành phần tự động chạy các tác vụ nền: phát hiện địa điểm trong bài đăng, sinh gợi ý hằng ngày, cập nhật bộ đệm sở thích và dọn dữ liệu hết hạn.
+- **Hệ thống:** Thành phần tự động chạy các tác vụ nền: phát hiện địa điểm trong bài đăng, cập nhật bộ đệm sở thích và dọn dữ liệu hết hạn.
 
 Trong đó, giới trẻ và các cặp đôi là đối tượng chính mà Rendez hướng đến; các vai trò còn lại hỗ trợ hoàn thiện hệ sinh thái nội dung và bảo đảm chất lượng vận hành.
 
@@ -340,7 +337,7 @@ Bảng 1.2 phân định rõ nội dung thực hiện và ngoài phạm vi thự
 | Dữ liệu 1.729 địa điểm thuộc 7 hạng mục tại 12 địa bàn Đà Nẵng (tổng hợp biên tuyển web, Serper Maps và OpenStreetMap [20]) | Dữ liệu ngoài địa bàn Đà Nẵng |
 | Giao diện web đáp ứng đa thiết bị (responsive) | Ứng dụng di động biên dịch gốc (native mobile) |
 | Tài khoản email, mật khẩu và liên kết Google OAuth tùy chọn | Đăng nhập qua các mạng xã hội khác |
-| Bài đăng, đánh giá 4 mức, bình luận, bộ sưu tập, tin nhắn văn bản SSE | Gọi thoại, gọi video trực tuyến |
+| Bài đăng, đánh giá 4 mức, bình luận, bộ sưu tập, thông báo thời gian thực SSE | Gọi thoại, gọi video trực tuyến |
 | Phòng nhóm cộng tác bản đồ, tiêu chí và bỏ phiếu thời gian thực | Đặt bàn và thanh toán trực tuyến |
 | Tìm kiếm lai ghép và gợi ý cá nhân hoá | Hệ thống quảng cáo và khuyến mãi thương mại |
 | Đóng gói vận hành trên một máy chủ giới hạn tài nguyên | Điều phối cụm nhiều máy chủ |
@@ -390,31 +387,31 @@ Báo cáo gồm năm chương và bốn phụ lục:
 
 ## 2.1. Công nghệ nền tảng
 
-- **Bun:** Runtime JavaScript và TypeScript phía máy chủ hỗ trợ nhiều tiến trình cùng lắng nghe một cổng qua cơ chế chia sẻ cổng của hệ điều hành, tận dụng đa nhân trong một container [7].
+- **Bun:** Runtime JavaScript và TypeScript phía máy chủ chạy máy chủ HTTP, bộ kiểm thử và trình quản lý gói trong một công cụ duy nhất [7]; API của Rendez chạy trên một tiến trình Bun đơn (`server.ts`) để giữ mô hình vận hành gọn.
 - **Hono và Zod:** Hono là framework định tuyến HTTP chạy trên chuẩn Web [1], kết hợp cùng gói lược đồ `@rendez/schema` xây dựng trên Zod [6] để kiểm chứng đầu vào thống nhất cho cả frontend và backend theo từng miền nghiệp vụ.
-- **PostgreSQL 17:** Hệ quản trị cơ sở dữ liệu quan hệ hỗ trợ giao dịch ACID, phân vùng bảng, chỉ mục GIN và hệ sinh thái phần mở rộng [4]. Đồ án dùng PostgreSQL làm kho lưu trữ chính cho toàn bộ dữ liệu nghiệp vụ chuẩn hóa 3NF, hàng đợi tác vụ nền và kênh phát sự kiện nội bộ.
+- **PostgreSQL 17:** Hệ quản trị cơ sở dữ liệu quan hệ hỗ trợ giao dịch ACID, phân vùng bảng, chỉ mục GIN và hệ sinh thái phần mở rộng [4]. Đồ án dùng PostgreSQL làm kho lưu trữ chính cho toàn bộ dữ liệu nghiệp vụ chuẩn hóa 3NF, thực hiện lập lịch tác vụ nền bằng khóa tư vấn và làm kênh phát sự kiện nội bộ qua `LISTEN/NOTIFY`.
 - **`unaccent`, `pg_trgm`, `pgvector` và `pg_stat_statements`:** `unaccent` đưa chuỗi tiếng Việt có dấu về dạng không dấu; `pg_trgm` lập chỉ mục GIN theo cụm ba ký tự chịu lỗi gõ; `pgvector` lưu vector 1024 chiều dạng `halfvec(1024)` sinh từ mô hình nhúng đa ngữ `Xenova/bge-m3` (tiết kiệm ~50% RAM chỉ mục HNSW) và truy vấn lân cận cosine kèm `hnsw.iterative_scan`; `pg_stat_statements` thu thập số liệu truy vấn chậm phục vụ giám sát [4].
 - **Prisma 7 và Kysely:** Prisma quản lý lược đồ cơ sở dữ liệu có kiểm soát phiên bản (migration) và các thao tác CRUD chuẩn [2]. Với các truy vấn đọc phức tạp nối nhiều bảng phân nhánh, hệ thống kết hợp Kysely cùng trình sinh kiểu tự động [33] để bảo đảm an toàn kiểu tĩnh và loại bỏ hoàn toàn SQL nối chuỗi thuần.
 - **Redis 7:** Lưu bộ đếm giới hạn tốc độ phân tán và bộ đệm tạm (bao gồm `/places/recommended` cho cả khách và người dùng đăng nhập).
 - **Croner + PostgreSQL Advisory Lock & ML Service (`bge-m3` int8):** Áp dụng triết lý **"Just Use Postgres"** để giữ hệ thống tinh gọn: API chạy trên 1 tiến trình Bun đơn (`server.ts`), tích hợp `croner` + `pg_try_advisory_lock` cho 4 tác vụ nền định kỳ (`place-detect`, `event-retention`, `refresh-affinity`, `auth-cleanup`), `POST /events` ghi batch trực tiếp vào `interaction_events`, và tách riêng dịch vụ suy luận **ML Service** (`ml-service/app.py` Python FastAPI + ONNX Runtime `int8`) để chạy offline 100%.
 - **Better Auth:** Quản lý tài khoản, mật khẩu băm an toàn và phiên đăng nhập lưu phía máy chủ cho các luồng đăng ký, đăng nhập, xác thực email và khôi phục mật khẩu [3].
 - **Cloudflare R2 và `aws4fetch`:** Kho lưu trữ đối tượng tương thích S3 hỗ trợ URL có chữ ký để trình duyệt tải ảnh trực tiếp [10]; backend ký AWS SigV4 qua thư viện chuẩn `aws4fetch`.
-- **Caddy:** Reverse proxy biên duy nhất, tự cấp và gia hạn chứng chỉ TLS, nén phản hồi và phục vụ tệp tĩnh của giao diện web [8].
+- **Caddy:** Reverse proxy biên ở production (`deploy/compose.prod.yml`), tự cấp và gia hạn chứng chỉ TLS, nén phản hồi và phục vụ tệp tĩnh của giao diện web [8].
 - **React 19, Vite 8 và Tailwind CSS 4:** Giao diện web xây dựng trên React 19 [9] và TypeScript, dùng `shadcn/ui` (`@base-ui/react`), TanStack Query, TanStack Table, Recharts, `nuqs` đồng bộ tham số URL và Leaflet kèm `supercluster` cho bản đồ tương tác.
 
 ## 2.2. Lựa chọn công nghệ
 
 Hai quyết định kiến trúc cốt lõi dưới đây có nhiều phương án thay thế. Bảng 2.1 và Bảng 2.2 so sánh các phương án theo ràng buộc triển khai trên một máy chủ đơn.
 
-**Bảng 2.1: So sánh phương án hàng đợi tác vụ**
+**Bảng 2.1: So sánh phương án lập lịch tác vụ nền**
 
-| Tiêu chí | pg-boss (PostgreSQL) | RabbitMQ / Kafka riêng |
+| Tiêu chí | `croner` + khóa tư vấn PostgreSQL (trong tiến trình API) | pg-boss / RabbitMQ / Kafka riêng |
 |---|---|---|
-| Số thành phần vận hành thêm | 0 (dùng chung PostgreSQL) | 1 đến 2 cụm dịch vụ riêng |
-| Đồng bộ giao dịch nghiệp vụ và tác vụ | Cùng một giao dịch ACID | Phải cài đặt mô hình Outbox |
-| Thông lượng tác vụ | Trung bình | Rất cao |
-| Tách tải khỏi cơ sở dữ liệu chính | Không | Có |
-| **Kết luận** | **Chọn cho quy mô hiện tại** | Không chọn |
+| Số thành phần vận hành thêm | 0 (dùng chung PostgreSQL, không thêm container) | 1 worker hoặc 1–2 cụm dịch vụ riêng |
+| Chống chạy trùng khi nhiều instance | `pg_try_advisory_lock` theo từng job | Hàng đợi có khóa/lease sẵn |
+| Mô hình vận hành | 4 cron khai báo trong `queue.ts`, log Pino | Bảng job + DLQ + retry/backoff cấu hình |
+| Thông lượng tác vụ | Đủ cho 4 job định kỳ nhẹ | Cao, phù hợp hàng nghìn job/phút |
+| **Kết luận** | **Chọn cho quy mô hiện tại** | Không chọn (đã gỡ `pg-boss`/worker 2026-12-10) |
 
 **Bảng 2.2: So sánh phương án tìm kiếm văn bản**
 
@@ -466,13 +463,13 @@ Trong đó:
 
 **2. Tìm kiếm theo ngữ nghĩa bằng vector và độ tương đồng cosine**
 
-Để hiểu câu mô tả ý định (như *"quán yên tĩnh để học bài"*), mỗi địa điểm và truy vấn được mô hình nhúng chuyển thành vector đặc trưng $d = 384$ chiều [31], [32]. Mức độ gần nhau về hướng giữa vector truy vấn $\mathbf{u}$ và vector địa điểm $\mathbf{v}$ được đo bằng độ tương đồng cosine:
+Để hiểu câu mô tả ý định (như *"quán yên tĩnh để học bài"*), mỗi địa điểm và truy vấn được mô hình nhúng đa ngữ `bge-m3` chuyển thành vector đặc trưng $d = 1024$ chiều [31], [32]. Mức độ gần nhau về hướng giữa vector truy vấn $\mathbf{u}$ và vector địa điểm $\mathbf{v}$ được đo bằng độ tương đồng cosine:
 
 $$\text{Sim}_{\cos}(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2} = \frac{\sum_{i=1}^{d} u_i v_i}{\sqrt{\sum_{i=1}^{d} u_i^2} \sqrt{\sum_{i=1}^{d} v_i^2}} \tag{2.2}$$
 
 Trong đó:
 - $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$: vector biểu diễn ngữ nghĩa của truy vấn và của địa điểm.
-- $u_i, v_i$: thành phần tọa độ thứ $i$ của hai vector với số chiều $d = 384$.
+- $u_i, v_i$: thành phần tọa độ thứ $i$ của hai vector với số chiều $d = 1024$.
 - $\|\mathbf{u}\|_2, \|\mathbf{v}\|_2$: chuẩn Euclid của từng vector dùng để chuẩn hóa độ dài.
 
 **3. Hợp nhất xếp hạng nhiều nhánh bằng RRF**
@@ -597,11 +594,11 @@ flowchart TB
 
 **2. Nguyên lý quan sát vận hành (Observability)**
 
-Thiết kế giám sát kết hợp ba chuẩn đo lường thực hành trong vận hành hệ thống [35]:
+Thiết kế vận hành dùng các chuẩn đo lường thực hành [35], nhưng trong phạm vi đồ án chỉ giữ lớp quan sát gọn phục vụ bảo vệ:
 
-- **Mô hình RED:** Đo tần suất yêu cầu, tỷ lệ mã lỗi phản hồi và phân vị độ trễ p50/p95/p99 ở tầng dịch vụ API bằng biểu đồ tần suất HDR Histogram.
-- **Mô hình USE:** Theo dõi mức sử dụng và bão hòa của tài nguyên hữu hạn gồm nhóm kết nối PostgreSQL, độ sâu hàng đợi tác vụ nền và độ trễ vòng lặp sự kiện máy chủ.
-- **Giám sát người dùng thực (RUM):** Thu thập các chỉ số Core Web Vitals (`LCP`, `INP`, `CLS`) tại phân vị p75 trực tiếp từ trình duyệt người dùng.
+- **Mô hình RED:** Đo tần suất yêu cầu, tỷ lệ mã lỗi phản hồi và phân vị độ trễ p50/p95/p99 qua log Pino và HDR Histogram nội bộ.
+- **Mô hình USE:** Theo dõi mức sử dụng tài nguyên container (`compose.yaml` đặt trần CPU/RAM cho từng service) và độ trễ phản hồi `/healthz`/`/readyz`.
+- **Cầu dao dịch vụ ngoài:** Bốn cầu dao `cockatiel` cho embeddings, SMTP và hai nguồn tile bản đồ; không còn endpoint telemetry/RUM phía trình duyệt hay trang Observability trong Cổng quản trị.
 
 
 
@@ -609,9 +606,9 @@ Thiết kế giám sát kết hợp ba chuẩn đo lường thực hành trong v
 
 ## 3.1. Yêu cầu chức năng
 
-Bảng 3.1 liệt kê 27 yêu cầu chức năng của hệ thống, bao phủ toàn bộ nghiệp vụ khám phá địa điểm, mạng xã hội, nhắn tin trực tiếp, phòng nhóm cộng tác theo vị trí và vận hành quản trị.
+Bảng 3.1 liệt kê 25 yêu cầu chức năng còn trong phạm vi bảo vệ (mã gốc FR-01 đến FR-27; FR-24 giám sát/RUM và FR-25 nhắn tin trực tiếp đã bị cắt ngày 2026-12-17), bao phủ nghiệp vụ khám phá địa điểm, mạng xã hội, phòng nhóm cộng tác theo vị trí và vận hành quản trị.
 
-**Bảng 3.1: Yêu cầu chức năng (27 yêu cầu FR-01 đến FR-27)**
+**Bảng 3.1: Yêu cầu chức năng (25 yêu cầu còn phạm vi: FR-01 đến FR-23, FR-26, FR-27)**
 
 | Mã | Yêu cầu | Tác nhân | Ưu tiên |
 |---|---|---|---|
@@ -628,18 +625,16 @@ Bảng 3.1 liệt kê 27 yêu cầu chức năng của hệ thống, bao phủ t
 | FR-11 | Thích, lưu bài đăng, bình luận nhiều cấp và thích bình luận | Thành viên | Cao |
 | FR-12 | Viết đánh giá theo bốn mức hài lòng kèm món nên thử, ảnh thực tế và bình chọn hữu ích | Thành viên | Cao |
 | FR-13 | Báo cáo địa điểm hoặc nội dung vi phạm | Thành viên | Trung bình |
-| FR-14 | Tạo bộ sưu tập, sắp xếp thứ tự, ghi chú từng địa điểm và mời cộng tác viên | Thành viên | Trung bình |
-| FR-15 | Nhận thông báo khi có tương tác, tin nhắn hoặc sự kiện phòng; tùy chỉnh bật/tắt theo từng nhóm | Thành viên | Trung bình |
+| FR-14 | Tạo bộ sưu tập, sắp xếp thứ tự, ghi chú từng địa điểm và thả tim bộ sưu tập | Thành viên | Trung bình |
+| FR-15 | Nhận thông báo khi có tương tác cộng đồng hoặc sự kiện phòng; tùy chỉnh bật/tắt nhận thông báo | Thành viên | Trung bình |
 | FR-16 | Tạo phòng nhóm cộng tác bằng mã mời, ghim vị trí các thành viên lên bản đồ và đề xuất quán ứng viên | Khách trong phòng, Thành viên | Cao |
 | FR-17 | Đề xuất tiêu chí cá nhân, tính khoảng cách công bằng, cảnh báo mâu thuẫn và xếp hạng ứng viên theo thời gian thực | Khách trong phòng, Thành viên | Cao |
 | FR-18 | Gợi ý địa điểm cá nhân hoá dựa trên lịch sử tương tác | Thành viên | Cao |
 | FR-19 | Gợi ý địa điểm phù hợp ngay theo nội dung đang soạn thảo | Thành viên | Trung bình |
 | FR-20 | Chia sẻ liên kết địa điểm, bài viết hoặc bộ sưu tập kèm thẻ xem trước cho mạng xã hội | Khách, Thành viên | Thấp |
 | FR-21 | Đóng góp và phân loại thư viện ảnh quán (món ăn, thực đơn, không gian, mặt tiền) | Thành viên | Trung bình |
-| FR-22 | Quản lý điểm neo vị trí cá nhân, mốc địa danh và đồng bộ vị trí GPS bảo mật | Thành viên | Trung bình |
+| FR-22 | Chọn mốc địa danh Đà Nẵng và đồng bộ vị trí GPS hiện tại được mã hóa bảo mật | Thành viên | Trung bình |
 | FR-23 | Vận hành Cổng quản trị riêng biệt cho kiểm duyệt báo cáo, xử lý đề xuất quán, quản lý địa điểm/người dùng và nhật ký kiểm toán | Quản trị viên | Cao |
-| FR-24 | Giám sát tình trạng vận hành hệ thống: độ trễ xử lý, tài nguyên, kết nối dịch vụ ngoài và trải nghiệm người dùng thực | Quản trị viên | Cao |
-| FR-25 | Nhắn tin trực tiếp thời gian thực: tách Hộp thư chính với Tin nhắn chờ, đính kèm thẻ quán/bộ sưu tập/phòng và chặn người dùng | Thành viên | Cao |
 | FR-26 | Cộng đồng gửi đề xuất thêm địa điểm mới; quản trị viên thẩm định và phê duyệt để công bố | Thành viên, Quản trị viên | Trung bình |
 | FR-27 | Xóa vĩnh viễn tài khoản theo cơ chế ẩn danh hóa thông tin nhận diện và thu hồi toàn bộ phiên đang hoạt động | Thành viên | Trung bình |
 
@@ -664,7 +659,7 @@ Bảng 3.2 liệt kê mười yêu cầu phi chức năng kèm chỉ tiêu đo l
 
 ## 3.3. Use case
 
-Hệ thống phục vụ năm tác nhân: Khách vãng lai, Thành viên, Khách trong phòng, Quản trị viên và Hệ thống. Hình 3.1 mô tả sơ đồ Use Case tổng thể cho 21 ca sử dụng chính.
+Hệ thống phục vụ năm tác nhân: Khách vãng lai, Thành viên, Khách trong phòng, Quản trị viên và Hệ thống. Hình 3.1 mô tả sơ đồ Use Case tổng thể cho 20 ca sử dụng còn trong phạm vi (UC-18 nhắn tin trực tiếp đã bị cắt).
 
 ```mermaid
 flowchart LR
@@ -688,13 +683,12 @@ flowchart LR
     UC12["UC-12: Nhận và tùy chỉnh thông báo"]
     UC13["UC-13: Tạo phòng nhóm"]
     UC14["UC-14: Đề xuất quán, tiêu chí và xếp hạng"]
-    UC15["UC-15: Xem gợi ý hôm nay"]
+    UC15["UC-15: Xem gợi ý cá nhân hoá"]
     UC16["UC-16: Chia sẻ liên kết"]
     UC17["UC-17: Tự động phát hiện địa điểm trong bài"]
-    UC18["UC-18: Nhắn tin trực tiếp thời gian thực"]
     UC19["UC-19: Đề xuất địa điểm mới"]
-    UC20["UC-20: Kiểm duyệt, xử lý đề xuất và giám sát"]
-    UC21["UC-21: Quản lý điểm neo và định vị cá nhân"]
+    UC20["UC-20: Kiểm duyệt và xử lý đề xuất quán"]
+    UC21["UC-21: Chọn mốc địa danh và đồng bộ GPS"]
 
     Guest --> UC01
     Guest --> UC02
@@ -717,7 +711,6 @@ flowchart LR
     Member --> UC14
     Member --> UC15
     Member --> UC16
-    Member --> UC18
     Member --> UC19
     Member --> UC21
     RoomGuest --> UC14
@@ -727,9 +720,9 @@ flowchart LR
 
 *Hình 3.1: Sơ đồ use case tổng thể*
 
-Bảng 3.3 tổng hợp 21 use case cùng tiền điều kiện và hậu điều kiện dưới góc độ nghiệp vụ người dùng. Các Bảng 3.4 đến 3.7 trình bày đặc tả chi tiết cho bốn use case trọng tâm của hệ thống; đặc tả của ba use case mở rộng (UC-18, UC-19, UC-20) được đưa về Phụ lục B (Bảng B.1 đến B.3).
+Bảng 3.3 tổng hợp 20 use case cùng tiền điều kiện và hậu điều kiện dưới góc độ nghiệp vụ người dùng. Các Bảng 3.4 đến 3.7 trình bày đặc tả chi tiết cho bốn use case trọng tâm của hệ thống; đặc tả của hai use case mở rộng (UC-19, UC-20) được đưa về Phụ lục B (Bảng B.2, B.3).
 
-**Bảng 3.3: Đặc tả use case tổng hợp (21 use case)**
+**Bảng 3.3: Đặc tả use case tổng hợp (20 use case)**
 
 | Mã | Tên use case | Tác nhân | Tiền điều kiện | Luồng chính tóm tắt | Hậu điều kiện | FR |
 |---|---|---|---|---|---|---|
@@ -743,17 +736,16 @@ Bảng 3.3 tổng hợp 21 use case cùng tiền điều kiện và hậu điề
 | UC-08 | Đăng bài kèm ảnh | Thành viên | Đã đăng nhập | Soạn nội dung, chọn gợi ý địa điểm nếu cần, đính kèm ảnh và đăng bài | Bài đăng mới hiển thị trên bảng tin cộng đồng | FR-09, FR-19 |
 | UC-09 | Tương tác bài viết | Thành viên | Bài đăng tồn tại; đã đăng nhập | Thích, lưu bài viết hoặc gửi bình luận phản hồi nhiều cấp | Bộ đếm cập nhật và gửi thông báo tới tác giả | FR-11 |
 | UC-10 | Đánh giá 4 mức & Hữu ích | Thành viên | Đã đăng nhập; địa điểm công khai | Chọn 1 trong 4 mức hài lòng, món nên thử, ảnh thực tế; người khác bình chọn hữu ích | Phân bố 4 mức, tỷ lệ tích cực và số bình chọn cập nhật | FR-12 |
-| UC-11 | Quản lý bộ sưu tập | Thành viên | Đã đăng nhập | Tạo danh sách mới, thêm/sắp xếp quán, ghi chú từng quán và mời cộng tác viên | Bộ sưu tập lưu thay đổi ở chế độ công khai hoặc riêng tư | FR-14 |
+| UC-11 | Quản lý bộ sưu tập | Thành viên | Đã đăng nhập | Tạo danh sách mới, thêm/sắp xếp quán, ghi chú từng quán và thả tim bộ sưu tập | Bộ sưu tập lưu thay đổi ở chế độ công khai hoặc riêng tư | FR-14 |
 | UC-12 | Nhận & tùy chỉnh thông báo | Thành viên | Đã đăng nhập | Theo dõi thông báo đẩy trực tiếp, đánh dấu đã đọc và bật/tắt nhóm thông báo | Trạng thái đã đọc và tùy chọn thông báo áp dụng ngay | FR-15 |
 | UC-13 | Tạo phòng nhóm | Thành viên | Đã đăng nhập | Đặt tên phòng → hệ thống sinh mã mời 6 ký tự và thêm người tạo làm trưởng nhóm | Phòng nhóm mở, sẵn sàng mời thành viên tham gia | FR-16 |
 | UC-14 | Đề xuất quán, tiêu chí & xếp hạng | Khách trong phòng, Thành viên | Biết mã mời và phòng đang mở | Tham gia phòng, ghim vị trí, gửi đề xuất quán/tiêu chí → xem bảng xếp hạng công bằng | Mọi thành viên đồng bộ danh sách xếp hạng theo thời gian thực | FR-16, FR-17 |
-| UC-15 | Xem gợi ý hôm nay | Khách, Thành viên | Dữ liệu địa điểm khả dụng | Mở trang Khám phá hoặc danh mục gợi ý → nhận tập quán cá nhân hoá theo khung giờ | Hiển thị danh sách địa điểm gợi ý phù hợp | FR-18 |
+| UC-15 | Xem gợi ý cá nhân hoá | Khách, Thành viên | Dữ liệu địa điểm khả dụng | Mở trang Khám phá → nhận tập quán cá nhân hoá theo lịch sử tương tác/khung giờ | Hiển thị danh sách địa điểm gợi ý phù hợp | FR-18 |
 | UC-16 | Chia sẻ liên kết | Khách, Thành viên | Tài nguyên đang hiển thị công khai | Chọn Chia sẻ để sao chép liên kết kèm thẻ xem trước Open Graph an toàn | Liên kết sẵn sàng chia sẻ qua các kênh ngoài | FR-20 |
 | UC-17 | Phát hiện địa điểm trong bài | Hệ thống | Bài đăng chưa gắn thẻ được tạo | Tác vụ nền định kỳ trích xuất và đối sánh tên quán trong văn bản bài đăng | Bài đăng được gắn thẻ địa điểm phù hợp và gửi gợi ý | FR-10 |
-| UC-18 | Nhắn tin trực tiếp thời gian thực | Thành viên | Đã đăng nhập; không chặn hai chiều | Mở Hộp thư chính hoặc Tin nhắn chờ, gửi tin văn bản hoặc thẻ đính kèm qua SSE | Tin nhắn đồng bộ tức thời giữa hai người dùng | FR-25 |
 | UC-19 | Đề xuất địa điểm mới | Thành viên | Đã đăng nhập | Điền thông tin quán mới (tên, địa chỉ, quận, hạng mục, giá, tọa độ, giờ mở) và gửi | Đề xuất được lưu vào hàng chờ kiểm duyệt | FR-26 |
-| UC-20 | Kiểm duyệt & Giám sát | Quản trị viên | Đã đăng nhập vai trò Quản trị | Truy cập Cổng quản trị để duyệt đề xuất quán, xử lý báo cáo, quản lý và giám sát | Địa điểm duyệt được công bố; thao tác lưu vết kiểm toán | FR-13, FR-23, FR-24, FR-26 |
-| UC-21 | Quản lý điểm neo & Định vị | Thành viên | Đã đăng nhập | Lưu điểm mốc cá nhân (nhà, công ty, trường) hoặc bật đồng bộ vị trí GPS hiện tại | Khoảng cách địa điểm tính theo điểm neo đã chọn | FR-22 |
+| UC-20 | Kiểm duyệt & Xử lý đề xuất | Quản trị viên | Đã đăng nhập vai trò Quản trị | Truy cập Cổng quản trị (5 tab) để duyệt đề xuất quán, xử lý báo cáo, quản lý địa điểm/người dùng | Địa điểm duyệt được công bố; thao tác lưu vết kiểm toán | FR-13, FR-23, FR-26 |
+| UC-21 | Mốc địa danh & Đồng bộ GPS | Thành viên | Đã đăng nhập | Chọn mốc địa danh Đà Nẵng hoặc bật đồng bộ vị trí GPS hiện tại (mã hóa AES-256-GCM) | Khoảng cách địa điểm tính theo mốc/GPS hiện hành | FR-22 |
 
 **Bảng 3.4: Đặc tả use case Tìm kiếm địa điểm (UC-05)**
 
@@ -795,62 +787,59 @@ Bảng 3.3 tổng hợp 21 use case cùng tiền điều kiện và hậu điề
 | Tên use case | UC-14 — Phòng nhóm cộng tác và xếp hạng tiêu chí |
 | Tác nhân chính | Khách trong phòng, Thành viên |
 | Tiền điều kiện | Phòng nhóm đang mở và người tham gia có mã mời hoặc liên kết chia sẻ |
-| Luồng sự kiện chính | 1. Người tham gia nhập mã phòng 6 ký tự và xác nhận tên hiển thị.<br>2. Mỗi người chọn điểm xuất phát (qua GPS, mốc cá nhân hoặc chấm trên bản đồ) để ghim vị trí lên bản đồ chung.<br>3. Các thành viên đề xuất quán ứng viên và lựa chọn các tiêu chí mong muốn (loại hình, quận, ngân sách tối đa, từ khoá).<br>4. Hệ thống đồng bộ dữ liệu theo thời gian thực tới mọi người đang mở phòng, tính khoảng cách công bằng và sắp xếp ứng viên theo số tiêu chí đạt/mâu thuẫn. |
+| Luồng sự kiện chính | 1. Người tham gia nhập mã phòng 6 ký tự và xác nhận tên hiển thị.<br>2. Mỗi người chọn điểm xuất phát (qua GPS, mốc địa danh hoặc chấm trên bản đồ) để ghim vị trí lên bản đồ chung.<br>3. Các thành viên đề xuất quán ứng viên và lựa chọn các tiêu chí mong muốn (loại hình, quận, ngân sách tối đa, từ khoá).<br>4. Hệ thống đồng bộ dữ liệu theo thời gian thực tới mọi người đang mở phòng, tính khoảng cách công bằng và sắp xếp ứng viên theo số tiêu chí đạt/mâu thuẫn. |
 | Luồng thay thế | 1a. Mã phòng không hợp lệ hoặc đã đóng: hệ thống báo không tìm thấy phòng.<br>1b. Tên hiển thị trùng thành viên khác: hệ thống yêu cầu chọn tên khác để phân biệt.<br>2a. Trên màn hình nhỏ: người dùng có thể thu gọn hoặc mở rộng bản đồ nhóm.<br>3a. Thành viên gỡ tiêu chí hoặc ứng viên: bảng xếp hạng được tính lại tức thì cho cả nhóm. |
 | Hậu điều kiện | Mọi thành viên theo dõi được vị trí nhau trên bản đồ chung và danh sách quán sắp xếp minh bạch kèm cảnh báo mâu thuẫn. |
 
 ## 3.4. Kiến trúc hệ thống
 
-Hình 3.2 mô tả kiến trúc triển khai tổng thể của hệ thống theo `compose.yaml` cục bộ, với tổng giới hạn **3,05 nhân và 1,75 GB** bộ nhớ, gồm container biên web, container dịch vụ API đa tiến trình, tầng lưu trữ cơ sở dữ liệu – bộ nhớ đệm nội bộ và kho lưu trữ ảnh đối tượng ngoài. Ở production, `deploy/compose.prod.yml` thay container `web` (nginx) bằng Caddy biên 1,5 nhân / 256 MB và nâng API lên 5,0 nhân / 2.944 MB.
+Hình 3.2 mô tả kiến trúc triển khai tổng thể của hệ thống theo `compose.yaml` cục bộ, với tổng giới hạn **3,55 nhân và ~2,94 GB (3.008 MB) bộ nhớ** cho 5 container chạy thường trực (web, api, ml-service, postgres, redis), cộng service `migrate` chạy một lần (2,0 nhân / 1.024 MB) để migrate – seed – sinh embedding rồi thoát. Ở production, `deploy/compose.prod.yml` thay container `web` (nginx) bằng Caddy biên 1,5 nhân / 256 MB và nâng API lên 5,0 nhân / 2.944 MB.
 
 ```mermaid
 flowchart TB
     Browser["Trình duyệt người dùng (Ứng dụng Web & Cổng quản trị)"]
 
     subgraph Edge["Container Web (nginx) - 0,35 nhân / 64 MB"]
-        Caddy["Proxy ngược Caddy (TLS, định tuyến, tệp tĩnh)"]
+        Nginx["Proxy ngược nginx (TLS, định tuyến, tệp tĩnh)"]
     end
 
-    subgraph Api["Container API - 1,5 nhân / 1.280 MB"]
-        W1["Tiến trình xử lý 1 (Hono + Prisma / Kysely)"]
-        W2["Tiến trình xử lý 2 (Hono + Prisma / Kysely)"]
-        Obs["Mô-đun quan sát (Nhật ký cấu trúc, HDR Histogram, 4 Cầu dao)"]
-        Cron["Tiến trình nền pg-boss (5 hàng đợi tác vụ)"]
+    subgraph Api["Container API - 1,0 nhân / 512 MB"]
+        Bun["Tiến trình Bun đơn (Hono + Prisma / Kysely + SSE)"]
+        Cron["4 cron `croner` + `pg_try_advisory_lock`"]
+        Obs["Log Pino + 4 cầu dao `cockatiel`"]
+        Bun --> Cron
+        Bun --> Obs
     end
 
-    subgraph Data["Tầng lưu trữ nội bộ - PostgreSQL 1,0 nhân / 384 MB + Redis 0,2 nhân / 64 MB"]
-        PG[("PostgreSQL 17 (Chuẩn 3NF, pgvector, pg_trgm, unaccent)")]
-        Queue[("Hàng đợi tác vụ nền + Kênh sự kiện thời gian thực")]
-        Redis[("Redis 7 (Giới hạn tốc độ, bộ nhớ đệm, phiên)")]
+    subgraph ML["Container ML Service - 1,0 nhân / 1.536 MB"]
+        FastAPI["FastAPI + ONNX int8 `bge-m3` (1024d)"]
     end
 
-    R2[("Kho lưu trữ ảnh đối tượng ngoài")]
-    K6["Máy phát tải k6"]
+    subgraph Data["Tầng lưu trữ nội bộ - PostgreSQL 1,0 nhân / 768 MB + Redis 0,2 nhân / 128 MB"]
+        PG[("PostgreSQL 17 (3NF, pgvector, pg_trgm, unaccent, LISTEN/NOTIFY)")]
+        Redis[("Redis 7 (giới hạn tốc độ, bộ nhớ đệm, GPS đồng bộ)")]
+    end
 
-    Browser -->|HTTPS| Caddy
-    Caddy -->|HTTP nội bộ| W1
-    Caddy -->|HTTP nội bộ| W2
-    W1 --> Obs
-    W2 --> Obs
-    W1 --> PG
-    W2 --> PG
-    Cron --> PG
-    W1 --> Queue
-    W2 --> Queue
-    W1 --> Redis
-    W2 --> Redis
-    W1 -->|Ký URL tải ảnh| R2
+    R2[("Cloudflare R2 (ảnh, presigned PUT)")]
+    SMTP["SMTP thật (xác thực email, quên mật khẩu)"]
+
+    Browser -->|HTTPS| Nginx
+    Nginx -->|HTTP nội bộ| Bun
+    Bun -->|HTTP /embed| FastAPI
+    Bun --> PG
+    Bun --> Redis
+    Bun -->|Ký URL tải ảnh| R2
     Browser -->|Tải tệp trực tiếp| R2
-    K6 -->|HTTP| Caddy
+    Bun -->|Nodemailer| SMTP
 ```
 
 *Hình 3.2: Sơ đồ kiến trúc triển khai hệ thống*
 
 Ba quyết định kiến trúc trọng tâm:
 
-- **Tận dụng đa nhân bằng chia sẻ cổng:** Container dịch vụ chạy đồng thời các tiến trình xử lý theo số nhân được cấp, lắng nghe trên cùng một cổng mạng nội bộ thông qua cơ chế chia sẻ cổng của hệ điều hành.
-- **Đồng bộ sự kiện thời gian thực không cần broker rời:** Sự kiện phòng nhóm, thông báo và tin nhắn trực tiếp được phát qua kênh thông báo nội bộ của PostgreSQL tới mọi tiến trình đang mở kết nối SSE.
-- **Hàng đợi tác vụ nền bền vững dùng chung cơ sở dữ liệu:** `pg-boss` lưu hàng đợi trong PostgreSQL và chạy ở tiến trình riêng để tách tải tính toán nền khỏi luồng phục vụ HTTP.
+- **Một tiến trình Bun đơn cho HTTP, SSE và tác vụ định kỳ:** API không nhân bản tiến trình; 4 cron `croner` chạy trong cùng tiến trình và giành khóa `pg_try_advisory_lock` trước mỗi lượt để an toàn nếu sau này có nhiều instance. Tác vụ nặng (embedding `bge-m3`) tách hẳn sang container `ml-service` để giữ RAM API trong 512 MB.
+- **Đồng bộ sự kiện thời gian thực không cần broker rời:** Sự kiện phòng nhóm và thông báo được phát qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`) tới các kết nối SSE đang mở.
+- **Không hàng đợi tác vụ ngoài:** Đã gỡ `pg-boss`/worker/cluster (2026-12-10); 4 job nền (`place-detect`, `refresh-affinity`, `event-retention`, `auth-cleanup`) khai báo trực tiếp trong `src/lib/queue.ts`.
 
 ## 3.5. Luồng tương tác
 
@@ -877,7 +866,7 @@ sequenceDiagram
         XL->>CSDL: Nhánh khớp thuộc tính cấu trúc
         CSDL-->>XL: Danh sách mã địa điểm
     and
-        XL->>MN: Sinh vector truy vấn 384 chiều
+        XL->>MN: Sinh vector truy vấn 1024 chiều (bge-m3)
         MN-->>XL: Vector đặc trưng truy vấn
         XL->>CSDL: Truy vấn lân cận theo khoảng cách cosine
         CSDL-->>XL: Danh sách mã địa điểm
@@ -899,17 +888,14 @@ sequenceDiagram
     participant TD as Trình duyệt
     participant XL as Tiến trình dịch vụ
     participant CSDL as Cơ sở dữ liệu
-    participant HD as Hàng đợi tác vụ
-    participant NN as Tiến trình nền
+    participant NN as Tác vụ nền (croner)
 
     TD->>XL: Gửi yêu cầu đăng bài kèm nội dung và ảnh
     XL->>CSDL: Kiểm tra khoá chống trùng lặp
     XL->>CSDL: Lưu bản ghi bài đăng và danh sách ảnh
     CSDL-->>XL: Xác nhận lưu thành công
-    XL->>HD: Đưa tác vụ phát hiện địa điểm vào hàng đợi
-    Note over XL,HD: Lưu bài và đẩy tác vụ diễn ra tuần tự
+    XL->>XL: Sau commit, kích hoạt `enqueuePlaceDetect` (chạy nền trong tiến trình)
     XL-->>TD: Trả về thông tin bài đăng vừa tạo
-    HD->>NN: Nhận tác vụ cần xử lý
     NN->>CSDL: Đọc nội dung bài đăng và danh mục địa điểm
     NN->>NN: Đối sánh tên quán trong nội dung văn bản
     alt Phát hiện được địa điểm phù hợp
@@ -917,10 +903,9 @@ sequenceDiagram
     else Không tìm thấy khớp
         NN->>CSDL: Đánh dấu bài viết đã hoàn tất quét
     end
-    loop Chu kỳ quét bù định kỳ
+    loop Cron `place-detect` mỗi 5 phút
         NN->>CSDL: Tìm bài viết chưa có bản ghi phát hiện
         CSDL-->>NN: Danh sách bài viết cần xử lý bù
-        NN->>HD: Đưa bài vào hàng đợi xử lý lại
     end
 ```
 
@@ -1036,7 +1021,7 @@ flowchart TD
     D -->|Có| E{"Có từ khoá, không con trỏ và sắp xếp mặc định?"}
     E -->|Không| F["Phân trang con trỏ theo thứ tự đã chọn"]
     E -->|Có| G["Chạy tìm kiếm lai ghép: các nhánh song song"]
-    G --> G1["Nhánh ngữ nghĩa: vector 384 chiều"]
+    G --> G1["Nhánh ngữ nghĩa: vector 1024 chiều (bge-m3)"]
     G --> G2["Nhánh từ khoá: trigram qua chỉ mục GIN"]
     G --> G3["Nhánh tên: khớp chính xác, tiền tố, từng từ"]
     G --> G4["Nhánh cấu trúc: suy luận hạng mục, quận, thuộc tính"]
@@ -1103,7 +1088,7 @@ flowchart TD
 Phân hệ trí tuệ nhân tạo và truy xuất thông tin là hạt nhân nghiệp vụ của Rendez, gồm sáu mô-đun liên kết chặt chẽ từ lớp tiếp nhận truy vấn đến lớp gợi ý cá nhân hóa và hỗ trợ ra quyết định nhóm: (1) bộ phân tích ngôn ngữ tự nhiên tiếng Việt; (2) hệ thống tìm kiếm lai ghép có trọng số chọn theo bằng chứng định danh; (3) mô hình đồ thị không đồng nhất **Hetero-Geo-LightGCN** tự huấn luyện — đóng góp trí tuệ nhân tạo chính của đồ án (họ tám cấu hình ablation, cấu hình `hetero-geo-lightgcn` được chọn theo validation); (4) thuật toán lập lịch phơi bày tất định DES cho cold-start; (5) nhánh lọc cộng tác vật phẩm kết hợp dự phòng vector `pgvector`; và (6) bộ phát hiện địa điểm theo ngữ cảnh bài đăng cùng cơ chế chấm điểm phòng nhóm.
 
 > [!IMPORTANT]
-> Đồ án phân định rõ hai vai trò. **Hetero-Geo-LightGCN là trục nghiên cứu**: mô hình được thiết kế, cài đặt, huấn luyện và đánh giá bởi nhóm, không dùng trọng số tiền huấn luyện. **Hệ thống tìm kiếm lai ghép là đóng góp kỹ thuật hệ thống**: nó kết hợp các thành phần chuẩn (trigram GIN, FTS, vector `bge-m3` đóng gói sẵn, Cross-Encoder tùy chọn) với tầng điều khiển trọng số do nhóm thiết kế, nhưng không huấn luyện lại mô hình nhúng nào.
+> Đồ án phân định rõ hai vai trò. **Hetero-Geo-LightGCN là trục nghiên cứu**: mô hình được thiết kế, cài đặt, huấn luyện và đánh giá bởi nhóm, không dùng trọng số tiền huấn luyện. **Hệ thống tìm kiếm lai ghép là đóng góp kỹ thuật hệ thống**: nó kết hợp các thành phần chuẩn (trigram GIN, FTS, vector `bge-m3` đóng gói sẵn) với tầng điều khiển trọng số do nhóm thiết kế, nhưng không huấn luyện lại mô hình nhúng nào.
 
 ### 3.6.1. Bộ phân tích ngôn ngữ tự nhiên tiếng Việt và bóc tách thực thể
 
@@ -1116,13 +1101,12 @@ Truy vấn người dùng trong ngữ cảnh ẩm thực Đà Nẵng thường p
 
 ### 3.6.2. Hệ thống tìm kiếm lai ghép chọn trọng số theo bằng chứng định danh
 
-Hệ thống tìm kiếm của Rendez (`hybrid.ts`, `rrf.ts`, `name-matcher.ts`, `lexical.ts`, `intent.ts`, `dense.ts`, `reranker.ts`) chạy song song nhiều nhóm truy xuất rồi hợp nhất bằng Reciprocal Rank Fusion có trọng số phụ thuộc trạng thái định danh của truy vấn:
+Hệ thống tìm kiếm của Rendez (`hybrid.ts`, `rrf.ts`, `name-matcher.ts`, `lexical.ts`, `intent.ts`, `dense.ts`) chạy song song nhiều nhóm truy xuất rồi hợp nhất bằng Reciprocal Rank Fusion có trọng số phụ thuộc trạng thái định danh của truy vấn:
 
 - **Ba luồng khớp tên (`name-matcher.ts`):** Truy vấn trực tiếp trên cột tên đã chuẩn hóa `immutable_search_normalize(p.name)`, tách thành bốn danh sách ưu tiên riêng: khớp chính xác toàn chuỗi (`exact`), khớp tiền tố (`prefix`), khớp toàn bộ token (`tokens`) và khớp mờ trigram (`fuzzy`).
 - **Hai luồng từ khoá (`lexical.ts`):** Mở rộng cụm đồng nghĩa miền ẩm thực (`"ca phe" ↔ "cafe", "coffee"`; `"hai san" ↔ "seafood"`...) rồi xếp hạng bằng hàm kết hợp độ tương đồng trigram (`pg_trgm`) trên chỉ mục GIN với hệ số nhân $3\times$ cho trường tên quán và $1\times$ cho địa chỉ/quận/thẻ (`HAYSTACK`), đồng thời chạy thêm truy vấn Postgres FTS trên `search_tsv` với trọng số riêng $1{,}4$.
 - **Luồng suy luận cấu trúc (`intent.ts`):** Chấm điểm độ chồng lấp hạng mục, quận, thẻ tag và cờ mở `24/7`.
 - **Luồng ngữ nghĩa vector (`dense.ts`, `embeddings.ts`):** Sử dụng `Xenova/bge-m3` ($d = 1024$, halfvec) chạy qua `ml-service`, truy vấn hai bước: lọc thô bằng khoảng cách Hamming trên vector lượng tử nhị phân (`binary_quantize(...)::bit(1024) <~>`) với `hnsw.iterative_scan = relaxed_order` và oversample $4\times$, rồi tính lại khoảng cách cosine chính xác trên `halfvec` và cắt ngưỡng `MAX_COSINE_DISTANCE = 0,62`. Truy vấn được chuẩn hoá qua `normalizeEmbeddingCacheKey` (NFC, gộp khoảng trắng, giữ dấu tiếng Việt), đi qua bộ nhớ đệm 2 tầng (`LRUCache` 100 mục + Redis TTL 24 giờ) và cầu dao `cockatiel` (ngắt 30 giây sau 3 lỗi liên tiếp, timeout 3 giây), tự hạ cấp về các luồng còn lại khi dịch vụ nhúng gặp sự cố.
-- **Bộ xếp hạng lại tuỳ chọn (`reranker.ts`):** Cross-Encoder `onnx-community/bge-reranker-v2-m3-ONNX` chỉ bật khi `RERANKER_ENABLED=true` và không có `EMBEDDING_SERVICE_URL`, chấm lại 10 ứng viên đầu; khi bật, điểm liên quan cuối là $0{,}65 \cdot \text{CE} + 0{,}35 \cdot \text{normRRF}$.
 
 Điểm hợp nhất và hằng số làm mịn thích ứng được tính theo công thức:
 
@@ -1146,7 +1130,7 @@ Trong đó:
 | 4. Truy vấn thuần ý định có thuộc tính cấu trúc (`hasCategoryAttr`) | 2,0 | 0,75 | 0,75 | — | 1,0 | 1,4 | 1,8 | 2,4 |
 | 5. Truy vấn trừu tượng (không tên, không thuộc tính) | — | — | — | — | 1,0 | 1,4 | 0,8 | 2,8 |
 
-Sau khi hợp nhất RRF, hệ thống chấm điểm cuối bằng cách cộng **boost ngữ cảnh** (`computeContextualBoost`) lên điểm liên quan chuẩn hoá: khớp thẻ mềm (tối đa $+0{,}18$), ràng buộc giá mềm ($+0{,}10$ nếu thoả, $-0{,}06$ nếu vi phạm), phân rã khoảng cách theo hàm mũ $\exp(-d/4)$ với trọng số $0{,}35$ khi sắp theo khoảng cách hoặc $0{,}14$ khi không, $+0{,}02$ nếu có ảnh và cận dưới Wilson của tỉ lệ đánh giá tích cực nhân $0{,}08$. Khi không có điểm Cross-Encoder, thành phần liên quan là $0{,}72 \cdot \text{normRRF} + 0{,}28 \cdot \text{fieldScore}$ với `fieldScore` đo mức phủ token trong tên và tag.
+Sau khi hợp nhất RRF, hệ thống chấm điểm cuối bằng cách cộng **boost ngữ cảnh** (`computeContextualBoost`) lên điểm liên quan chuẩn hoá: khớp thẻ mềm (tối đa $+0{,}18$), ràng buộc giá mềm ($+0{,}10$ nếu thoả, $-0{,}06$ nếu vi phạm), phân rã khoảng cách theo hàm mũ $\exp(-d/4)$ với trọng số $0{,}35$ khi sắp theo khoảng cách hoặc $0{,}14$ khi không, $+0{,}02$ nếu có ảnh và cận dưới Wilson của tỉ lệ đánh giá tích cực nhân $0{,}08$. Thành phần liên quan là $0{,}72 \cdot \text{normRRF} + 0{,}28 \cdot \text{fieldScore}$ với `fieldScore` đo mức phủ token trong tên và tag (cross-encoder reranker đã bị cắt ngày 2026-12-17).
 
 **Cơ chế Bảo vệ thực thể và Tự nới lỏng** chạy trước khi truy xuất: `hybridSearch` gọi `promotePlaceFilters` để nâng ràng buộc bóc được thành điều kiện lọc SQL cứng **chỉ khi** truy vấn không khớp chính xác tên riêng nào (`guardNames.exact.length === 0`). Nếu tập kết quả sau khi lọc cứng rỗng, hệ thống chạy lại trên truy vấn gốc và gắn cờ `relaxedFilters = true` để giao diện thông báo đã nới điều kiện.
 
@@ -1170,9 +1154,8 @@ Thuật toán 3.1: Tìm kiếm lai ghép có trọng số theo bằng chứng đ
       L_dense   ← BinaryQuantizedHNSW(EmbedCacheOrCircuitBreaker(Q_eff), F_eff)
 6:  Chọn bộ trọng số W theo 5 chế độ bằng chứng ở Bảng 3.8
 7:  k ← max(10, floor(2 * sqrt(N))); hợp nhất S(d) theo công thức (3.1)
-8:  (Tuỳ chọn) Rerank top-10 bằng Cross-Encoder nếu RERANKER_ENABLED
-9:  Điểm cuối ← 0.72*normRRF + 0.28*fieldScore (hoặc 0.65*CE + 0.35*normRRF) + ContextualBoost
-10: Trả về danh sách xếp hạng (nếu rỗng và |Q_norm| ≥ 5 thì kèm DidYouMean trigram ≥ 0.45)
+8:  Điểm cuối ← 0.72*normRRF + 0.28*fieldScore + ContextualBoost
+9:  Trả về danh sách xếp hạng (nếu rỗng và |Q_norm| ≥ 5 thì kèm DidYouMean trigram ≥ 0.45)
 ```
 
 ### 3.6.3. Mô hình đồ thị không đồng nhất tự huấn luyện Hetero-Geo-LightGCN
@@ -1313,34 +1296,33 @@ Trong đó $\bar{d}(c)$ là khoảng cách trung bình (km) và $d_{\max}(c)$ l�
 
 ## 3.7. Thiết kế dữ liệu và quy trình chuẩn hóa corpus
 
-Lược đồ cơ sở dữ liệu gồm **43 bảng (15 kiểu liệt kê Enum)** quản lý qua **31 phiên bản migration**, đạt chuẩn hóa 3NF. Bảng 3.11 tóm tắt phân nhóm 43 bảng theo mười miền nghiệp vụ; chi tiết cấu trúc bảng `places` và danh mục 15 Enum trình bày trong Phụ lục C (Bảng C.1 và Bảng C.2).
+Lược đồ cơ sở dữ liệu gồm **38 bảng (14 kiểu liệt kê Enum)** quản lý qua **37 phiên bản migration**, đạt chuẩn hóa 3NF. Bảng 3.11 tóm tắt phân nhóm 38 bảng theo chín miền nghiệp vụ; chi tiết cấu trúc bảng `places` và danh mục 14 Enum trình bày trong Phụ lục C (Bảng C.1 và Bảng C.2).
 
-**Bảng 3.11: Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (43 bảng, 10 miền)**
+**Bảng 3.11: Tổng hợp các nhóm bảng dữ liệu theo miền nghiệp vụ (38 bảng, 9 miền)**
 
 | Miền nghiệp vụ | Số bảng | Vai trò chính |
 |---|---|---|
 | Tài khoản và phiên | 4 | Quản lý thông tin người dùng, phiên đăng nhập, tài khoản liên kết và mã xác thực |
-| Quan hệ xã hội & chặn | 2 | Lưu quan hệ theo dõi một chiều và quan hệ chặn hai chiều |
-| Tin nhắn trực tiếp | 1 | Lưu hội thoại văn bản, thẻ đính kèm JSON và trạng thái đã đọc |
-| Địa điểm, đánh giá & đề xuất | 13 | Thông tin quán, ảnh, thẻ phân loại, nguồn thu thập, đánh giá 4 mức, báo cáo, đề xuất mới, vector 384 chiều và gợi ý hằng ngày |
+| Quan hệ xã hội | 1 | Lưu quan hệ theo dõi một chiều giữa người dùng |
+| Địa điểm, đánh giá & đề xuất | 12 | Thông tin quán, ảnh, thẻ phân loại, nguồn thu thập, đánh giá 4 mức kèm ảnh/bình chọn hữu ích, báo cáo, đề xuất mới và vector `halfvec(1024)` |
 | Nội dung và tương tác | 7 | Bài đăng cộng đồng, ảnh bài đăng, lượt thích/lưu, bình luận nhiều cấp và nhật ký sự kiện tương tác phân vùng theo tháng |
-| Bộ sưu tập | 4 | Danh sách địa điểm cá nhân, ghi chú từng quán, lượt thích và danh sách cộng tác viên |
+| Bộ sưu tập | 3 | Danh sách địa điểm cá nhân, ghi chú từng quán và lượt thích bộ sưu tập |
 | Phòng nhóm cộng tác | 5 | Phòng nhóm, thành viên kèm tọa độ, đề xuất tiêu chí, ứng viên và phiếu bầu |
 | Thông báo | 2 | Lưu thông báo chung và thông báo gợi ý gắn địa điểm tự động |
-| Định vị và địa danh | 2 | Lưu điểm neo vị trí cá nhân và danh mục địa danh Đà Nẵng |
+| Định vị và địa danh | 1 | Danh mục địa danh Đà Nẵng (GPS đồng bộ lưu mã hóa trên bảng người dùng) |
 | Hạ tầng và kiểm toán | 3 | Khoá chống trùng lặp lũy đẳng, bộ đệm sở thích và nhật ký thao tác quản trị |
 
 ### 3.7.1. Quy trình làm sạch, chuẩn hóa dữ liệu và thống kê phân bố corpus
 
-Nguồn dữ liệu địa điểm là tập biên tuyển tổng hợp từ web và OpenStreetMap [20] (288 bản ghi `curated-websearch`, 144 bản ghi `curated`, 44 bản ghi `curated-v2`, 36 bản ghi `osm`; trạng thái `open` 486, `unknown` 26), đi qua đường ống xử lý trong `clean-and-validate-corpus.ts` và `embed-places.ts` gồm 5 bước trước khi đưa vào PostgreSQL:
+Nguồn dữ liệu địa điểm là tập biên tuyển tổng hợp từ web và OpenStreetMap [20], được hợp nhất và chuẩn hóa về một tệp phát hành duy nhất `data/places.json`, đi qua đường ống xử lý trong `clean-and-validate-corpus.ts` và `embed-places.ts` gồm 5 bước trước khi đưa vào PostgreSQL:
 
 1. **Loại bỏ nhiễu phi ẩm thực (`isNonFnbPlace`):** Chặn các địa điểm không thuộc nhóm ăn uống/giải trí ẩm thực (rạp chiếu phim, bảo tàng, công viên, cơ sở lưu trú thuần túy, sân thể thao hoặc tên trơ số nhà) thông qua danh sách thẻ loại trừ và mẫu biểu thức chính quy tiếng Việt không dấu.
 2. **Chuẩn hóa phân loại và tên hành chính:** Ánh xạ phân loại chi tiết về đúng 7 hạng mục chuẩn (`restaurant`, `cafe`, `street-food`, `bar`, `bakery`, `dessert`, `entertainment`); quy chiếu tên phường/xã cũ và mới về đúng 12 địa bàn thuộc danh mục chuẩn `DANANG_DISTRICTS_CANONICAL` theo địa giới hành chính Đà Nẵng 2025 (`DISTRICT_ALIAS`).
 3. **Kiểm định ranh giới hình học (`@turf/boolean-point-in-polygon`):** Đối chiếu từng cặp tọa độ $(\text{lat}, \text{lng})$ với đa giác hành chính `danang-districts.geojson`, chỉnh sửa các điểm geocode nhảy bờ sông Hàn (`COORD_FIXES_BY_NAME`) và tách giãn tọa độ trùng lặp (`destackCoordinates`).
-4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp `(tên chuẩn hóa, địa bàn)` bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `backend/data/places.json` (**1.729 địa điểm**), tệp này được dùng trực tiếp bởi cả `backend/scripts/seed.ts` (nạp cơ sở dữ liệu) và `frontend/src/mocks/fixtures/cold-start-places.ts` (dữ liệu thử nghiệm giao diện), nhờ đó loại bỏ hoàn toàn nguy cơ lệch phiên bản dữ liệu giữa hai phía. Toàn bộ 1.729 địa điểm đều được công bố trong lần nạp hiện hành.
+4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp `(tên chuẩn hóa, địa bàn)` bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `data/places.json` (**1.729 địa điểm**), tệp này được dùng trực tiếp bởi cả `backend/scripts/seed.ts` (nạp cơ sở dữ liệu) và `frontend/src/mocks/fixtures/cold-start-places.ts` (dữ liệu thử nghiệm giao diện), nhờ đó loại bỏ hoàn toàn nguy cơ lệch phiên bản dữ liệu giữa hai phía. Toàn bộ 1.729 địa điểm đều được công bố trong lần nạp hiện hành.
 5. **Sinh và đồng bộ vector nhúng gia tăng (`embed-places.ts`):** Ghép văn bản mô tả ngữ nghĩa đầy đủ gồm tên quán, nhãn hạng mục tiếng Việt (`CATEGORY_LABEL`), mã hạng mục, quận, thẻ phân loại (`tags`) và mô tả chi tiết (`description`), sau đó tính mã băm `SHA-256` thành cột `content_hash` để chỉ gọi mô hình `Xenova/bge-m3` cho các địa điểm mới hoặc thay đổi nội dung.
 
-Bảng 3.12 thống kê chính xác phân bố hạng mục, phân bố địa bàn và tỷ lệ hoàn thiện siêu dữ liệu thực tế trên **1.729 địa điểm** của corpus chính thức (`backend/data/places.json`, trường `meta.cleanedAt = 2026-12-10`).
+Bảng 3.12 thống kê chính xác phân bố hạng mục, phân bố địa bàn và tỷ lệ hoàn thiện siêu dữ liệu thực tế trên **1.729 địa điểm** của corpus chính thức (`data/places.json`, trường `meta.cleanedAt = 2026-12-10`).
 
 **Bảng 3.12: Thống kê phân bố và độ phủ siêu dữ liệu trên corpus chính thức (1.729 địa điểm)**
 
@@ -1529,7 +1511,7 @@ erDiagram
 
 ## 3.8. Thiết kế giao diện
 
-Giao diện hệ thống chia làm hai vùng vận hành tách biệt hoàn toàn: **Ứng dụng người dùng cuối** (xác thực tài khoản với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà kèm Điều khoản sử dụng ở lần đầu đăng ký/đăng nhập, khám phá và tìm kiếm, bản đồ cụm, chi tiết địa điểm kèm thư viện ảnh phân loại và đánh giá 4 mức, bảng tin cộng đồng, tin nhắn trực tiếp SSE, đã lưu và bộ sưu tập, phòng nhóm cộng tác, hồ sơ cá nhân, cài đặt tài khoản) và **Cổng quản trị độc lập** (`/admin`).
+Giao diện hệ thống chia làm hai vùng vận hành tách biệt hoàn toàn: **Ứng dụng người dùng cuối** (xác thực tài khoản với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà kèm Điều khoản sử dụng ở lần đầu đăng ký/đăng nhập, khám phá và tìm kiếm, bản đồ cụm, chi tiết địa điểm kèm thư viện ảnh phân loại và đánh giá 4 mức, bảng tin cộng đồng, thông báo SSE, đã lưu và bộ sưu tập, phòng nhóm cộng tác, hồ sơ cá nhân, cài đặt tài khoản) và **Cổng quản trị độc lập** (`/admin`).
 
 Để tránh lẫn lộn vai trò và bảo đảm an toàn vận hành, hai vùng được cô lập chặt chẽ:
 
@@ -1574,7 +1556,7 @@ Bảng 3.13 liệt kê mười lớp tấn công và cơ chế phòng thủ tư�
 | Chiếm đoạt phiên | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`; phiên kiểm soát phía máy chủ | Hạn phiên 7 ngày |
 | Giả mạo yêu cầu chéo trang (CSRF) | Kiểm tra `SameSite` kết hợp xác minh tiêu đề `Origin` ở thao tác ghi | Từ chối yêu cầu ngoài nguồn cho phép |
 | Tiêm mã SQL | Truy vấn tham số hóa hoàn toàn qua ORM và trình dựng truy vấn có kiểm kiểu | Không nối chuỗi vào câu lệnh SQL |
-| Truy cập trái phép đối tượng (IDOR) | Xác minh quyền sở hữu trên từng tài nguyên riêng tư và điểm neo vị trí | Trả lỗi từ chối; có ca kiểm thử IDOR tự động |
+| Truy cập trái phép đối tượng (IDOR) | Xác minh quyền sở hữu trên từng tài nguyên riêng tư (bộ sưu tập, vị trí GPS, thông báo) | Trả lỗi từ chối; có ca kiểm thử IDOR tự động |
 | Leo thang đặc quyền quản trị | Lớp trung gian kiểm tra vai trò theo phân hệ và cô lập Cổng quản trị | Mọi thao tác quản trị đều ghi nhật ký kiểm toán |
 | Giả mạo yêu cầu máy chủ (SSRF) | Lọc dải IP nội bộ IPv4/IPv6 và danh sách miền được phép cho proxy bản đồ | Chặn loopback, mạng nội bộ RFC1918, link-local |
 | Dò mật khẩu và lạm dụng API | Bộ đếm giới hạn tốc độ phân tán trên Redis theo IP và định danh | Ngưỡng riêng theo mức độ nhạy cảm |
@@ -1605,60 +1587,51 @@ stateDiagram-v2
 
 *Hình 3.15: Biểu đồ trạng thái vòng đời phòng nhóm cộng tác*
 
-### 3.10.2. Luồng ưu tiên định vị 6 tầng và đồng bộ GPS mã hóa
+### 3.10.2. Luồng ưu tiên định vị 5 tầng và đồng bộ GPS mã hóa
 
-Để tính khoảng cách chính xác kể cả khi trình duyệt chưa cấp GPS hoặc người dùng đang ở xa địa điểm dự kiến, ứng dụng xác định tâm tìm kiếm theo chuỗi ưu tiên 6 tầng. Khi bật đồng bộ GPS liên thiết bị, tọa độ được mã hóa AES-256-GCM gắn định danh tài khoản làm AAD trước khi lưu xuống máy chủ (Hình 3.16).
+Để tính khoảng cách chính xác kể cả khi trình duyệt chưa cấp GPS hoặc người dùng đang ở xa địa điểm dự kiến, ứng dụng xác định tâm tìm kiếm theo chuỗi ưu tiên 5 tầng (điểm neo cá nhân đã bị cắt ngày 2026-12-17). Khi bật đồng bộ GPS liên thiết bị, tọa độ được mã hóa AES-256-GCM gắn định danh tài khoản làm AAD trước khi lưu xuống máy chủ (Hình 3.16).
 
 ```mermaid
 flowchart TD
-    Start["Mở Khám phá hoặc Bản đồ"] --> L1{"1. Đã chọn điểm neo cá nhân?"}
+    Start["Mở Khám phá hoặc Bản đồ"] --> L1{"1. Đã chọn mốc địa danh Đà Nẵng?"}
     L1 -->|Có| Use["Dùng tọa độ đã chọn tính khoảng cách"]
-    L1 -->|Không| L2{"2. Đã chọn mốc địa danh Đà Nẵng?"}
-    L2 -->|Có| Use
-    L2 -->|Không| L3{"3. Trình duyệt cấp GPS trực tiếp?"}
-    L3 -->|Có| Sync{"Bật đồng bộ GPS vào tài khoản?"}
+    L1 -->|Không| L2{"2. Trình duyệt cấp GPS trực tiếp?"}
+    L2 -->|Có| Sync{"Bật đồng bộ GPS vào tài khoản?"}
     Sync -->|Có| Enc["Mã hóa AES-256-GCM gắn AAD theo tài khoản"] --> Use
     Sync -->|Không| Use
-    L3 -->|Không| L4{"4. Có GPS mã hóa đồng bộ trên máy chủ?"}
-    L4 -->|Có| Dec["Tải về và giải mã AES-256-GCM"] --> Use
-    L4 -->|Không| L5{"5. Có tọa độ lưu trong phiên trình duyệt?"}
-    L5 -->|Có| Use
-    L5 -->|Không| L6["6. Mặc định trung tâm Đà Nẵng (Cầu Rồng)"] --> Use
+    L2 -->|Không| L3{"3. Có GPS mã hóa đồng bộ trên máy chủ?"}
+    L3 -->|Có| Dec["Tải về và giải mã AES-256-GCM"] --> Use
+    L3 -->|Không| L4{"4. Có tọa độ lưu trong phiên trình duyệt?"}
+    L4 -->|Có| Use
+    L4 -->|Không| L5["5. Mặc định trung tâm Đà Nẵng (Cầu Rồng)"] --> Use
 ```
 
-*Hình 3.16: Luồng ưu tiên 6 tầng định vị và đồng bộ GPS mã hóa AES-256-GCM*
+*Hình 3.16: Luồng ưu tiên 5 tầng định vị và đồng bộ GPS mã hóa AES-256-GCM*
 
-### 3.10.3. Kiến trúc quan sát vận hành và cảnh báo
+### 3.10.3. Kiến trúc vận hành gọn và giám sát nhẹ
 
-Hệ thống quan sát thu thập đồng thời tín hiệu phía máy chủ (RED, USE, trạng thái cầu dao, an ninh, tỷ lệ tìm kiếm rỗng) và phía trình duyệt (Core Web Vitals p75), chuẩn hóa và hiển thị tập trung trên Cổng quản trị (Hình 3.17).
+Phạm vi bảo vệ của đồ án đã cắt trang Observability, endpoint telemetry và RUM/Core Web Vitals phía trình duyệt (2026-12-17). Lớp vận hành còn lại gồm log Pino có cấu trúc, hai endpoint kiểm tra sức khỏe `/healthz` và `/readyz`, bốn cầu dao `cockatiel` cho dịch vụ ngoài, cùng giới hạn CPU/RAM và healthcheck của từng container trong `compose.yaml` (Hình 3.17).
 
 ```mermaid
 flowchart LR
-    subgraph Sources["Nguồn thu thập tín hiệu vận hành"]
-        HTTP["Middleware HTTP (Log cấu trúc và HDR Histogram)"]
-        Pool["Nhóm kết nối DB và Hàng đợi nền"]
-        Loop["Độ trễ vòng lặp sự kiện"]
-        CB["Cầu dao dịch vụ ngoài (nhúng, mail, 2 nguồn bản đồ)"]
-        RUM["Trình duyệt người dùng (Core Web Vitals)"]
-        Sec["Bộ đếm bảo mật (401/403/429) và Tìm kiếm rỗng"]
+    subgraph Sources["Nguồn tín hiệu vận hành"]
+        HTTP["Middleware HTTP + log Pino (json-file, 10 MB × 3)"]
+        Health["/healthz và /readyz"]
+        CB["4 cầu dao `cockatiel`: embeddings, mailer, 2 nguồn bản đồ"]
+        Limit["Trần CPU/RAM container và healthcheck"]
     end
 
-    Agg["Bộ tổng hợp số liệu và Phân vị thống kê"]
-    API["Cổng dữ liệu quan sát (phân quyền Quản trị)"]
-    UI["Cổng quản trị (Biểu đồ, Thẻ sức khỏe và Ngưỡng cảnh báo)"]
+    Log["Docker log driver (json-file)"]
+    Ops["Người vận hành (docker compose ps/logs, kiểm tra tay)"]
 
-    HTTP --> Agg
-    Pool --> Agg
-    Loop --> Agg
-    CB --> Agg
-    RUM --> Agg
-    Sec --> Agg
-    Agg --> API --> UI
+    HTTP --> Log
+    CB --> Log
+    Health --> Ops
+    Limit --> Ops
+    Log --> Ops
 ```
 
-*Hình 3.17: Kiến trúc quan sát vận hành và cảnh báo hệ thống*
-
-
+*Hình 3.17: Kiến trúc vận hành gọn và giám sát nhẹ của hệ thống*
 
 # CHƯƠNG 4: CÀI ĐẶT VÀ THỬ NGHIỆM
 
@@ -1673,16 +1646,16 @@ Bảng 4.1 mô tả môi trường cài đặt và đo lường của hệ thố
 | Máy chủ vật lý | x86_64 | Không áp dụng | 8 nhân, 32 GB RAM |
 | Hệ điều hành | Linux | Kernel 6.x | Không giới hạn riêng |
 | Runtime backend (API + Croner) | Bun | 1.3.14 | 1,0 nhân / 512 MB (`cpus: 1.0`, `mem_limit: 512m`) |
-| Dịch vụ suy luận ML | Python FastAPI + ONNX `int8` | 3.12 | 1,0 nhân / 900 MB (`Xenova/bge-m3` lượng tử hóa `int8`) |
+| Dịch vụ suy luận ML | Python FastAPI + ONNX `int8` | 3.12 | 1,0 nhân / 1.536 MB (`Xenova/bge-m3` lượng tử hóa `int8`) |
 | Framework và truy vấn | Hono / Prisma / Kysely | 4.13.17 / 7.10.1 / 0.29.9 | Chạy trong container `api` |
 | Giao diện web | React / Vite / Tailwind CSS | 19.3.1 / 8.3.6 / 4.3.5 | Đóng gói tĩnh phục vụ qua nginx (`compose.yaml`) hoặc Caddy (`deploy/compose.prod.yml`) |
 | Cơ sở dữ liệu | PostgreSQL (`pgvector` `halfvec`) | 17 | 1,0 nhân / 768 MB (container `postgres`, `shared_buffers=384MB`) |
 | Bộ đệm & giới hạn tốc độ | Redis | 7-alpine | 0,2 nhân / 128 MB (`maxmemory 96mb`) |
 | Proxy ngược biên | nginx (dev) / Caddy (prod) | nginx 1.x / Caddy 2-alpine | nginx 0,35 nhân / 64 MB (`web`); Caddy 1,5 nhân / 256 MB (`deploy/compose.prod.yml`) |
-| Đóng gói | Docker Compose | v2 | Tổng giới hạn cụm cục bộ **3,55 nhân / ~2,37 GB** (phù hợp máy chủ `<= 4 GB RAM`) |
+| Đóng gói | Docker Compose | v2 | Tổng giới hạn cụm cục bộ **3,55 nhân / ~2,94 GB** (phù hợp máy chủ `<= 4 GB RAM`) |
 | Kiểm thử tải | k6 | 0.5x | Chạy trên cùng máy vật lý (cấu hình đo: 5 nhân / 3,5 GB) |
 
-> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` hiện hành (`postgres` 768 MB + `redis` 128 MB + `api` 512 MB + `ml-service` 900 MB + `web` 64 MB = **2.372 MB (~2,32 GB)**), đảm bảo vận hành ổn định trên máy chủ giới hạn `<= 4 GB RAM`; service `migrate` chạy một lần (2,0 nhân / 1.024 MB) rồi thoát. `deploy/compose.prod.yml` nâng cấu hình cho môi trường production nhiều người dùng và thay `web` bằng `caddy:2-alpine`. Riêng bài đo k6 ở mục 4.5.2 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB.
+> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` hiện hành (`postgres` 768 MB + `redis` 128 MB + `api` 512 MB + `ml-service` 1.536 MB + `web` 64 MB = **3.008 MB (~2,94 GB)**), đảm bảo vận hành ổn định trên máy chủ giới hạn `<= 4 GB RAM`; service `migrate` chạy một lần (2,0 nhân / 1.024 MB) rồi thoát. `deploy/compose.prod.yml` nâng cấu hình cho môi trường production nhiều người dùng và thay `web` bằng `caddy:2-alpine`. Riêng bài đo k6 ở mục 4.5.2 thực hiện trên ảnh chụp cấu hình thực nghiệm cũ 5 nhân / 3,5 GB.
 
 ### 4.1.1. Hướng dẫn cài đặt và vận hành hệ thống
 
@@ -1691,29 +1664,30 @@ Dự án hỗ trợ cả hai chế độ phát triển cục bộ và triển kh
 **Chế độ phát triển cục bộ:** Yêu cầu Bun (từ 1.3.14) và Docker; hai biến môi trường bắt buộc là `DATABASE_URL` và `BETTER_AUTH_SECRET` (tối thiểu 32 ký tự):
 
 ```bash
-bun install                        # Cài phụ thuộc cho cả monorepo
-bun run db:up                      # Khởi động PostgreSQL (pgvector) và Redis 7
-cd backend && cp .env.example .env # Khởi tạo tệp cấu hình môi trường
-bun run db:migrate                 # Chạy toàn bộ 31 phiên bản migration
-bun run db:generate                # Sinh kiểu dữ liệu Prisma và Kysely
-bun run db:seed                    # Nạp 1.729 địa điểm và mốc địa danh Đà Nẵng
-bun run dev:api                    # Khởi động dịch vụ API
-bun run dev                        # Khởi động giao diện React
+bun install                              # Cài phụ thuộc cho cả monorepo
+bun run db:up                            # Khởi động PostgreSQL (pgvector) và Redis 7
+(cd backend && cp .env.example .env)     # Khởi tạo tệp cấu hình môi trường
+bun run db:migrate                       # Chạy toàn bộ 37 phiên bản migration
+bun run db:generate                      # Sinh kiểu dữ liệu Prisma và Kysely
+bun run db:seed                          # Nạp 1.729 địa điểm và mốc địa danh Đà Nẵng
+(cd backend && bun run scripts/embed-places.ts) # Nạp vector bge-m3 1024 chiều cho 1.729 quán
+bun run dev:api                          # Khởi động dịch vụ API
+bun run dev                              # Khởi động giao diện React
 ```
 
-Lệnh `db:seed` có tính lũy đẳng: đọc trực tiếp tệp phát hành `backend/data/places.json` (**1.729 địa điểm**) và chỉ nạp những bản ghi chưa tồn tại, nên chạy lại nhiều lần không tạo trùng; biến `SEED_MODE` (`dev`/`prod`/`test`) quyết định phạm vi dữ liệu mẫu được tạo thêm. Trên cơ sở dữ liệu phát triển hiện hành, **1.729/1.729 địa điểm đều ở trạng thái công bố**.
+Lệnh `db:seed` có tính lũy đẳng: đọc trực tiếp tệp phát hành `data/places.json` (**1.729 địa điểm**) và chỉ nạp những bản ghi chưa tồn tại, nên chạy lại nhiều lần không tạo trùng; biến `SEED_MODE` (`dev`/`prod`/`test`) quyết định phạm vi dữ liệu mẫu được tạo thêm. Trên cơ sở dữ liệu phát triển hiện hành, **1.729/1.729 địa điểm đều ở trạng thái công bố**.
 
-**Chế độ triển khai đầy đủ:** Thực thi lệnh `docker compose up -d --build` để khởi động PostgreSQL/Redis qua healthcheck, chạy migration tự động, sau đó khởi động API đa tiến trình và container `web` (nginx) phục vụ giao diện; ở production, chồng thêm `deploy/compose.prod.yml` để thay bằng Caddy biên.
+**Chế độ triển khai đầy đủ:** Thực thi lệnh `docker compose up -d --build` để khởi động PostgreSQL/Redis qua healthcheck, chạy service `migrate` một lần (migration, seed và nạp vector `embed-places.ts`), rồi khởi động dịch vụ API (một tiến trình Bun), dịch vụ suy luận `ml-service` và container `web` (nginx) phục vụ giao diện; ở production, chồng thêm `deploy/compose.prod.yml` để thay bằng Caddy biên.
 
 ## 4.2. Các module đã cài đặt
 
-Bảng 4.2 tổng hợp 18 phân hệ chức năng đã hoàn thiện theo từng miền nghiệp vụ.
+Bảng 4.2 tổng hợp 17 phân hệ chức năng đã hoàn thiện theo từng miền nghiệp vụ.
 
 **Bảng 4.2: Danh mục phân hệ đã cài đặt**
 
 | Phân hệ | Phạm vi chức năng chính |
 |---|---|
-| Xác thực và phiên | Đăng ký kèm Điều khoản sử dụng, đăng nhập (Email + Google OAuth tùy chọn), khôi phục mật khẩu, phân quyền RBAC và xóa ẩn danh tài khoản |
+| Xác thực và phiên | Đăng ký kèm Điều khoản sử dụng, đăng nhập (Email + Google OAuth tùy chọn), xác thực email và khôi phục mật khẩu qua SMTP, phân quyền RBAC và xóa ẩn danh tài khoản |
 | Địa điểm và thư viện ảnh | Danh sách, bản đồ cụm, chi tiết địa điểm, bộ lọc đa điều kiện kiểm kiểu tĩnh, thư viện ảnh phân loại |
 | Tìm kiếm lai ghép | Chạy song song các nhánh tín hiệu (trigram GIN, FTS, vector HNSW nhị phân, bốn mức khớp tên, suy luận cấu trúc), chọn trọng số theo bằng chứng định danh và gợi ý sửa lỗi từ khoá |
 | **Gợi ý đồ thị (tự huấn luyện)** | **Nạp mô hình tự huấn luyện từ `hetero-lightgcn.json` (cấu hình `hetero-geo-lightgcn` được chọn theo validation), chấm điểm $\sigma(\mathbf{e}_u^\top\mathbf{e}_i)$ và cộng $0{,}22$ vào điểm bối cảnh của nhánh `affinity`, kèm giải thích ba yếu tố cho người dùng** |
@@ -1721,11 +1695,11 @@ Bảng 4.2 tổng hợp 18 phân hệ chức năng đã hoàn thiện theo từn
 | Bài đăng cộng đồng | Tạo, xem, xoá, thích, lưu, bình luận nhiều cấp và tự động phát hiện địa điểm qua tác vụ nền |
 | Đánh giá 4 mức & Hữu ích | Đánh giá theo bốn mức hài lòng kèm món đề xuất, ảnh thực tế, bình chọn hữu ích và báo cáo vi phạm |
 | Đề xuất địa điểm cộng đồng | Thành viên gửi đề xuất quán mới vào hàng chờ; quản trị viên thẩm định và phê duyệt công bố |
-| Bộ sưu tập | Tạo, sửa, sắp xếp thứ tự địa điểm, ghi chú từng quán, thích và mời cộng tác viên |
+| Bộ sưu tập | Tạo, sửa, sắp xếp thứ tự địa điểm, ghi chú từng quán và thích bộ sưu tập công khai |
 | Phòng nhóm cộng tác | Tạo phòng mã mời, ghim vị trí thành viên, đề xuất ứng viên và tiêu chí, tính khoảng cách công bằng và cảnh báo mâu thuẫn |
-| Vị trí địa danh và GPS mã hóa | Mốc địa danh Đà Nẵng, tìm tọa độ và đồng bộ GPS mã hóa AES-256-GCM |
+| Vị trí địa danh và GPS mã hóa | Mốc địa danh Đà Nẵng và đồng bộ GPS mã hóa AES-256-GCM |
 | Thông báo | Lưu trữ thông báo tương tác, đánh dấu đã đọc, đẩy thời gian thực qua SSE và tùy chỉnh theo loại |
-| Phương tiện và Proxy bản đồ | Ký URL tải ảnh trực tiếp lên kho lưu trữ đối tượng, proxy tile bản đồ chống SSRF và cầu dao bảo vệ |
+| Phương tiện và Proxy bản đồ | Ký URL tải ảnh trực tiếp lên Cloudflare R2 (hoặc kho cục bộ dự phòng), proxy tile bản đồ chống SSRF và cầu dao bảo vệ |
 | Tác vụ nền | Lập lịch và xử lý bất đồng bộ (tự động gắn thẻ quán, tổng hợp sở thích và dọn dữ liệu) |
 | Thẻ xem trước chia sẻ | Sinh siêu dữ liệu Open Graph có thoát ký tự an toàn cho liên kết địa điểm và bài viết |
 | Cổng quản trị độc lập | Giao diện riêng với 5 phân hệ quản trị theo phân quyền RBAC, cô lập hoàn toàn khỏi ứng dụng người dùng |
@@ -1738,14 +1712,14 @@ Dự án tổ chức theo mô hình monorepo gồm ba không gian làm việc li
 ```text
 rendez/
 ├── package.json              # Kịch bản workspace, kiểm kiểu và kiểm thử toàn hệ thống
-├── compose.yaml              # Cụm triển khai: PostgreSQL, Redis, Migration, API, Caddy
+├── compose.yaml              # Cụm triển khai: PostgreSQL, Redis, migration, API, ml-service, web (nginx)
 ├── backend/
-│   ├── prisma/               # Lược đồ cơ sở dữ liệu chuẩn 3NF và 31 migration
+│   ├── prisma/               # Lược đồ cơ sở dữ liệu chuẩn 3NF và 37 migration
 │   ├── src/
-│   │   ├── routes/           # Tầng định tuyến REST/SSE phân nhóm theo 19 nhóm route
+│   │   ├── routes/           # Tầng định tuyến REST/SSE phân nhóm theo 15 router
 │   │   └── lib/              # Tầng xử lý: tìm kiếm lai ghép, DES, mô hình đồ thị, phòng nhóm, mã hóa
-│   ├── test/                 # 53 tệp kiểm thử tích hợp API, tương tranh và bảo mật (Testcontainers)
-│   └── scripts/              # Nạp dữ liệu mẫu, benchmark k6 và đo lường thuật toán
+│   ├── test/                 # 52 tệp kiểm thử tích hợp API, tương tranh và bảo mật (Testcontainers)
+│   └── scripts/              # Nạp dữ liệu mẫu, làm sạch/embedding corpus và đo lường thuật toán
 ├── frontend/
 │   ├── src/
 │   │   ├── app/              # Định tuyến, cô lập vai trò Consumer/Admin và providers
@@ -1769,8 +1743,8 @@ Bảng 4.3 tổng hợp mười vấn đề kỹ thuật trọng tâm gặp ph�
 | Lỗi gõ làm mất kết quả | Xếp hạng từ khoá bằng trigram, so khớp cả chuỗi không dấu nén | Nhánh từ khoá vẫn xếp hạng truy vấn lệch ký tự |
 | Hợp nhất đa nhánh làm giảm hạng tên đúng | Chọn trọng số theo 4–5 chế độ bằng chứng định danh và bảo vệ thực thể | P@5 tăng từ 0,595 lên 0,638 trên bộ v10 (`pHolm < 0,001`) |
 | Truy vấn SQL chuỗi thuần rủi ro khi đổi lược đồ | Dùng trình dựng truy vấn kiểm kiểu tĩnh kết hợp nối ngang phân nhánh | Loại bỏ hoàn toàn truy vấn nối chuỗi ở luồng đọc chính |
-| Tiến trình JavaScript đơn luồng giới hạn CPU | Khởi tạo đa tiến trình cùng lắng nghe cổng qua chia sẻ cổng OS | Tận dụng đa nhân, đạt 1.400 req/s ở mốc 5.000 người dùng |
-| Sự kiện SSE không tới được kết nối ở tiến trình khác | Phát qua kênh thông báo nội bộ của PostgreSQL tới mọi tiến trình | Sự kiện phòng nhóm và tin nhắn đến đầy đủ trên mọi tiến trình |
+| Trùng lặp công thức khoảng cách giữa phòng nhóm và gợi ý | Dùng gói `@turf/distance` thay hai bản `haversineKm` tự viết | Một nguồn tính khoảng cách trắc địa duy nhất cho cả chấm điểm phòng nhóm và gợi ý |
+| Sự kiện SSE không tới được kết nối ở tiến trình khác | Phát qua kênh `LISTEN/NOTIFY` của PostgreSQL tới tiến trình đang giữ kết nối SSE | Sự kiện phòng nhóm và thông báo đến đầy đủ các kết nối SSE |
 | Tranh chấp TOCTOU khi vừa bỏ phiếu vừa chốt phòng | Khóa giao dịch mức hàng trên bản ghi phòng khi chốt phiếu | 18 yêu cầu song song trên PostgreSQL thật đạt 0 phiếu lọt |
 | Mạng chập chờn tạo bản ghi trùng | Khoá lũy đẳng gắn ràng buộc duy nhất cho thao tác ghi | Toàn bộ ca kiểm thử gửi lặp giữ nguyên một bản ghi |
 | Lọc ra 0 địa điểm làm ẩn thanh lọc hoặc giật trang | Cố định thanh công cụ; đồng bộ URL qua `nuqs` và giữ dữ liệu cũ lúc tải | Không mất bộ lọc và giữ nguyên vị trí cuộn khi đổi lọc |
@@ -1784,14 +1758,14 @@ Chiến lược kiểm thử tự động gồm bốn tầng (Hình 2.1). Các k
 
 | Tầng kiểm thử | Công cụ | Số tệp | Số ca đạt | Tỷ lệ | Phạm vi kiểm tra trọng tâm |
 |---|---|---|---|---|---|
-| 1. Lược đồ và logic thuần (`packages/schema`) | `bun:test`, `fast-check` | 3 tệp | 20/20 (721 assertions) | 100% | Giờ mở cửa xuyên đêm đa múi giờ, biên tọa độ, chống ReDoS, bất biến lược đồ |
-| 2. Backend API, bảo mật & tương tranh | `bun:test`, Testcontainers, `fast-check` | 53 tệp | 421/421 ca đạt (53/53 tệp, 8.235 assertions) | 100% | Mã hóa AES-256-GCM (AAD/tampering), con trỏ PBT, tranh chấp phòng nhóm, IDOR, SSRF, phân quyền RBAC |
-| 3. Frontend Unit & Component | Vitest, Testing Library, `fast-check` | 55 tệp | 247/247 ca đạt (55/55 tệp) | 100% | Cô lập vai trò Quản trị/Người dùng, tách bộ lọc URL, tính điểm nhóm, hoàn tác lạc quan |
-| 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 21 tệp | 49/49 ca đạt (21/21 tệp, project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE |
+| 1. Lược đồ và logic thuần (`packages/schema`) | `bun:test`, `fast-check` | 4 tệp | 23/23 ca đạt (731 assertions) | 100% | Giờ mở cửa xuyên đêm đa múi giờ, biên tọa độ, chống ReDoS, bất biến lược đồ |
+| 2. Backend API, bảo mật & tương tranh | `bun:test`, Testcontainers, `fast-check` | 52 tệp | 402/402 ca đạt (52/52 tệp, 11.933 assertions) | 100% | Mã hóa AES-256-GCM (AAD/tampering), con trỏ PBT, tranh chấp phòng nhóm, IDOR, SSRF, phân quyền RBAC |
+| 3. Frontend Unit & Component | Vitest, Testing Library, `fast-check` | 51 tệp | 233/233 ca đạt (51/51 tệp) | 100% | Cô lập vai trò Quản trị/Người dùng, tách bộ lọc URL, tính điểm nhóm, hoàn tác lạc quan |
+| 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 22 tệp | 51/51 ca đạt (22/22 tệp, project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE |
 
-Tổng bốn tầng: **132 tệp và 737 ca kiểm thử** trên mã nguồn hiện hành; lần chạy đầy đủ gần nhất còn 3 ca lỗi tiền tồn tại ở `backend/test/places.test.ts` (`sort=distance` ×2, `sort=rating`), đã tái hiện trên HEAD sạch và được ghi nhận ở mục 5.2. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 1.630 mức giá dạng khoảng VNĐ thành bậc 1–3; (iii) ca `frontend/e2e/discover-sort.spec.ts` đếm toàn bộ thẻ `h3` của trang (gồm cả 3 thẻ dải *Gợi ý hôm nay* vốn ẩn khi bật `sort=distance`) — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề.
+Tổng bốn tầng: **129 tệp và 709 ca kiểm thử** trên mã nguồn hiện hành, tất cả đều đạt 100%; không còn ca lỗi tiền tồn tại trong `backend/test/places.test.ts`. Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi 1.630 mức giá dạng khoảng VNĐ thành bậc 1–3; (iii) ca `frontend/e2e/discover-sort.spec.ts` đếm toàn bộ thẻ `h3` của trang (gồm cả 3 thẻ dải *Gợi ý hôm nay* vốn ẩn khi bật `sort=distance`) — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề.
 
-Quá trình viết ca kiểm thử biên, ngoại lệ và tương tranh đã phát hiện và xử lý triệt để các lỗi thực tế: (1) sai lệch tên trường đếm truy vấn rỗng ở tầng quan sát; (2) tranh chấp TOCTOU cho phép phiếu bầu ghi nhận muộn sau khi chốt phòng; (3) bộ đếm tương tác có thể giảm âm khi hoàn tác lạc quan gặp lỗi mạng; và (4) xung đột vùng nhận con trỏ của thanh công cụ nổi với nút phóng to bản đồ cùng trạng thái đóng menu chọn quận.
+Quá trình viết ca kiểm thử biên, ngoại lệ và tương tranh đã phát hiện và xử lý triệt để các lỗi thực tế: (1) thiếu khóa `post_id` khiến công việc quét lại tạo thông báo đề xuất địa điểm trùng; (2) tranh chấp TOCTOU cho phép phiếu bầu ghi nhận muộn sau khi chốt phòng; (3) bộ đếm tương tác có thể giảm âm khi hoàn tác lạc quan gặp lỗi mạng; và (4) xung đột vùng nhận con trỏ của thanh công cụ nổi với nút phóng to bản đồ cùng trạng thái đóng menu chọn quận.
 
 Bảng 4.5 trình bày mười hai kịch bản kiểm thử tiêu biểu theo cấu trúc 7 cột chuẩn từ cả bốn tầng kiểm thử.
 
@@ -1805,16 +1779,16 @@ Bảng 4.5 trình bày mười hai kịch bản kiểm thử tiêu biểu theo c
 | TC-04 | Đánh giá giờ mở cửa xuyên đêm đa múi giờ | Khung `18:00-02:00` dưới nhiều múi giờ OS | Thực thi hàm kiểm tra mở cửa qua biến môi trường `TZ` khác nhau | Khớp giờ Việt Nam (`UTC+7`) tại mọi thời điểm biên | Đồng nhất chính xác dưới mọi múi giờ | Đạt |
 | TC-05 | Gợi ý địa điểm theo ngữ cảnh bài viết | Nội dung nhắc món và địa danh Đà Nẵng | Gọi API gợi ý theo nội dung đang soạn trên giao diện và API | Trả 1–3 địa điểm phù hợp kèm lý do khớp | Trả đủ danh sách và lý do trong ngưỡng p95 | Đạt |
 | TC-06 | Tính toàn vẹn mã hóa GPS AES-256-GCM | Tọa độ người dùng A, khóa/AAD của B hoặc sửa 1 byte | Mã hóa bằng AAD A rồi thử giải mã bằng AAD B hoặc bản mã sửa bit | Từ chối giải mã, ném lỗi xác thực GCM, không lộ tọa độ | Từ chối 100% mẫu giả mạo hoặc tráo AAD | Đạt |
-| TC-07 | Chống truy cập trái phép điểm neo (IDOR) | Tài khoản B, mã điểm neo của A | Tài khoản B gửi yêu cầu sửa/xoá điểm neo của A | Từ chối 403/404, dữ liệu tài khoản A giữ nguyên | Mọi thao tác đọc/ghi chéo chủ đều bị chặn | Đạt |
+| TC-07 | Chống truy cập trái phép bộ sưu tập riêng tư (IDOR) | Tài khoản B, mã bộ sưu tập riêng tư của A | Tài khoản B gửi yêu cầu đọc/sửa/xoá bộ sưu tập của A | Từ chối 403/404, dữ liệu tài khoản A giữ nguyên | Mọi thao tác đọc/ghi chéo chủ đều bị chặn | Đạt |
 | TC-08 | Chống SSRF và lùi thư mục (Path Traversal) | URL trỏ `127.0.0.1`, tên tệp chứa `../` | Gửi yêu cầu proxy bản đồ nội bộ và kiểm chứng URL ảnh | Chặn tại bước kiểm tra đầu vào, không gọi mạng ngoài | 100% URL nội bộ và đường dẫn lùi bị chặn | Đạt |
 | TC-09 | Chống tranh chấp TOCTOU khi chốt phiếu | 18 yêu cầu bỏ phiếu + 1 lệnh chốt phòng | Gửi song song đồng thời các yêu cầu bỏ phiếu và chốt kết quả lên PostgreSQL | Khóa mức hàng tuần tự hóa giao dịch, không lọt phiếu sau khi chốt | Đạt tuyệt đối: 0 phiếu ghi nhận sau khi chốt | Đạt |
-| TC-10 | Đo đúng tỷ lệ truy vấn rỗng (Observability) | Truy vấn không có kết quả kết hợp tra cứu thống kê | Thực hiện tìm kiếm rỗng và đọc lại số liệu tổng hợp ở Cổng quản trị | Bộ đếm truy vấn rỗng tăng và phản ánh tỷ lệ > 0 | Phản ánh chính xác sau khi đồng nhất tên trường | Đạt |
+| TC-10 | Giới hạn trần 15 ứng viên phòng nhóm dưới tương tranh | 18 yêu cầu thêm 18 quán song song | Gửi đồng thời 18 yêu cầu thêm ứng viên vào cùng một phòng nhóm | Không bao giờ vượt trần 15 ứng viên và không trả lỗi 500 | Số ứng viên luôn ≤ 15, 0 lỗi 500/P2002 | Đạt |
 | TC-11 | Hoàn tác bộ đếm lạc quan khi mạng lỗi | Thao tác thích/bỏ thích với API giả lập lỗi 500 | Bấm nút thích trên giao diện, nhận lỗi 500 từ máy chủ | Hủy yêu cầu cũ và khôi phục bộ đếm gốc, không âm | Bộ đếm trở về nguyên trạng, không xuống âm | Đạt |
-| TC-12 | Bảo đảm tính lũy đẳng tác vụ gợi ý hằng ngày | Gọi tác vụ `daily-picks` 2 lần trong cùng ngày | Kích hoạt worker tạo gợi ý hai lần liên tiếp cho cùng ngày | Dữ liệu trong bảng gợi ý giữ nguyên, không tạo trùng | Chỉ tồn tại đúng 1 bộ bản ghi trong ngày | Đạt |
+| TC-12 | Bảo đảm tính lũy đẳng tác vụ phát hiện địa điểm | Gọi `detectPlaceSuggestions` 2 lần cho cùng bài chưa gắn địa điểm | Kích hoạt tác vụ phát hiện địa điểm hai lần liên tiếp trên cùng một bài viết | Chỉ tạo đúng 1 thông báo `place-suggestion` | Không tạo bản ghi trùng khi chạy lại | Đạt |
 
 ## 4.5. Đánh giá hiệu năng và độ chính xác
 
-Toàn bộ số liệu hiệu năng trong mục 4.5.1–4.5.2 được đo trên ảnh chụp dữ liệu đóng băng gồm 358 địa điểm và cấu hình thực nghiệm cũ 5 nhân / 3,5 GB, tức trạng thái hệ thống tại thời điểm đo. Corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,32 GB RAM, nên các bảng hiệu năng dưới đây được trình bày nguyên trạng như kết quả tái lập theo ảnh chụp và **cần đo lại** trước khi dùng làm chỉ tiêu dung lượng. Riêng các bảng độ chính xác thuật toán (4.8–4.13) được chạy mới trên corpus 1.729 địa điểm trong đợt này.
+Toàn bộ số liệu hiệu năng trong mục 4.5.1–4.5.2 được đo trên ảnh chụp dữ liệu đóng băng gồm 358 địa điểm và cấu hình thực nghiệm cũ 5 nhân / 3,5 GB, tức trạng thái hệ thống tại thời điểm đo. Corpus hiện hành đã mở rộng lên **1.729 địa điểm** và `compose.yaml` đã siết xuống ~2,94 GB RAM (3.008 MB), nên các bảng hiệu năng dưới đây được trình bày nguyên trạng như kết quả tái lập theo ảnh chụp và **cần đo lại** trước khi dùng làm chỉ tiêu dung lượng. Riêng các bảng độ chính xác thuật toán (4.8–4.13) được chạy mới trên corpus 1.729 địa điểm trong đợt này.
 
 Hai lý do khiến các phép đo hiệu năng chưa được tái lập trên corpus 1.729: cần một phiên đo k6 riêng chiếm toàn bộ máy chủ vật lý (không thể chạy song song với quá trình phát triển), và cần chờ ổn định cấu hình `compose.yaml` mới. Phần độ chính xác thì đã được tái lập đầy đủ: `backend/scripts/eval-search.ts` nay chạy được trên lược đồ 3NF hiện hành (đối chiếu thẻ qua bảng nối `place_tags`/`tags`, dùng chung biểu thức `HAYSTACK` của `src/lib/search/lexical.ts`), và bộ `search-eval-v10` đã được đóng băng lại với checksum mới.
 
@@ -1859,7 +1833,7 @@ xychart-beta
 
 *Hình 4.1: Biểu đồ thời gian phản hồi phân vị 95 theo mức tải đồng thời*
 
-Ở mốc 2.000 người dùng đồng thời, cả container `api` và container `postgres` chạm trần giới hạn 2 nhân; bộ nhớ sử dụng của `api` đạt 701 MB trên hạn mức 1 GB và không container nào bị ngắt do tràn bộ nhớ. Hệ thống duy trì 0% lỗi máy chủ đến hết mốc 3.000 người dùng; tại mốc 5.000 người dùng chỉ phát sinh 4 phản hồi 502 (tương ứng 0,002%) do proxy biên Caddy ngắt kết nối chờ quá hạn. Toàn bộ phép đo này thực hiện trên cấu hình thực nghiệm cũ **5 nhân / 3,5 GB** (API 2 nhân / 1 GB, PostgreSQL 2 nhân / 2 GB, web 1,0 nhân / 512 MB); `compose.yaml` hiện hành đã siết cụm cục bộ xuống 3,05 nhân / 1,75 GB nên các mốc tải tuyệt đối cần được đo lại trước khi dùng làm chỉ tiêu dung lượng.
+Ở mốc 2.000 người dùng đồng thời, cả container `api` và container `postgres` chạm trần giới hạn 2 nhân; bộ nhớ sử dụng của `api` đạt 701 MB trên hạn mức 1 GB và không container nào bị ngắt do tràn bộ nhớ. Hệ thống duy trì 0% lỗi máy chủ đến hết mốc 3.000 người dùng; tại mốc 5.000 người dùng chỉ phát sinh 4 phản hồi 502 (tương ứng 0,002%) do proxy biên Caddy ngắt kết nối chờ quá hạn. Toàn bộ phép đo này thực hiện trên cấu hình thực nghiệm cũ **5 nhân / 3,5 GB** (API 2 nhân / 1 GB, PostgreSQL 2 nhân / 2 GB, web 1,0 nhân / 512 MB); `compose.yaml` hiện hành đã siết cụm cục bộ xuống 3,55 nhân / ~2,94 GB (3.008 MB) nên các mốc tải tuyệt đối cần được đo lại trước khi dùng làm chỉ tiêu dung lượng.
 
 ### 4.5.3. Độ chính xác tìm kiếm
 
@@ -2071,7 +2045,7 @@ Mô hình đồ thị có IDF đạt R@10 = 0,0420, **vượt DES thuần (+21,7
 
 ## 4.6. Ảnh giao diện hệ thống tiêu biểu
 
-Mười màn hình đại diện dưới đây trình bày các phân hệ trọng tâm của Rendez theo ba ngữ cảnh tài khoản độc lập ở độ phân giải 1280×800 (`Khách vãng lai`, `Thành viên` và `Quản trị viên`). Toàn bộ 25 màn hình phụ trợ còn lại được sắp xếp đầy đủ trong **Phụ lục D** (Hình D.1 đến Hình D.25).
+Tám màn hình đại diện dưới đây trình bày các phân hệ trọng tâm của Rendez theo ba ngữ cảnh tài khoản độc lập ở độ phân giải 1280×800 (`Khách vãng lai`, `Thành viên` và `Quản trị viên`). Toàn bộ 22 màn hình phụ trợ còn lại được sắp xếp đầy đủ trong **Phụ lục D** (Hình D.1 đến Hình D.22).
 
 ![Màn hình Đăng nhập với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà](hinh/fig-4-01-login.png)
 
@@ -2122,9 +2096,9 @@ Bảng 5.1 đối chiếu năm mục tiêu đặt ra ở Chương 1 với kết 
 | Gợi ý hoạt động khi chưa có lịch sử | DES kết hợp đạt R@10 = 0,044 trên Yelp (so với 0,035 của lọc cộng tác); trên dữ liệu Rendez thật, item-item shrinkage-5 đạt R@10 = 0,128 | Đạt |
 | **Huấn luyện mô hình AI từ đầu, không dùng trọng số tiền huấn luyện** | **Hetero-Geo-LightGCN** cài đặt bằng NumPy/scipy, huấn luyện trên 6.811 sự kiện thật, giao thức tách ba tập theo thời gian, 5 seed, chọn siêu tham số trên validation; ablation **tám cấu hình** (Bảng 4.12), kiểm định hoán vị dấu (Bảng 4.13), paired bootstrap mức tác nhân (Bảng 4.14) và thí nghiệm ngoài miền (Bảng 4.15). Cấu hình triển khai `hetero-geo-lightgcn` (validation nDCG@10 = 0,0631 — cao nhất trong tám cấu hình) vượt `lightgcn` thuần trên **cả năm chỉ số** test: nDCG@10 = 0,0446 ± 0,0042 (+22,9%), R@5 = 0,0507 (+38,5%), R@10 = 0,0920 (+19,5%), MRR = 0,0498 (+17,7%); đóng góp cốt lõi — trọng số IDF trên cạnh thuộc tính — đạt $p = 0{,}0625$ (sàn của 5 seed, thắng 5/5 seed) theo hoán vị dấu và $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ trên R@10 theo bootstrap mức tác nhân | Đạt |
 | Đo thời gian phản hồi dưới tải trên máy chủ đơn | p95 420 ms ở 1.000 người dùng, 1.250 ms ở 2.000 người dùng, 0% lỗi máy chủ tới 3.000 người dùng (ảnh chụp 358 địa điểm, cấu hình 5 nhân / 3,5 GB) | Đạt (theo ảnh chụp cũ) |
-| Kiểm thử tự động phủ toàn bộ yêu cầu | 4 tầng: 3 tệp lược đồ (20/20), 53 tệp tích hợp backend trên PostgreSQL thật (421/421), 55 tệp unit/component frontend (247/247) và 21 tệp Playwright E2E (49/49) — tổng 132 tệp / 737 ca. Lưu ý: lần chạy gần nhất trên cây mã hiện hành còn **3 ca lỗi tiền tồn tại** ở `backend/test/places.test.ts` (`sort=distance` ×2 và `sort=rating`) đã xác nhận tái hiện trên HEAD sạch, ngoài phạm vi đợt này | Đạt một phần |
+| Kiểm thử tự động phủ toàn bộ yêu cầu | 4 tầng: 4 tệp lược đồ (23/23), 52 tệp tích hợp backend trên PostgreSQL thật (402/402, 11.933 assertions), 51 tệp unit/component frontend (233/233) và 22 tệp Playwright E2E (51/51, project `mock`) — tổng **129 tệp / 709 ca**, tất cả đạt 100% | Đạt |
 
-Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa giao diện người dùng, Cổng quản trị, tầng dịch vụ API và cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector, và chạy trên một máy chủ đơn (`compose.yaml` ~2,32 GB RAM, `deploy/compose.prod.yml` cho production). Phân hệ trí tuệ nhân tạo gồm bộ phân tích ngôn ngữ tự nhiên tiếng Việt, hệ thống tìm kiếm lai ghép nhiều luồng, mô hình **Hetero-Geo-LightGCN tự huấn luyện**, DES kèm nhánh `Affinity` (R-1..R-4) và bộ chấm điểm phòng nhóm đa tiêu chí được cài đặt đầy đủ và đánh giá thực nghiệm khách quan.
+Hệ thống hoàn thiện theo kiến trúc monorepo phân tách rõ giữa giao diện người dùng, Cổng quản trị, tầng dịch vụ API và cơ sở dữ liệu quan hệ chuẩn hóa 3NF kết hợp tìm kiếm vector, và chạy trên một máy chủ đơn (`compose.yaml` ~2,94 GB RAM / 3.008 MB, `deploy/compose.prod.yml` cho production). Phân hệ trí tuệ nhân tạo gồm bộ phân tích ngôn ngữ tự nhiên tiếng Việt, hệ thống tìm kiếm lai ghép nhiều luồng, mô hình **Hetero-Geo-LightGCN tự huấn luyện**, DES kèm nhánh `Affinity` (R-1..R-4) và bộ chấm điểm phòng nhóm đa tiêu chí được cài đặt đầy đủ và đánh giá thực nghiệm khách quan.
 
 Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác hiện có, **một mô hình đồ thị không đồng nhất ba tầng có trọng số IDF trên cạnh thuộc tính vượt LightGCN thuần một cách có ý nghĩa thống kê**. Cấu hình triển khai `hetero-geo-lightgcn` đạt nDCG@10 = 0,0446 ± 0,0042 (+22,9%) và R@5 = 0,0507 (+38,5%) so với baseline; đóng góp cốt lõi là trọng số IDF trên cạnh địa điểm–thuộc tính đạt $p = 0{,}026$ với CI 95% $[+0{,}0047;\, +0{,}0685]$ trên R@10 theo paired bootstrap ở mức tác nhân, và thắng 5/5 seed theo kiểm định hoán vị dấu. Kết quả này có được nhờ việc sửa **hai lỗi thiết kế** tìm ra bằng chẩn đoán có kiểm soát: (i) số hạng điều chuẩn L2 bị cộng lặp trong từng bước SGD khiến hệ số hiệu dụng lớn gấp ~6.385 lần và mô hình thiếu khớp nặng; (ii) cạnh thuộc tính đồng trọng số khiến thuộc tính phủ rộng pha loãng thuộc tính đặc trưng. Quy trình thực nghiệm — tách ba tập theo thời gian, chọn siêu tham số trên validation, 5 seed, hai tầng kiểm định độc lập, báo cáo cả độ lệch chuẩn và độ phủ catalog — chính là thứ đã phát hiện và loại bỏ được các lỗi phương pháp của những bản trước (chọn epoch trên test, và khoá tác nhân ẩn danh không khớp giữa huấn luyện và thời gian chạy khiến 103/357 tác nhân không bao giờ nhận điểm đồ thị). Các con số trong báo cáo giờ đây **tái lập được và đúng với mã nguồn**.
 
@@ -2135,11 +2109,11 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 3. **Quy mô dữ liệu huấn luyện nhỏ và giới hạn của thiết kế 5 seed.** Hetero-Geo-LightGCN chỉ có 6.811 sự kiện và 357 tác nhân, sau lọc còn 213 tác nhân đủ điều kiện đánh giá. Với quy mô này độ lệch chuẩn giữa các seed cùng bậc với chênh lệch giữa các mô hình, nên **giá trị $p$ nhỏ nhất mà kiểm định hoán vị dấu ở mức seed có thể tạo ra là $0{,}0625$**. Đồ án xử lý bằng cách bổ sung **tầng kiểm định thứ hai ở mức tác nhân** (paired bootstrap 10.000 vòng trên 213 tác nhân), nhờ đó đạt $p = 0{,}026$ trên R@10 cho đóng góp cốt lõi. Hạn chế còn lại là ở nDCG@10 mức ý nghĩa chưa đạt ($p = 0{,}0536$) — muốn kết luận chặt hơn cần tăng số seed hoặc tăng dữ liệu.
 4. **Đánh đổi độ phủ catalog.** Catalog coverage@10 giảm từ 0,1387 (BPR-MF) xuống 0,0724 (`hetero-geo-lightgcn+cov`), tức các biến thể có điểm xếp hạng cao hơn lại **tập trung điểm vào ít địa điểm hơn**. Đây là đánh đổi cần theo dõi và là lý do tầng phục vụ vẫn giữ một suất khám phá riêng trong `rerankWithMmr`.
 5. **Kết quả ngoài miền có giới hạn.** Trên MovieLens-1M, mô hình với hồ sơ thuộc tính đạt R@10 = 0,0540 (**+30,1% so với `lightgcn` cùng miền**) nhưng vẫn **thấp hơn lọc cộng tác item-item (0,0710)** do 120 epoch chưa hội tụ đủ trên 562.719 cặp (gấp 83 lần dữ liệu Rendez), và do IDF **không có gì để khai thác** khi chỉ có 18 thể loại phổ biến. Thí nghiệm này dùng để **kiểm chứng cài đặt và phân định thành phần phổ quát**, không dùng để tuyên bố ưu thế trên miền phim.
-6. **Độ phủ siêu dữ liệu hình ảnh.** 147/1.729 địa điểm (8,5%) chưa có ảnh thật và dùng placeholder theo hạng mục.
-7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,32 GB).
+6. **Độ phủ siêu dữ liệu hình ảnh.** 165/1.729 địa điểm (9,5%) chưa có ảnh thật và dùng placeholder theo hạng mục.
+7. **Đồng bộ vector nhúng sau thao tác quản trị.** Hệ thống dựa vào job đồng bộ định kỳ/offline (`ml-service` `bge-m3`) thay vì tính tức thì trong request HTTP, nhằm giữ mức tiêu thụ RAM ổn định (~2,94 GB).
 8. **Môi trường đo tải.** k6 chạy trên cùng máy chủ vật lý gây tranh chấp CPU ở mức tải cực đại; các số liệu mục 4.5.1–4.5.2 gắn với ảnh chụp 358 địa điểm và cấu hình cũ 5 nhân / 3,5 GB, chưa đo lại trên `compose.yaml` hiện hành.
-9. **Tích hợp hạ tầng đám mây ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai; Cloudflare R2, SMTP sản xuất, tile bản đồ production có SLA và chứng chỉ TLS trên tên miền thật mới chỉ kiểm chứng ở lớp hợp đồng giao tiếp.
-10. **Ba ca kiểm thử tiền tồn tại đang lỗi.** `backend/test/places.test.ts` có 3 ca lỗi (`sort=distance` ×2, `sort=rating`) đã xác nhận tái hiện trên HEAD sạch, nghi do thiếu chỉ mục keyset cho truy vấn khoảng cách trên DB dev. Chưa sửa trong đợt này.
+9. **Tích hợp hạ tầng đám mây ngoài cục bộ.** Hệ thống chưa được triển khai trên máy chủ đám mây công khai. Cloudflare R2 và SMTP thật đã được cấu hình qua biến môi trường trong `backend/.env`, có cài đặt mã nguồn và kiểm chứng ở lớp hợp đồng giao tiếp (52/52 tệp kiểm thử API đạt), nhưng chưa chạy kiểm thử live với bucket và hộp thư thật; tile bản đồ production chưa có SLA và chứng chỉ TLS trên tên miền thật.
+10. **Phạm vi chạy E2E.** Đợt chạy gần nhất chỉ thực hiện project `mock` (22 tệp, 51 ca); nhánh E2E nối backend thật qua `E2E_BACKEND_URL` cần PostgreSQL thật và tài khoản kiểm thử, chưa chạy lại trong đợt này.
 
 ## 5.3. Hướng phát triển
 
@@ -2148,9 +2122,9 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 3. **Đưa hồ sơ thuộc tính vào tầng phục vụ.** Đây là thành phần cho kết quả test cao nhất (`+cov+profile`, nDCG@10 = 0,0521) nhưng được chọn theo validation nên hiện chưa bật trong `recommendations.ts`. Khi có thêm dữ liệu, chạy lại ablation với **nhiều seed hơn** để xác định liệu `+profile` có thực sự vượt `hetero-geo-lightgcn` trên validation hay không; nếu có, bật hồ sơ thuộc tính ở tầng chấm điểm với trọng số lưu sẵn trong tệp trọng số.
 4. **Xây bộ kiểm chuẩn search độc lập từ vựng** theo đúng mục 6 và mục 10 của `RESEARCH-PROTOCOL.md`: người viết truy vấn không đọc `intent-lexicon.ts`, hai annotator độc lập, Cohen's κ ≥ 0,6 — để loại bỏ hạn chế rò rỉ lexicon.
 5. Tự động đồng bộ vector nhúng `bge-m3` theo sự kiện ngay khi quản trị viên tạo/cập nhật/phê duyệt địa điểm.
-6. Sửa 3 ca kiểm thử tiền tồn tại ở `places.test.ts` bằng cách bổ sung chỉ mục keyset phù hợp cho truy vấn `sort=distance`.
-7. Bổ sung nốt ảnh thật cho 147 địa điểm còn thiếu và mở rộng E2E cho `/admin`.
-8. Hoàn tất kiểm thử nghiệm thu trên hạ tầng đám mây thật (Cloudflare R2, SMTP sản xuất, tile bản đồ có SLA, TLS tự động).
+6. Bổ sung CI chạy nhánh E2E nối backend thật (`E2E_BACKEND_URL`) trên PostgreSQL thật để phủ các luồng xác thực, đặt lại mật khẩu và Cổng quản trị.
+7. Bổ sung nốt ảnh thật cho 165 địa điểm còn thiếu và mở rộng E2E cho `/admin`.
+8. Hoàn tất kiểm thử nghiệm thu live trên hạ tầng đám mây thật (Cloudflare R2, SMTP sản xuất, tile bản đồ có SLA, TLS tự động).
 
 
 
@@ -2164,11 +2138,11 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 
 [4] PostgreSQL Global Development Group. *PostgreSQL 17 Documentation: Text Search, unaccent, pg_trgm, JSON Types*. https://www.postgresql.org/docs/17/ (truy cập 10/11/2026).
 
-[5] pg-boss. *pg-boss: Queueing jobs in PostgreSQL*. https://github.com/timgit/pg-boss (truy cập 10/11/2026).
+[5] Croner. *Croner: Trigger functions or evaluate cron expressions in JavaScript/TypeScript*. https://github.com/hexagon/croner (truy cập 10/11/2026).
 
 [6] Zod. *Zod Documentation: TypeScript-first schema validation*. https://zod.dev (truy cập 10/11/2026).
 
-[7] Bun. *Bun Documentation: HTTP server, reusePort, Test runner*. https://bun.sh/docs (truy cập 10/11/2026).
+[7] Bun. *Bun Documentation: HTTP server, SQL, Test runner*. https://bun.sh/docs (truy cập 10/11/2026).
 
 [8] Caddy. *Caddy Documentation: Automatic HTTPS, reverse_proxy, encode*. https://caddyserver.com/docs/ (truy cập 10/11/2026).
 
@@ -2246,30 +2220,27 @@ Về trục học máy, kết luận là: trên 6.811 sự kiện tương tác h
 
 # PHỤ LỤC A: DANH MỤC API ENDPOINT VÀ ĐẶC TẢ GIAO DIỆN LẬP TRÌNH
 
-Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống theo cấu trúc chuẩn; các Bảng A.2 đến A.4 trình bày đặc tả chi tiết ba nhóm điểm cuối trọng tâm.
+Bảng A.1 tổng hợp 15 nhóm API nghiệp vụ chính của hệ thống tương ứng 15 router module được mount trong `backend/src/routes/index.ts`; các Bảng A.2 đến A.4 trình bày đặc tả chi tiết ba nhóm điểm cuối trọng tâm.
 
-**Bảng A.1: Danh mục các nhóm API endpoint của hệ thống (18 nhóm route)**
+**Bảng A.1: Danh mục các nhóm API endpoint của hệ thống (15 router module)**
 
-| STT | Đường dẫn (`/api/v1/...`) | Phương thức | Mô tả chức năng | Xác thực |
-|---|---|---|---|---|
-| 1 | `/me`, `/me/notification-prefs` | GET, PATCH, DELETE | Đọc, cập nhật và xoá ẩn danh tài khoản; cấu hình nhận thông báo | Bắt buộc |
-| 2 | `/auth/providers`, `/session`, `/register`, `/auth/send-verification-email`, `/auth/request-password-reset` | GET, POST, DELETE | Kiểm tra OAuth, đăng nhập/xuất, đăng ký kèm điều khoản, gửi email xác thực và yêu cầu đặt lại mật khẩu | Công khai / Có phiên |
-| 3 | `/places`, `/places/map`, `/places/saved`, `/places/:id` | GET | Danh sách/tìm kiếm lai ghép, khung nhìn bản đồ, địa điểm đã lưu và chi tiết | Công khai / Bắt buộc (`/saved`) |
-| 4 | `/places/suggestions`, `/places/recommended` | GET | Gợi ý quán khi soạn bài và gợi ý DES cá nhân hóa | Công khai / Bắt buộc |
-| 5 | `/places/:id/posts`, `/places/:id/media`, `/places/:id/images` | GET, POST | Bài viết gắn quán, thư viện ảnh phân loại và đóng góp ảnh quán | Công khai / Bắt buộc (`POST`) |
-| 6 | `/places/submissions`, `/me/submissions` | POST, GET | Thành viên gửi đề xuất địa điểm mới và theo dõi trạng thái xử lý | Bắt buộc |
-| 7 | `/places/:id/reviews`, `/reviews/:id/helpful`, `/places/:id/reports` | GET, POST, DELETE | Đánh giá 4 mức (có chống trùng), bình chọn hữu ích và báo cáo vi phạm | Công khai (`GET`) / Bắt buộc |
-| 8 | `/posts`, `/posts/:id`, `/posts/:id/place`, `.../like`, `.../save` | GET, POST, PATCH, DELETE | Bảng tin cộng đồng, tạo/xem/xoá bài viết, gắn địa điểm, thích và lưu | Công khai (`GET`) / Bắt buộc |
-| 9 | `/posts/:id/comments`, `/comments/:id/like`, `/comments/:id` | GET, POST, PATCH, DELETE | Bình luận nhiều cấp, thích bình luận và xoá bình luận | Công khai (`GET`) / Bắt buộc |
-| 10 | `/users`, `/users/suggestions`, `/users/:handle`, `.../follow`, `.../block` | GET, POST, DELETE | Tìm kiếm người dùng, gợi ý kết nối, hồ sơ công khai, theo dõi và chặn | Công khai (`GET`) / Bắt buộc |
-| 11 | `/collections`, `/collections/liked`, `/collections/:id`, `.../places`, `.../reorder`, `.../collaborators` | GET, POST, PATCH, DELETE | Quản lý bộ sưu tập, danh sách đã thích, ghi chú quán, sắp xếp và cộng tác | Công khai / Bắt buộc |
-| 12 | `/rooms`, `/rooms/mine`, `/rooms/:code`, `.../join`, `.../me/location`, `.../candidates`, `.../proposals`, `.../events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, SSE và bỏ phiếu | Phiên thành viên / Token phòng |
-| 13 | `/geocode`, `/landmarks`, `/me/location` | GET, PUT, DELETE | Tìm tọa độ, mốc địa danh Đà Nẵng và GPS mã hóa | Công khai (`GET` mốc) / Bắt buộc |
-| 14 | `/notifications`, `/notifications/:id`, `/notifications/events` | GET, PATCH | Danh sách thông báo, đánh dấu đã đọc và luồng đẩy SSE | Bắt buộc |
-| 15 | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký, tải tệp lên và phân phát ảnh cục bộ khi chưa cấu hình R2 | Bắt buộc (`POST`/`PUT`) |
-| 16 | `/tiles/:z/:x/:file`, `/og/place/:id`, `/og/post/:id` | GET | Proxy tile bản đồ chống SSRF kèm cầu dao và sinh thẻ chia sẻ Open Graph | Công khai |
-| 17 | `/events` | POST | Thu thập sự kiện tương tác người dùng từ trình duyệt | Công khai |
-| 18 | `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users` | GET, POST, PATCH | 5 phân hệ vận hành Cổng quản trị | Quản trị viên / Kiểm duyệt viên |
+| STT | Router | Đường dẫn (`/api/v1/...`) | Phương thức | Mô tả chức năng | Xác thực |
+|---|---|---|---|---|---|
+| 1 | `auth` | `/register`, `/session`, `/auth/providers`, `/auth/send-verification-email`, `/auth/request-password-reset`, `/me`, `/me/notification-prefs` | GET, POST, PATCH, DELETE | Đăng ký kèm điều khoản, đăng nhập/xuất, kiểm tra OAuth, gửi email xác thực/đặt lại mật khẩu, hồ sơ của tôi và cấu hình thông báo | Công khai / Có phiên / Bắt buộc |
+| 2 | `places` | `/places`, `/places/map`, `/places/saved`, `/places/suggestions`, `/places/recommended`, `/places/:id`, `/places/:id/posts`, `/places/:id/similar`, `/places/:id/media`, `/places/:id/images` | GET, POST | Danh sách/tìm kiếm lai ghép, bản đồ, đã lưu, gợi ý soạn bài, gợi ý DES, chi tiết, bài viết gắn quán, thư viện ảnh và đóng góp ảnh quán | Công khai / Bắt buộc (`/saved`, `POST`) |
+| 3 | `users` | `/users`, `/users/suggestions`, `/users/:handle`, `/users/:handle/posts`, `/users/:handle/collections`, `/users/:handle/follow`, `/me/notification-prefs` | GET, POST, PATCH, DELETE | Tìm kiếm người dùng, gợi ý kết nối, hồ sơ công khai, bài đăng/bộ sưu tập theo tab và theo dõi | Công khai (`GET`) / Bắt buộc |
+| 4 | `posts` | `/posts`, `/posts/:id`, `/posts/:id/place`, `/posts/:id/like`, `/posts/:id/save`, `/posts/:id/comments`, `/comments/:id/like`, `/comments/:id` | GET, POST, PATCH, DELETE | Bảng tin cộng đồng, tạo/xem/sửa/xoá bài viết, gắn địa điểm, thích/lưu, bình luận nhiều cấp và thích bình luận | Công khai (`GET`) / Bắt buộc |
+| 5 | `notifications` | `/notifications`, `/notifications/:id`, `/notifications/events` | GET, PATCH | Danh sách thông báo, đánh dấu đã đọc và luồng đẩy SSE | Bắt buộc |
+| 6 | `reviews` | `/places/:id/reviews`, `/reviews/:id/helpful`, `/users/:handle/reviews`, `/places/:id/reports` | GET, POST, DELETE | Đánh giá 4 mức (có chống trùng), bình chọn hữu ích, danh sách đánh giá công khai và báo cáo vi phạm | Công khai (`GET`) / Bắt buộc |
+| 7 | `collections` | `/collections`, `/collections/liked`, `/collections/:id`, `/collections/:id/places`, `/collections/:id/places/:placeId`, `/collections/:id/reorder`, `/collections/:id/like` | GET, POST, PATCH, DELETE | Quản lý bộ sưu tập, danh sách đã thích, ghi chú quán, sắp xếp và thích bộ sưu tập công khai | Công khai (`GET`) / Bắt buộc |
+| 8 | `rooms` | `/rooms`, `/rooms/mine`, `/rooms/:code`, `/rooms/:code/join`, `/rooms/:code/me/location`, `/rooms/:code/candidates`, `/rooms/:code/proposals`, `/rooms/:code/filter`, `/rooms/:code/voting/*`, `/rooms/:code/events` | GET, POST, PATCH, DELETE | Tạo/tham gia phòng nhóm, ghim tọa độ, ứng viên, tiêu chí, bộ lọc, bỏ phiếu, SSE và rời phòng | Thành viên phòng / Token phòng |
+| 9 | `media` | `/media`, `/media/upload/:folder/:userId/:filename`, `/media/files/:folder/:userId/:filename` | POST, PUT, GET | Xin URL tải ảnh có chữ ký (R2 hoặc kho cục bộ dự phòng), tải tệp lên và phân phát ảnh cục bộ | Bắt buộc (`POST`/`PUT`) |
+| 10 | `tiles` | `/tiles/:z/:x/:file` | GET | Proxy tile bản đồ chống SSRF kèm ba tầng cache và cầu dao | Công khai |
+| 11 | `og` | `/og/place/:id`, `/og/post/:id` | GET | Sinh thẻ xem trước Open Graph cho bot mạng xã hội | Công khai |
+| 12 | `events` | `/events` | POST | Thu thập sự kiện tương tác người dùng từ trình duyệt | Công khai |
+| 13 | `admin` | `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users` | GET, POST, PATCH | 5 phân hệ vận hành Cổng quản trị | Quản trị viên / Kiểm duyệt viên |
+| 14 | `location` | `/landmarks`, `/me/location` | GET, PUT, DELETE | Mốc địa danh Đà Nẵng và đồng bộ GPS mã hóa AES-256-GCM | Công khai (`/landmarks`) / Bắt buộc |
+| 15 | `submissions` | `/places/submissions`, `/me/submissions`, `/admin/submissions`, `/admin/submissions/:id` | GET, POST, PATCH | Thành viên gửi đề xuất quán mới, theo dõi trạng thái và quản trị viên kiểm duyệt | Bắt buộc / Quản trị viên hoặc Kiểm duyệt viên |
 
 **Bảng A.2: Đặc tả chi tiết API Tìm kiếm và lọc địa điểm**
 
@@ -2288,7 +2259,7 @@ Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống the
 | Tên điểm cuối | `POST /api/v1/posts` |
 | Đầu vào (JSON Body) | `{ caption: string, placeId?: string, images?: string[] }`, kèm header `Idempotency-Key` |
 | Xác thực & Chống trùng | Bắt buộc cookie phiên hợp lệ; kiểm tra trùng lặp theo `idempotency_keys` trong DB |
-| Phản hồi thành công (`201`) | Trả đối tượng bài đăng đã tạo; đẩy job `place-detect` nếu thiếu `placeId` |
+| Phản hồi thành công (`201`) | Trả đối tượng bài đăng đã tạo; gọi `enqueuePlaceDetect` chạy phát hiện địa điểm bất đồng bộ nếu thiếu `placeId` (cron 5 phút quét bù khi lỗi) |
 | Mã lỗi chính | `400 Bad Request` (ảnh không thuộc quyền sở hữu hoặc nội dung sai định dạng), `401 Unauthorized`, `404 Not Found` (địa điểm không tồn tại) |
 
 **Bảng A.4: Đặc tả chi tiết API Áp dụng đề xuất phòng nhóm thời gian thực**
@@ -2298,25 +2269,14 @@ Bảng A.1 tổng hợp 18 nhóm API nghiệp vụ chính của hệ thống the
 | Tên điểm cuối | `POST /api/v1/rooms/:code/proposals/:id/apply` |
 | Xác thực | Thành viên hợp lệ trong phòng (qua phiên tài khoản hoặc cookie `HttpOnly` token phòng) |
 | Kiểm soát tương tranh | Giao dịch PostgreSQL dùng CAS có điều kiện `WHERE id = :id AND status = 'open'` |
-| Phản hồi thành công (`200`) | Đối tượng `Room` cập nhật kèm bộ lọc chung; đồng thời phát sự kiện SSE qua kênh nội bộ tới toàn bộ tiến trình API |
+| Phản hồi thành công (`200`) | Đối tượng `Room` cập nhật kèm bộ lọc chung; đồng thời phát sự kiện SSE qua PostgreSQL `LISTEN/NOTIFY` tới các kết nối đang mở |
 | Mã lỗi chính | `403 Forbidden`, `404 Not Found`, `409 Conflict` (đề xuất đã được thành viên khác áp dụng hoặc huỷ bỏ trước đó) |
 
 
 
 # PHỤ LỤC B: ĐẶC TẢ CHI TIẾT CÁC USE CASE MỞ RỘNG
 
-Phụ lục này bổ sung đặc tả chi tiết cho ba use case mở rộng (UC-18, UC-19, UC-20) được dẫn chiếu từ Bảng 3.3 trong Chương 3.
-
-**Bảng B.1: Đặc tả use case Nhắn tin trực tiếp thời gian thực (UC-18)**
-
-| Thuộc tính | Nội dung |
-|---|---|
-| Tên use case | UC-18 — Nhắn tin trực tiếp thời gian thực |
-| Tác nhân chính | Thành viên |
-| Tiền điều kiện | Đã đăng nhập; hai người dùng không nằm trong danh sách chặn hai chiều |
-| Luồng sự kiện chính | 1. Thành viên mở trang Tin nhắn và xem danh sách hội thoại được phân tách giữa Hộp thư chính và Tin nhắn chờ.<br>2. Chọn một hội thoại sẵn có hoặc bắt đầu hội thoại mới, soạn nội dung văn bản hoặc đính kèm thẻ địa điểm, bộ sưu tập hay phòng nhóm.<br>3. Gửi tin nhắn; hệ thống lưu trữ, đẩy tin tức thời tới màn hình người nhận qua SSE và gửi thông báo nếu người nhận đang bật nhận thông báo.<br>4. Khi người nhận mở khung trò chuyện, hệ thống tự động đánh dấu tin nhắn là đã đọc. |
-| Luồng thay thế | 1a. Người gửi và người nhận chưa theo dõi lẫn nhau: hội thoại mới tự động đưa vào mục Tin nhắn chờ.<br>3a. Một trong hai phía đã bật chặn người kia: hệ thống từ chối chuyển tin và thông báo không thể gửi tin nhắn. |
-| Hậu điều kiện | Nội dung trò chuyện đồng bộ tức thời giữa hai bên và bộ đếm tin chưa đọc trên thanh điều hướng được cập nhật đúng. |
+Phụ lục này bổ sung đặc tả chi tiết cho hai use case mở rộng (UC-19, UC-20) được dẫn chiếu từ Bảng 3.3 trong Chương 3.
 
 **Bảng B.2: Đặc tả use case Đề xuất địa điểm mới từ cộng đồng (UC-19)**
 
@@ -2329,14 +2289,14 @@ Phụ lục này bổ sung đặc tả chi tiết cho ba use case mở rộng (U
 | Luồng thay thế | 2a. Thiếu trường bắt buộc hoặc tọa độ nằm ngoài phạm vi hợp lệ: biểu mẫu thông báo lỗi chi tiết ngay tại trường nhập trước khi gửi. |
 | Hậu điều kiện | Đề xuất được lưu ở trạng thái chờ kiểm duyệt và hiển thị ngay trong hàng chờ của Cổng quản trị. |
 
-**Bảng B.3: Đặc tả use case Kiểm duyệt, xử lý đề xuất và giám sát quản trị (UC-20)**
+**Bảng B.3: Đặc tả use case Kiểm duyệt và xử lý đề xuất quản trị (UC-20)**
 
 | Thuộc tính | Nội dung |
 |---|---|
-| Tên use case | UC-20 — Kiểm duyệt báo cáo, phê duyệt đề xuất quán và giám sát vận hành |
+| Tên use case | UC-20 — Kiểm duyệt báo cáo, phê duyệt đề xuất quán và quản trị dữ liệu |
 | Tác nhân chính | Quản trị viên (hoặc Kiểm duyệt viên đối với phân hệ nội dung) |
 | Tiền điều kiện | Đã đăng nhập tài khoản có vai trò Quản trị hoặc Kiểm duyệt trong Cổng quản trị (`/admin`) |
-| Luồng sự kiện chính | 1. Quản trị viên mở một trong bảy phân hệ tại Cổng quản trị: Tổng quan, Báo cáo, Đề xuất quán, Địa điểm, Người dùng, Hiệu suất & Quan sát, Nhật ký kiểm toán.<br>2. Rà soát danh sách đề xuất địa điểm mới hoặc báo cáo vi phạm từ cộng đồng.<br>3. Chọn Phê duyệt (hoặc Từ chối kèm lý do): hệ thống thực hiện giao dịch nguyên tử tạo địa điểm công khai kèm ảnh đính kèm từ đề xuất (chưa gắn thẻ phân loại), chuyển trạng thái hồ sơ, gửi thông báo cho người đề xuất và ghi vết vào Nhật ký kiểm toán.<br>4. Theo dõi phân vị độ trễ RED/USE, Core Web Vitals, trạng thái cầu dao và truy vấn chậm trong tab Hiệu suất & Quan sát. |
+| Luồng sự kiện chính | 1. Quản trị viên mở một trong năm phân hệ tại Cổng quản trị: Tổng quan, Báo cáo, Đề xuất quán, Địa điểm, Người dùng.<br>2. Rà soát danh sách đề xuất địa điểm mới hoặc báo cáo vi phạm từ cộng đồng.<br>3. Chọn Phê duyệt (hoặc Từ chối kèm lý do): hệ thống thực hiện giao dịch nguyên tử tạo địa điểm công khai kèm ảnh đính kèm từ đề xuất (chưa gắn thẻ phân loại), chuyển trạng thái hồ sơ, gửi thông báo cho người đề xuất và ghi vết vào Nhật ký kiểm toán.<br>4. Quản lý địa điểm và người dùng trong các tab tương ứng; thao tác nhạy cảm được che PII và ghi `AuditLog`. |
 | Luồng thay thế | 3a. Tên địa điểm được duyệt trùng với quán sẵn có: hệ thống tự động thêm phần phân biệt ở mã định danh để không ghi đè dữ liệu cũ.<br>3b. Tài khoản người dùng thường cố truy cập đường dẫn `/admin`: lớp bảo vệ vai trò từ chối quyền truy cập. |
 | Hậu điều kiện | Địa điểm được duyệt hiển thị công khai trên Khám phá/Bản đồ; mọi thay đổi quản trị đều có bản ghi kiểm toán không xóa sửa được. |
 
@@ -2344,7 +2304,7 @@ Phụ lục này bổ sung đặc tả chi tiết cho ba use case mở rộng (U
 
 # PHỤ LỤC C: CHI TIẾT LƯỢC ĐỒ CƠ SỞ DỮ LIỆU VÀ CÁC SƠ ĐỒ ERD PHÂN RÃ THEO MIỀN
 
-Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `Địa điểm` (Bảng C.1), danh mục 15 kiểu liệt kê Enum (Bảng C.2) và ba sơ đồ thực thể liên kết phân rã chi tiết theo miền nghiệp vụ (Hình C.1 đến Hình C.3) được dẫn chiếu từ Mục 3.7.
+Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `Địa điểm` (Bảng C.1), danh mục 14 kiểu liệt kê Enum (Bảng C.2) và ba sơ đồ thực thể liên kết phân rã chi tiết theo miền nghiệp vụ (Hình C.1 đến Hình C.3) được dẫn chiếu từ Mục 3.7.
 
 **Bảng C.1: Mô tả cấu trúc chi tiết bảng Địa điểm (`places`)**
 
@@ -2370,7 +2330,7 @@ Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `Địa đi
 > [!NOTE]
 > Bảng `places` **không** lưu cột vật lý `name_unaccent`. Tìm kiếm không dấu dựa trên chỉ mục GIN trigram tạo trên **biểu thức** bọc hàm `unaccent(lower(name))`, nên không cần đồng bộ thêm cột khi cập nhật tên địa điểm.
 
-**Bảng C.2: Tổng hợp 15 kiểu liệt kê (Enum) trong cơ sở dữ liệu**
+**Bảng C.2: Tổng hợp 14 kiểu liệt kê (Enum) trong cơ sở dữ liệu**
 
 | STT | Tên Enum (trong lược đồ) | Các giá trị hợp lệ | Miền nghiệp vụ áp dụng |
 |---|---|---|---|
@@ -2382,13 +2342,12 @@ Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `Địa đi
 | 6 | `ReviewTier` | `must_try` (phải thử), `good` (rất ngon), `ok` (ổn), `not_for_me` (cần cải thiện) | Đánh giá 4 mức |
 | 7 | `ReportReason` | `closed`, `wrong_info` (`@map "wrong-info"`), `duplicate`, `outdated_menu`, `wrong_image`, `other` | Báo cáo vi phạm địa điểm |
 | 8 | `ReportStatus` | `pending`, `reviewed`, `dismissed` | Kiểm duyệt báo cáo |
-| 9 | `AnchorKind` | `home`, `work`, `school`, `custom` | Điểm neo vị trí |
-| 10 | `RoomPhase` | `filtering` (đang lọc), `voting` (đang bỏ phiếu), `locked` (đã chốt) | Phòng nhóm cộng tác |
-| 11 | `RoomVotingMode` | `swipe_match`, `ranked_choice` (xếp hạng IRV), `random_wheel` (quay ngẫu nhiên) | Chế độ bình chọn phòng |
-| 12 | `RoomProposalKind` | `include` (bao gồm), `exclude` (loại trừ) | Loại tiêu chí đề xuất phòng |
-| 13 | `RoomProposalField` | `category`, `district`, `keyword`, `price_max` (`@map "priceMax"`) | Trường tiêu chí phòng |
-| 14 | `RoomProposalStatus` | `open`, `applied`, `dismissed` | Trạng thái đề xuất tiêu chí phòng |
-| 15 | `NotificationType` | `place_suggestion` (`"place-suggestion"`), `like`, `comment`, `follow`, `system`, `direct_message` (`"direct-message"`), `room_event` (`"room-event"`) | Thông báo người dùng |
+| 9 | `RoomPhase` | `filtering` (đang lọc), `voting` (đang bỏ phiếu), `locked` (đã chốt) | Phòng nhóm cộng tác |
+| 10 | `RoomVotingMode` | `swipe_match`, `ranked_choice` (xếp hạng IRV), `random_wheel` (quay ngẫu nhiên) | Chế độ bình chọn phòng |
+| 11 | `RoomProposalKind` | `include` (bao gồm), `exclude` (loại trừ) | Loại tiêu chí đề xuất phòng |
+| 12 | `RoomProposalField` | `category`, `district`, `keyword`, `price_max` (`@map "priceMax"`) | Trường tiêu chí phòng |
+| 13 | `RoomProposalStatus` | `open`, `applied`, `dismissed` | Trạng thái đề xuất tiêu chí phòng |
+| 14 | `NotificationType` | `place_suggestion` (`"place-suggestion"`), `like`, `comment`, `follow`, `system`, `room_event` (`"room-event"`) | Thông báo người dùng |
 
 ```mermaid
 erDiagram
@@ -2397,7 +2356,6 @@ erDiagram
     NGUOI_DUNG ||--o{ MA_XAC_THUC : "1-n"
     NGUOI_DUNG ||--o{ QUAN_HE_THEO_DOI : "người theo dõi"
     NGUOI_DUNG ||--o{ BO_DEM_SO_THICH : "1-n"
-    NGUOI_DUNG ||--o{ DIEM_NEO_VI_TRI : "1-n"
     NGUOI_DUNG ||--o{ NHAT_KY_KIEM_TOAN : "thao tác"
     NGUOI_DUNG ||--o{ KHOA_LUY_DANG : "1-n"
 
@@ -2425,14 +2383,6 @@ erDiagram
         uuid nguoi_theo_doi_ma PK
         uuid nguoi_duoc_theo_doi_ma PK
     }
-    DIEM_NEO_VI_TRI {
-        uuid ma PK
-        uuid nguoi_dung_ma FK
-        text nhan
-        text loai
-        text toa_do_ma_hoa
-        bool mac_dinh
-    }
     NHAT_KY_KIEM_TOAN {
         uuid ma PK
         uuid nguoi_thuc_hien_ma FK
@@ -2448,7 +2398,7 @@ erDiagram
     }
 ```
 
-*Hình C.1: Sơ đồ ERD phân rã miền Tài khoản, Định vị và Kiểm toán*
+*Hình C.1: Sơ đồ ERD phân rã miền Tài khoản và Kiểm toán*
 
 ```mermaid
 erDiagram
@@ -2511,29 +2461,14 @@ erDiagram
 
 ```mermaid
 erDiagram
-    NGUOI_DUNG ||--o{ TIN_NHAN_TRUC_TIEP : "gửi và nhận"
-    NGUOI_DUNG ||--o{ CHAN_NGUOI_DUNG : "chặn hai chiều"
     NGUOI_DUNG ||--o{ DE_XUAT_DIA_DIEM : "gửi đề xuất"
     NGUOI_DUNG ||--o{ BINH_CHON_HUU_ICH : "bình chọn"
-    NGUOI_DUNG ||--o{ CONG_TAC_BO_SUU_TAP : "cộng tác"
     DANH_GIA ||--o{ ANH_DANH_GIA : "kèm ảnh"
     DANH_GIA ||--o{ BINH_CHON_HUU_ICH : "nhận phiếu"
-    BO_SUU_TAP ||--o{ CONG_TAC_BO_SUU_TAP : "chia sẻ quyền"
     DE_XUAT_DIA_DIEM }o--o| DIA_DIEM : "tạo địa điểm"
+    BO_SUU_TAP ||--o{ BO_SUU_TAP_DIA_DIEM : "chứa"
+    DIA_DIEM ||--o{ BO_SUU_TAP_DIA_DIEM : "được lưu"
 
-    TIN_NHAN_TRUC_TIEP {
-        uuid ma PK
-        uuid nguoi_gui_ma FK
-        uuid nguoi_nhan_ma FK
-        text noi_dung
-        jsonb the_dinh_kem
-        timestamptz doc_luc
-    }
-    CHAN_NGUOI_DUNG {
-        uuid nguoi_chan_ma PK
-        uuid nguoi_bi_chan_ma PK
-        timestamptz tao_luc
-    }
     DE_XUAT_DIA_DIEM {
         uuid ma PK
         uuid nguoi_de_xuat_ma FK
@@ -2553,20 +2488,26 @@ erDiagram
         uuid danh_gia_ma PK
         uuid nguoi_dung_ma PK
     }
-    CONG_TAC_BO_SUU_TAP {
+    BO_SUU_TAP {
+        uuid ma PK
+        uuid nguoi_dung_ma FK
+        text ten
+        bool rieng_tu
+    }
+    BO_SUU_TAP_DIA_DIEM {
         uuid bo_suu_tap_ma PK
-        uuid nguoi_dung_ma PK
-        text vai_tro
+        uuid dia_diem_ma PK
+        text ghi_chu
     }
 ```
 
-*Hình C.3: Sơ đồ ERD phân rã miền Nhắn tin, Đánh giá 4 mức, Đề xuất quán và Cộng tác*
+*Hình C.3: Sơ đồ ERD phân rã miền Đánh giá 4 mức, Đề xuất quán và Bộ sưu tập*
 
 
 
 # PHỤ LỤC D: TOÀN BỘ ẢNH CHỤP CÁC MÀN HÌNH PHỤ TRỢ CỦA HỆ THỐNG
 
-Phụ lục này lưu trữ đầy đủ 25 màn hình phụ trợ (chi tiết từng hộp thoại, tab quản trị, hồ sơ, bộ sưu tập và điều hướng tĩnh) bổ sung cho 10 màn hình chính đã trình bày ở Mục 4.6.
+Phụ lục này lưu trữ đầy đủ 22 màn hình phụ trợ (chi tiết từng hộp thoại, tab quản trị, hồ sơ, bộ sưu tập và điều hướng tĩnh) bổ sung cho 8 màn hình chính đã trình bày ở Mục 4.6.
 
 ## D.1. Nhóm màn hình xác thực và hỗ trợ tài khoản
 

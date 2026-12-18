@@ -1,5 +1,8 @@
 # RESEARCH PROTOCOL — Giao thức đánh giá đăng ký trước (pre-registered)
 
+> **Lưu ý lịch sử (cập nhật 2026-12-17):** tài liệu này ghi lại giao thức và các vòng đo cũ (bộ `v7`/`v9`, model `Xenova/multilingual-e5-small` 384 chiều, cross-encoder reranker). Cấu hình hiện hành của đồ án là `Xenova/bge-m3` 1024 chiều (`halfvec(1024)` + HNSW lượng tử nhị phân), tìm kiếm lai FTS/trigram/vector + RRF **không còn reranker**, và bộ số liệu báo cáo dùng **search-eval-v10** (344 truy vấn trên corpus 1.729 địa điểm). Các bảng e5-small/v7/reranker bên dưới chỉ còn giá trị vết lịch sử.
+
+
 Tài liệu này **đăng ký trước** (pre-register) cách đo cho các giả thuyết nghiên cứu của
 dự án Rendez: đo cái gì, trên dữ liệu nào, bằng chỉ số nào, so với baseline nào, và
 **khi nào được phép sửa thiết kế**. Mục đích: kết quả báo cáo không bị "chọn sau khi

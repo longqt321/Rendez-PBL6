@@ -23,7 +23,7 @@ và proxy `/api` vào API). Mở:
 
 | URL | Là gì |
 | --- | --- |
-| http://localhost:5173 | Web app (frontend) |
+| https://localhost:5173 (HTTP tự chuyển sang HTTPS; chứng chỉ tự ký) | Web app (frontend) |
 | http://localhost:8000/healthz | API health check → `{"status":"ok"}` |
 
 Cấu trúc: container `web` là **frontend build tĩnh** (Vite + nginx), KHÔNG phải
@@ -119,10 +119,14 @@ Tuỳ chọn (điền nếu muốn tính năng tương ứng hoạt động th�
   `R2_PUBLIC_BASE_URL` — upload ảnh. Thiếu R2 thì API tự dùng **kho cục bộ**
   `backend/data/uploads` (`MEDIA_LOCAL_FALLBACK` bật mặc định ngoài `NODE_ENV=test`), nên
   upload vẫn hoạt động; chỉ khi đặt `MEDIA_LOCAL_FALLBACK=false` **và** thiếu `R2_*` mới
-  nhận `503`. Hướng dẫn từng bước: `docs/backend/R2-SETUP.md`.
+  nhận `503`. URL upload/ảnh fallback cục bộ dùng `APP_ORIGIN` (đi qua proxy `/api` của
+  frontend) nên không bị chặn mixed-content/CSP khi frontend chạy HTTPS.
+  Hướng dẫn từng bước: `docs/backend/R2-SETUP.md`.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` — mail
   xác thực email + quên mật khẩu (thiếu → dev vẫn log link, **production thì
-  mail không gửi được và không log link**). Hướng dẫn: `docs/backend/SMTP-SETUP.md`.
+  mail không gửi được và không log link**). Chưa có domain: dùng Gmail SMTP + App
+  Password (gửi được tới người khác, không cần DNS). Có domain: Resend. Hướng dẫn:
+  `docs/backend/SMTP-SETUP.md`.
 
 ### Bước 3 — Build frontend với APP_ORIGIN
 
@@ -188,17 +192,17 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
 1. Mở app → **Đăng ký** (`/register`) → nhập tên, email, mật khẩu.
 2. Từ 2026-11-12, **bắt buộc xác thực email**: đăng ký thành công **không tạo
    phiên**, cần bấm link trong email trước khi đăng nhập.
-3. **Khi chưa cấu hình SMTP (dev)**: link xác thực được in vào log API:
-
-   ```bash
-   docker compose logs api | grep "link xác thực"
-   # → "DEV ONLY — link xác thực email (chưa có SMTP)" kèm URL
-   ```
-
-   Mở URL đó trong trình duyệt → redirect về `/verify-email` trên FE → xác thực
-   xong mới đăng nhập được.
-4. Đăng nhập tại `/login`. Quên mật khẩu tại `/forgot-password` (link reset cũng
-   in log khi chưa có SMTP, chuỗi `DEV ONLY — link đặt lại mật khẩu`).
+3. **Demo dùng SMTP thật (P0)**: điền `SMTP_*` + `MAIL_FROM` trong `backend/.env`
+   (`compose.yaml` đọc qua `env_file`) và để **`DEMO_AUTO_VERIFY_EMAIL=false`**.
+   Mở hộp thư thật của email đăng ký để lấy link xác thực → redirect về `/verify-email`
+   trên FE → xác thực xong mới đăng nhập được.
+4. **Dự phòng khi chưa có SMTP**: API in link vào log
+   (`docker compose logs api | grep "link xác thực"`); đây chỉ là fallback dev,
+   không dùng cho kịch bản demo chính.
+5. Đăng nhập tại `/login`. Quên mật khẩu tại `/forgot-password` → nhận mail đặt lại
+   mật khẩu thật → đặt mật khẩu mới → đăng nhập lại.
+6. Upload ảnh: chọn ảnh đại diện/bài viết → ảnh đi thẳng lên Cloudflare R2 qua presigned
+   PUT (`R2_*` + `R2_PUBLIC_BASE_URL`, bucket có CORS PUT) → ảnh hiển thị công khai.
 
 ### Dữ liệu đầu
 
@@ -207,15 +211,15 @@ docker compose --env-file /srv/rendez/.env -f compose.yaml -f deploy/compose.pro
   chưa duyệt) và **1.729** ở `SEED_MODE=prod`; **1.729/1.729 quán** có `priceLevel` 1–3 và
   **1.564/1.729 quán (90,5%)** có ảnh nội bộ (165 quán dùng placeholder).
   Đánh giá/bài đăng/bộ sưu tập để rỗng ở `prod` — nội dung mẫu chỉ tạo ở `dev` qua `seed-rich-demo.ts`.
-- Job nền `pg-boss` chạy 5 hàng đợi (`place-detect` mỗi 5 phút, `daily-picks` 00:05,
-  `refresh-affinity` 03:30, `event-retention` 04:00, `auth-cleanup` 04:15 — giờ VN);
+- Job nền dùng `croner` + `pg_try_advisory_lock` (1 tiến trình): `place-detect` mỗi 5 phút,
+  `refresh-affinity` 03:30, `event-retention` 04:00, `auth-cleanup` 04:15 — giờ VN;
   `place-detect` tự đề xuất địa điểm cho bài chưa gắn — không cần thao tác gì.
 
 ---
 
 ## 4. CHECKLIST NGHIỆM THU
 
-> Mở http://localhost:5173 (dev) hoặc `https://<domain>` (prod). Đánh ✔ khi
+> Mở https://localhost:5173 (dev, chấp nhận chứng chỉ tự ký) hoặc `https://<domain>` (prod). Đánh ✔ khi
 > kết quả khớp "Kết quả mong đợi".
 
 ### 4.1 Tài khoản
@@ -413,7 +417,7 @@ curl -s "http://localhost:8000/api/v1/places/suggestions?q=hôm nay ăn gì" | j
 
 #### G. Ảnh quán và thư viện ảnh
 
-- Corpus có **1.582/1.729 địa điểm (91,5%)** đã có ảnh thật, kèm biến thể WebP `400w`/`800w` sinh sẵn (`srcset` responsive).
+- Corpus có **1.564/1.729 địa điểm (90,5%)** đã có ảnh thật, kèm biến thể WebP `400w`/`800w` sinh sẵn (`srcset` responsive); 165 quán dùng placeholder.
 - Quán chưa có ảnh dùng `place-placeholder` theo hạng mục — hiển thị bình thường, không phải lỗi.
 - Tab thư viện ảnh trên trang chi tiết đọc `GET /places/:id/media` với 3 loại: `venue` (không gian/mặt tiền), `dish_real` (ảnh món thực tế), `menu_price` (bảng giá/thực đơn). Thành viên đóng góp thêm ảnh qua `POST /places/:id/images` (có `Idempotency-Key`).
 
@@ -458,11 +462,14 @@ Nguồn: `backend/.env.example`, `deploy/.env.example`, `deploy/compose.prod.yml
 | `R2_SECRET_ACCESS_KEY` | tuỳ chọn | Secret key R2 (chỉ hiện một lần) | — |
 | `R2_BUCKET` | tuỳ chọn | Tên bucket | `rendez` |
 | `R2_PUBLIC_BASE_URL` | tuỳ chọn | Domain đọc ảnh công khai | `https://pub-xxxx.r2.dev` |
-| `SMTP_HOST` | tuỳ chọn | Host SMTP gửi mail | `smtp.resend.com` |
+| `SMTP_HOST` | tuỳ chọn | Host SMTP gửi mail | `smtp.gmail.com` (không cần domain) hoặc `smtp.resend.com` |
 | `SMTP_PORT` | tuỳ chọn | Cổng SMTP (mặc định 465 SMTPS) | `465` |
-| `SMTP_USER` | tuỳ chọn | User SMTP | `resend` |
-| `SMTP_PASSWORD` | tuỳ chọn | Password SMTP (API key Resend `re_...`) | — |
-| `MAIL_FROM` | tuỳ chọn | Địa chỉ From, phải thuộc domain đã xác minh | `Rendez <no-reply@mail.tenmien.vn>` |
+| `SMTP_USER` | tuỳ chọn | User SMTP | địa chỉ Gmail, hoặc `resend` |
+| `SMTP_PASSWORD` | tuỳ chọn | Password SMTP | Gmail App Password 16 ký tự, hoặc API key Resend `re_...` |
+| `MAIL_FROM` | tuỳ chọn | Địa chỉ From | `Rendez <your.account@gmail.com>` (Gmail) hoặc thuộc domain đã xác minh (Resend) |
+| `DEMO_AUTO_VERIFY_EMAIL` | — | Bật/tắt tự xác thực khi đăng ký; demo SMTP thật đặt `false` | `false` |
+| `DATA_DIR` | — | Thư mục dữ liệu runtime (model LightGCN, upload local, tile cache); Docker đặt `/app/backend/data` | `/app/backend/data` |
+| `EMBEDDING_SERVICE_URL` | — | URL `ml-service` cho `/embed` | `http://ml-service:8001` |
 
 > [!NOTE]
 > Dev (`docker compose up -d`): chỉ cần `POSTGRES_*` (mặc định `rendez_dev`) —
@@ -480,13 +487,13 @@ Nguồn: `backend/.env.example`, `deploy/.env.example`, `deploy/compose.prod.yml
 | `POSTGRES_PASSWORD phải được đặt` / `BETTER_AUTH_SECRET phải được đặt` | Thiếu biến khi chạy prod | Điền đủ vào `.env` rồi `up -d` lại |
 | `BETTER_AUTH_SECRET phải được đặt riêng ở production` | Chạy prod với secret dev | Đặt secret ≥ 32 ký tự (`openssl rand -base64 48`) |
 | Upload ảnh lỗi "Tính năng ảnh chưa được cấu hình" (503) | Thiếu biến `R2_*` **và** `MEDIA_LOCAL_FALLBACK=false` | Điền đủ 5 biến R2 (`docs/backend/R2-SETUP.md`), hoặc bỏ cờ tắt kho cục bộ, rồi restart API. Lỗi CORS khi PUT → thêm CORS Policy cho bucket |
-| Không nhận mail xác thực / quên mật khẩu | Thiếu `SMTP_*` + `MAIL_FROM`, hoặc domain chưa xác minh | Điền đủ biến (`docs/backend/SMTP-SETUP.md`). Dev: link vẫn in log (`grep "link xác thực"`). Prod: mail thất bại chỉ log `Gửi email ... thất bại`, **không log link** |
+| Không nhận mail xác thực / quên mật khẩu | Thiếu `SMTP_*` + `MAIL_FROM`; Gmail dùng mật khẩu thường thay vì App Password; hoặc Resend chưa xác minh domain | Điền đủ biến (`docs/backend/SMTP-SETUP.md`). Chưa có domain → Gmail SMTP + App Password. Dev: link vẫn in log (`grep "link xác thực"`). Prod: mail thất bại chỉ log `Gửi email ... thất bại`, **không log link** |
 | Trang trắng ở prod | Build FE khi chưa có `APP_ORIGIN` (canonical/OG trỏ localhost) hoặc thiếu mount `frontend/dist` | Đặt `APP_ORIGIN` rồi build lại qua compose; kiểm tra volume `./frontend/dist:/srv/web:ro` của Caddy |
 | Port conflict (5173 / 8000 / 5432 đã bị chiếm) | Dev server Vite đang chạy cùng container `web`; hoặc service khác chiếm cổng | Tắt tiến trình chiếm cổng, hoặc đổi `API_PORT` / `WEB_PORT` / `POSTGRES_PORT` khi `docker compose up` |
 | FE gọi API lỗi 403 CORS | Origin FE không nằm trong `CORS_ORIGINS` | Thêm origin vào `CORS_ORIGINS`, restart API |
 | Đăng nhập báo "Email chưa được xác thực" | User tạo trước khi bật verification | Chạy `bun run db:deploy` (migration backfill) hoặc gửi lại mail xác thực từ trang đăng nhập |
 | 429 liên tục khi test tay | Rate limit theo IP | Chờ hết cửa sổ hoặc xoá khoá `rl:*` trong Redis (hoặc đặt `BYPASS_RATE_LIMIT=1` khi test cục bộ) |
-| SSE phòng/thông báo/tin nhắn không nhận cập nhật | Kết nối PostgreSQL `LISTEN/NOTIFY` chưa khởi tạo hoặc bị gián đoạn | Từ 2026-12, sự kiện đi qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`) nên chạy nhiều tiến trình vẫn đồng bộ; kiểm tra log `pubsub.init()` khi khởi động |
+| SSE phòng/thông báo không nhận cập nhật | Kết nối PostgreSQL `LISTEN/NOTIFY` chưa khởi tạo hoặc bị gián đoạn | Sự kiện đi qua **PostgreSQL `LISTEN/NOTIFY`** (`src/lib/pubsub.ts`); kiểm tra log `pubsub.init()` khi khởi động |
 | `prisma migrate deploy` báo `CLI.COMMAND_MOVED` | `bunx` tải Prisma mới | Dùng Prisma trong `node_modules` (image migrator) hoặc `bun run db:deploy` |
 
 ---
@@ -495,18 +502,18 @@ Nguồn: `backend/.env.example`, `deploy/.env.example`, `deploy/compose.prod.yml
 
 Nghiêm túc ghi nhận để không nhầm "đã chạy" với "đã kiểm chứng".
 
-### 7.0 Kết quả kiểm thử tự động đã chạy (2026-12-05)
+### 7.0 Kết quả kiểm thử tự động đã chạy (2026-12-17)
 
 Bốn tầng kiểm thử đều đã chạy đầy đủ trên mã nguồn hiện hành:
 
 | Tầng | Lệnh | Số tệp | Số ca đạt | Tỷ lệ |
 |---|---|---|---|---|
-| 1. Lược đồ / bất biến thuộc tính | `cd packages/schema && bun test` | 3 | 20/20 (721 assertions) | 100% |
-| 2. Backend API, bảo mật, tương tranh | `cd backend && bash scripts/test-all.sh` | 53 | 421/421 (53/53 tệp, 8.235 assertions) | 100% |
-| 3. Frontend unit/component | `cd frontend && bun run test` | 55 | 247/247 (55/55 tệp) | 100% |
-| 4. Playwright E2E (project `mock`) | `cd frontend && bun run e2e` | 21 | 49/49 (21/21 tệp) | 100% |
+| 1. Lược đồ / bất biến thuộc tính | `cd packages/schema && bun test` | 4 | 23/23 (731 assertions) | 100% |
+| 2. Backend API, bảo mật, tương tranh | `cd backend && bash scripts/test-all.sh` | 52 | 402/402 (52/52 tệp, 11.933 assertions) | 100% |
+| 3. Frontend unit/component | `cd frontend && bun run test` | 51 | 233/233 (51/51 tệp) | 100% |
+| 4. Playwright E2E (project `mock`) | `cd frontend && bun run e2e` | 22 | 51/51 (22/22 tệp) | 100% |
 
-Tổng: **132 tệp, 737 ca, đạt 737/737 (100%)**. Ba khiếm khuyết trước đây đã được xử lý tận gốc
+Tổng: **129 tệp, 709 ca, đạt 709/709 (100%)**. Ba khiếm khuyết trước đây đã được xử lý tận gốc
 thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử:
 
 - `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, nên
@@ -525,8 +532,9 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử:
 - **Cấu hình production trên VPS thật** (Docker + domain + TLS Let's Encrypt):
   cấu hình đã được kiểm cú pháp và luồng logic, **chưa chạy trên máy chủ thật**
   (`deploy/README.md` mục 4).
-- **SMTP thật**: các bước Resend theo tài liệu chính thức 11/2026, chưa gửi mail
-  thử từ môi trường này. Dev không có SMTP vẫn nghiệm thu được nhờ link in log.
+- **SMTP thật**: các bước Gmail SMTP (không cần domain) / Resend theo tài liệu
+  chính thức 12/2026, chưa gửi mail thử từ môi trường này. Dev không có SMTP vẫn
+  nghiệm thu được nhờ link in log.
 - **Facebook Sharing Debugger**: cần domain public https; chưa chạy thử với
   domain thật.
 - **R2 production**: nên dùng Custom Domain thay `r2.dev` (giới hạn băng thông) —
@@ -538,31 +546,39 @@ thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử:
 1. **Google SSO sai tiền tố trên FE:** nút Google ở `login-page.tsx` / `register-page.tsx`
    gọi `/api/auth/sign-in/social` thay vì `/api/v1/auth/sign-in/social`; sau Caddy/Nginx
    (chỉ proxy `/api/v1/*`) sẽ rơi vào SPA fallback.
-2. **Hai liên kết nội bộ lệch route:** thẻ đính kèm địa điểm trong tin nhắn trỏ
-   `/places/:id` (đúng phải là `/discover/:id`), và nút tạo phòng từ chi tiết bộ sưu tập trỏ
-   `/rooms/new?places=...` (app chưa có route `/rooms/new`).
-3. **Lệch khoá tuỳ chọn thông báo:** FE gửi `{ dmNotifications, roomActivity, emailDigest }`,
+2. **Liên kết nội bộ lệch route:** nút tạo phòng từ chi tiết bộ sưu tập trỏ
+   `/rooms/new?places=...` (app chưa có route `/rooms/new`) — đã bỏ link 404.
+3. **Lệch khoá tuỳ chọn thông báo:** FE gửi `{ roomActivity, marketingUpdates }`,
    backend `isNotificationEnabled` lại kiểm tra theo `NotificationType`; thêm nữa
    `createActorNotification` chưa gọi hàm lọc → tắt thông báo chưa có hiệu lực đầy đủ.
-4. **DM SSE chưa được loại trừ đệm/nén:** `/api/v1/messages/events` chưa nằm trong danh sách
-   `proxy_buffering off` của `frontend/nginx.conf` và `encode` exception của `deploy/Caddyfile`
-   (mới có `rooms/*/events` và `notifications/events`).
-5. **Duyệt/tạo địa điểm chưa đồng bộ dữ liệu dẫn xuất:** `admin/places` và
+4. **Duyệt/tạo địa điểm chưa đồng bộ dữ liệu dẫn xuất:** `admin/places` và
    `PATCH /admin/submissions/:id` chưa ghi `tags` vào `place_tags`, chưa xoá cache đọc, chưa
    tự chạy lại `embed-places.ts`.
-6. **Quyền phụ trợ:** `GET /collections/:id/collaborators` chưa kiểm tra `isPrivate`/`deletedAt`;
-   cộng tác viên `editor` chưa có quyền ghi; câu mô tả "hồ sơ riêng tư" trong `/settings`
+5. **Quyền phụ trợ:** câu mô tả "hồ sơ riêng tư" trong `/settings`
    nói người theo dõi xem được nhưng backend chỉ cho chính chủ.
-7. **Chi tiết nhỏ:** `POST /rooms/:code/voting/finalize` phát `eventType: "voting_started"`
-   thay vì `"room_finalized"`; dropdown gợi ý địa chỉ ở `ManageAnchorsSection` chỉ mở lại trên
-   `onFocus`; còn N+1 cục bộ ở bình luận nối tiếp và ảnh xem trước bộ sưu tập.
-8. **Mốc thực nghiệm:** các bảng số liệu trong `docs/bao-cao/BAO-CAO-DO-AN.md` mục 4.5 đo trên
-   snapshot kiểm chuẩn 358–360 địa điểm (344 truy vấn) và cấu hình thực nghiệm cũ 5 nhân / 3,5 GB,
-   chưa đo lại trên corpus 512 địa điểm; `backend/scripts/eval-search.ts` và `gen-yelp-queries.ts`
-   đã được chuyển sang bảng nối `place_tags`/`tags` (dùng chung `HAYSTACK` của
-   `src/lib/search/lexical.ts`) nên chạy được trên lược đồ 3NF, nhưng nhãn v7 vẫn đóng băng
-   SHA-256 nên muốn đo trên 512 địa điểm phải đóng băng bộ `v8` theo `EVAL-PROTOCOL.md`.
-9. **Môi trường đo tải chưa đại diện cấu hình hiện hành:** k6 ở mục 4.5.2 chạy trên ảnh chụp
-   cấu hình cũ 5 nhân / 3,5 GB, trong khi `compose.yaml` hiện giới hạn 3,05 nhân / 1,75 GB, nên
-   các mốc tuyệt đối cần đo lại trước khi trích dẫn.
-10. **165/1.729 địa điểm chưa có ảnh thật:** 1.564/1.729 quán (90,5%) đã có ảnh nội bộ (kèm biến thể WebP 400w/800w); 165 quán còn lại (gồm 18 URL Google Street View bị chặn HTTP 403) hiển thị placeholder theo hạng mục.
+6. **Chi tiết nhỏ:** `POST /rooms/:code/voting/finalize` phát `eventType: "voting_started"`
+   thay vì `"room_finalized"`; còn N+1 cục bộ ở bình luận nối tiếp và ảnh xem trước bộ sưu tập.
+7. **Mốc thực nghiệm:** bảng số liệu tìm kiếm trong `docs/bao-cao/BAO-CAO-DO-AN.md` dùng bộ
+   **search-eval-v10** trên corpus 1.729 địa điểm; bài đo tải k6 vẫn là ảnh chụp cấu hình cũ
+   5 nhân / 3,5 GB và corpus nhỏ — chưa đo lại trên `compose.yaml` hiện hành (xem `BACKLOG.md`).
+8. **Môi trường đo tải chưa đại diện cấu hình hiện hành:** k6 ở mục 4.5.2 chạy trên ảnh chụp
+   cấu hình cũ 5 nhân / 3,5 GB, trong khi `compose.yaml` hiện giới hạn 3,55 nhân / ~2,94 GB
+   (3.008 MB), nên các mốc tuyệt đối cần đo lại trước khi trích dẫn.
+9. **165/1.729 địa điểm chưa có ảnh thật:** 1.564/1.729 quán (90,5%) đã có ảnh nội bộ (kèm biến thể WebP 400w/800w); 165 quán còn lại (gồm 18 URL Google Street View bị chặn HTTP 403) hiển thị placeholder theo hạng mục.
+
+
+---
+
+## 8. Checklist nghiệm thu demo (5 tuyến)
+
+Chạy sau khi `docker compose up -d --build` hoàn tất và `backend/.env` đã điền R2 + SMTP thật (`DEMO_AUTO_VERIFY_EMAIL=false`).
+
+| Tuyến | Thao tác | Bằng chứng cần thấy |
+|---|---|---|
+| 1. Khám phá / Tìm kiếm | Gõ `quan com ga`, `chỗ nào yên tĩnh để làm việc`; mở `/map` | Kết quả không dấu/ngữ nghĩa đúng; bộ lọc giữ trên URL; bản đồ gom cụm |
+| 2. Chi tiết / Đánh giá | Mở một quán, lọc ảnh, gửi đánh giá 4 mức + ảnh vừa upload | Điểm/tier cập nhật ngay; ảnh nằm trên R2 (`R2_PUBLIC_BASE_URL`) tải được |
+| 3. Bản đồ | Zoom/kéo, mở popup, đổi bộ lọc `Đang mở` | Marker và danh sách đồng bộ, không lỗi tile |
+| 4. Phòng nhóm | Tạo phòng, mời 2 tab tham gia, ghim vị trí, đề xuất tiêu chí, bỏ phiếu và chốt quán | SSE cập nhật tức thời cả 2 tab; có điểm trung tâm + quán chốt |
+| 5. Cộng đồng + Quản trị | Đăng bài có ảnh, tương tác; admin duyệt đề xuất/xử lý báo cáo | Feed đồng bộ; admin 5 tab hoạt động; AuditLog ghi nhận thao tác |
+| Auth + Mail | Đăng ký tài khoản mới → nhận mail xác thực thật; quên mật khẩu → nhận mail reset → đặt mật khẩu mới | Không có link `DEV ONLY` trong log; đăng nhập lại thành công |
+| Upload R2 | Đổi avatar/cover và đăng ảnh bài viết | Presigned PUT 200, CORS không lỗi, URL công khai trả ảnh |

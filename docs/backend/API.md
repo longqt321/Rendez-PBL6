@@ -2,19 +2,18 @@
 
 > Trạng thái: Phase 0–8 đã cài đặt và có integration test trên Postgres thật.
 > Mọi route mount dưới `/api/v1` (quyết định K1). Lỗi luôn có shape `{ "message": string }`
-> (D6). Ngày cập nhật: 2026-12-05.
+> (D6). Ngày cập nhật: 2026-12-17 (đồng bộ sau đợt cắt phạm vi).
 >
-> Backend mount **17 router module** trong `backend/src/routes/index.ts` (`auth`, `places`, `users`,
+> Backend mount **15 router module** trong `backend/src/routes/index.ts` (`auth`, `places`, `users`,
 > `posts`, `notifications`, `reviews`, `collections`, `rooms`, `media`, `tiles`, `og`, `events`,
-> `telemetry`, `admin`, `location`, `messages`, `submissions`) cùng `/healthz` và wildcard
-> `/auth/*` của better-auth.
+> `admin`, `location`, `submissions`) cùng `/healthz` và wildcard `/auth/*` của better-auth.
 
 ## 1. Quy ước chung
 
 | Hạng mục | Quy ước |
 |---|---|
 | Base URL (dev) | `http://localhost:8000/api/v1` |
-| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/session` hoặc `/auth/verify-email`; `/register` không tạo phiên trừ khi `DEMO_AUTO_VERIFY_EMAIL=true`) |
+| Xác thực | Cookie phiên của better-auth (`Set-Cookie` sau `/session` hoặc `/auth/verify-email`; `/register` không tạo phiên trừ khi `DEMO_AUTO_VERIFY_EMAIL=true` và SMTP chưa gửi được mail) |
 | Định dạng | JSON UTF-8; request có body phải gửi `Content-Type: application/json` |
 | Lỗi | `{ "message": "..." }` + status 400/401/403/404/409/413/429/500 |
 | Request id | Mọi response có header `X-Request-Id` (UUID), log server dùng cùng id |
@@ -31,7 +30,7 @@ nguyên văn. Cursor hỏng → `400 {"message":"Cursor không hợp lệ"}`.
 
 ### 1.1b. `meta` của endpoint danh sách
 
-`GET /places`, `GET /places/map`, `GET /places/daily-picks`, `GET /users`,
+`GET /places`, `GET /places/map`, `GET /users`,
 `GET /users/suggestions` đều gắn `meta` (optional trong `Page<T>` để không phá
 consumer cũ):
 
@@ -39,11 +38,11 @@ consumer cũ):
 {
   "items": [],
   "next": null,
-  "meta": { "tookMs": 12, "cacheHit": false, "totalResults": 511 }
+  "meta": { "tookMs": 12, "cacheHit": false, "totalResults": 1728 }
 }
 ```
 
-> `totalResults` = 511 ở `SEED_MODE=dev`/`test` và bản mock giao diện (1 địa điểm `ram-cuon-cai-di-hoa-6152681085` giữ chưa công bố để kiểm thử luồng chờ duyệt); ở `SEED_MODE=prod` giá trị này là 512.
+> `totalResults` = 1.728 ở `SEED_MODE=dev`/`test` và bản mock giao diện (1 địa điểm `ram-cuon-cai-di-hoa-6152681085` giữ chưa công bố để kiểm thử luồng chờ duyệt); ở `SEED_MODE=prod` giá trị này là 1.729.
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -126,8 +125,8 @@ Ràng buộc đầu vào:
   production chỉ ghi nhận (không log token). Xem `docs/backend/SMTP-SETUP.md`.
 
 > **Ghi chú đồng bộ (đang lệch):** `notification_prefs` được lưu dạng JSON tự do nên FE hiện
-> gửi `{ dmNotifications, roomActivity, emailDigest }` trong khi backend lọc theo khoá
-> `NotificationType` (`direct-message`, `room-event`, `system`, …) trong `isNotificationEnabled`.
+> gửi `{ roomActivity, marketingUpdates }` trong khi backend lọc theo khoá
+> `NotificationType` (`room-event`, `system`, `place-suggestion`, …) trong `isNotificationEnabled`.
 > Hai bên cần thống nhất bộ khoá trước khi tính năng tắt thông báo có hiệu lực đầy đủ.
 
 `UserProfile` (khớp `userProfileSchema` của `@rendez/schema`):
@@ -147,7 +146,6 @@ Ràng buộc đầu vào:
 |---|---|---|---|
 | GET | `/places` | — | `Page<Place>`, 9 item/trang, bộ lọc A7.9; `q` khớp không dấu + bỏ dấu câu |
 | GET | `/places/map` | — | `{items, total}`, chặn 300 item, `total` = số khớp thật |
-| GET | `/places/daily-picks` | — | `{date, items: [{place, reason, why}], next: null, meta}` — 3 quán job `daily-picks` chọn cho hôm nay (Asia/Ho_Chi_Minh); chưa có picks → `items: []` (200) |
 | GET | `/places/recommended` | — | `{items: Place[], next: null, meta: {tookMs, cacheHit, totalResults, strategy, seedCount}}` — nhận `?limit=` (1–20, mặc định 6) và `?anonId=`; trả gợi ý cá nhân hoá (affinity) hoặc DES cold-start |
 | GET | `/places/suggestions?q=&limit=` | — | `{suggestions: PlaceSuggestion[]}`; caption < 8 ký tự → rỗng; `limit` 1–10 (mặc định 3) |
 | GET | `/places/saved` | ✔ | `Page<Place>` gộp mọi bộ sưu tập của chính mình, loại trùng |
@@ -211,9 +209,9 @@ Ngược lại, `backend/src/lib/search/hybrid.ts` chạy **bốn nhánh song so
    `chay` → `chay`/`vegetarian`. Từ khoá gốc luôn được giữ.
 3. **Thuộc tính cấu trúc** (`structuredCandidates`): `detectIntentAttributes` nhận diện
    loại hình, món, khung giờ, tiện ích từ lexicon ý định (`backend/src/lib/intent-lexicon.ts`).
-4. **Ngữ nghĩa dày** (`denseCandidates`): vector 384 chiều `Xenova/multilingual-e5-small`
-   truy vấn lân cận cosine trên chỉ mục HNSW `pgvector`; dịch vụ nhúng lỗi → nhánh này rỗng
-   và ba nhánh còn lại vẫn chạy bình thường.
+4. **Ngữ nghĩa dày** (`denseCandidates`): vector 1024 chiều `Xenova/bge-m3` truy vấn lân cận
+   cosine trên chỉ mục HNSW `bit_hamming_ops` rồi rescore `halfvec(1024)`; dịch vụ nhúng lỗi →
+   nhánh này rỗng và ba nhánh còn lại vẫn chạy bình thường.
 
 `HYBRID_POOL = 50`, `HYBRID_MAX_RESULTS = 30` (`backend/src/lib/search/hybrid.ts`).
 
@@ -238,32 +236,6 @@ query — tránh "gợi ý lại chính từ người dùng vừa gõ"; lấy �
 
 Trường `district`, `imageUrl`, `lat`, `lng`, `status` **vắng mặt** khi không có dữ liệu
 (không gửi `null`) — client dùng optional chaining.
-
-### 4.3. `why` của daily-picks
-
-Mỗi item của `/places/daily-picks` kèm `why` — server tính từ chính breakdown
-điểm của thuật toán chọn quán, client KHÔNG tự tính lại:
-
-```json
-{
-  "why": {
-    "matchPercent": 78,
-    "district": "Hải Châu",
-    "distanceKm": null,
-    "openNow": true,
-    "signals": ["Có ảnh thật", "Nhiều đánh giá"]
-  }
-}
-```
-
-- `matchPercent`: điểm chuẩn hoá `score/maxScore × 100` (số nguyên, 0–100) —
-  mẫu số là điểm tối đa lý thuyết của công thức (≥ 5 đánh giá + quán mới + có ảnh).
-- `district`: quận của quán (vắng mặt khi không có dữ liệu).
-- `distanceKm`: luôn `null` ở endpoint này (không có toạ độ người xem).
-- `openNow`: parse `opening_hours` chuẩn OSM theo giờ Asia/Ho_Chi_Minh
-  (24/7, khung ngày, qua nửa đêm); `null` = không parse được — không suy diễn.
-- `signals`: các lý do thật dùng để chọn (ảnh thật, nhiều đánh giá, quán mới),
-  tối đa 3.
 
 ### 4.4. Đánh giá (A7.4) và báo cáo (A7.5)
 
@@ -342,10 +314,10 @@ không bao giờ nhận HTML này (nginx chỉ chuyển bot: `facebookexternalhi
 | PATCH | `/notifications/:id` | ✔ | Đánh dấu 1 thông báo → `200 AppNotification`; 404 nếu không phải của mình |
 | GET | `/notifications/events` | ✔ | SSE: `event: notification-created` + `{"version":n}` (payload trung tính — client refetch), `event: ping` mỗi 15s |
 
-Enum `NotificationType` có **7 giá trị**: `place-suggestion` (kèm `postId`, `postCaption`,
+Enum `NotificationType` có **6 giá trị**: `place-suggestion` (kèm `postId`, `postCaption`,
 `postPlaceId`, `suggestions[]`), `like`, `comment`, `follow` (kèm `actorName`, `actorInitials`,
-`postId?`, `excerpt?`), `system` (`title`, `body`), `direct-message` (tin nhắn mới) và
-`room-event` (sự kiện phòng nhóm). Like/comment/follow của chính mình **không** sinh thông báo.
+`postId?`, `excerpt?`), `system` (`title`, `body`) và `room-event` (sự kiện phòng nhóm).
+Like/comment/follow của chính mình **không** sinh thông báo.
 
 > **Ghi chú đồng bộ:** `users.notification_prefs` là JSON tự do; backend kiểm tra bật/tắt theo
 > khoá `NotificationType` trong `isNotificationEnabled`, còn `createActorNotification`
@@ -364,18 +336,13 @@ Enum `NotificationType` có **7 giá trị**: `place-suggestion` (kèm `postId`,
 | PATCH | `/collections/:id/places` | ✔ | `{placeId, member?: boolean}` — thêm đẩy cuối, idempotent |
 | PATCH | `/collections/:id/places/:placeId` | ✔ | `{note}` — cập nhật ghi chú riêng cho địa điểm trong bộ sưu tập |
 | PATCH | `/collections/:id/reorder` | ✔ | `{placeIds}` — sắp xếp lại thứ tự địa điểm |
-| GET / POST / DELETE | `/collections/:id/collaborators` (`/:targetUserId`) | ✔ | Quản lý cộng tác viên chỉnh sửa bộ sưu tập |
 | POST | `/collections/:id/like` | ✔ | Idempotent; tự like → `400` |
 | DELETE | `/collections/:id/like` | ✔ | Idempotent |
-
-> **Ghi chú:** `GET /collections/:id/collaborators` hiện chưa kiểm tra `isPrivate`/`deletedAt`
-> của bộ sưu tập; `requireOwnedCollection` chỉ cho **chủ sở hữu** ghi (cộng tác viên `editor`
-> chưa được mở quyền sửa).
 
 `name`: 1–80 ký tự; `description` ≤ 400. `Collection.placeIds` giữ đúng thứ tự thêm
 (`collection_places.position`).
 
-## 8. Trang cá nhân, theo dõi và chặn
+## 8. Trang cá nhân và theo dõi
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
@@ -387,7 +354,6 @@ Enum `NotificationType` có **7 giá trị**: `place-suggestion` (kèm `postId`,
 | GET | `/users/:handle/reviews` | — | Danh sách đánh giá công khai của người dùng |
 | POST | `/users/:handle/follow` | ✔ | Idempotent; tự follow → `400`; trả `UserProfile` mới |
 | DELETE | `/users/:handle/follow` | ✔ | Idempotent; trả `UserProfile` mới |
-| POST / DELETE | `/users/:handle/block` | ✔ | Chặn hoặc bỏ chặn người dùng (tự chặn → `400`, xóa theo dõi hai chiều) |
 
 ## 9. Phòng nhóm cộng tác (`/rooms/*`)
 
@@ -416,16 +382,7 @@ HMAC-SHA256(token, BETTER_AUTH_SECRET). Mọi mutation xác thực actor từ ph
 > thay vì một sự kiện `room_finalized` riêng — client đọc `version` và refetch nên vẫn đồng bộ,
 > nhưng tên sự kiện chưa phản ánh đúng ngữ nghĩa.
 
-## 9b. Tin nhắn trực tiếp (`messages.ts`)
-
-| Method | Path | Auth | Ghi chú |
-|---|---|---|---|
-| GET | `/messages/events` | ✔ | Luồng SSE đẩy tin nhắn mới và trạng thái đọc theo thời gian thực |
-| GET | `/messages/conversations?folder=primary\|requests` | ✔ | Danh sách hội thoại (Kysely CTE + `distinctOn`), tách Hộp thư chính và Tin nhắn chờ |
-| GET | `/messages/with/:handle` | ✔ | Lịch sử tin nhắn với người dùng và tự động đánh dấu đã đọc |
-| POST | `/messages/with/:handle` | ✔ | `{body, attachment?}` — gửi tin nhắn kèm thẻ địa điểm/bộ sưu tập/phòng nhóm (chặn gửi khi có `UserBlock`) |
-
-## 9c. Đánh giá 4 mức & Đóng góp địa điểm (`reviews.ts`, `submissions.ts`)
+## 9b. Đánh giá 4 mức & Đóng góp địa điểm (`reviews.ts`, `submissions.ts`)
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
@@ -473,15 +430,11 @@ client bỏ qua bước PUT, dùng thẳng `publicUrl`.
    `400 {"message":"Tính năng ảnh chưa được cấu hình"}` (gửi `null`/bỏ trống vẫn hợp lệ để
    xoá/giữ nguyên).
 
-## 10a. Định vị, địa danh & điểm neo (`location.ts`)
+## 10a. Định vị & địa danh (`location.ts`)
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
-| GET | `/geocode?q=` | ✔ | Gợi ý địa chỉ qua Nominatim OSM (giới hạn viewbox Đà Nẵng, `limit` 6); cache trong tiến trình 300s; `q` < 2 hoặc > 120 ký tự → `{items: []}` |
 | GET | `/landmarks?q=` | — | `{items: CityLandmark[]}` địa danh nổi tiếng Đà Nẵng (cache `public, max-age=300`) |
-| GET | `/me/anchors` | ✔ | Danh sách điểm neo cá nhân (tối đa 10 mốc/người), `no-store` |
-| POST | `/me/anchors` | ✔ | `{label, kind, lat, lng, address?, isDefault?}` → `201 UserLocationAnchor` |
-| PATCH / DELETE | `/me/anchors/:id` | ✔ | Sửa hoặc xoá điểm neo; kiểm quyền sở hữu (IDOR → `404`) |
 | GET | `/me/location` | ✔ | Vị trí GPS đã đồng bộ (giải mã AES-256-GCM, AAD theo `userId`) |
 | PUT | `/me/location` | ✔ | `{lat, lng}` — mã hoá AES-256-GCM rồi lưu Redis (fallback memory); có rate limit riêng |
 | DELETE | `/me/location` | ✔ | Xoá vị trí đã đồng bộ |
@@ -504,25 +457,16 @@ khi nhà cung cấp bản đồ gặp sự cố.
 | GET / PATCH | `/admin/submissions` (`/:id`) | `admin` / `moderator` | Hàng chờ đề xuất quán; phê duyệt tự sinh bản ghi `places` mới |
 | GET / POST / PATCH | `/admin/places` (`/:id`) | `admin` / `moderator` | Danh sách, tạo và sửa địa điểm |
 | GET / PATCH | `/admin/users` (`/:id`) | `admin` | Danh sách người dùng, đổi vai trò / khoá tài khoản |
-| GET | `/admin/observability` | `admin` | Xem mục 10e bên dưới |
-| GET | `/admin/audit-logs` | `admin` / `moderator` | Nhật ký thao tác quản trị (`audit_logs`) |
 
 > **Giới hạn đã biết:** tạo/sửa địa điểm ở `/admin/places` và phê duyệt `/admin/submissions`
 > hiện **chưa** ghi mảng `tags` vào `place_tags`, chưa xoá cache đọc và chưa tự tính lại vector
 > nhúng — cần chạy `backend/scripts/embed-places.ts` sau khi thêm/sửa quán.
 
-## 10d. Sự kiện tương tác (`/events`) & Client Telemetry (`/telemetry`)
+## 10d. Sự kiện tương tác (`/events`)
 
 | Method | Path | Auth | Ghi chú |
 |---|---|---|---|
 | POST | `/events` | — | Nhận batch `{ events: [{ eventId?, eventType, placeId?, postId?, query?, context?, sessionId?, anonId? }] }` (1–20 event); rate limit 120 req/phút/IP; kiểm `placeId` tồn tại (400 nếu không tồn tại); dedupe 5 phút qua Redis `SET NX EX 300` (fallback in-memory); bulk `INSERT` 1 query (`unnest`); trả `202 { accepted, recorded }` |
-| POST | `/telemetry` | — | Nhận batch `{ items: [{ kind: "error" \| "web-vital", ... }] }` (1–15 item); rate limit 60 req/phút/IP; ghi `client_error` & `web_vital` (`LCP`, `INP`, `CLS`) ra Pino JSON stdout + ring buffer `obs:events`; trả `202 { accepted }` |
-
-## 10e. Giám sát Admin (`/admin/observability`)
-
-| Method | Path | Auth | Ghi chú |
-|---|---|---|---|
-| GET | `/admin/observability` | `admin` | Hỗ trợ `?kind=all\|slow_request\|server_error\|client_error\|web_vital&q=...`. Trả về `latency` (`p50/p95/p99`, `byEndpoint`), `webVitals` ($p_{75}$), `slowSql` (top 10 từ `pg_stat_statements`), `behavior24h` (`interaction_events`), `summary` (`errorCount`, `slowCount`) và `events` từ ring buffer `obs:events`. |
 
 - **Trace Correlation**: Client gửi `X-Request-Id` và W3C `traceparent`; API kế thừa `trace_id` hợp lệ, gắn `X-Request-Id` vào response header và mọi Canonical Log Line.
 
@@ -548,7 +492,6 @@ khi nhà cung cấp bản đồ gặp sự cố.
 | `GET /places/:id` | `public, max-age=60` | kèm `ETag`; `If-None-Match` khớp → `304` không body |
 | `GET /og/place/:id`, `GET /og/post/:id` | `public, max-age=600` (404: `max-age=60`) | HTML meta cho bot preview; nginx `proxy_cache` cache cùng TTL |
 | `GET /places/map` | `public, max-age=30` | kèm `ETag` |
-| `GET /places/daily-picks` | `public, max-age=300` | giống nhau với mọi người; 5 phút ngắn hơn chu kỳ đổi dữ liệu (ngày) |
 | `GET /users/:handle` | `private, no-cache` | `followedByMe` phụ thuộc người xem; buộc revalidate (ETag/304) |
 | `GET /me`, `PATCH /me` | `no-store` | dữ liệu riêng tư |
 | `GET /users/suggestions` | `no-store` | gợi ý cá nhân hoá hoàn toàn (`followedByMe` + thứ tự theo người xem) |

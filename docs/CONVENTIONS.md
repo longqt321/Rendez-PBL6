@@ -8,11 +8,11 @@ Lý do của từng quyết định nằm ở `DECISIONS.md` (D-025 trở đi).
 Trước khi viết một khối `div` + class, kiểm tra `src/components/ui/` (38 file, sinh bằng
 `bunx shadcn@4.23.0 add <name>`). Danh sách hiện có:
 
-`alert` `alert-dialog` `aspect-ratio` `avatar` `badge` `breadcrumb` `button` `card`
-`carousel` `chart` `collapsible` `command` `dialog` `drawer` `dropdown-menu` `empty`
-`field` `hover-card` `input` `input-group` `item` `label` `popover` `progress`
-`radio-group` `scroll-area` `separator` `sheet` `sidebar` `skeleton` `sonner` `spinner`
-`switch` `table` `tabs` `textarea` `toggle` `toggle-group` `tooltip`
+`alert` `alert-dialog` `avatar` `badge` `breadcrumb` `button` `card` `carousel` `chart`
+`checkbox` `command` `dialog` `drawer` `dropdown-menu` `empty` `field` `hover-card`
+`input` `input-group` `item` `label` `popover` `progress` `radio-group` `scroll-area`
+`separator` `sheet` `sidebar` `skeleton` `sonner` `spinner` `switch` `table` `tabs`
+`textarea` `toggle` `toggle-group` `tooltip`
 
 Thiếu component nào thì **cài**, không tự viết:
 

@@ -1555,3 +1555,8 @@ Khi nhận `/goal` yêu cầu làm việc trong **2 tiếng** (từ `17:37:46+07
 **Mistake:** Một lượt trả lời bị xuất toàn ký tự rác đa ngôn ngữ xen lẫn mảnh câu, người dùng phải nhắc "hallucination rồi".
 **Root cause:** Lỗi decode/encode streaming của model output, không phải số liệu sai — toàn bộ số A/B trong lượt đó đọc đúng từ output lệnh thật.
 **Prevention:** Khi xuất kết quả dài tiếng Việt, kiểm tra tính mạch lạc trước khi kết thúc lượt; nếu nghi ngờ lỗi encoding, viết lại nội dung tóm tắt trong lượt kế tiếp thay vì bỏ qua.
+
+## L-078 — 2026-12-17: Phạm vi phình & tài liệu trôi xa mã nguồn trước báo cáo
+- **Lỗi:** Nhiều tính năng dở dang (DM, daily picks, anchors cá nhân, geocode, reranker, collaborators, block) cùng `pg-boss`/worker cũ vẫn còn trong code/schema/docs; báo cáo và README nêu số liệu lệch thực tế (384 chiều, 147 ảnh thiếu, 7 tab admin, 19 router, 31 migration, test pass cũ).
+- **Nguyên nhân gốc:** Mỗi đợt thêm tính năng chỉ cập nhật `BACKLOG.md`, không đồng bộ `DECISIONS.md`/`STACK.md`/`API.md`/báo cáo; không có bước "đóng băng phạm vi + kiểm tra tham chiếu chéo" trước mốc báo cáo.
+- **Quy tắc phòng tránh:** Trước báo cáo luôn chốt phạm vi bảo vệ và cắt dead code trước khi viết tài liệu; sau khi cắt phải chạy `rg` quét tên tính năng đã bỏ trên toàn repo (code + docs + báo cáo) và chạy lại typecheck/lint/test thật rồi mới ghi số liệu. Chỉ ghi `BACKLOG.md` cho việc còn mở; quyết định kiến trúc phải vào `DECISIONS.md` ngay trong cùng đợt.
