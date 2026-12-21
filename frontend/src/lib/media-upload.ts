@@ -15,14 +15,12 @@ export type MediaFolder = "posts" | "places" | "avatars" | "covers"
 export interface MediaUploadTicket {
   uploadUrl: string
   publicUrl: string
-  fallbackUploadUrl?: string
-  fallbackPublicUrl?: string
   key: string
   expiresAt: string
   headers: Record<string, string>
 }
 
-const r2UploadPolicy = wrap(
+const uploadPolicy = wrap(
   retry(handleAll, {
     maxAttempts: 2,
     backoff: new ExponentialBackoff({ initialDelay: 150, maxDelay: 800 }),
@@ -64,16 +62,8 @@ async function putFile(
 }
 
 export async function uploadMediaFile(file: File, ticket: MediaUploadTicket): Promise<string> {
-  try {
-    await r2UploadPolicy.execute(async ({ signal }) => {
-      await putFile(ticket.uploadUrl, file, ticket.headers, signal)
-    })
-    return ticket.publicUrl
-  } catch (primaryError) {
-    if (ticket.fallbackUploadUrl && ticket.fallbackUploadUrl !== ticket.uploadUrl) {
-      await putFile(ticket.fallbackUploadUrl, file, ticket.headers)
-      return ticket.fallbackPublicUrl ?? ticket.publicUrl
-    }
-    throw primaryError
-  }
+  await uploadPolicy.execute(async ({ signal }) => {
+    await putFile(ticket.uploadUrl, file, ticket.headers, signal)
+  })
+  return ticket.publicUrl
 }

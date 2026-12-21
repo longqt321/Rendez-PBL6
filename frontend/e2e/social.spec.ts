@@ -57,7 +57,7 @@ const ONE_PIXEL_PNG = Buffer.from(
 )
 
 test("đăng bài kèm ảnh qua composer", async ({ page }) => {
-  await page.route("https://mock-r2.test/**", (route) =>
+  await page.route("https://mock-media.test/**", (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: ONE_PIXEL_PNG }),
   )
 

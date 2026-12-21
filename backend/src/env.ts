@@ -26,13 +26,6 @@ const envSchema = z.object({
 
   APP_ORIGIN: z.string().url().default("http://localhost:5173"),
 
-  R2_ACCOUNT_ID: z.string().default(""),
-  R2_ACCESS_KEY_ID: z.string().default(""),
-  R2_SECRET_ACCESS_KEY: z.string().default(""),
-  R2_BUCKET: z.string().default(""),
-
-  R2_PUBLIC_BASE_URL: z.string().url().or(z.literal("")).default(""),
-
   SMTP_HOST: z.string().default(""),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
   SMTP_USER: z.string().default(""),
@@ -68,12 +61,6 @@ export const env = {
   ...parsed.data,
   corsOrigins,
   trustedProxies,
-
-  r2Configured:
-    parsed.data.R2_ACCOUNT_ID.length > 0 &&
-    parsed.data.R2_ACCESS_KEY_ID.length > 0 &&
-    parsed.data.R2_SECRET_ACCESS_KEY.length > 0 &&
-    parsed.data.R2_BUCKET.length > 0,
 
   mailConfigured:
     parsed.data.SMTP_HOST.length > 0 &&

@@ -3,18 +3,16 @@ import { z } from "zod"
 import { MAX_MEDIA_FILE_SIZE } from "@rendez/schema"
 import type { AppEnv } from "../app"
 import { ApiError } from "../lib/errors"
-import { env } from "../env"
-import { logger } from "../lib/logger"
 import {
+  buildObjectKey,
   contentTypeForFilename,
-  isLocalMediaFallbackEnabled,
+  extensionForContentType,
   readLocalMedia,
   saveLocalMedia,
   signLocalUploadUrl,
   verifyLocalUploadSignature,
 } from "../lib/media-storage"
 import { rateLimit } from "../lib/rate-limit"
-import { buildObjectKey, extensionForContentType, presignPutAsync } from "../lib/r2"
 import { requireAuth } from "../lib/session"
 
 const FOLDERS = ["posts", "places", "avatars", "covers"] as const
@@ -50,11 +48,6 @@ export function createMediaRouter() {
 
     rateLimit({ scope: "media", limit: 60, windowSeconds: 3600, byUser: true }),
     async (c) => {
-      const localFallback = isLocalMediaFallbackEnabled()
-      if (!env.r2Configured && !localFallback) {
-        throw new ApiError(503, "Tính năng upload ảnh chưa được cấu hình")
-      }
-
       const raw = await c.req.json<unknown>().catch(() => null)
       const parsed = mediaInputSchema.safeParse(raw)
       if (!parsed.success) {
@@ -79,48 +72,10 @@ export function createMediaRouter() {
         expiresInSeconds: UPLOAD_TTL_SECONDS,
       })
 
-      if (env.r2Configured) {
-        const presigned = await presignPutAsync(
-          {
-            accountId: env.R2_ACCOUNT_ID,
-            accessKeyId: env.R2_ACCESS_KEY_ID,
-            secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-            bucket: env.R2_BUCKET,
-            publicBaseUrl: env.R2_PUBLIC_BASE_URL,
-          },
-          {
-            key,
-            expiresInSeconds: UPLOAD_TTL_SECONDS,
-            contentType: parsed.data.contentType,
-            contentLength,
-          },
-        )
-
-        return c.json(
-          {
-            uploadUrl: presigned.url,
-            publicUrl: presigned.publicUrl,
-            ...(localFallback
-              ? {
-                  fallbackUploadUrl: localTicket.uploadUrl,
-                  fallbackPublicUrl: localTicket.publicUrl,
-                }
-              : {}),
-            key: presigned.key,
-            expiresAt: presigned.expiresAt,
-            headers: presigned.headers,
-          },
-          201,
-        )
-      }
-
-      logger.warn({ userId, key }, "R2 chưa cấu hình — dùng local media fallback storage")
       return c.json(
         {
           uploadUrl: localTicket.uploadUrl,
           publicUrl: localTicket.publicUrl,
-          fallbackUploadUrl: localTicket.uploadUrl,
-          fallbackPublicUrl: localTicket.publicUrl,
           key,
           expiresAt: localTicket.expiresAt,
           headers: {

@@ -1,60 +1,58 @@
 import { describe, expect, it, vi } from "vitest"
 import { uploadMediaFile, type MediaUploadTicket } from "./media-upload"
 
-describe("uploadMediaFile resilience & fallback", () => {
-  it("trả publicUrl khi primary upload (R2) thành công", async () => {
+function makeTicket(): MediaUploadTicket {
+  return {
+    uploadUrl: "http://localhost:5173/api/v1/media/upload/posts/u1/a.jpg?expires=1&sig=ok",
+    publicUrl: "http://localhost:5173/api/v1/media/files/posts/u1/a.jpg",
+    key: "posts/u1/a.jpg",
+    expiresAt: new Date(Date.now() + 600_000).toISOString(),
+    headers: { "Content-Type": "image/jpeg" },
+  }
+}
+
+describe("uploadMediaFile", () => {
+  it("PUT lên kho cục bộ và trả publicUrl", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)
 
+    const ticket = makeTicket()
     const file = new File(["img-bytes"], "photo.jpg", { type: "image/jpeg" })
-    const ticket: MediaUploadTicket = {
-      uploadUrl: "https://acct.r2.cloudflarestorage.com/bucket/posts/u1/a.jpg",
-      publicUrl: "https://cdn.rendez.test/posts/u1/a.jpg",
-      fallbackUploadUrl: "http://localhost:8000/api/v1/media/upload/posts/u1/a.jpg?sig=ok",
-      fallbackPublicUrl: "http://localhost:8000/api/v1/media/files/posts/u1/a.jpg",
-      key: "posts/u1/a.jpg",
-      expiresAt: new Date(Date.now() + 600_000).toISOString(),
-      headers: { "Content-Type": "image/jpeg" },
-    }
-
     const url = await uploadMediaFile(file, ticket)
+
     expect(url).toBe(ticket.publicUrl)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0]?.[0]).toBe(ticket.uploadUrl)
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined
+    expect(init?.method).toBe("PUT")
 
     vi.unstubAllGlobals()
   })
 
-  it("tự động chuyển sang fallbackUploadUrl (Local Storage) khi R2 gặp lỗi", async () => {
-    const fetchMock = vi.fn((input: string | URL | Request) => {
-      const url =
-        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
-      if (url.includes("r2.cloudflarestorage.com")) {
-        return Promise.resolve(new Response("R2 Unavailable", { status: 503 }))
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))
-    })
+  it("retry sang lần 2 khi lần đầu lỗi 503", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("Unavailable", { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)
 
-    const file = new File(["img-bytes"], "photo.png", { type: "image/png" })
-    const ticket: MediaUploadTicket = {
-      uploadUrl: "https://acct.r2.cloudflarestorage.com/bucket/posts/u1/b.png",
-      publicUrl: "https://cdn.rendez.test/posts/u1/b.png",
-      fallbackUploadUrl: "http://localhost:8000/api/v1/media/upload/posts/u1/b.png?sig=ok",
-      fallbackPublicUrl: "http://localhost:8000/api/v1/media/files/posts/u1/b.png",
-      key: "posts/u1/b.png",
-      expiresAt: new Date(Date.now() + 600_000).toISOString(),
-      headers: { "Content-Type": "image/png" },
-    }
+    const url = await uploadMediaFile(
+      new File(["img"], "a.jpg", { type: "image/jpeg" }),
+      makeTicket(),
+    )
+    expect(url).toBe(makeTicket().publicUrl)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
 
-    const url = await uploadMediaFile(file, ticket)
-    expect(url).toBe(ticket.fallbackPublicUrl)
+    vi.unstubAllGlobals()
+  })
 
-    expect(
-      fetchMock.mock.calls.some(
-        ([u]) => typeof u === "string" && u.includes("/api/v1/media/upload/"),
-      ),
-    ).toBe(true)
+  it("ném lỗi khi kho liên tục trả 503", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("Unavailable", { status: 503 }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(
+      uploadMediaFile(new File(["img"], "b.png", { type: "image/png" }), makeTicket()),
+    ).rejects.toThrow()
 
     vi.unstubAllGlobals()
   })

@@ -6,7 +6,9 @@ import { registerVerifiedUser } from "./helpers/auth"
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
-const CDN = "https://cdn.rendez.test"
+const APP_ORIGIN = "http://localhost:5173"
+const MEDIA_BASE = `${APP_ORIGIN}/api/v1/media/files`
+const CDN = MEDIA_BASE
 const suffix = Math.random().toString(36).slice(2, 8)
 
 beforeAll(async () => {
@@ -14,11 +16,6 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  process.env.R2_ACCOUNT_ID = "acct-test"
-  process.env.R2_ACCESS_KEY_ID = "AKIDTEST"
-  process.env.R2_SECRET_ACCESS_KEY = "s".repeat(32)
-  process.env.R2_BUCKET = "rendez-media"
-  process.env.R2_PUBLIC_BASE_URL = CDN
 
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
@@ -135,12 +132,12 @@ describe("ảnh bài đăng", () => {
     })
   })
 
-  test("subdomain khác của domain CDN → 400", async () => {
+  test("origin khác domain ảnh → 400", async () => {
     const res = await call("/api/v1/posts", {
       method: "POST",
       cookie: author.cookie,
       body: createPostBody("Subdomain lạ", [
-        `https://evil.cdn.rendez.test/posts/${author.id}/x.jpg`,
+        `http://evil.localhost:5173/api/v1/media/files/posts/${author.id}/x.jpg`,
       ]),
     })
     expect(res.status).toBe(400)
@@ -166,7 +163,7 @@ describe("ảnh bài đăng", () => {
       method: "POST",
       cookie: author.cookie,
       body: createPostBody("URL có userinfo", [
-        `https://user:pass@cdn.rendez.test/posts/${author.id}/x.jpg`,
+        `http://user:pass@localhost:5173/api/v1/media/files/posts/${author.id}/x.jpg`,
       ]),
     })
     expect(res.status).toBe(400)

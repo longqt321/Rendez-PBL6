@@ -5,6 +5,7 @@ import { registerVerifiedUser } from "./helpers/auth"
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
+const APP_ORIGIN = "http://localhost:5173"
 const suffix = Math.random().toString(36).slice(2, 8)
 
 beforeAll(async () => {
@@ -12,11 +13,6 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  process.env.R2_ACCOUNT_ID = "acct-test"
-  process.env.R2_ACCESS_KEY_ID = "AKIDTEST"
-  process.env.R2_SECRET_ACCESS_KEY = "s".repeat(32)
-  process.env.R2_BUCKET = "rendez-media"
-  process.env.R2_PUBLIC_BASE_URL = "https://cdn.rendez.test"
 
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
@@ -35,8 +31,8 @@ function call(path: string, init: RequestInit & { cookie?: string } = {}) {
   return app.request(path, { ...init, headers })
 }
 
-describe("POST /media khi R2 đã cấu hình", () => {
-  test("trả presigned PUT + publicUrl, key do server sinh", async () => {
+describe("POST /media (kho cục bộ)", () => {
+  test("trả URL upload nội bộ có chữ ký + publicUrl, key do server sinh", async () => {
     const cookie = (
       await registerVerifiedUser(app, prisma, {
         name: "Người Ảnh",
@@ -61,15 +57,18 @@ describe("POST /media khi R2 đã cấu hình", () => {
       headers: Record<string, string>
     }
     const url = new URL(body.uploadUrl)
-    expect(url.host).toBe("acct-test.r2.cloudflarestorage.com")
-
-    expect(url.pathname.startsWith("/rendez-media/posts/")).toBe(true)
+    expect(url.origin).toBe(APP_ORIGIN)
+    expect(url.pathname.startsWith("/api/v1/media/upload/posts/")).toBe(true)
     expect(url.pathname.endsWith(".jpg")).toBe(true)
-    expect(url.searchParams.get("X-Amz-Algorithm")).toBe("AWS4-HMAC-SHA256")
+    expect(url.searchParams.get("expires")).toBeTruthy()
+    expect(url.searchParams.get("contentType")).toBe("image/jpeg")
+    expect(url.searchParams.get("sig")).toBeTruthy()
+    expect(url.searchParams.has("X-Amz-Signature")).toBe(false)
 
-    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host")
     expect(body.headers["Content-Type"]).toBe("image/jpeg")
-    expect(body.publicUrl).toBe(`https://cdn.rendez.test/${body.key}`)
+    expect(body.key.startsWith("posts/")).toBe(true)
+    expect(body.publicUrl).toBe(`${APP_ORIGIN}/api/v1/media/files/${body.key}`)
+    expect(body).not.toHaveProperty("fallbackUploadUrl")
     expect(Number(new Date(body.expiresAt)) - Date.now()).toBeGreaterThan(500_000)
   })
 
@@ -91,7 +90,7 @@ describe("POST /media khi R2 đã cấu hình", () => {
     expect(((await res.json()) as { message: string }).message).toContain("ảnh")
   })
 
-  test("folder avatars/covers trả presigned đúng thư mục hồ sơ", async () => {
+  test("folder avatars/covers tải lên đúng thư mục hồ sơ", async () => {
     const cookie = (
       await registerVerifiedUser(app, prisma, {
         name: "Người Hồ Sơ",
@@ -108,9 +107,9 @@ describe("POST /media khi R2 đã cấu hình", () => {
       })
       expect(res.status).toBe(201)
       const body = (await res.json()) as { uploadUrl: string; publicUrl: string; key: string }
-      expect(new URL(body.uploadUrl).pathname).toContain(`/rendez-media/${folder}/`)
+      expect(new URL(body.uploadUrl).pathname).toContain(`/api/v1/media/upload/${folder}/`)
       expect(body.key.startsWith(`${folder}/`)).toBe(true)
-      expect(body.publicUrl).toBe(`https://cdn.rendez.test/${body.key}`)
+      expect(body.publicUrl).toBe(`${APP_ORIGIN}/api/v1/media/files/${body.key}`)
     }
   })
 
@@ -177,8 +176,7 @@ describe("POST /media khi R2 đã cấu hình", () => {
       uploadUrl: string
       headers: Record<string, string>
     }
-    const url = new URL(body.uploadUrl)
-    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-type;host")
+    expect(new URL(body.uploadUrl).searchParams.get("sig")).toBeTruthy()
     expect(body.headers["Content-Type"]).toBe("image/png")
     expect(body.headers["Content-Length"]).toBe(String(1024 * 500))
   })

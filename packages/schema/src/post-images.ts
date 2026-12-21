@@ -12,8 +12,6 @@ export interface ValidatePostImageUrlsOptions {
   userId: string;
 
   publicBaseUrl: string;
-
-  fallbackBaseUrl?: string;
 }
 
 export type PostImageValidation =
@@ -52,24 +50,22 @@ function checkOwnedMediaUrl(
   return null;
 }
 
-function checkOwnedMediaAgainstBases(
+function checkOwnedMediaAgainstBase(
   url: string,
-  bases: readonly string[],
+  rawBase: string,
   folder: string,
   userId: string,
 ): string | null {
-  let lastError: string | null = POST_IMAGE_INVALID_MESSAGE;
-  for (const rawBase of bases) {
-    if (!rawBase) continue;
-    const base = new URL(rawBase);
-    const basePath = base.pathname.replace(/\/$/, "");
-    const expectedPrefix = `${basePath}/${folder}/${userId}/`;
-    const error = checkOwnedMediaUrl(url, base, expectedPrefix);
-    if (error === null) return null;
-    if (error === POST_IMAGE_TOO_LONG_MESSAGE) return error;
-    lastError = error;
+  if (!rawBase) return POST_IMAGE_INVALID_MESSAGE;
+  let base: URL;
+  try {
+    base = new URL(rawBase);
+  } catch {
+    return POST_IMAGE_INVALID_MESSAGE;
   }
-  return lastError;
+  const basePath = base.pathname.replace(/\/$/, "");
+  const expectedPrefix = `${basePath}/${folder}/${userId}/`;
+  return checkOwnedMediaUrl(url, base, expectedPrefix);
 }
 
 export function validatePostImageUrls(
@@ -84,14 +80,10 @@ export function validatePostImageUrls(
     return { ok: false, message: POST_IMAGE_DUPLICATE_MESSAGE };
   }
 
-  const bases = [options.publicBaseUrl, options.fallbackBaseUrl].filter(
-    (b): b is string => Boolean(b && b.trim().length > 0),
-  );
-
   for (const url of images) {
-    const error = checkOwnedMediaAgainstBases(
+    const error = checkOwnedMediaAgainstBase(
       url,
-      bases,
+      options.publicBaseUrl,
       "posts",
       options.userId,
     );
@@ -109,8 +101,6 @@ export interface ValidateProfileImageUrlOptions {
   folder: ProfileMediaFolder;
 
   publicBaseUrl: string;
-
-  fallbackBaseUrl?: string;
 }
 
 export type ProfileImageValidation =
@@ -122,12 +112,9 @@ export function validateProfileImageUrl(
 ): ProfileImageValidation {
   if (url == null || url === "") return { ok: true };
 
-  const bases = [options.publicBaseUrl, options.fallbackBaseUrl].filter(
-    (b): b is string => Boolean(b && b.trim().length > 0),
-  );
-  const error = checkOwnedMediaAgainstBases(
+  const error = checkOwnedMediaAgainstBase(
     url,
-    bases,
+    options.publicBaseUrl,
     options.folder,
     options.userId,
   );

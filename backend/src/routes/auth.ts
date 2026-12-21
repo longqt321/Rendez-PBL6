@@ -8,8 +8,7 @@ import {
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
 import { auth, verifyEmailCallbackUrl } from "../lib/auth"
-import { isLocalMediaFallbackEnabled, localMediaBaseUrl } from "../lib/media-storage"
-import { env } from "../env"
+import { localMediaBaseUrl } from "../lib/media-storage"
 import { ApiError } from "../lib/errors"
 import { logger } from "../lib/logger"
 import { recordAuditLogSafe } from "../lib/audit-log"
@@ -90,23 +89,13 @@ function validateProfileImages(
   userId: string,
   urls: { url: string | null | undefined; folder: ProfileMediaFolder }[],
 ): void {
-  const hasImage = urls.some(({ url }) => url != null && url !== "")
-  const localFallback = isLocalMediaFallbackEnabled()
-  const hasR2Public = env.r2Configured && env.R2_PUBLIC_BASE_URL.length > 0
-
-  if (hasImage && !hasR2Public && !localFallback) {
-    throw new ApiError(400, "Tính năng ảnh chưa được cấu hình")
-  }
-
-  const fallbackBaseUrl = localFallback ? localMediaBaseUrl() : undefined
-  const publicBaseUrl = hasR2Public ? env.R2_PUBLIC_BASE_URL : (fallbackBaseUrl ?? "")
+  const publicBaseUrl = localMediaBaseUrl()
 
   for (const { url, folder } of urls) {
     const result = validateProfileImageUrl(url, {
       userId,
       folder,
       publicBaseUrl,
-      fallbackBaseUrl,
     })
     if (!result.ok) throw new ApiError(400, result.message)
   }

@@ -184,7 +184,7 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
         piiMasked,
         redisConnected: Boolean(redis?.connected),
         mailConfigured: env.mailConfigured,
-        mediaStorage: env.r2Configured ? "r2" : "local",
+        mediaStorage: "local",
         demoAutoVerifyEmail: process.env.DEMO_AUTO_VERIFY_EMAIL === "true",
       },
       venues: {

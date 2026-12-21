@@ -15,13 +15,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  process.env.MEDIA_LOCAL_FALLBACK = "true"
   process.env.BETTER_AUTH_URL = "http://localhost:8000"
-  delete process.env.R2_ACCOUNT_ID
-  delete process.env.R2_ACCESS_KEY_ID
-  delete process.env.R2_SECRET_ACCESS_KEY
-  delete process.env.R2_BUCKET
-  delete process.env.R2_PUBLIC_BASE_URL
 
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
@@ -50,7 +44,6 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
   test("parsePriceLevel đọc đúng chuỗi giá VNĐ của dataset và priceLevelFor giữ nguyên mức Admin đặt", async () => {
     const { parsePriceLevel, priceLevelFor } = await import("../scripts/seed")
 
-
     expect(parsePriceLevel("1-100.000\u00a0₫")).toBe(1)
     expect(parsePriceLevel("1-200.000\u00a0₫")).toBe(2)
     expect(parsePriceLevel("1-300.000\u00a0₫")).toBe(3)
@@ -62,7 +55,6 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
     expect(parsePriceLevel("")).toBeNull()
     expect(parsePriceLevel("Liên hệ")).toBeNull()
 
-
     expect(priceLevelFor({ priceLevel: null }, "dev")).toBeNull()
     expect(priceLevelFor({ priceLevel: null }, "prod")).toBeNull()
     expect(priceLevelFor({ priceLevel: null }, "test")).toBe(1)
@@ -70,8 +62,6 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
   })
 
   test("SEED_MODE=prod không xoá place tự tạo và không ghi đè chỉnh sửa của Admin", async () => {
-
-
     const priceBackfillId = "quan-lanh-1109-nguyen-tat-thanh-xuan-ha-thanh-khe"
 
     const existing = await prisma.place.findFirstOrThrow({
@@ -96,8 +86,6 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
         publishedAt: new Date(),
       },
     })
-
-
 
     await prisma.place.update({
       where: { id: priceBackfillId },
@@ -133,7 +121,6 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
     })
     expect(preservedCustom?.id).toBe(customId)
 
-
     const backfilled = await prisma.place.findUnique({
       where: { id: priceBackfillId },
       select: { priceLevel: true },
@@ -142,8 +129,8 @@ describe("resolveSeedMode & non-destructive SEED_MODE=prod", () => {
   }, 30_000)
 })
 
-describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
-  test("POST /media -> PUT /media/upload -> GET /media/files -> POST /posts hoạt động khi R2 tắt", async () => {
+describe("Media Local Storage & OSM Tile Proxy Resilience", () => {
+  test("POST /media -> PUT /media/upload -> GET /media/files -> POST /posts dùng kho cục bộ", async () => {
     const user = await registerVerifiedUser(app, prisma, {
       name: "Người Dự Phòng",
       email: `fallback_${suffix}@rendez.test`,
@@ -163,8 +150,6 @@ describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
     const ticket = (await ticketRes.json()) as {
       uploadUrl: string
       publicUrl: string
-      fallbackUploadUrl: string
-      fallbackPublicUrl: string
       key: string
     }
     UPLOAD_TEST_KEYS.push(ticket.key)
@@ -201,7 +186,7 @@ describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
         Cookie: user.cookie,
       },
       body: JSON.stringify({
-        caption: "Bài viết dùng local storage dự phòng khi R2 tắt",
+        caption: "Bài viết dùng kho ảnh cục bộ",
         images: [ticket.publicUrl],
       }),
     })
@@ -215,10 +200,9 @@ describe("Media Local Fallback & OSM Tile Proxy Resilience", () => {
     expect(badRes.status).toBe(400)
 
     const originalFetch = globalThis.fetch
-    globalThis.fetch = Object.assign(
-      () => Promise.reject(new Error("Simulated network outage")),
-      { preconnect: originalFetch.preconnect },
-    )
+    globalThis.fetch = Object.assign(() => Promise.reject(new Error("Simulated network outage")), {
+      preconnect: originalFetch.preconnect,
+    })
 
     try {
       const tileRes = await app.request("/api/v1/tiles/19/419712/231840.png")

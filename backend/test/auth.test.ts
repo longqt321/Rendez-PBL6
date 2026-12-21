@@ -18,12 +18,6 @@ beforeAll(async () => {
 
   process.env.CORS_ORIGINS = "http://localhost:5173"
 
-  process.env.R2_ACCOUNT_ID = ""
-  process.env.R2_ACCESS_KEY_ID = ""
-  process.env.R2_SECRET_ACCESS_KEY = ""
-  process.env.R2_BUCKET = ""
-  process.env.R2_PUBLIC_BASE_URL = ""
-
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
   app = createApp()
@@ -213,7 +207,7 @@ describe("auth + hồ sơ", () => {
     expect(res.status).toBe(400)
   })
 
-  test("PATCH /me từ chối ảnh hồ sơ khi R2 chưa cấu hình", async () => {
+  test("PATCH /me từ chối ảnh hồ sơ ngoài kho cục bộ", async () => {
     const res = await call("/api/v1/me", {
       method: "PATCH",
       cookie,
@@ -226,10 +220,12 @@ describe("auth + hồ sơ", () => {
       }),
     })
     expect(res.status).toBe(400)
-    expect(((await res.json()) as { message: string }).message).toContain("chưa được cấu hình")
+    expect(((await res.json()) as { message: string }).message).toBe(
+      "Ảnh không hợp lệ hoặc không thuộc tài khoản của bạn",
+    )
   })
 
-  test("PATCH /me vẫn nhận avatarUrl/coverUrl null (xoá ảnh) khi R2 chưa cấu hình", async () => {
+  test("PATCH /me vẫn nhận avatarUrl/coverUrl null (xoá ảnh)", async () => {
     const res = await call("/api/v1/me", {
       method: "PATCH",
       cookie,

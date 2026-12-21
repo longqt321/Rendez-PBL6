@@ -46,7 +46,7 @@ export const MOCK_IMAGE_EXTENSIONS: Record<string, string> = {
   "image/avif": "avif",
 }
 
-export const MOCK_STORAGE_HOST = "mock-r2.test"
+export const MOCK_STORAGE_HOST = "mock-media.test"
 
 export function patchFetchForMockStorage(): void {
   const target = globalThis as { fetch: typeof fetch; __rendezMockFetchPatched?: boolean }

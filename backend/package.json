@@ -28,7 +28,6 @@
     "@turf/boolean-point-in-polygon": "^7.4.0",
     "@turf/distance": "^7.4.0",
     "@turf/helpers": "^7.4.0",
-    "aws4fetch": "^1.0.20",
     "better-auth": "1.7.19",
     "cockatiel": "^4.0.0",
     "croner": "^11.1.0",

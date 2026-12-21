@@ -10,10 +10,9 @@ import {
   validatePostImageUrls,
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
-import { env } from "../env"
 import { UUID_ID_RE, decodeCursor, encodeCursor, requireUuid } from "../lib/cursor"
 import { createTtlCache } from "../lib/http-cache"
-import { isLocalMediaFallbackEnabled, localMediaBaseUrl } from "../lib/media-storage"
+import { localMediaBaseUrl } from "../lib/media-storage"
 import { ApiError } from "../lib/errors"
 import { idempotency } from "../lib/idempotency"
 import { prisma } from "../lib/prisma"
@@ -47,20 +46,9 @@ const createPostSchema = z.object({
 })
 
 function validatePostImages(images: string[] | undefined, userId: string): string[] {
-  const localFallback = isLocalMediaFallbackEnabled()
-  const hasR2Public = env.r2Configured && env.R2_PUBLIC_BASE_URL.length > 0
-
-  if (images && images.length > 0 && !hasR2Public && !localFallback) {
-    throw new ApiError(400, "Tính năng ảnh chưa được cấu hình")
-  }
-
-  const fallbackBaseUrl = localFallback ? localMediaBaseUrl() : undefined
-  const publicBaseUrl = hasR2Public ? env.R2_PUBLIC_BASE_URL : (fallbackBaseUrl ?? "")
-
   const result = validatePostImageUrls(images, {
     userId,
-    publicBaseUrl,
-    fallbackBaseUrl,
+    publicBaseUrl: localMediaBaseUrl(),
   })
   if (!result.ok) throw new ApiError(400, result.message)
 

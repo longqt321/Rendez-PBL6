@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto"
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
+import { IMAGE_CONTENT_TYPES } from "@rendez/schema"
 import { createStorage } from "unstorage"
 import fsLiteDriver from "unstorage/drivers/fs-lite"
 import { env } from "../env"
@@ -26,13 +27,6 @@ function signPayload(key: string, contentType: string, expiresAtSec: number): st
   return createHmac("sha256", env.BETTER_AUTH_SECRET)
     .update(`${key}|${contentType}|${expiresAtSec}`, "utf8")
     .digest("hex")
-}
-
-export function isLocalMediaFallbackEnabled(): boolean {
-  return (
-    process.env.MEDIA_LOCAL_FALLBACK === "true" ||
-    (process.env.NODE_ENV !== "test" && process.env.MEDIA_LOCAL_FALLBACK !== "false")
-  )
 }
 
 function publicOrigin(): string {
@@ -102,4 +96,20 @@ export async function readLocalMedia(key: string): Promise<Uint8Array | null> {
 export function contentTypeForFilename(filename: string): string {
   const ext = filename.split(".").pop()?.toLowerCase() ?? ""
   return CONTENT_TYPE_BY_EXT[ext] ?? "application/octet-stream"
+}
+
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+}
+
+export function extensionForContentType(contentType: string): string | null {
+  if (!(IMAGE_CONTENT_TYPES as readonly string[]).includes(contentType)) return null
+  return IMAGE_EXTENSIONS[contentType] ?? null
+}
+
+export function buildObjectKey(folder: string, userId: string, extension: string): string {
+  return `${folder}/${userId}/${randomUUID()}.${extension}`
 }

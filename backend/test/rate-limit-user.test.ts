@@ -12,11 +12,6 @@ beforeAll(async () => {
   process.env.DATABASE_URL = url
   process.env.LOG_LEVEL = "error"
   process.env.NODE_ENV = "test"
-  process.env.R2_ACCOUNT_ID = "acct-test"
-  process.env.R2_ACCESS_KEY_ID = "AKIDTEST"
-  process.env.R2_SECRET_ACCESS_KEY = "s".repeat(32)
-  process.env.R2_BUCKET = "rendez-media"
-  process.env.R2_PUBLIC_BASE_URL = "https://cdn.rendez.test"
 
   const { createApp } = await import("../src/app")
   prisma = (await import("../src/lib/prisma")).prisma
