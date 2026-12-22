@@ -1,0 +1,307 @@
+{
+  "benchmark": "NanoBEIR-vi public-ground-truth retrieval benchmark",
+  "dataset": "sionic-ai/NanoBEIR-vi",
+  "tasks": [
+    {
+      "task": "NanoQuoraRetrieval",
+      "corpusDocsTotal": 5046,
+      "docs": 700,
+      "queries": 50,
+      "qrels": 70,
+      "capped": true,
+      "cap": 700,
+      "dynamicK": 52,
+      "metrics": {
+        "bm25": {
+          "ndcg10": 0.8838,
+          "recall10": 0.9387,
+          "mrr10": 0.895
+        },
+        "dense": {
+          "ndcg10": 0.9964,
+          "recall10": 1,
+          "mrr10": 1
+        },
+        "rrf60": {
+          "ndcg10": 0.948,
+          "recall10": 0.996,
+          "mrr10": 0.9487
+        },
+        "dynK": {
+          "ndcg10": 0.948,
+          "recall10": 0.996,
+          "mrr10": 0.9487
+        },
+        "weightedRrf": {
+          "ndcg10": 0.9679,
+          "recall10": 1,
+          "mrr10": 0.9689
+        }
+      },
+      "significance": {
+        "dense-bm25": {
+          "ndcg10": {
+            "meanDelta": 0.1125634687601123,
+            "ciLow": 0.05442582748730122,
+            "ciHigh": 0.1826726950830604,
+            "pOneSided": 0
+          },
+          "recall10": {
+            "meanDelta": 0.06133333333333334,
+            "ciLow": 0.008,
+            "ciHigh": 0.128,
+            "pOneSided": 0.0153
+          },
+          "mrr": {
+            "meanDelta": 0.105,
+            "ciLow": 0.04,
+            "ciHigh": 0.18,
+            "pOneSided": 0.0001
+          }
+        },
+        "rrf60-dense": {
+          "ndcg10": {
+            "meanDelta": -0.04837509816134453,
+            "ciLow": -0.09028206817197754,
+            "ciHigh": -0.01475828911217534,
+            "pOneSided": 1
+          },
+          "recall10": {
+            "meanDelta": -0.003999999999999999,
+            "ciLow": -0.011999999999999997,
+            "ciHigh": 0,
+            "pOneSided": 1
+          },
+          "mrr": {
+            "meanDelta": -0.051333333333333335,
+            "ciLow": -0.10600000000000001,
+            "ciHigh": -0.01,
+            "pOneSided": 1
+          }
+        },
+        "rrf60-bm25": {
+          "ndcg10": {
+            "meanDelta": 0.06418837059876777,
+            "ciLow": 0.028008703904932177,
+            "ciHigh": 0.10748742884338873,
+            "pOneSided": 0
+          },
+          "recall10": {
+            "meanDelta": 0.05733333333333333,
+            "ciLow": 0.004000000000000001,
+            "ciHigh": 0.124,
+            "pOneSided": 0.0153
+          },
+          "mrr": {
+            "meanDelta": 0.05366666666666666,
+            "ciLow": 0.013999999999999999,
+            "ciHigh": 0.10166666666666666,
+            "pOneSided": 0.0012
+          }
+        },
+        "dynK-rrf60": {
+          "ndcg10": {
+            "meanDelta": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "pOneSided": 1
+          },
+          "recall10": {
+            "meanDelta": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "pOneSided": 1
+          },
+          "mrr": {
+            "meanDelta": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "pOneSided": 1
+          }
+        },
+        "weightedRrf-rrf60": {
+          "ndcg10": {
+            "meanDelta": 0.019895968240055815,
+            "ciLow": 0.0027779112605326663,
+            "ciHigh": 0.04301840340307977,
+            "pOneSided": 0.0003
+          },
+          "recall10": {
+            "meanDelta": 0.003999999999999999,
+            "ciLow": 0,
+            "ciHigh": 0.011999999999999997,
+            "pOneSided": 0.3598
+          },
+          "mrr": {
+            "meanDelta": 0.02022222222222222,
+            "ciLow": 0,
+            "ciHigh": 0.050222222222222224,
+            "pOneSided": 0.0433
+          }
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "queries": 50,
+    "metrics": {
+      "bm25": {
+        "ndcg10": 0.8838,
+        "recall10": 0.9387,
+        "mrr10": 0.895
+      },
+      "dense": {
+        "ndcg10": 0.9964,
+        "recall10": 1,
+        "mrr10": 1
+      },
+      "rrf60": {
+        "ndcg10": 0.948,
+        "recall10": 0.996,
+        "mrr10": 0.9487
+      },
+      "dynK": {
+        "ndcg10": 0.948,
+        "recall10": 0.996,
+        "mrr10": 0.9487
+      },
+      "weightedRrf": {
+        "ndcg10": 0.9679,
+        "recall10": 1,
+        "mrr10": 0.9689
+      }
+    },
+    "significance": {
+      "dense-bm25": {
+        "ndcg10": {
+          "meanDelta": 0.1125634687601123,
+          "ciLow": 0.05442582748730122,
+          "ciHigh": 0.1826726950830604,
+          "pOneSided": 0
+        },
+        "recall10": {
+          "meanDelta": 0.06133333333333334,
+          "ciLow": 0.008,
+          "ciHigh": 0.128,
+          "pOneSided": 0.0153
+        },
+        "mrr": {
+          "meanDelta": 0.105,
+          "ciLow": 0.04,
+          "ciHigh": 0.18,
+          "pOneSided": 0.0001
+        }
+      },
+      "rrf60-dense": {
+        "ndcg10": {
+          "meanDelta": -0.04837509816134453,
+          "ciLow": -0.09028206817197754,
+          "ciHigh": -0.01475828911217534,
+          "pOneSided": 1
+        },
+        "recall10": {
+          "meanDelta": -0.003999999999999999,
+          "ciLow": -0.011999999999999997,
+          "ciHigh": 0,
+          "pOneSided": 1
+        },
+        "mrr": {
+          "meanDelta": -0.051333333333333335,
+          "ciLow": -0.10600000000000001,
+          "ciHigh": -0.01,
+          "pOneSided": 1
+        }
+      },
+      "rrf60-bm25": {
+        "ndcg10": {
+          "meanDelta": 0.06418837059876777,
+          "ciLow": 0.028008703904932177,
+          "ciHigh": 0.10748742884338873,
+          "pOneSided": 0
+        },
+        "recall10": {
+          "meanDelta": 0.05733333333333333,
+          "ciLow": 0.004000000000000001,
+          "ciHigh": 0.124,
+          "pOneSided": 0.0153
+        },
+        "mrr": {
+          "meanDelta": 0.05366666666666666,
+          "ciLow": 0.013999999999999999,
+          "ciHigh": 0.10166666666666666,
+          "pOneSided": 0.0012
+        }
+      },
+      "dynK-rrf60": {
+        "ndcg10": {
+          "meanDelta": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "pOneSided": 1
+        },
+        "recall10": {
+          "meanDelta": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "pOneSided": 1
+        },
+        "mrr": {
+          "meanDelta": 0,
+          "ciLow": 0,
+          "ciHigh": 0,
+          "pOneSided": 1
+        }
+      },
+      "weightedRrf-rrf60": {
+        "ndcg10": {
+          "meanDelta": 0.019895968240055815,
+          "ciLow": 0.0027779112605326663,
+          "ciHigh": 0.04301840340307977,
+          "pOneSided": 0.0003
+        },
+        "recall10": {
+          "meanDelta": 0.003999999999999999,
+          "ciLow": 0,
+          "ciHigh": 0.011999999999999997,
+          "pOneSided": 0.3598
+        },
+        "mrr": {
+          "meanDelta": 0.02022222222222222,
+          "ciLow": 0,
+          "ciHigh": 0.050222222222222224,
+          "pOneSided": 0.0433
+        }
+      }
+    }
+  },
+  "config": {
+    "embeddingModel": "Xenova/bge-m3 (CPU q8, 1024d, service)",
+    "embeddingUrl": "http://172.25.0.3:8001/embed",
+    "embeddingBatch": 16,
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "rrfK": 60,
+    "dynamicKFormula": "max(10, floor(2 * sqrt(corpusSize)))",
+    "fusionPool": 100,
+    "weightedRrf": {
+      "lexical": 1,
+      "dense": 1.4,
+      "k": 60
+    },
+    "bootstrap": {
+      "iterations": 10000,
+      "seed": 42
+    }
+  },
+  "frozenAt": "2026-12-21T14:58:37.790Z",
+  "runtimeSeconds": 1,
+  "notes": [
+    "Ground-truth relevance from NanoBEIR-vi qrels (binary relevance).",
+    "Vietnamese-auto-translated NanoBEIR; translation quality may differ from original English BEIR.",
+    "BM25 uses lowercase Unicode letter/number tokenization without Vietnamese-specific word segmentation.",
+    "pOneSided is P(delta <= 0) over paired bootstrap resamples for delta = A - B.",
+    "NanoQuoraRetrieval corpus capped at 700/5046 docs (all qrel positives retained + seeded random distractors) due to embedding service throughput."
+  ]
+}

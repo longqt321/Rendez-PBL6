@@ -1,0 +1,66 @@
+{
+  "audit": "exact cosine vs binary-HNSW coarse + halfvec rescore",
+  "runAt": "2026-12-21T14:44:23.959Z",
+  "publishedPlaces": 1728,
+  "embeddedPublishedPlaces": 1728,
+  "embeddingParity": true,
+  "dim": 1024,
+  "protocol": {
+    "sampleQueries": 120,
+    "queriesAre": "existing place embeddings used as pseudo-queries, self excluded",
+    "K": [
+      10,
+      50
+    ],
+    "oversampleLimits": [
+      150,
+      300,
+      600
+    ],
+    "maxCosineDistance": 0.62,
+    "seed": 42
+  },
+  "recall": {
+    "150": {
+      "10": {
+        "meanRecall": 1,
+        "minRecall": 1
+      },
+      "50": {
+        "meanRecall": 0.9837,
+        "minRecall": 0.82
+      }
+    },
+    "300": {
+      "10": {
+        "meanRecall": 1,
+        "minRecall": 1
+      },
+      "50": {
+        "meanRecall": 0.9988,
+        "minRecall": 0.96
+      }
+    },
+    "600": {
+      "10": {
+        "meanRecall": 1,
+        "minRecall": 1
+      },
+      "50": {
+        "meanRecall": 1,
+        "minRecall": 1
+      }
+    }
+  },
+  "latencyMs": {
+    "binaryPipelineP50": 13.46,
+    "binaryPipelineP95": 15.11,
+    "jsExactBruteForceP50": 5.48,
+    "jsExactBruteForceP95": 5.89
+  },
+  "notes": [
+    "Recall@K compares binary-coarse(oversample)+halfvec-rescore against exact JS cosine over the same published set.",
+    "When lexical candidates exist, hybrid.ts uses a different dense threshold path; this audit isolates dense retrieval.",
+    "Pseudo-query bias: using catalog embeddings as queries favors items represented in the index but still measures quantization loss."
+  ]
+}

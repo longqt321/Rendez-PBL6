@@ -1,0 +1,1075 @@
+{
+  "protocol": {
+    "positiveDefinition": "rating >= 4.0",
+    "minPositivesPerUser": 10,
+    "duplicateHandling": "Duplicate (user,item) positive rows are deduplicated keeping the latest timestamp; users with split collision are skipped.",
+    "split": "Per user, positives sorted by timestamp ascending (ties by itemId). Last positive = locked test; second-to-last = validation used only for tuning; all earlier positives = train.",
+    "profileAtValidation": "train interactions only",
+    "profileAtTest": "train plus validation interaction as user history; similarity/EASE item matrices are trained on train only (no refit on validation).",
+    "candidateSet": "Full catalog of all items appearing in the dataset's rating file. Validation candidates exclude train items and the locked test item; test candidates exclude train and validation items.",
+    "ranking": "Full ranking over all candidate items (no negative sampling). CF scores sum related-list scores from the user's profile; items without a CF score fall back via deterministic ties ordered by train popularity descending then itemId ascending.",
+    "relatedListTopK": 20,
+    "itemItem": "affinity.ts computeItemItem with binary train weights, topK 20, shrinkageBeta tuned on validation NDCG@10.",
+    "easeR": "affinity.ts computeEaseR with binary train weights, topK 20, lambda tuned on validation NDCG@10 (ML-100k). ML-1M uses the identical EASE^R closed form via a new helper script for the single fixed lambda.",
+    "tuning": "Per-dataset validation NDCG@10; ML-1M item-item and EASE^R hyperparameters are selected on ML-100k validation and fixed on ML-1M due to full 3706x3706 runtime, while time-decay popularity is tuned on ML-1M validation.",
+    "timeDecayPopularity": "Sum over train interactions of 0.5^((maxTrainTimestamp - timestamp)/(halfLifeDays*86400)); halfLifeDays tuned on validation NDCG@10.",
+    "metrics": {
+      "recall10": "Recall@10 with one held-out relevant item (hit@10).",
+      "ndcg10": "NDCG@10 with binary relevance and one held-out item = 1/log2(rank+1) if rank <= 10 else 0.",
+      "mrr10": "Reciprocal rank at cutoff 10 = 1/rank if rank <= 10 else 0."
+    },
+    "bootstrap": {
+      "iterations": 10000,
+      "seed": 42,
+      "methodSummary": "Paired bootstrap resampling of users gives percentile 95% CI for each method mean.",
+      "comparisons": "Primary comparisons on NDCG@10: paired bootstrap mean delta with percentile 95% CI; two-sided bootstrap p = min(1, 2 * min(P(mean<=0), P(mean>=0))); Holm adjustment across the per-dataset comparison family; wins/losses/ties count users with positive/negative/zero delta.",
+      "comparisonFamily": "best tuned CF model vs other tuned CF model, popularity, time-decay popularity, random; other tuned CF model vs popularity, time-decay popularity, random; popularity vs random; time-decay popularity vs random and vs popularity."
+    },
+    "coldStartSlice": "Reported separately for users with 8-9 train positives (lowest train-history band under >=10 positives protocol)."
+  },
+  "datasets": {
+    "ml-100k": {
+      "key": "ml-100k",
+      "name": "MovieLens 100k",
+      "counts": {
+        "users": 897,
+        "items": 1682,
+        "totalRatings": 100000,
+        "totalPositiveRatings": 55375,
+        "eligibleUsers": 897,
+        "skippedUsers": {
+          "belowMinPositives": 45,
+          "splitCollision": 0
+        },
+        "trainInteractions": 53255,
+        "validationPositives": 897,
+        "testPositives": 897,
+        "coldStartUsers": 45,
+        "minTrainPerUser": 8,
+        "maxTrainPerUser": 376,
+        "avgTrainPerUser": 59.37
+      },
+      "hyperparameters": {
+        "item-item": {
+          "tuningDataset": "ml-100k",
+          "grid": [
+            0,
+            1,
+            5,
+            10,
+            20
+          ],
+          "selectedBeta": 0,
+          "validationNdcg10ByBeta": {
+            "0": 0.052336,
+            "1": 0.052192,
+            "5": 0.051398,
+            "10": 0.052109,
+            "20": 0.050965
+          },
+          "validationNdcg10Selected": 0.052336
+        },
+        "ease-r": {
+          "tuningDataset": "ml-100k",
+          "grid": [
+            50,
+            100,
+            200,
+            500,
+            1000,
+            2000
+          ],
+          "selectedLambda": 100,
+          "validationNdcg10ByLambda": {
+            "50": 0.063442,
+            "100": 0.065647,
+            "200": 0.061463,
+            "500": 0.05904,
+            "1000": 0.058348,
+            "2000": 0.053259
+          },
+          "validationNdcg10Selected": 0.065647
+        },
+        "time-decay-popularity": {
+          "tuningDataset": "ml-100k",
+          "grid": [
+            90,
+            365,
+            730
+          ],
+          "selectedHalfLifeDays": 90,
+          "validationNdcg10ByHalfLifeDays": {
+            "90": 0.032833,
+            "365": 0.032833,
+            "730": 0.032833
+          },
+          "validationNdcg10Selected": 0.032833
+        }
+      },
+      "bestTunedByValidation": "ease-r",
+      "validation": {
+        "metrics": {
+          "random": {
+            "recall10": 0.004459,
+            "ndcg10": 0.00184,
+            "mrr10": 0.001033
+          },
+          "popularity": {
+            "recall10": 0.06243,
+            "ndcg10": 0.032833,
+            "mrr10": 0.024048
+          },
+          "time-decay-popularity": {
+            "recall10": 0.06243,
+            "ndcg10": 0.032833,
+            "mrr10": 0.024048
+          },
+          "item-item": {
+            "recall10": 0.108138,
+            "ndcg10": 0.052336,
+            "mrr10": 0.035583
+          },
+          "ease-r": {
+            "recall10": 0.137124,
+            "ndcg10": 0.065647,
+            "mrr10": 0.044331
+          }
+        }
+      },
+      "test": {
+        "metrics": {
+          "random": {
+            "recall10": {
+              "mean": 0.008919,
+              "ci95": [
+                0.003344,
+                0.015608
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.004386,
+              "ci95": [
+                0.001469,
+                0.007958
+              ]
+            },
+            "mrr10": {
+              "mean": 0.002995,
+              "ci95": [
+                0.000848,
+                0.006076
+              ]
+            }
+          },
+          "popularity": {
+            "recall10": {
+              "mean": 0.076923,
+              "ci95": [
+                0.059086,
+                0.09476
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.038565,
+              "ci95": [
+                0.02906,
+                0.048859
+              ]
+            },
+            "mrr10": {
+              "mean": 0.027111,
+              "ci95": [
+                0.019112,
+                0.035936
+              ]
+            }
+          },
+          "time-decay-popularity": {
+            "recall10": {
+              "mean": 0.076923,
+              "ci95": [
+                0.059086,
+                0.09476
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.038565,
+              "ci95": [
+                0.02906,
+                0.048859
+              ]
+            },
+            "mrr10": {
+              "mean": 0.027111,
+              "ci95": [
+                0.019112,
+                0.035936
+              ]
+            }
+          },
+          "item-item": {
+            "recall10": {
+              "mean": 0.100334,
+              "ci95": [
+                0.081382,
+                0.120401
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.050265,
+              "ci95": [
+                0.039561,
+                0.061808
+              ]
+            },
+            "mrr10": {
+              "mean": 0.035361,
+              "ci95": [
+                0.026245,
+                0.04522
+              ]
+            }
+          },
+          "ease-r": {
+            "recall10": {
+              "mean": 0.104794,
+              "ci95": [
+                0.085842,
+                0.124861
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.056885,
+              "ci95": [
+                0.045282,
+                0.06945
+              ]
+            },
+            "mrr10": {
+              "mean": 0.04232,
+              "ci95": [
+                0.032135,
+                0.053417
+              ]
+            }
+          }
+        }
+      },
+      "comparisons": [
+        {
+          "a": "ease-r",
+          "b": "item-item",
+          "metric": "ndcg10",
+          "meanDelta": 0.00662,
+          "ci95": [
+            -0.001174,
+            0.01463
+          ],
+          "pTwoSided": 0.0942,
+          "wins": 60,
+          "losses": 43,
+          "ties": 794,
+          "pHolm": 0.1884
+        },
+        {
+          "a": "ease-r",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.01832,
+          "ci95": [
+            0.007859,
+            0.029283
+          ],
+          "pTwoSided": 0.0004,
+          "wins": 71,
+          "losses": 46,
+          "ties": 780,
+          "pHolm": 0.0024
+        },
+        {
+          "a": "ease-r",
+          "b": "time-decay-popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.01832,
+          "ci95": [
+            0.007859,
+            0.029283
+          ],
+          "pTwoSided": 0.0004,
+          "wins": 71,
+          "losses": 46,
+          "ties": 780,
+          "pHolm": 0.0024
+        },
+        {
+          "a": "ease-r",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.052499,
+          "ci95": [
+            0.040274,
+            0.065518
+          ],
+          "pTwoSided": 0,
+          "wins": 94,
+          "losses": 8,
+          "ties": 795,
+          "pHolm": 0
+        },
+        {
+          "a": "item-item",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.011699,
+          "ci95": [
+            0.003861,
+            0.019539
+          ],
+          "pTwoSided": 0.0026,
+          "wins": 65,
+          "losses": 34,
+          "ties": 798,
+          "pHolm": 0.0104
+        },
+        {
+          "a": "item-item",
+          "b": "time-decay-popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.011699,
+          "ci95": [
+            0.003861,
+            0.019539
+          ],
+          "pTwoSided": 0.0026,
+          "wins": 65,
+          "losses": 34,
+          "ties": 798,
+          "pHolm": 0.0104
+        },
+        {
+          "a": "item-item",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.045879,
+          "ci95": [
+            0.034605,
+            0.057946
+          ],
+          "pTwoSided": 0,
+          "wins": 90,
+          "losses": 8,
+          "ties": 799,
+          "pHolm": 0
+        },
+        {
+          "a": "popularity",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.03418,
+          "ci95": [
+            0.023888,
+            0.045001
+          ],
+          "pTwoSided": 0,
+          "wins": 69,
+          "losses": 8,
+          "ties": 820,
+          "pHolm": 0
+        },
+        {
+          "a": "time-decay-popularity",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.03418,
+          "ci95": [
+            0.023888,
+            0.045001
+          ],
+          "pTwoSided": 0,
+          "wins": 69,
+          "losses": 8,
+          "ties": 820,
+          "pHolm": 0
+        },
+        {
+          "a": "time-decay-popularity",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "pTwoSided": 1,
+          "wins": 0,
+          "losses": 0,
+          "ties": 897,
+          "pHolm": 1
+        }
+      ],
+      "coldStart": {
+        "definition": "Segment of test users with 8-9 train positives; this is the lowest possible train-history band under the >=10 positives protocol (8 train + 1 val + 1 test).",
+        "users": 45,
+        "metrics": {
+          "random": {
+            "recall10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            },
+            "ndcg10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            },
+            "mrr10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            }
+          },
+          "popularity": {
+            "recall10": {
+              "mean": 0.088889,
+              "ci95": [
+                0.022222,
+                0.177778
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.037223,
+              "ci95": [
+                0.00669,
+                0.07898
+              ]
+            },
+            "mrr10": {
+              "mean": 0.021728,
+              "ci95": [
+                0.002469,
+                0.050617
+              ]
+            }
+          },
+          "time-decay-popularity": {
+            "recall10": {
+              "mean": 0.088889,
+              "ci95": [
+                0.022222,
+                0.177778
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.037223,
+              "ci95": [
+                0.00669,
+                0.07898
+              ]
+            },
+            "mrr10": {
+              "mean": 0.021728,
+              "ci95": [
+                0.002469,
+                0.050617
+              ]
+            }
+          },
+          "item-item": {
+            "recall10": {
+              "mean": 0.177778,
+              "ci95": [
+                0.066667,
+                0.288889
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.090813,
+              "ci95": [
+                0.034126,
+                0.160976
+              ]
+            },
+            "mrr10": {
+              "mean": 0.064471,
+              "ci95": [
+                0.018885,
+                0.124476
+              ]
+            }
+          },
+          "ease-r": {
+            "recall10": {
+              "mean": 0.2,
+              "ci95": [
+                0.088889,
+                0.311111
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.139548,
+              "ci95": [
+                0.05886,
+                0.231741
+              ]
+            },
+            "mrr10": {
+              "mean": 0.119259,
+              "ci95": [
+                0.045926,
+                0.204444
+              ]
+            }
+          }
+        }
+      },
+      "timings": {
+        "prepareAndTimestamps": 25,
+        "random": 242,
+        "popularity": 10,
+        "timeDecayPopularity": 117,
+        "itemItemTuningAndTest": 23349,
+        "easeTuningAndTest": 45542,
+        "bootstrapMethodSummary": 2530,
+        "bootstrapComparisons": 4403,
+        "coldStartSummary": 174
+      },
+      "runtimeMs": 76652
+    },
+    "ml-1m": {
+      "key": "ml-1m",
+      "name": "MovieLens 1M",
+      "counts": {
+        "users": 5950,
+        "items": 3706,
+        "totalRatings": 1000209,
+        "totalPositiveRatings": 575281,
+        "eligibleUsers": 5950,
+        "skippedUsers": {
+          "belowMinPositives": 88,
+          "splitCollision": 0
+        },
+        "trainInteractions": 562719,
+        "validationPositives": 5950,
+        "testPositives": 5950,
+        "coldStartUsers": 78,
+        "minTrainPerUser": 8,
+        "maxTrainPerUser": 1433,
+        "avgTrainPerUser": 94.575
+      },
+      "hyperparameters": {
+        "item-item": {
+          "tuningDataset": "ml-100k",
+          "grid": [
+            0,
+            1,
+            5,
+            10,
+            20
+          ],
+          "selectedBeta": 0,
+          "validationNdcg10Selected": 0.033121,
+          "note": "Selected on ML-100k full validation grid and applied fixed on ML-1M because recomputing the dense 3706-item co-occurrence grid per beta exceeded the runtime budget."
+        },
+        "ease-r": {
+          "tuningDataset": "ml-100k",
+          "grid": [
+            50,
+            100,
+            200,
+            500,
+            1000,
+            2000
+          ],
+          "selectedLambda": 100,
+          "validationNdcg10Selected": 0.050332,
+          "note": "Selected on ML-100k full validation grid and applied fixed on ML-1M. Full 3706x3706 EASE^R inversion in TypeScript exceeded the runtime budget and computeEaseR falls back to item-item above 2500 items; the new Python helper computes the identical EASE^R closed form for the single selected lambda."
+        },
+        "time-decay-popularity": {
+          "tuningDataset": "ml-1m",
+          "grid": [
+            90,
+            365,
+            730
+          ],
+          "selectedHalfLifeDays": 90,
+          "validationNdcg10ByHalfLifeDays": {
+            "90": 0.024272,
+            "365": 0.024272,
+            "730": 0.024272
+          },
+          "validationNdcg10Selected": 0.024272
+        }
+      },
+      "bestTunedByValidation": "ease-r",
+      "validation": {
+        "metrics": {
+          "random": {
+            "recall10": 0.002353,
+            "ndcg10": 0.001182,
+            "mrr10": 0.000825
+          },
+          "popularity": {
+            "recall10": 0.050756,
+            "ndcg10": 0.024272,
+            "mrr10": 0.016407
+          },
+          "time-decay-popularity": {
+            "recall10": 0.050756,
+            "ndcg10": 0.024272,
+            "mrr10": 0.016407
+          },
+          "item-item": {
+            "recall10": 0.065042,
+            "ndcg10": 0.033121,
+            "mrr10": 0.023538
+          },
+          "ease-r": {
+            "recall10": 0.099664,
+            "ndcg10": 0.050332,
+            "mrr10": 0.035451
+          }
+        }
+      },
+      "test": {
+        "metrics": {
+          "random": {
+            "recall10": {
+              "mean": 0.001681,
+              "ci95": [
+                0.000672,
+                0.002857
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.000604,
+              "ci95": [
+                0.000249,
+                0.001036
+              ]
+            },
+            "mrr10": {
+              "mean": 0.000297,
+              "ci95": [
+                0.000103,
+                0.00055
+              ]
+            }
+          },
+          "popularity": {
+            "recall10": {
+              "mean": 0.042353,
+              "ci95": [
+                0.037311,
+                0.047563
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.020405,
+              "ci95": [
+                0.017702,
+                0.023233
+              ]
+            },
+            "mrr10": {
+              "mean": 0.013974,
+              "ci95": [
+                0.011677,
+                0.016367
+              ]
+            }
+          },
+          "time-decay-popularity": {
+            "recall10": {
+              "mean": 0.042353,
+              "ci95": [
+                0.037311,
+                0.047563
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.020405,
+              "ci95": [
+                0.017702,
+                0.023233
+              ]
+            },
+            "mrr10": {
+              "mean": 0.013974,
+              "ci95": [
+                0.011677,
+                0.016367
+              ]
+            }
+          },
+          "item-item": {
+            "recall10": {
+              "mean": 0.055966,
+              "ci95": [
+                0.050084,
+                0.061853
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.028373,
+              "ci95": [
+                0.025128,
+                0.031786
+              ]
+            },
+            "mrr10": {
+              "mean": 0.02015,
+              "ci95": [
+                0.017399,
+                0.023111
+              ]
+            }
+          },
+          "ease-r": {
+            "recall10": {
+              "mean": 0.089412,
+              "ci95": [
+                0.082181,
+                0.096807
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.045279,
+              "ci95": [
+                0.04115,
+                0.049457
+              ]
+            },
+            "mrr10": {
+              "mean": 0.03211,
+              "ci95": [
+                0.028655,
+                0.035725
+              ]
+            }
+          }
+        }
+      },
+      "comparisons": [
+        {
+          "a": "ease-r",
+          "b": "item-item",
+          "metric": "ndcg10",
+          "meanDelta": 0.016907,
+          "ci95": [
+            0.013596,
+            0.020185
+          ],
+          "pTwoSided": 0,
+          "wins": 402,
+          "losses": 159,
+          "ties": 5389,
+          "pHolm": 0
+        },
+        {
+          "a": "ease-r",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.024875,
+          "ci95": [
+            0.021171,
+            0.028682
+          ],
+          "pTwoSided": 0,
+          "wins": 452,
+          "losses": 135,
+          "ties": 5363,
+          "pHolm": 0
+        },
+        {
+          "a": "ease-r",
+          "b": "time-decay-popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.024875,
+          "ci95": [
+            0.021171,
+            0.028682
+          ],
+          "pTwoSided": 0,
+          "wins": 452,
+          "losses": 135,
+          "ties": 5363,
+          "pHolm": 0
+        },
+        {
+          "a": "ease-r",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.044675,
+          "ci95": [
+            0.040513,
+            0.048848
+          ],
+          "pTwoSided": 0,
+          "wins": 531,
+          "losses": 9,
+          "ties": 5410,
+          "pHolm": 0
+        },
+        {
+          "a": "item-item",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.007968,
+          "ci95": [
+            0.005922,
+            0.010105
+          ],
+          "pTwoSided": 0,
+          "wins": 222,
+          "losses": 100,
+          "ties": 5628,
+          "pHolm": 0
+        },
+        {
+          "a": "item-item",
+          "b": "time-decay-popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0.007968,
+          "ci95": [
+            0.005922,
+            0.010105
+          ],
+          "pTwoSided": 0,
+          "wins": 222,
+          "losses": 100,
+          "ties": 5628,
+          "pHolm": 0
+        },
+        {
+          "a": "item-item",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.027768,
+          "ci95": [
+            0.024536,
+            0.031178
+          ],
+          "pTwoSided": 0,
+          "wins": 333,
+          "losses": 10,
+          "ties": 5607,
+          "pHolm": 0
+        },
+        {
+          "a": "popularity",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.0198,
+          "ci95": [
+            0.017089,
+            0.02263
+          ],
+          "pTwoSided": 0,
+          "wins": 251,
+          "losses": 9,
+          "ties": 5690,
+          "pHolm": 0
+        },
+        {
+          "a": "time-decay-popularity",
+          "b": "random",
+          "metric": "ndcg10",
+          "meanDelta": 0.0198,
+          "ci95": [
+            0.017089,
+            0.02263
+          ],
+          "pTwoSided": 0,
+          "wins": 251,
+          "losses": 9,
+          "ties": 5690,
+          "pHolm": 0
+        },
+        {
+          "a": "time-decay-popularity",
+          "b": "popularity",
+          "metric": "ndcg10",
+          "meanDelta": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "pTwoSided": 1,
+          "wins": 0,
+          "losses": 0,
+          "ties": 5950,
+          "pHolm": 1
+        }
+      ],
+      "coldStart": {
+        "definition": "Segment of test users with 8-9 train positives; this is the lowest possible train-history band under the >=10 positives protocol (8 train + 1 val + 1 test).",
+        "users": 78,
+        "metrics": {
+          "random": {
+            "recall10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            },
+            "ndcg10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            },
+            "mrr10": {
+              "mean": 0,
+              "ci95": [
+                0,
+                0
+              ]
+            }
+          },
+          "popularity": {
+            "recall10": {
+              "mean": 0.102564,
+              "ci95": [
+                0.038462,
+                0.179487
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.051204,
+              "ci95": [
+                0.016929,
+                0.094898
+              ]
+            },
+            "mrr10": {
+              "mean": 0.036625,
+              "ci95": [
+                0.007402,
+                0.076547
+              ]
+            }
+          },
+          "time-decay-popularity": {
+            "recall10": {
+              "mean": 0.102564,
+              "ci95": [
+                0.038462,
+                0.179487
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.051204,
+              "ci95": [
+                0.016929,
+                0.094898
+              ]
+            },
+            "mrr10": {
+              "mean": 0.036625,
+              "ci95": [
+                0.007402,
+                0.076547
+              ]
+            }
+          },
+          "item-item": {
+            "recall10": {
+              "mean": 0.115385,
+              "ci95": [
+                0.051282,
+                0.192308
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.055456,
+              "ci95": [
+                0.023302,
+                0.093618
+              ]
+            },
+            "mrr10": {
+              "mean": 0.036218,
+              "ci95": [
+                0.014316,
+                0.062716
+              ]
+            }
+          },
+          "ease-r": {
+            "recall10": {
+              "mean": 0.217949,
+              "ci95": [
+                0.128205,
+                0.307692
+              ]
+            },
+            "ndcg10": {
+              "mean": 0.09792,
+              "ci95": [
+                0.055253,
+                0.145634
+              ]
+            },
+            "mrr10": {
+              "mean": 0.061996,
+              "ci95": [
+                0.0303,
+                0.100033
+              ]
+            }
+          }
+        }
+      },
+      "timings": {
+        "prepareAndTimestamps": 343,
+        "random": 1346,
+        "popularity": 40,
+        "timeDecayPopularity": 1232,
+        "itemItemFixedAndTest": 66124,
+        "easeFixedAndTest": 75707,
+        "bootstrapMethodSummary": 21948,
+        "bootstrapComparisons": 23931,
+        "coldStartSummary": 239
+      },
+      "runtimeMs": 193232
+    },
+    "tuningReference": {
+      "itemItemBeta": 0,
+      "itemItemGridNdcg10": {
+        "0": 0.052336,
+        "1": 0.052192,
+        "5": 0.051398,
+        "10": 0.052109,
+        "20": 0.050965
+      },
+      "easeLambda": 100,
+      "easeGridNdcg10": {
+        "50": 0.063442,
+        "100": 0.065647,
+        "200": 0.061463,
+        "500": 0.05904,
+        "1000": 0.058348,
+        "2000": 0.053259
+      }
+    }
+  },
+  "runAt": "2026-12-21T14:58:02.927Z",
+  "totalRuntimeMs": 270048,
+  "notes": [
+    "MovieLens 100k and 1M are processed sequentially with no shared dataset objects retained.",
+    "ML-1M item-item and EASE^R hyperparameters transfer from ML-100k validation to avoid the dense 3706x3706 6-point grid; validation NDCG@10 of the transferred setting is reported on ML-1M.",
+    "affinity.ts computeEaseR falls back to computeItemItem when item count exceeds 2500; therefore ML-100k uses computeEaseR directly while ML-1M uses the new Python helper with the same log1p(1)=ln2 weighting and lambda convention.",
+    "CF item matrices are fit on train only; validation is not refit into the matrix, though the validation item is part of the user's known history at test time and excluded from test candidates.",
+    "The cold-start slice is small for MovieLens 100k/1M because the >=10 positives protocol requires at least 8 train positives; users with 5-7 train positives are not in the main eligible set.",
+    "Time-decay popularity produced exactly the same top-10 rankings and test metrics as plain popularity in both datasets on the tuned half-lives, so its paired deltas are zero by construction of this benchmark result.",
+    "p values of 0 in the artifact mean the two-sided bootstrap p fell below the 1/10000 bootstrap resolution, not an exact zero probability."
+  ]
+}

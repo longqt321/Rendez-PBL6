@@ -3,7 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "packageManager": "bun@1.3.14",
-  "workspaces": ["frontend", "backend", "packages/*"],
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "cd frontend && bun run dev",
     "dev:web": "cd frontend && bun run dev",
@@ -31,6 +35,7 @@
     "db:migrate": "docker exec rendez-postgres psql -U rendez -d rendez -c 'CREATE EXTENSION IF NOT EXISTS vector;' >/dev/null && docker exec rendez-postgres psql -U rendez -d template1 -c 'CREATE EXTENSION IF NOT EXISTS vector;' >/dev/null && cd backend && bun run db:deploy",
     "db:migrate:dev": "docker exec rendez-postgres psql -U rendez -d template1 -c 'CREATE EXTENSION IF NOT EXISTS vector;' >/dev/null && cd backend && bun run db:migrate",
     "db:seed": "cd backend && bun run db:seed",
+    "db:seed:demo": "cd backend && bun run db:seed:demo",
     "db:generate": "cd backend && bun run db:generate",
     "prepare": "husky"
   },
@@ -39,7 +44,9 @@
       "prettier --write",
       "./frontend/node_modules/.bin/eslint -c frontend/eslint.config.js"
     ],
-    "frontend/**/*.{css,md,json}": ["prettier --write"],
+    "frontend/**/*.{css,md,json}": [
+      "prettier --write"
+    ],
     "backend/{src,scripts,test}/**/*.ts": [
       "prettier --write",
       "./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js"
@@ -48,12 +55,25 @@
       "prettier --write",
       "./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js"
     ],
-    "scripts/**/*.ts": ["prettier --write"],
-    "backend/**/*.json": ["prettier --write"],
-    "ml-service/**/*.py": ["ruff check"],
-    "**/*.sh": ["shellcheck -f gcc"],
-    ".github/workflows/*.yml": ["actionlint", "yamllint"],
-    "{compose.yaml,deploy/compose.prod.yml}": ["yamllint"]
+    "scripts/**/*.ts": [
+      "prettier --write"
+    ],
+    "backend/**/*.json": [
+      "prettier --write"
+    ],
+    "ml-service/**/*.py": [
+      "ruff check"
+    ],
+    "**/*.sh": [
+      "shellcheck -f gcc"
+    ],
+    ".github/workflows/*.yml": [
+      "actionlint",
+      "yamllint"
+    ],
+    "{compose.yaml,deploy/compose.prod.yml}": [
+      "yamllint"
+    ]
   },
   "devDependencies": {
     "husky": "^9.1.7",

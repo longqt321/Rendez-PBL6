@@ -8,11 +8,12 @@ import type {
 import { prisma } from "../src/lib/prisma"
 import { seedRichDemoData } from "./seed-rich-demo"
 
-export type SeedMode = "dev" | "prod" | "test"
+export type SeedMode = "dev" | "demo" | "prod" | "test"
 
 export function resolveSeedMode(rawEnv = process.env): SeedMode {
   const explicit = rawEnv.SEED_MODE?.trim().toLowerCase()
   if (explicit === "prod" || explicit === "production") return "prod"
+  if (explicit === "demo") return "demo"
   if (explicit === "dev" || explicit === "development") return "dev"
   if (explicit === "test") return "test"
   if (rawEnv.NODE_ENV === "production") return "prod"
@@ -851,7 +852,7 @@ async function main(): Promise<void> {
 
   await seedCityLandmarks()
 
-  if (mode === "dev") {
+  if (mode === "dev" || mode === "demo") {
     await seedDevFixtures(places, unpublishedIds)
   }
 
