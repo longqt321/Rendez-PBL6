@@ -177,7 +177,7 @@ describe("Taste profile API", () => {
     expect(body.taste.districts).toEqual([])
   })
 
-  test("Cold-start dùng PR-STEM v2 khi có taste", async () => {
+  test("Cold-start dùng PR-STEM khi có taste", async () => {
     const put = await call("/api/v1/me/taste", {
       method: "PUT",
       cookie,
@@ -190,7 +190,7 @@ describe("Taste profile API", () => {
     expect(res.items.length).toBeGreaterThan(0)
     expect(res.seedCount).toBeGreaterThan(0)
     for (const item of res.items) {
-      expect(item.explain?.model).toBe("PR-STEM v2")
+      expect(item.explain?.model).toBe("PR-STEM")
       expect(item.explain?.summary.startsWith("Hợp gu")).toBe(true)
       expect(item.explain?.factors.length).toBeGreaterThan(0)
       expect(item.explain?.factors.length).toBeLessThanOrEqual(3)

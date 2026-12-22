@@ -586,7 +586,7 @@ if (ARTIFACTS_EXIST) {
     let last = scorePlaces(model, user, data.places)
     for (let i = 1; i < runs; i++) last = scorePlaces(model, user, data.places)
     const averageMs = (performance.now() - started) / runs
-    console.log("PR-STEM bundled v2 benchmark: 1729 places, avg " + averageMs.toFixed(3) + " ms")
+    console.log("PR-STEM bundled benchmark: 1729 places, avg " + averageMs.toFixed(3) + " ms")
     expect(last).toHaveLength(1729)
     expect(last[0]!.score).toBeGreaterThanOrEqual(last[last.length - 1]!.score)
     expect(averageMs).toBeLessThan(10)

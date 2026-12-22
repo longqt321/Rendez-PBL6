@@ -249,7 +249,7 @@ export function buildPrStemExplain(
 
   const summaryLabels = chosen.map((item) => item.label)
   return {
-    model: "PR-STEM v2",
+    model: "PR-STEM",
     summary:
       summaryLabels.length > 0
         ? `Hợp gu: ${summaryLabels.join(", ")}`
