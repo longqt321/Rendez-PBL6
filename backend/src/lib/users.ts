@@ -13,6 +13,7 @@ const PROFILE_SELECT = {
   privateProfile: true,
   role: true,
   createdAt: true,
+  tastePrefs: true,
 } as const
 
 type ProfileRecord = {
@@ -26,6 +27,7 @@ type ProfileRecord = {
   privateProfile: boolean
   role: string
   createdAt: Date
+  tastePrefs: unknown
 }
 
 async function countProfile(userId: string, viewerId: string | null, row: ProfileRecord) {
@@ -52,6 +54,7 @@ async function countProfile(userId: string, viewerId: string | null, row: Profil
       privateProfile: row.privateProfile,
       role: row.role as UserRole,
       createdAt: row.createdAt,
+      tastePrefs: row.tastePrefs,
     },
     viewerId,
     { postCount, followerCount, followingCount, followedByMe },

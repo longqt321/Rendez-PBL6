@@ -7,6 +7,7 @@ import { placeReportSchema } from "@/features/places/types/place-report.schema"
 import { placeSchema, placeSuggestionSchema } from "@/features/places/types/place.schema"
 import { reviewSchema } from "@/features/places/types/review.schema"
 import { userSuggestionsSchema, userProfileSchema } from "@/features/profile/types/profile.schema"
+import { tasteResponseSchema } from "@/features/taste/types/taste.schema"
 import { commentSchema } from "@/features/social/types/comment.schema"
 import { postSchema } from "@/features/social/types/post.schema"
 import {
@@ -84,6 +85,8 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/users\/[^/]+\/follow$/, method: "DELETE", schema: userProfileSchema },
   { pattern: /^\/users\/[^/]+$/, method: "GET", schema: userProfileSchema },
   { pattern: /^\/me$/, method: "GET", schema: userProfileSchema },
+  { pattern: /^\/me\/taste$/, method: "GET", schema: tasteResponseSchema },
+  { pattern: /^\/me\/taste$/, method: "PUT", schema: tasteResponseSchema },
 
   { pattern: /^\/collections\/[^/]+\/places$/, method: "PATCH", schema: collectionSchema },
   { pattern: /^\/collections\/[^/]+\/like$/, method: "POST", schema: collectionSchema },

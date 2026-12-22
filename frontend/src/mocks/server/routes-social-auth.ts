@@ -4,6 +4,8 @@ import type { Post } from "@/features/social/types/post"
 import type { Page } from "@/types/api"
 import { CURRENT_USER } from "../fixtures/users"
 import { normalizeText } from "../text"
+import { updateTasteInputSchema } from "@/features/taste/types/taste.schema"
+import { normalizeTaste as normalizeMockTaste } from "@/features/taste/types/taste"
 import { formatInitials } from "@/lib/format"
 import { MAX_PROFILE_NAME_LENGTH } from "@rendez/schema"
 import {
@@ -196,6 +198,30 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
+    method: "get",
+    pattern: /^\/me\/taste$/,
+    handler: (config) => {
+      if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
+      return { taste: normalizeMockTaste(db.me.taste) }
+    },
+  },
+  {
+    method: "put",
+    pattern: /^\/me\/taste$/,
+    handler: (config) => {
+      if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
+      const parsed = updateTasteInputSchema.safeParse(parseBody(config))
+      if (!parsed.success) badRequest(config, "Gu ăn uống không hợp lệ")
+      const taste = {
+        ...parsed.data,
+        updatedAt: new Date().toISOString(),
+      }
+      db.me = { ...db.me, taste }
+      db.users[db.me.id] = { ...db.me }
+      return { taste }
+    },
+  },
+  {
     method: "delete",
     pattern: /^\/session$/,
     handler: (config) => {
@@ -278,6 +304,7 @@ export const socialAuthMockRoutes: Route[] = [
         followedByMe: false,
         isMe: true,
         privateProfile: false,
+        taste: normalizeMockTaste(null),
       }
       db.users[id] = user
       db.accounts.push({ userId: id, email, password, verified: false })

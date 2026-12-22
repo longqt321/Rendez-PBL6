@@ -7,6 +7,23 @@ export interface RoomMeetingPoint {
   lng: number
 }
 
+export interface RoomMemberSatisfaction {
+  memberId: string
+  displayName: string
+  score: number
+  matchesCriteria: boolean
+}
+
+export type RoomGroupStrategy = "aligned" | "balanced" | "conflict"
+
+export interface RoomGroupInsight {
+  consensus: number
+  strategy: RoomGroupStrategy
+  memberCount: number
+  signalCount: number
+  summary: string
+}
+
 export interface RoomRecommendedItem {
   place: Place
   candidateId: string | null
@@ -20,11 +37,16 @@ export interface RoomRecommendedItem {
   maxDistanceKm: number | null
   score: number
   reasons: string[]
+  groupScore: number
+  consensus: number
+  minSatisfaction: number
+  satisfactionByMember: RoomMemberSatisfaction[]
 }
 
 export interface RoomRecommendationsResponse {
   meetingPoint: RoomMeetingPoint | null
   items: RoomRecommendedItem[]
+  groupInsight: RoomGroupInsight | null
 }
 
 export function useRoomRecommendations(code: string, syncKey: string | undefined) {

@@ -20,6 +20,16 @@ export type {
   ReviewTier,
   ReviewTierSummary,
 } from "./types/review";
+export type { TasteProfile, TasteVibe, TastePriceLevel } from "./types/taste";
+export {
+  TASTE_VIBES,
+  tasteVibeSchema,
+  tastePriceLevelSchema,
+  tasteDistrictSchema,
+  tasteProfileSchema,
+  updateTasteInputSchema,
+  type UpdateTasteInput,
+} from "./taste.schema";
 export type {
   UserProfile,
   ProfileTab,

@@ -1,6 +1,13 @@
 import type { UserProfile } from "@/features/profile/types/profile"
 import type { Author } from "@/features/social/types/post"
 
+const EMPTY_MOCK_TASTE = {
+  vibes: [],
+  priceLevel: null,
+  districts: [],
+  updatedAt: null,
+} as const
+
 export const MOCK_USERS: Record<string, UserProfile> = {
   "u-me": {
     id: "u-me",
@@ -19,6 +26,7 @@ export const MOCK_USERS: Record<string, UserProfile> = {
     isMe: true,
     privateProfile: false,
     role: "user",
+    taste: { ...EMPTY_MOCK_TASTE, vibes: [], districts: [] },
   },
   "u-admin": {
     id: "u-admin",
@@ -37,6 +45,7 @@ export const MOCK_USERS: Record<string, UserProfile> = {
     isMe: false,
     privateProfile: false,
     role: "admin",
+    taste: { ...EMPTY_MOCK_TASTE, vibes: [], districts: [] },
   },
   "u-lan": {
     id: "u-lan",
@@ -54,6 +63,7 @@ export const MOCK_USERS: Record<string, UserProfile> = {
     followedByMe: false,
     isMe: false,
     privateProfile: false,
+    taste: { ...EMPTY_MOCK_TASTE, vibes: [], districts: [] },
   },
   "u-hieu": {
     id: "u-hieu",
@@ -71,6 +81,7 @@ export const MOCK_USERS: Record<string, UserProfile> = {
     followedByMe: false,
     isMe: false,
     privateProfile: false,
+    taste: { ...EMPTY_MOCK_TASTE, vibes: [], districts: [] },
   },
   "u-mai": {
     id: "u-mai",
@@ -88,6 +99,7 @@ export const MOCK_USERS: Record<string, UserProfile> = {
     followedByMe: false,
     isMe: false,
     privateProfile: false,
+    taste: { ...EMPTY_MOCK_TASTE, vibes: [], districts: [] },
   },
 }
 

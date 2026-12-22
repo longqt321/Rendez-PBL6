@@ -37,6 +37,7 @@ import { useDeleteAccount } from "@/features/auth/hooks/use-delete-account"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useUpdateMe } from "@/features/profile/hooks/use-update-me"
 import { ProfileImagesField } from "@/features/settings/components/profile-images-field"
+import { TasteProfileCard } from "@/features/settings/components/taste-profile-card"
 import {
   useNotificationPrefs,
   useUpdateNotificationPrefs,
@@ -332,6 +333,8 @@ export function SettingsPage() {
         <SurfaceCard>
           <ProfileImagesField profile={me} />
         </SurfaceCard>
+
+        <TasteProfileCard key={me.taste?.updatedAt ?? "initial"} taste={me.taste} />
 
         <SurfaceCard>
           <FieldSet>

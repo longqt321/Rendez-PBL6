@@ -69,6 +69,8 @@ COPY --from=builder /app/backend/generated backend/generated
 COPY --from=builder /app/backend/package.json backend/package.json
 COPY --from=builder /app/packages packages
 COPY backend/data/models/hetero-lightgcn.json backend/data/models/hetero-lightgcn.json
+COPY backend/data/models/pr-stem.json backend/data/models/pr-stem.json
+COPY backend/data/models/rendez-place-tokens.json backend/data/models/rendez-place-tokens.json
 RUN mkdir -p /app/backend/data/uploads /app/backend/data/tile-cache && chown -R bun:bun /app/backend/data
 
 USER bun

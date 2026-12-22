@@ -3,6 +3,7 @@ import { z } from "zod"
 import { isAPIError } from "better-auth/api"
 import {
   updateMeInputSchema,
+  updateTasteInputSchema,
   validateProfileImageUrl,
   type ProfileMediaFolder,
 } from "@rendez/schema"
@@ -17,6 +18,7 @@ import { clientIp, rateLimit } from "../lib/rate-limit"
 import { findProfileById } from "../lib/users"
 import { requireAuth } from "../lib/session"
 import { noStore } from "../lib/http-cache"
+import { buildTastePrefsRecord, getUserTaste, tasteToJson } from "../lib/taste-profile"
 
 const handleSchema = z
   .string()
@@ -107,6 +109,36 @@ export function createAuthRouter() {
   router.get("/me", requireAuth, async (c) => {
     return noStore(c, await buildProfile(c.get("userId"), c.get("userId")))
   })
+
+  router.get("/me/taste", requireAuth, async (c) => {
+    const taste = await getUserTaste(c.get("userId"))
+    return noStore(c, { taste })
+  })
+
+  router.put(
+    "/me/taste",
+    requireAuth,
+    rateLimit({ scope: "me-taste", limit: 30, windowSeconds: 60, byUser: true }),
+    async (c) => {
+      const raw = await c.req.json<unknown>().catch(() => null)
+      const parsed = updateTasteInputSchema.safeParse(raw)
+      if (!parsed.success) {
+        throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu gu không hợp lệ")
+      }
+      const userId = c.get("userId")
+      const taste = buildTastePrefsRecord({
+        vibes: parsed.data.vibes ?? [],
+        priceLevel: parsed.data.priceLevel ?? null,
+        districts: parsed.data.districts ?? [],
+        updatedAt: new Date().toISOString(),
+      })
+      await prisma.user.update({
+        where: { id: userId },
+        data: { tastePrefs: tasteToJson(taste) },
+      })
+      return noStore(c, { taste })
+    },
+  )
 
   router.patch("/me", requireAuth, async (c) => {
     const raw = await c.req.json<unknown>().catch(() => null)

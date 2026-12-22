@@ -29,7 +29,92 @@ import {
   type Route,
 } from "./context"
 
+function buildMockRoomRecommendations(room: MockRoom) {
+  const st = getRoomVotingState(room.code)
+  const candidates =
+    st.candidates.length > 0
+      ? st.candidates
+      : db.places
+          .filter((place) => place.publishedAt !== null)
+          .slice(0, 6)
+          .map((place, index) => ({
+            id: `mock-rec-${place.id}`,
+            placeId: place.id,
+            addedByMemberId: room.members[0]?.id ?? "m1",
+            place: toPlaceDto(place),
+            createdAt: new Date().toISOString(),
+            sortIndex: index,
+          }))
+  const members = room.members
+  const consensus = members.length < 2 ? 50 : Math.max(35, Math.min(95, 90 - members.length * 6))
+  const strategy = consensus >= 75 ? "aligned" : consensus < 55 ? "conflict" : "balanced"
+  const summary =
+    strategy === "aligned"
+      ? "Cả nhóm khá đồng gu, thử các quán điểm cao."
+      : strategy === "conflict"
+        ? "Gu trong nhóm khá lệch, ưu tiên quán ít người thiệt nhất."
+        : "Nhóm cân bằng giữa sở thích các thành viên."
+  const satisfactionByMember = members.map((member, index) => ({
+    memberId: member.id,
+    displayName: member.displayName,
+    score: Math.round(Math.max(0.35, 0.95 - index * 0.12) * 100) / 100,
+    matchesCriteria: true,
+  }))
+  const minSatisfaction =
+    satisfactionByMember.length > 0
+      ? Math.min(...satisfactionByMember.map((member) => member.score))
+      : 0
+  const items = candidates.slice(0, 12).map((candidate, index) => {
+    const voteCount = st.votes.filter(
+      (vote) => vote.candidateId === candidate.id && vote.decision === "like",
+    ).length
+    const groupScore = Math.round(Math.max(0.2, 0.9 - index * 0.08) * 100) / 100
+    const totalPrefMembers = Math.max(1, members.length)
+    const matchCount = Math.max(1, members.length - (index % totalPrefMembers))
+    const reasons = ["Hợp gu cá nhân", "Cân bằng cả nhóm"]
+    if (members.length > 0) reasons.push(`Hợp ${matchCount}/${members.length} người`)
+    return {
+      place: candidate.place,
+      candidateId: candidate.id,
+      isPinned: false,
+      voteCount,
+      votedByMe: false,
+      matchCount,
+      totalPrefMembers,
+      excludedCount: 0,
+      avgDistanceKm: null,
+      maxDistanceKm: null,
+      score: Math.round((groupScore + voteCount * 0.25) * 100) / 100,
+      reasons,
+      groupScore,
+      consensus,
+      minSatisfaction,
+      satisfactionByMember,
+    }
+  })
+  return {
+    meetingPoint: null,
+    items,
+    groupInsight: {
+      consensus,
+      strategy,
+      memberCount: members.length,
+      signalCount: members.length,
+      summary,
+    },
+  }
+}
+
 export const roomMockRoutes: Route[] = [
+  {
+    method: "get",
+    pattern: /^\/rooms\/([^/]+)\/recommendations$/,
+    handler: (config, [code]) => {
+      const room = db.rooms.find((item) => item.code === code.toUpperCase())
+      if (!room) notFound(config, "Không tìm thấy phòng")
+      return buildMockRoomRecommendations(room)
+    },
+  },
   {
     method: "post",
     pattern: /^\/rooms\/([^/]+)\/candidates$/,

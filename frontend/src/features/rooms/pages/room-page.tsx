@@ -354,6 +354,7 @@ export function RoomPage() {
       <RoomRecommendedPanel
         room={room}
         items={recommendedItems}
+        groupInsight={recQuery.data?.groupInsight ?? null}
         isLoading={recQuery.isPending}
         selectedPlaceId={selectedPlaceId}
         isMember={isMember}

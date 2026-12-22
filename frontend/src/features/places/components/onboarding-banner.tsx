@@ -1,35 +1,25 @@
 import { QueryClientContext, type QueryClient } from "@tanstack/react-query"
 import { CheckIcon, SparklesIcon, XIcon } from "lucide-react"
 import { useContext, useEffect, useState } from "react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { DANANG_DISTRICTS } from "@/features/places/lib/danang-districts"
 import { useMe } from "@/features/profile/hooks/use-me"
+import type { UserProfile } from "@/features/profile/types/profile"
+import { updateTaste } from "@/features/taste/api/update-taste"
+import { clearLocalTaste, readLocalTaste, writeLocalTaste } from "@/features/taste/lib/local-taste"
+import {
+  hasTasteSelection,
+  normalizeTaste,
+  TASTE_PRICE_OPTIONS,
+  TASTE_VIBE_OPTIONS,
+  type TasteProfile,
+  type UpdateTasteInput,
+} from "@/features/taste/types/taste"
 import { emitOnboardingComplete, trackEvent } from "@/lib/events"
 import { cn } from "@/lib/utils"
 
 const ONBOARDING_STORAGE_PREFIX = "rendez_onboarding_done:"
-
-const VIBE_OPTIONS = [
-  { id: "cafe", label: "Cà phê & Làm việc" },
-  { id: "restaurant", label: "Đặc sản & Hải sản" },
-  { id: "street-food", label: "Ăn vặt đường phố" },
-  { id: "bar", label: "Bar & Chill tối" },
-  { id: "dessert", label: "Trà sữa & Tráng miệng" },
-] as const
-
-const PRICE_OPTIONS = [
-  { id: "1", label: "Bình dân (<100k)" },
-  { id: "2", label: "Vừa phải (100–200k)" },
-  { id: "3", label: "Cao cấp (>200k)" },
-] as const
-
-const DISTRICT_OPTIONS = [
-  "Hải Châu",
-  "An Hải",
-  "Sơn Trà",
-  "Thanh Khê",
-  "Ngũ Hành Sơn",
-  "Liên Chiểu",
-] as const
 
 function storageKeyForUser(userId: string): string {
   return `${ONBOARDING_STORAGE_PREFIX}${userId}`
@@ -64,12 +54,6 @@ export function OnboardingBanner() {
 
 function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryClient }>) {
   const { data: me, isPending: mePending } = useMe()
-  const [dismissed, setDismissed] = useState(false)
-  const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [vibes, setVibes] = useState<string[]>([])
-  const [priceLevel, setPriceLevel] = useState<string | null>(null)
-  const [district, setDistrict] = useState<string | null>(null)
-
   const userId = me?.id ?? null
   const hasPriorActivity = Boolean(me && (me.postCount > 0 || me.followingCount > 0))
 
@@ -79,19 +63,59 @@ function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryCli
     }
   }, [userId, hasPriorActivity])
 
-  if (mePending || !me || dismissed || hasPriorActivity || readDoneFlag(me.id)) {
+  if (mePending || !me || hasPriorActivity || readDoneFlag(me.id)) {
     return null
   }
+  return <OnboardingBannerForm key={me.id} me={me} queryClient={queryClient} />
+}
+
+function OnboardingBannerForm({
+  me,
+  queryClient,
+}: Readonly<{ me: UserProfile; queryClient: QueryClient }>) {
+  const serverTaste = me.taste && hasTasteSelection(me.taste) ? normalizeTaste(me.taste) : null
+  const initial = serverTaste ?? readLocalTaste(me.id)
+  const [dismissed, setDismissed] = useState(false)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [vibes, setVibes] = useState<string[]>(initial?.vibes ?? [])
+  const [priceLevel, setPriceLevel] = useState<string | null>(
+    initial?.priceLevel ? String(initial.priceLevel) : null,
+  )
+  const [district, setDistrict] = useState<string | null>(initial?.districts[0] ?? null)
+
+  if (dismissed) return null
 
   function finish(skipped = false, finalDistrict: string | null = district) {
-    writeDoneFlag(me!.id)
+    const currentUserId = me.id
+    writeDoneFlag(currentUserId)
     setDismissed(true)
     if (skipped) {
       trackEvent({ eventType: "onboarding_skipped" })
-    } else {
-      emitOnboardingComplete({ vibes, priceLevel, district: finalDistrict })
-      void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
+      return
     }
+    emitOnboardingComplete({ vibes, priceLevel, district: finalDistrict })
+    void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
+
+    const payload: UpdateTasteInput = {
+      vibes: vibes as UpdateTasteInput["vibes"],
+      priceLevel: priceLevel ? (Number(priceLevel) as 1 | 2 | 3) : null,
+      districts: finalDistrict ? [finalDistrict] : [],
+    }
+    void updateTaste(payload)
+      .then(({ taste }) => {
+        clearLocalTaste(currentUserId)
+        queryClient.setQueryData<UserProfile>(["me"], (previous) =>
+          previous ? { ...previous, taste } : previous,
+        )
+      })
+      .catch(() => {
+        const fallback: TasteProfile = { ...payload, updatedAt: new Date().toISOString() }
+        writeLocalTaste(currentUserId, fallback)
+        queryClient.setQueryData<UserProfile>(["me"], (previous) =>
+          previous ? { ...previous, taste: fallback } : previous,
+        )
+        toast.error("Không lưu được gu lên máy chủ, đã lưu tạm trên thiết bị.")
+      })
   }
 
   function toggleVibe(id: string) {
@@ -128,7 +152,7 @@ function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryCli
 
       <div className="mt-3 flex flex-wrap gap-2">
         {step === 1 &&
-          VIBE_OPTIONS.map((opt) => {
+          TASTE_VIBE_OPTIONS.map((opt) => {
             const active = vibes.includes(opt.id)
             return (
               <Button
@@ -136,6 +160,7 @@ function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryCli
                 type="button"
                 size="xs"
                 variant={active ? "default" : "outline"}
+                aria-pressed={active}
                 onClick={() => toggleVibe(opt.id)}
                 className={cn("rounded-full", active && "font-semibold")}
               >
@@ -146,38 +171,46 @@ function OnboardingBannerInner({ queryClient }: Readonly<{ queryClient: QueryCli
           })}
 
         {step === 2 &&
-          PRICE_OPTIONS.map((opt) => (
-            <Button
-              key={opt.id}
-              type="button"
-              size="xs"
-              variant={priceLevel === opt.id ? "default" : "outline"}
-              onClick={() => {
-                setPriceLevel(opt.id)
-                setStep(3)
-              }}
-              className="rounded-full"
-            >
-              {opt.label}
-            </Button>
-          ))}
+          TASTE_PRICE_OPTIONS.map((opt) => {
+            const active = priceLevel === String(opt.id)
+            return (
+              <Button
+                key={opt.id}
+                type="button"
+                size="xs"
+                variant={active ? "default" : "outline"}
+                aria-pressed={active}
+                onClick={() => {
+                  setPriceLevel(String(opt.id))
+                  setStep(3)
+                }}
+                className="rounded-full"
+              >
+                {opt.label}
+              </Button>
+            )
+          })}
 
         {step === 3 &&
-          DISTRICT_OPTIONS.map((dist) => (
-            <Button
-              key={dist}
-              type="button"
-              size="xs"
-              variant={district === dist ? "default" : "outline"}
-              onClick={() => {
-                setDistrict(dist)
-                finish(false, dist)
-              }}
-              className="rounded-full"
-            >
-              {dist}
-            </Button>
-          ))}
+          DANANG_DISTRICTS.map((dist) => {
+            const active = district === dist
+            return (
+              <Button
+                key={dist}
+                type="button"
+                size="xs"
+                variant={active ? "default" : "outline"}
+                aria-pressed={active}
+                onClick={() => {
+                  setDistrict(dist)
+                  finish(false, dist)
+                }}
+                className="rounded-full"
+              >
+                {dist}
+              </Button>
+            )
+          })}
       </div>
 
       <div className="mt-3 flex items-center justify-end gap-2">

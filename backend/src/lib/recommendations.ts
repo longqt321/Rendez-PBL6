@@ -7,6 +7,15 @@ import { selectPlacesQuery } from "./places/select"
 import { toPlaceDto, type PlaceRow } from "./places"
 import { buildRecExplain, scoreHeteroLightGcn } from "./models/self-trained"
 import {
+  buildPrStemExplain,
+  buildTasteUserVector,
+  loadPrStemRuntime,
+  scorePlacesWithRuntime,
+  userVectorHasSignal,
+  userVectorSeedCount,
+} from "./pr-stem-runtime"
+import { getUserTaste } from "./taste-profile"
+import {
   applyCategoryCap,
   applyContextualScore,
   parsePgVector,
@@ -427,6 +436,112 @@ async function fetchRows(ids: string[]): Promise<PlaceRow[]> {
   return ids.map((id) => byId.get(id)).filter((row): row is PlaceRow => row !== undefined)
 }
 
+async function loadColdStartSeedTokens(userId: string): Promise<string[]> {
+  const [savedRows, reviewRows] = await Promise.all([
+    prisma.$queryRaw<{ place_id: string }[]>(Prisma.sql`
+      SELECT place_id, MAX(created_at) AS last_at
+      FROM interaction_events
+      WHERE user_id = ${userId}::uuid
+        AND event_type = 'place_save'
+        AND place_id IS NOT NULL
+      GROUP BY place_id
+      ORDER BY last_at DESC
+      LIMIT 20
+    `),
+    prisma.review.findMany({
+      where: {
+        authorId: userId,
+        deletedAt: null,
+        tier: { in: ["good", "must_try"] },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { placeId: true },
+    }),
+  ])
+  const ids: string[] = []
+  const seen = new Set<string>()
+  for (const id of [
+    ...savedRows.map((row) => row.place_id),
+    ...reviewRows.map((row) => row.placeId),
+  ]) {
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    ids.push(id)
+  }
+  return ids
+}
+
+async function getPrStemColdStart(
+  userId: string,
+  limit: number,
+): Promise<RecommendedPlaces | null> {
+  const runtime = loadPrStemRuntime()
+  if (!runtime) return null
+  try {
+    const [taste, seedPlaceIds] = await Promise.all([
+      getUserTaste(userId),
+      loadColdStartSeedTokens(userId),
+    ])
+    const seedTokens: number[][] = []
+    for (const id of seedPlaceIds) {
+      const place = runtime.placeById.get(id)
+      if (place && place.tokens.length > 0) seedTokens.push([...place.tokens])
+    }
+    const vector = buildTasteUserVector(taste, seedTokens, undefined, runtime.model.D)
+    if (!userVectorHasSignal(vector)) return null
+
+    const scored = scorePlacesWithRuntime(runtime, vector)
+    const rows = (await selectPlacesQuery()
+      .where("p.published_at", "is not", null)
+      .where("p.deleted_at", "is", null)
+      .where("p.status", "!=", "closed")
+      .execute()) as PlaceRow[]
+    const rowById = new Map(rows.map((row) => [row.id, row]))
+    const districtSet = new Set(taste.districts)
+    const ranked: { row: PlaceRow; score: number; result: (typeof scored)[number] }[] = []
+    for (const result of scored) {
+      const row = rowById.get(result.id)
+      if (!row) continue
+      let score = result.score
+      if (row.district && districtSet.has(row.district)) score += 0.15
+      ranked.push({ row, score, result })
+    }
+    ranked.sort((a, b) => b.score - a.score || a.row.id.localeCompare(b.row.id))
+
+    const picked: typeof ranked = []
+    const pickedIds = new Set<string>()
+    const categoryCounts = new Map<string, number>()
+    for (const candidate of ranked) {
+      if (picked.length >= limit) break
+      const count = categoryCounts.get(candidate.row.category) ?? 0
+      if (count >= COLD_START_CAP_PER_CATEGORY) continue
+      picked.push(candidate)
+      pickedIds.add(candidate.row.id)
+      categoryCounts.set(candidate.row.category, count + 1)
+    }
+    if (picked.length < limit) {
+      for (const candidate of ranked) {
+        if (picked.length >= limit) break
+        if (pickedIds.has(candidate.row.id)) continue
+        picked.push(candidate)
+        pickedIds.add(candidate.row.id)
+      }
+    }
+
+    return {
+      items: picked.map((candidate) => ({
+        ...toPlaceDto(candidate.row),
+        explain: buildPrStemExplain(candidate.result, runtime, vector),
+      })),
+      strategy: "cold-start",
+      seedCount: userVectorSeedCount(vector),
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function getRecommendedPlaces(
   actor: RecommendationActor,
   limit: number,
@@ -542,6 +657,11 @@ export async function getRecommendedPlaces(
         seedCount: hasAffinityMatch ? affinity.seedCount : 0,
       }
     }
+  }
+
+  if (!affinity && actor.userId) {
+    const prStemResult = await getPrStemColdStart(actor.userId, limit)
+    if (prStemResult) return prStemResult
   }
 
   const ids = await coldStartCandidates(limit * 3)

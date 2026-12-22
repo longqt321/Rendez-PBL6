@@ -190,6 +190,7 @@ model User {
   interactionEvents InteractionEvent[]
   auditLogs        AuditLog[]
   notificationPrefs Json            @default("{}") @map("notification_prefs")
+  tastePrefs       Json            @default("{}") @map("taste_prefs")
 
   helpfulReviewVotes  ReviewHelpfulVote[]
   submissions         PlaceSubmission[]   @relation("UserSubmissions")

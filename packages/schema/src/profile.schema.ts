@@ -5,6 +5,7 @@ import {
   MAX_PROFILE_NAME_LENGTH,
 } from "./constants";
 import { MAX_POST_IMAGE_URL_LENGTH } from "./post-images";
+import { tasteProfileSchema } from "./taste.schema";
 import type { UserProfile, UserRole } from "./types/profile";
 
 export const userRoleSchema = z.enum([
@@ -32,6 +33,7 @@ export const userProfileSchema = z.object({
   isMe: z.boolean(),
   privateProfile: z.boolean(),
   role: userRoleSchema.optional(),
+  taste: tasteProfileSchema.optional(),
 }) satisfies z.ZodType<UserProfile>;
 
 export const updateMeInputSchema = z.object({

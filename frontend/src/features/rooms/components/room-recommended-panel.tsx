@@ -24,12 +24,27 @@ import { useDiscoverPlaces } from "@/features/places/hooks/use-discover-places"
 import { CATEGORY_META } from "@/features/places/lib/category-meta"
 import { formatDistance } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { RoomRecommendedItem } from "../hooks/use-room-recommendations"
+import type {
+  RoomGroupInsight,
+  RoomGroupStrategy,
+  RoomRecommendedItem,
+} from "../hooks/use-room-recommendations"
 import type { Room } from "../types/room"
+
+const GROUP_STRATEGY_LABELS: Record<RoomGroupStrategy, string> = {
+  aligned: "Cả nhóm đồng gu",
+  balanced: "Cân bằng gu",
+  conflict: "Gu khá lệch",
+}
+
+function formatSatisfactionPercent(score: number): number {
+  return Math.round(Math.max(0, Math.min(1, score)) * 100)
+}
 
 interface RoomRecommendedPanelProps {
   readonly room: Room
   readonly items: readonly RoomRecommendedItem[]
+  readonly groupInsight?: RoomGroupInsight | null
   readonly isLoading: boolean
   readonly selectedPlaceId: string | null
   readonly isMember: boolean
@@ -43,6 +58,7 @@ interface RoomRecommendedPanelProps {
 export function RoomRecommendedPanel({
   room,
   items,
+  groupInsight,
   isLoading,
   selectedPlaceId,
   isMember,
@@ -176,6 +192,36 @@ export function RoomRecommendedPanel({
         </Card>
       ) : null}
 
+      {groupInsight ? (
+        <section
+          aria-label={`Đồng thuận nhóm ${groupInsight.consensus}%`}
+          className="rounded-control border border-border/70 bg-muted/20 p-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-foreground">
+              Đồng thuận nhóm {groupInsight.consensus}%
+            </span>
+            <Badge variant="secondary" className="h-5 px-2 text-xs font-medium">
+              {GROUP_STRATEGY_LABELS[groupInsight.strategy]}
+            </Badge>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Mức đồng thuận của nhóm"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={groupInsight.consensus}
+            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${Math.max(0, Math.min(100, groupInsight.consensus))}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{groupInsight.summary}</p>
+        </section>
+      ) : null}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-muted-foreground">
           Tự động đề xuất ({items.length} quán phù hợp nhất)
@@ -299,6 +345,12 @@ export function RoomRecommendedPanel({
                           ? ` · Xa nhất ${formatDistance(item.maxDistanceKm)}`
                           : ""}
                       </p>
+                      <p
+                        className="mt-1 inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                        aria-label={`Điểm phù hợp nhóm ${formatSatisfactionPercent(item.groupScore)}%`}
+                      >
+                        Phù hợp nhóm {formatSatisfactionPercent(item.groupScore)}%
+                      </p>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -351,6 +403,40 @@ export function RoomRecommendedPanel({
                           {reason}
                         </Badge>
                       ))}
+                    </div>
+                  ) : null}
+
+                  {item.satisfactionByMember.length > 0 ? (
+                    <div
+                      className="flex flex-wrap gap-1"
+                      aria-label={`Mức độ hài lòng của các thành viên cho ${item.place.name}`}
+                    >
+                      {item.satisfactionByMember.map((member) => {
+                        const percent = formatSatisfactionPercent(member.score)
+                        return (
+                          <span
+                            key={member.memberId}
+                            title={
+                              member.matchesCriteria
+                                ? "Hợp tiêu chí của thành viên"
+                                : "Chưa hợp tiêu chí của thành viên"
+                            }
+                            aria-label={`${member.displayName}: ${percent}%${member.matchesCriteria ? ", hợp tiêu chí" : ", chưa hợp tiêu chí"}`}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs tabular-nums",
+                              member.matchesCriteria
+                                ? "border-border bg-background text-foreground"
+                                : "border-destructive/40 bg-destructive/5 text-destructive",
+                              percent < 50 && member.matchesCriteria && "text-muted-foreground",
+                            )}
+                          >
+                            <span className="max-w-24 truncate font-medium">
+                              {member.displayName}
+                            </span>
+                            <span>{percent}%</span>
+                          </span>
+                        )
+                      })}
                     </div>
                   ) : null}
                 </Card>
