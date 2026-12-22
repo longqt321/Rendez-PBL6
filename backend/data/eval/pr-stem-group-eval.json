@@ -1,0 +1,192 @@
+{
+  "protocol": {
+    "purpose": "group simulation evaluation for GCE",
+    "model_path": "backend/data/models/pr-stem.json",
+    "n_test_examples": 1000,
+    "n_groups": 500,
+    "group_size_sampling": "uniform integer 3..5 via numpy default_rng(seed)",
+    "group_constraints": "members from same dest_region, distinct user_id, sampled from test trips",
+    "seed": 42,
+    "bootstrap": {
+      "n": 10000,
+      "seed": 42,
+      "ci": "percentile 95 over groups"
+    },
+    "group_positive_definition": "union of member positives in the dest_region",
+    "metrics": [
+      "recall@10",
+      "ndcg@10",
+      "mrr@10"
+    ],
+    "methods": {
+      "average_user_vector": "L1-normalized mean of member user vectors, scored by PR-STEM v2",
+      "least_misery": "elementwise min of normalized member user vectors (fallback average), scored by PR-STEM v2",
+      "nash_adaptive": "per-place sigmoid satisfaction with adaptive mean/nash/least-misery weights by dispersion",
+      "popularity": "sum of train-region place token document frequencies over place tokens (no test region labels)",
+      "prior_only": "PR-STEM prior head only",
+      "random": "uniform random scores"
+    },
+    "dispersion_definition": "mean pairwise cosine distance between L1-normalized member user vectors; thresholds aligned<0.25, balanced<0.55, else conflict"
+  },
+  "group_stats": {
+    "n_groups": 500,
+    "size_counts": {
+      "3": 183,
+      "4": 159,
+      "5": 158
+    },
+    "mean_group_size": 3.95,
+    "dispersion": {
+      "mean": 0.30472933743581365,
+      "median": 0.30442182843967924,
+      "p10": 0.1575120476237848,
+      "p90": 0.4450796566347172,
+      "strategy_counts": {
+        "aligned": 161,
+        "balanced": 334,
+        "conflict": 5
+      },
+      "explanation": "Higher dispersion means members have more divergent token profiles (1 - mean pairwise cosine); adaptive aggregation shifts weight from mean toward Nash/least-misery as dispersion rises"
+    }
+  },
+  "methods": {
+    "average_user_vector": {
+      "recall@10": {
+        "mean": 0.14866141334677246,
+        "ci95": [
+          0.13774621359355999,
+          0.1598902192380177
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.18540885074771393,
+        "ci95": [
+          0.17281769631685365,
+          0.19793604661467273
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.44863333333333333,
+        "ci95": [
+          0.41449718253968254,
+          0.48253531746031747
+        ]
+      }
+    },
+    "least_misery": {
+      "recall@10": {
+        "mean": 0.11268674746429765,
+        "ci95": [
+          0.102996158744152,
+          0.12254825629917335
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.13045547151811496,
+        "ci95": [
+          0.11872508493892613,
+          0.14239755773883603
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.30201746031746035,
+        "ci95": [
+          0.27198880952380955,
+          0.3329892261904761
+        ]
+      }
+    },
+    "nash_adaptive": {
+      "recall@10": {
+        "mean": 0.14774432765468673,
+        "ci95": [
+          0.13667553501434893,
+          0.15918193415231363
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.18490946170468475,
+        "ci95": [
+          0.17199237242694584,
+          0.1977376094081305
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.44635793650793654,
+        "ci95": [
+          0.4119557341269841,
+          0.4808065674603174
+        ]
+      }
+    },
+    "popularity": {
+      "recall@10": {
+        "mean": 0.0054479019890784595,
+        "ci95": [
+          0.003475462061087061,
+          0.007641099174518292
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.007878055597469982,
+        "ci95": [
+          0.0050308478661046955,
+          0.011090330582739597
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.024300000000000006,
+        "ci95": [
+          0.01445,
+          0.03565
+        ]
+      }
+    },
+    "prior_only": {
+      "recall@10": {
+        "mean": 0.03244295580294032,
+        "ci95": [
+          0.02719499843293961,
+          0.037767129187032435
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.025654979173250433,
+        "ci95": [
+          0.0213754503368677,
+          0.03020489480678264
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.051630158730158734,
+        "ci95": [
+          0.03881888888888889,
+          0.06626051587301587
+        ]
+      }
+    },
+    "random": {
+      "recall@10": {
+        "mean": 0.010107450043140093,
+        "ci95": [
+          0.007355478926980447,
+          0.013255040456079276
+        ]
+      },
+      "ndcg@10": {
+        "mean": 0.0125683578425704,
+        "ci95": [
+          0.009015003541095466,
+          0.01660808725483174
+        ]
+      },
+      "mrr@10": {
+        "mean": 0.034089682539682545,
+        "ci95": [
+          0.022447996031746038,
+          0.047317658730158724
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "name": "PR-STEM v1",
+  "created": "2026-12-21",
+  "goal": "Lightweight, explainable, trained-from-scratch cross-city POI recommender for Rendez zero-interaction cold start.",
+  "constraints": {
+    "cpu_only": true,
+    "no_pretrained_model_as_core": true,
+    "no_poi_id_embeddings_at_target": true,
+    "D": 8192,
+    "max_params": 150000,
+    "model_size_max_mb": 1.5,
+    "inference_ms_budget_for_1729_places": 10,
+    "model_formula": {
+      "user_vector": "x_u[j] = weighted token count over home/onboarding places, normalized so sum_j x_u[j] = 1 (or 0 if empty)",
+      "place_vector": "phi_p = set of unique hashed token ids for place p",
+      "prior_score": "prior.bias + sum_{j in phi_p} prior.w[j]",
+      "additive_score": "personal.bias + sum_{j in phi_p} personal.w[j] * x_u[j]",
+      "lowrank_score": "sum_{k=0..rank-1} (sum_j x_u[j]*A[k][j]) * (sum_{j in phi_p} B[k][j])",
+      "logit": "prior_score + additive_score + lowrank_score",
+      "score": "sigmoid(logit / temperature) (monotone for ranking; serving also returns raw components)"
+    }
+  },
+  "tokenization": {
+    "hash": "FNV-1a 32-bit over UTF-8 bytes: h=2166136261; for b: h ^= b; h = (h * 16777619) & 0xffffffff; tokenId = h % 8192",
+    "token_string_format": [
+      "cat:<lowercased category label>",
+      "schema:<lowercased schema.org type with schema: prefix stripped>",
+      "price:<0|1|2|3> (unknown=0, $=1, $$=2, $$$/$$$$=3)",
+      "hours:<always_open|late|normal> (optional if available)",
+      "geo:<lat rounded to 0.02>:<lon rounded to 0.02> (absolute cell)",
+      "dcenter:<0|1|2|3> distance band from region median center in km (<1,<3,<8,>=8)",
+      "txt:<lowercased alphanumeric word length>=2> from name/description/categories, max 40 tokens"
+    ],
+    "normalization": "Unicode lowercase; extract words with regex [\\p{L}\\p{N}]+; strip schema: prefix; deduplicate place token ids before storing; token labels for explanation are the token strings before hashing (only exported for Rendez places).",
+    "rendez_category_map": {
+      "cafe": "schema:CafeOrCoffeeShop",
+      "restaurant": "schema:Restaurant",
+      "bar": "schema:BarOrPub",
+      "bakery": "schema:Bakery",
+      "dessert": "schema:DessertShop",
+      "street-food": "schema:FastFoodRestaurant",
+      "entertainment": "schema:EntertainmentBusiness"
+    }
+  },
+  "data": {
+    "source_hf_base": "https://huggingface.co/datasets/CRUISEResearchGroup/TripWorld/resolve/main/",
+    "required_files": [
+      "pois.parquet",
+      "travel_behaviors.parquet",
+      "metadata/metadata_all.parquet",
+      "metadata/place_attributes.parquet",
+      "region_labels.parquet"
+    ],
+    "skip": [
+      "reviews/reviews_all.parquet (23GB, do not download)"
+    ],
+    "raw_dir": "backend/data/external/tripworld",
+    "prep_dir": "backend/data/external/prstem",
+    "rendez_features_path": "backend/data/eval/prstem/rendez_places_features.json",
+    "subset_policy": {
+      "regions": "Choose up to 20 destination regions with high trip counts and manageable POI counts (prefer <=1500 POIs/region); deterministic assignment: sort by trip count desc; every 5th region to test (~4), next 4 to val, rest to train.",
+      "examples": "One ranking example per travel_behavior record: home_places = unique POI ids from c_h present in places (cap 200), positives = unique POI ids from c_o present in places (cap 50), candidate_set = all places with same dest region. Require >=1 positive. Cap train examples 6000, val 1000, test 1000 deterministically.",
+      "minimum": "If parquet columns differ from README, inspect schema and adapt, document mapping in meta.json."
+    },
+    "output_schema": {
+      "backend/data/external/prstem/places.jsonl": "{id, region, tokens:number[]} one JSON per line",
+      "backend/data/external/prstem/trips.jsonl": "{id, user_id, home_region, dest_region, split:'train'|'val'|'test', home_places:string[], positives:string[]} one JSON per line",
+      "backend/data/external/prstem/meta.json": "{D, hash, counts:{places,trips_by_split,regions_train,regions_val,regions_test,poi_region_map?}, files:[...], source_files:[names], notes:[...]}",
+      "backend/data/eval/prstem/rendez_places_features.json": "{D, categoryMap, places:[{id,name,category,district,priceLevel,tokens:number[],token_labels:[number,string][]}]}"
+    }
+  },
+  "model_artifact": {
+    "path": "backend/data/models/pr-stem.json",
+    "schema": {
+      "model": "PR-STEM",
+      "version": 1,
+      "D": 8192,
+      "rank": "0|2|4 (rank used in final model; rank=0 means no lowrank)",
+      "temperature": "float > 0",
+      "prior": {
+        "bias": "number",
+        "w": "number[8192]"
+      },
+      "personal": {
+        "bias": "number",
+        "w": "number[8192]",
+        "A": "number[rank][8192]",
+        "B": "number[rank][8192]"
+      },
+      "training": {
+        "protocol_hash": "string",
+        "seed_list": "number[]",
+        "selected_hyperparams": "object",
+        "dataset_meta": "object",
+        "metrics": "object"
+      }
+    },
+    "size_rule": "round weights to 5 decimals; keep JSON <= 1.5MB; rank<=2 if needed to stay under budget"
+  },
+  "training": {
+    "script_dir": "backend/scripts/prstem",
+    "requirements": [
+      "Train prior head independently as sparse logistic regression on train examples' POI positives vs sampled non-visited POIs using POI tokens; freeze prior when training personalization.",
+      "Train personalization residual with listwise softmax over positive + sampled negatives from destination region; negatives propensity-matched by prior score bins + random hard negatives.",
+      "Loss = listwise rank + lambda_shuffle * cross-user hometown-shuffle contrastive hinge (margin 0.2) + lambda_attr * token/category auxiliary (optional if time) + l2 regularization.",
+      "Use NumPy/SciPy only (no torch); manual gradients; mini-batch; Adam/SGD; fixed seeds; deterministic.",
+      "Hyperparameter selection on val; test scored once at end.",
+      "Run ablation configs: random, prior-only, additive-only (rank=0), +matched negatives, +shuffle, +lowrank rank=2, full. Compare on val and final test; output metrics+CI+significance."
+    ],
+    "outputs": {
+      "model": "backend/data/models/pr-stem.json",
+      "training_artifact": "backend/data/eval/pr-stem-training.json",
+      "required_metrics": [
+        "recall@10",
+        "ndcg@10",
+        "mrr@10",
+        "coverage@10"
+      ],
+      "diagnostics": [
+        "hometown_shuffle_delta",
+        "explanation_top_token_removal_drop (optional if time)"
+      ],
+      "significance": "paired bootstrap 10000 seed 42 over test examples, CI95, permutation/randomization p, Holm across family"
+    }
+  },
+  "baselines_independent": {
+    "script": "backend/scripts/prstem/baselines.py",
+    "output": "backend/data/eval/pr-stem-baselines.json",
+    "methods": [
+      "random",
+      "token-frequency-prior",
+      "token-cosine/TF-IDF content",
+      "category-popularity-from-train-regions"
+    ],
+    "protocol": "exact same test examples/candidate sets/metrics as PR-STEM; bootstrap CI per method"
+  },
+  "serving": {
+    "module": "backend/src/lib/ai/pr-stem.ts",
+    "test": "backend/test/pr-stem.test.ts",
+    "exports": [
+      "loadPrStemModel(pathOrObject)",
+      "tokenizePlaceText(input) matching tokenization spec",
+      "buildUserVector(input: {onboarding?, placeTokens?: number[][], weights?: number[]})",
+      "scorePlaces(model, userVector, places) -> sorted results with score/prior/additive/lowRank/contributions",
+      "explainScore(model, userVector, place, tokenLabels?) -> {components, topContributions}",
+      "updateUserVector(userVector, placeTokens, deltaWeight)",
+      "aggregateGroupVectors(userVectors, mode: 'average'|'least-misery') -> {vector, conflictScore}"
+    ],
+    "requirements": [
+      "Pure TypeScript, no external deps; works with Bun/Node; load model JSON; sparse-friendly loops.",
+      "Use Rendez features export if available for tests/benchmark: score 1729 places under 10ms on CPU; otherwise synthetic fixture.",
+      "Explainable additive contributions: top token contributions = personal.w[j]*x[j] plus prior; token labels from place.token_labels.",
+      "Tests via bun:test in backend/test/pr-stem.test.ts; must pass with `cd backend && bun test test/pr-stem.test.ts`.",
+      "Do not modify existing routes; optional demo helper script is fine but keep module isolated."
+    ]
+  },
+  "timeline": {
+    "deadline": "23:35 local",
+    "parallel_agents": [
+      "A data-prep",
+      "B model-train-eval",
+      "C serving-ts",
+      "D baseline-stats-independent"
+    ]
+  }
+}
