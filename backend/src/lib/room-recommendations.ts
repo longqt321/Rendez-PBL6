@@ -612,9 +612,7 @@ export async function getRoomRecommendations(
     const memberScoreRows: number[][] = []
     for (let memberIndex = 0; memberIndex < memberCount; memberIndex += 1) {
       memberScoreRows.push(
-        lagaCandidates.map(
-          (item) => item.satisfactionByMember[memberIndex]?.score ?? 0,
-        ),
+        lagaCandidates.map((item) => item.satisfactionByMember[memberIndex]?.score ?? 0),
       )
     }
     const lagaRanks = lagaRankMaxScores(memberScoreRows, lagaCandidates.length)
