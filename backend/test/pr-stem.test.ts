@@ -569,7 +569,7 @@ if (ARTIFACTS_EXIST) {
   test("bundled v2 model scores 1729 Rendez places under 10ms", () => {
     const model = loadPrStemModel(MODEL_PATH)
     expect(model.version).toBe(2)
-    expect(model.weighting).toEqual({ idf: true, lengthNorm: true })
+    expect(model.weighting).toEqual({ idf: true, lengthNorm: false })
     expect(model.personal.idf?.length).toBe(model.D)
     const data = JSON.parse(readFileSync(TOKENS_PATH, "utf8")) as {
       D: number

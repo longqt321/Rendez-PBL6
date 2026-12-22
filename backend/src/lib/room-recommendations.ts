@@ -256,15 +256,20 @@ function strategyForDispersion(dispersion: number): RoomGroupStrategy {
   return "conflict"
 }
 
-function aggregateSatisfaction(scores: number[], strategy: RoomGroupStrategy): number {
-  const count = scores.length
-  const average = scores.reduce((sum, value) => sum + value, 0) / count
-  const logMean = scores.reduce((sum, value) => sum + Math.log(value + 0.05), 0) / count
-  const nash = Math.exp(logMean)
-  const least = Math.min(...scores)
-  if (strategy === "aligned") return clamp01(0.7 * average + 0.3 * nash)
-  if (strategy === "balanced") return clamp01(0.4 * average + 0.4 * nash + 0.2 * least)
-  return clamp01(0.25 * average + 0.35 * nash + 0.4 * least)
+function lagaRankMaxScores(memberScoreRows: number[][], count: number): number[] {
+  const out = new Array<number>(count).fill(0)
+  if (count <= 1) return out
+  for (const row of memberScoreRows) {
+    const order = Array.from({ length: count }, (_, index) => index).sort(
+      (a, b) => row[a]! - row[b]! || a - b,
+    )
+    for (let rank = 0; rank < count; rank += 1) {
+      const placeIndex = order[rank]!
+      const pct = rank / (count - 1)
+      if (pct > out[placeIndex]!) out[placeIndex] = pct
+    }
+  }
+  return out
 }
 
 function summaryForStrategy(
@@ -448,6 +453,8 @@ export async function getRoomRecommendations(
 
   const now = new Date()
   const scored: RoomRecommendedItem[] = []
+  const adjustByPlace = new Map<string, number>()
+  const avgSatByPlace = new Map<string, number>()
 
   for (const row of rows) {
     const apiCat = toApiCategory(row.category)
@@ -549,7 +556,10 @@ export async function getRoomRecommendations(
       minSatisfaction = 0
       score = heuristicScore
     } else {
-      groupScore = aggregateSatisfaction(memberScores, strategy)
+      const averageSat = memberScores.reduce((sum, value) => sum + value, 0) / memberScores.length
+      avgSatByPlace.set(row.id, averageSat)
+      adjustByPlace.set(row.id, voteBoost + pinnedBoost - excludePenalty)
+      groupScore = memberScores.length === 1 ? clamp01(memberScores[0]!) : averageSat
       minSatisfaction = clamp01(Math.min(...memberScores))
       score = Math.max(0, groupScore + voteBoost + pinnedBoost - excludePenalty)
     }
@@ -596,10 +606,32 @@ export async function getRoomRecommendations(
     })
   }
 
+  const lagaCandidates = scored.filter((item) => item.satisfactionByMember.length > 0)
+  if (lagaCandidates.length > 1) {
+    const memberCount = lagaCandidates[0]!.satisfactionByMember.length
+    const memberScoreRows: number[][] = []
+    for (let memberIndex = 0; memberIndex < memberCount; memberIndex += 1) {
+      memberScoreRows.push(
+        lagaCandidates.map(
+          (item) => item.satisfactionByMember[memberIndex]?.score ?? 0,
+        ),
+      )
+    }
+    const lagaRanks = lagaRankMaxScores(memberScoreRows, lagaCandidates.length)
+    for (let index = 0; index < lagaCandidates.length; index += 1) {
+      const item = lagaCandidates[index]!
+      const groupScore = clamp01(lagaRanks[index]!)
+      const adjust = adjustByPlace.get(item.place.id) ?? 0
+      item.groupScore = groupScore
+      item.score = Math.max(0, groupScore + adjust)
+    }
+  }
+
   scored.sort(
     (a, b) =>
       b.voteCount - a.voteCount ||
       b.score - a.score ||
+      (avgSatByPlace.get(b.place.id) ?? 0) - (avgSatByPlace.get(a.place.id) ?? 0) ||
       Number(b.isPinned) - Number(a.isPinned) ||
       a.place.id.localeCompare(b.place.id),
   )

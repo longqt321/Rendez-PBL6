@@ -605,15 +605,16 @@ def main():
 
     trainable_names = [c["name"] for c in configs if c["type"] == "train"]
     selection_metric = "ndcg@10"
-    best_name = "v2_full"
+    best_name = None
     best_mean_val = -1.0
     val_means = {}
     for name in trainable_names:
         vals = [results[s][name]["val"]["metrics"][selection_metric] for s in seeds]
         mean_v = float(np.mean(vals))
         val_means[name] = mean_v
-        if name == best_name:
+        if mean_v > best_mean_val:
             best_mean_val = mean_v
+            best_name = name
     selected_cfg_def = next(c for c in configs if c["name"] == best_name)
     selected_hp = {k: v for k, v in results[primary_seed][best_name]["hyperparams"].items() if k != "loss_history"}
     print(f"selected config by mean val {selection_metric}: {best_name} mean_val={best_mean_val:.5f}", flush=True)
@@ -785,7 +786,7 @@ def main():
         "selected_config": best_name,
         "selection_metric": selection_metric,
         "selection_split": "val",
-        "selection_method": "v2_full hyperparams tuned on seed 42 val; 3-seed mean reported; test scored once after selection",
+        "selection_method": "max mean val across seeds; test scored once after selection",
         "val_means": val_means,
         "test_scored_after_selection": True,
         "selected_hyperparams": selected_hp,
