@@ -30,7 +30,7 @@ const registerInputSchema = z.object({
   name: z.string().trim().min(2).max(40),
   email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(8).max(128),
-  handle: handleSchema,
+  handle: handleSchema.optional(),
   acceptTerms: z.literal(true, {
     message: "Bạn cần đồng ý với Điều khoản sử dụng để đăng ký tài khoản",
   }),
@@ -70,6 +70,38 @@ async function buildProfile(userId: string, viewerId: string | null) {
 async function assertHandleAvailable(handle: string) {
   const taken = await prisma.user.findUnique({ where: { handle }, select: { id: true } })
   if (taken) throw new ApiError(409, "Handle đã được sử dụng")
+}
+
+function baseHandleFrom(name: string, email: string): string {
+  const normalizedName = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+  const localPart =
+    email
+      .split("@")[0]
+      ?.toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_") ?? ""
+  const base = (normalizedName.length >= 3 ? normalizedName : localPart).slice(0, 24) || "user"
+  return base.length >= 3 ? base : `${base}_dn`
+}
+
+async function generateUniqueHandle(name: string, email: string): Promise<string> {
+  const base = baseHandleFrom(name, email)
+  let candidate = base
+  for (let suffix = 1; suffix <= 50; suffix += 1) {
+    const existing = await prisma.user.findUnique({
+      where: { handle: candidate },
+      select: { id: true },
+    })
+    if (!existing) return candidate
+    candidate = `${base.slice(0, 26)}_${suffix}`
+  }
+  return `${base.slice(0, 22)}_${Math.random().toString(36).slice(2, 7)}`
 }
 
 async function assertActiveUser(userId: string) {
@@ -259,13 +291,15 @@ export function createAuthRouter() {
       if (!parsed.success) {
         throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ")
       }
+      const handle =
+        parsed.data.handle ?? (await generateUniqueHandle(parsed.data.name, parsed.data.email))
       const signUpFields = {
         name: parsed.data.name,
         email: parsed.data.email,
         password: parsed.data.password,
-        handle: parsed.data.handle,
+        handle,
       }
-      await assertHandleAvailable(signUpFields.handle)
+      if (parsed.data.handle) await assertHandleAvailable(handle)
 
       try {
         const { headers, response } = await auth.api.signUpEmail({
@@ -295,7 +329,7 @@ export function createAuthRouter() {
         if (error instanceof ApiError) throw error
 
         if (isAPIError(error) && error.statusCode === 422) {
-          await assertHandleAvailable(parsed.data.handle)
+          await assertHandleAvailable(handle)
         }
         mapAuthError(error)
       }

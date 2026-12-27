@@ -55,7 +55,6 @@ describe("Terms visibility and registration enforcement", () => {
 
     await user.type(screen.getByLabelText("Tên hiển thị"), "Minh Anh")
     await user.type(screen.getByLabelText("Email"), "minhanh@rendez.local")
-    await user.type(screen.getByLabelText("Tên người dùng"), "minhanh_dn")
     await user.type(screen.getByLabelText("Mật khẩu"), "password123")
     await user.type(screen.getByLabelText("Nhập lại mật khẩu"), "password123")
 

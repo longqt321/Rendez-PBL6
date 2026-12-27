@@ -17,12 +17,6 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
 import { useRegister } from "../hooks/use-register"
 import {
@@ -52,13 +46,6 @@ const registerSchema = z
       .string()
       .min(8, "Mật khẩu cần ít nhất 8 ký tự")
       .max(128, "Mật khẩu tối đa 128 ký tự"),
-    handle: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .min(3, "Handle cần ít nhất 3 ký tự")
-      .max(30, "Handle tối đa 30 ký tự")
-      .regex(/^[a-z0-9_]+$/, "Handle chỉ gồm chữ thường, số và gạch dưới"),
     confirmPassword: z.string().min(1, "Cần nhập lại mật khẩu"),
     acceptTerms: z.boolean().refine((checked) => checked, {
       message: "Bạn cần đồng ý Điều khoản sử dụng để đăng ký tài khoản",
@@ -71,7 +58,7 @@ const registerSchema = z
 
 type RegisterForm = z.infer<typeof registerSchema>
 
-const REGISTER_FIELDS = ["name", "email", "handle", "password"] as const
+const REGISTER_FIELDS = ["name", "email", "password"] as const
 
 export function RegisterPage() {
   const [nextParam] = useQueryState("next", parseAsString)
@@ -90,7 +77,6 @@ export function RegisterPage() {
       name: "",
       email: "",
       password: "",
-      handle: "",
       confirmPassword: "",
       acceptTerms: false,
     },
@@ -105,7 +91,6 @@ export function RegisterPage() {
         name: values.name,
         email: values.email,
         password: values.password,
-        handle: values.handle,
         acceptTerms: values.acceptTerms,
       },
       {
@@ -224,33 +209,6 @@ export function RegisterPage() {
             {form.formState.errors.email && (
               <FieldError id="register-email-error">
                 {form.formState.errors.email.message}
-              </FieldError>
-            )}
-          </Field>
-
-          <Field data-invalid={!!form.formState.errors.handle}>
-            <FieldLabel htmlFor="register-handle">Tên người dùng</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon align="inline-start">
-                <InputGroupText className="text-muted-foreground">@</InputGroupText>
-              </InputGroupAddon>
-              <InputGroupInput
-                id="register-handle"
-                autoComplete="username"
-                placeholder="minhanh_eats"
-                aria-invalid={!!form.formState.errors.handle}
-                aria-describedby={
-                  form.formState.errors.handle ? "register-handle-error" : "register-handle-hint"
-                }
-                {...form.register("handle")}
-              />
-            </InputGroup>
-            <FieldDescription id="register-handle-hint">
-              Bạn bè sẽ tìm thấy bạn qua tên này. Chỉ dùng chữ thường, số và dấu gạch dưới.
-            </FieldDescription>
-            {form.formState.errors.handle && (
-              <FieldError id="register-handle-error">
-                {form.formState.errors.handle.message}
               </FieldError>
             )}
           </Field>

@@ -314,6 +314,14 @@ export function RoomPage() {
     </Item>
   ) : null
 
+  const missingLocationMembers = room.members.filter((m) => m.lat == null || m.lng == null)
+  const phaseIndex = room.phase === "voting" ? 1 : room.phase === "locked" ? 2 : 0
+  const phaseSteps = [
+    { key: "filtering", label: "1. Chọn quán" },
+    { key: "voting", label: "2. Bỏ phiếu" },
+    { key: "locked", label: "3. Chốt quán" },
+  ]
+
   const mainPanel = (
     <div className="space-y-4">
       {!isMember ? (
@@ -323,6 +331,38 @@ export function RoomPage() {
           </AlertDescription>
         </Alert>
       ) : null}
+
+      <ol className="flex items-center gap-2 text-xs" aria-label="Tiến trình phòng nhóm">
+        {phaseSteps.map((step, index) => (
+          <li
+            key={step.key}
+            aria-current={index === phaseIndex ? "step" : undefined}
+            className={
+              index === phaseIndex
+                ? "rounded-full bg-primary px-2.5 py-1 font-semibold text-primary-foreground"
+                : index < phaseIndex
+                  ? "rounded-full bg-primary/15 px-2.5 py-1 font-medium text-primary"
+                  : "rounded-full bg-muted px-2.5 py-1 text-muted-foreground"
+            }
+          >
+            {step.label}
+          </li>
+        ))}
+      </ol>
+
+      <RoomRecommendedPanel
+        room={room}
+        items={recommendedItems}
+        groupInsight={recQuery.data?.groupInsight ?? null}
+        isLoading={recQuery.isPending}
+        selectedPlaceId={selectedPlaceId}
+        isMember={isMember}
+        pending={voting.pending}
+        onSelectPlace={setSelectedPlaceId}
+        onAddCandidate={voting.addCandidate}
+        onQuickVote={voting.quickVote}
+        onQuickPick={voting.quickPick}
+      />
 
       <div className="rounded-surface border border-border/70 bg-muted/20 p-3">
         <div className="flex items-center justify-between gap-2">
@@ -350,20 +390,6 @@ export function RoomPage() {
           </div>
         ) : null}
       </div>
-
-      <RoomRecommendedPanel
-        room={room}
-        items={recommendedItems}
-        groupInsight={recQuery.data?.groupInsight ?? null}
-        isLoading={recQuery.isPending}
-        selectedPlaceId={selectedPlaceId}
-        isMember={isMember}
-        pending={voting.pending}
-        onSelectPlace={setSelectedPlaceId}
-        onAddCandidate={voting.addCandidate}
-        onQuickVote={voting.quickVote}
-        onQuickPick={voting.quickPick}
-      />
     </div>
   )
 
@@ -387,6 +413,22 @@ export function RoomPage() {
       />
 
       {locationQuickBar}
+
+      {isMember && room.members.length > 1 && missingLocationMembers.length > 0 ? (
+        <p className="mb-3 rounded-control border border-star/40 bg-star/10 px-3 py-2 text-xs text-foreground">
+          Chưa ghim vị trí:{" "}
+          <strong>
+            {missingLocationMembers
+              .slice(0, 4)
+              .map((member) => member.displayName)
+              .join(", ")}
+            {missingLocationMembers.length > 4
+              ? ` và ${missingLocationMembers.length - 4} người khác`
+              : ""}
+          </strong>{" "}
+          — nhắc họ chọn "GPS hiện tại" hoặc địa danh để khoảng cách công bằng chính xác hơn.
+        </p>
+      ) : null}
 
       {isDesktop ? (
         desktopMapOpen ? (

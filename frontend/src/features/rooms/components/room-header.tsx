@@ -104,7 +104,7 @@ export function RoomHeader({
         <div className="flex flex-wrap items-center gap-2">
           <ShareButton
             title={`Vào phòng nhóm “${room.name}”`}
-            url={`/rooms/${room.code}`}
+            url={`/rooms/${room.code}?join=1`}
             label="Mời bạn bè"
           />
           {isMember ? (

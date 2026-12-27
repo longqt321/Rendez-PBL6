@@ -10,7 +10,7 @@ export interface RegisterInput {
   name: string
   email: string
   password: string
-  handle: string
+  handle?: string
   acceptTerms: boolean
 }
 
