@@ -53,10 +53,10 @@ export function TermsSections({ compact = false }: Readonly<{ compact?: boolean 
 
       <StaticSection title="4. Dữ liệu vị trí & Phòng nhóm cộng tác">
         <p>
-          Tính năng Khám phá theo khoảng cách và Phòng nhóm cộng tác sử dụng điểm neo do bạn chọn
-          hoặc tọa độ GPS khi bạn cấp quyền. Nếu bật đồng bộ GPS trên tài khoản, vị trí được mã hoá
-          trước khi lưu và chỉ phục vụ tính khoảng cách gợi ý cho bạn hoặc hiển thị ghim trong phòng
-          nhóm bạn đang tham gia.
+          Tính năng Khám phá theo khoảng cách và Phòng nhóm cộng tác sử dụng mốc địa danh hoặc vị
+          trí do bạn chọn hoặc tọa độ GPS khi bạn cấp quyền. Nếu bật đồng bộ GPS trên tài khoản, vị
+          trí được mã hoá trước khi lưu và chỉ phục vụ tính khoảng cách gợi ý cho bạn hoặc hiển thị
+          ghim trong phòng nhóm bạn đang tham gia.
         </p>
       </StaticSection>
 

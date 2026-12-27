@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sơ đồ Use Case Tổng thể Hệ thống Rendez</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #0f172a;
+      --color-muted:  #334155;
+      --color-accent: #b8441e;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Kiến trúc Chức năng · 5 Tác nhân &amp; 20 Ca sử dụng</p>
+    <h1>Sơ đồ Use Case Tổng thể Hệ thống Rendez</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="usecase-title usecase-desc">
+        <title id="usecase-title">Sơ đồ Use Case Tổng thể Hệ thống Rendez</title>
+        <desc id="usecase-desc">Năm tác nhân hệ thống Rendez (Khách vãng lai, Thành viên, Khách trong phòng, Quản trị viên và Hệ thống) ánh xạ tới 20 ca sử dụng thuộc năm nhóm chức năng.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e293b"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8441e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+          <marker id="uml-inherit" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 5, 0 10" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <rect x="40" y="32" width="320" height="588" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <rect x="52" y="36" width="196" height="16" rx="2" fill="#ffffff"/>
+        <text x="150" y="48" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">5 TÁC NHÂN (ACTORS)</text>
+
+        <rect x="460" y="32" width="780" height="588" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2"/>
+        <rect x="472" y="36" width="308" height="16" rx="2" fill="#ffffff"/>
+        <text x="626" y="48" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">PHÂN HỆ CHỨC NĂNG (20 USE CASES)</text>
+
+        <line x1="336" y1="112" x2="488" y2="112" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <rect x="362" y="90" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="412" y="101" fill="#1d4ed8" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PUBLIC / ANON</text>
+
+        <line x1="336" y1="220" x2="488" y2="220" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="362" y="198" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="412" y="209" fill="#1e293b" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SESSION AUTH</text>
+
+        <line x1="336" y1="328" x2="488" y2="328" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="362" y="306" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="412" y="317" fill="#1e293b" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COOKIE HMAC</text>
+
+        <line x1="336" y1="436" x2="488" y2="436" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
+        <rect x="362" y="414" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="412" y="425" fill="#b8441e" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">RBAC 5 TAB</text>
+
+        <line x1="336" y1="544" x2="488" y2="544" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="362" y="522" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="412" y="533" fill="#1e293b" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CRON / ASYNC</text>
+
+        <line x1="200" y1="176" x2="200" y2="156" stroke="#0f172a" stroke-width="1.7" marker-end="url(#uml-inherit)"/>
+
+        <rect x="64" y="68" width="272" height="88" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7"/>
+        <rect x="76" y="76" width="60" height="16" rx="2" fill="transparent" stroke="#1d4ed8" stroke-width="1.1"/>
+        <text x="106" y="87" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTOR 1</text>
+        <text x="200" y="116" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khách vãng lai</text>
+        <text x="200" y="138" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chưa đăng nhập · X-Anon-Id</text>
+
+        <rect x="64" y="176" width="272" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <rect x="76" y="184" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
+        <text x="106" y="195" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTOR 2</text>
+        <text x="200" y="224" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Thành viên</text>
+        <text x="200" y="246" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Tài khoản đăng nhập · Taste Profile</text>
+
+        <rect x="64" y="284" width="272" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
+        <rect x="76" y="292" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
+        <text x="106" y="303" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTOR 3</text>
+        <text x="200" y="332" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khách trong phòng</text>
+        <text x="200" y="354" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Vào qua mã 6 ký tự · Cookie HMAC</text>
+
+        <rect x="64" y="392" width="272" height="88" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.9"/>
+        <rect x="76" y="400" width="60" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
+        <text x="106" y="411" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTOR 4</text>
+        <text x="200" y="440" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Quản trị viên (Admin / Mod)</text>
+        <text x="200" y="462" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Điều hành &amp; kiểm duyệt /admin</text>
+
+        <rect x="64" y="500" width="272" height="88" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <rect x="76" y="508" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
+        <text x="106" y="519" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACTOR 5</text>
+        <text x="200" y="548" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hệ thống</text>
+        <text x="200" y="570" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Croner · Khóa tư vấn · ONNX</text>
+
+        <rect x="488" y="68" width="724" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="508" y="96" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif">UC-01, 02, 05..07, 16 · Khám phá, Tìm kiếm Lai ghép &amp; Bản đồ</text>
+        <text x="508" y="118" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Đăng ký/đăng nhập · tìm kiếm lai ghép đa nhánh · lọc quận, giá, giờ mở</text>
+        <text x="508" y="138" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Bản đồ cụm địa điểm Đà Nẵng · xem chi tiết quán · chia sẻ liên kết OG</text>
+
+        <rect x="488" y="176" width="724" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="508" y="204" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif">UC-03, 04, 08..12, 15, 20 · Cộng đồng, Đánh giá 4 mức &amp; Cá nhân hóa</text>
+        <text x="508" y="226" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Đăng bài kèm ảnh HMAC cục bộ · bình luận 1 cấp · đánh giá 4 mức · bộ sưu tập</text>
+        <text x="508" y="246" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Khai báo Taste Profile · gợi ý PR-STEM · đề xuất quán · đồng bộ GPS AES</text>
+
+        <rect x="488" y="284" width="724" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="508" y="312" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif">UC-13, 14 · Phòng nhóm Cộng tác, Tổng hợp LAGA &amp; Bỏ phiếu SSE</text>
+        <text x="508" y="334" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Tạo/vào phòng mã 6 ký tự · ghim vị trí · đề xuất tiêu chí có kiểm soát CAS</text>
+        <text x="508" y="354" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Xếp hạng ứng viên LAGA · bình chọn Swipe / IRV / Quay số · đồng bộ SSE</text>
+
+        <rect x="488" y="392" width="724" height="88" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.9"/>
+        <text x="508" y="420" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif">UC-19 · Điều hành Cổng Quản trị Độc lập (/admin · 5 tab)</text>
+        <text x="508" y="442" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Tab Tổng quan (chỉ số vận hành nội bộ) · Báo cáo vi phạm · Đề xuất quán</text>
+        <text x="508" y="462" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Tab Địa điểm (1.729 quán) &amp; Người dùng (khóa/mở tài khoản · quyền admin)</text>
+
+        <rect x="488" y="500" width="724" height="88" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <text x="508" y="528" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif">UC-17, 18 · Tác vụ Nền Định kỳ &amp; Thông báo Thời gian thực</text>
+        <text x="508" y="550" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Phát hiện địa điểm nhắc trong bài viết (cron 5p) · tính vector bge-m3 1024d</text>
+        <text x="508" y="570" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">• Làm mới affinity_cache 03:30 · dọn phiên/sự kiện · đẩy thông báo qua SSE</text>
+
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="#64748b" stroke-width="1.2"/>
+        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH</text>
+        <line x1="148" y1="672" x2="192" y2="672" stroke="#0f172a" stroke-width="1.7" marker-end="url(#uml-inherit)"/>
+        <text x="202" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Kế thừa quyền tác nhân (Thành viên kế thừa Khách vãng lai)</text>
+        <rect x="652" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.5"/>
+        <text x="678" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Phân hệ đặc quyền (AdminShell tách biệt)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

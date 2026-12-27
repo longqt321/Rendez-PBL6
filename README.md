@@ -1,0 +1,62 @@
+# Rendez
+
+Mạng xã hội khám phá địa điểm tại Đà Nẵng: tìm quán theo ngữ nghĩa tiếng Việt, bản đồ cụm, gợi ý cá nhân hóa và phòng nhóm chốt điểm hẹn.
+
+Monorepo TypeScript: React 19 + Vite + Hono + Bun + PostgreSQL 17 (pgvector) + Redis 7 + Python ML service.
+
+![Màn hình Khám phá địa điểm](docs/readme/hero.png)
+
+## Thành phần
+
+- `frontend/`: SPA React 19, giao diện người dùng và Cổng quản trị 5 tab.
+- `backend/`: API Hono trên Bun, Prisma 7 + Kysely, Better Auth, 4 cron `croner` với advisory lock, SSE qua Postgres `LISTEN/NOTIFY`.
+- `packages/schema/`: schema Zod dùng chung hai đầu.
+- `ml-service/`: dịch vụ embedding `bge-m3` và script huấn luyện/đánh giá.
+- `deploy/`: compose production, Caddy, script backup.
+- `docs/bao-cao/`: báo cáo đồ án và artifact đo lường.
+
+## Chạy thử
+
+Cần Bun 1.3.14 và Docker.
+
+```bash
+bun install
+bun run db:up        # Postgres 17 + Redis 7
+bun run db:migrate   # chạy migration
+bun run db:seed      # nạp corpus 1.729 địa điểm (idempotent)
+cd backend && bun run scripts/embed-places.ts   # nạp vector bge-m3
+bun run dev:api      # API tại :8000, cần backend/.env
+bun run dev          # frontend tại :5173
+```
+
+Không cần database, chạy giao diện bằng mock in-memory:
+
+```bash
+cd frontend && bun run dev:mock
+```
+
+| Lệnh                           | Việc                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `bun run check`                | typecheck, lint, format, banned-phrases, ruff, shellcheck, actionlint, yamllint |
+| `bun run test`                 | unit/component frontend                                                         |
+| `bun run test:api`             | tích hợp backend, mỗi tệp một Testcontainer PostgreSQL                          |
+| `bun run e2e`                  | Playwright project `mock`                                                       |
+| `bun run build:all`            | build production frontend và backend                                            |
+| `docker compose up -d --build` | full stack: postgres, redis, migrate, api, web                                  |
+
+## Quy mô hiện hành
+
+- Corpus 1.729 địa điểm, 7 hạng mục, 12 phường Đà Nẵng (địa giới 2025); 1.564 địa điểm có ảnh thật lưu cục bộ.
+- Schema 38 model, 14 enum; 15 router module + `/healthz`.
+- Bốn tầng kiểm thử: schema, backend API (Testcontainers + fast-check), frontend Vitest, Playwright E2E.
+
+## Giới hạn
+
+- Đồ án môn học PBL 6, chưa có người dùng thật ngoài nhóm; dữ liệu tương tác là seed/mô phỏng.
+- Triển khai trên một máy chủ; E2E trong CI chỉ chạy project `mock`.
+- 165/1.729 địa điểm chưa có ảnh thật, dùng placeholder theo hạng mục.
+- Số liệu chi tiết, giao thức đánh giá và hạn chế: [báo cáo đồ án](docs/bao-cao/BAO-CAO-DO-AN.md), [giao thức đánh giá](docs/RESEARCH-PROTOCOL.md), [tóm tắt kiểm thử](docs/bao-cao/data/test-summary.md).
+
+## Giấy phép
+
+[MIT](LICENSE)

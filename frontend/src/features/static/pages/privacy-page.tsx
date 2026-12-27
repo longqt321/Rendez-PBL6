@@ -35,8 +35,8 @@ export function PrivacyPage() {
 
       <StaticSection title="Ảnh và lưu trữ">
         <p>
-          Ảnh được lưu trên dịch vụ lưu trữ đối tượng (R2) và chỉ phục vụ hiển thị trong ứng dụng.
-          Khi bạn xoá ảnh hoặc xoá tài khoản, ảnh tương ứng bị gỡ khỏi hồ sơ.
+          Ảnh được lưu trên kho lưu trữ media cục bộ của ứng dụng và chỉ phục vụ hiển thị trong ứng
+          dụng. Khi bạn xoá ảnh hoặc xoá tài khoản, ảnh tương ứng bị gỡ khỏi hồ sơ.
         </p>
       </StaticSection>
 

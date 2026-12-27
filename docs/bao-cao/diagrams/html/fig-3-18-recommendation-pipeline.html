@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quy trình Gợi ý PR-STEM, Tương đồng Hành vi và Tổng hợp Nhóm LAGA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #1e2433;
+      --color-muted:  #2d3748;
+      --color-accent: #a63412;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Kiến trúc Gợi ý · PR-STEM Cold-Start, Hetero-LightGCN &amp; Tổng hợp LAGA</p>
+    <h1>Quy trình Gợi ý Cá nhân hóa PR-STEM &amp; Phòng nhóm LAGA</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rec-pipe-title rec-pipe-desc">
+        <title id="rec-pipe-title">Quy trình Gợi ý Cá nhân hóa PR-STEM và Phòng nhóm LAGA</title>
+        <desc id="rec-pipe-desc">Pipeline gợi ý kết hợp Taste Profile, hạt giống hành vi 90 ngày, croner refresh-affinity 03:30, mô hình PR-STEM D=8192 cùng Hetero-LightGCN, đa dạng hóa MMR và tổng hợp gu nhóm LAGA.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <rect x="40" y="32" width="336" height="580" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="52" y="36" width="236" height="16" rx="2" fill="#ffffff"/>
+        <text x="170" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">TÍN HIỆU GU &amp; LỊCH SỬ HÀNH VI</text>
+
+        <rect x="448" y="32" width="380" height="580" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="460" y="36" width="248" height="16" rx="2" fill="#ffffff"/>
+        <text x="584" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">CHẤM ĐIỂM &amp; ĐA DẠNG HÓA MMR</text>
+
+        <rect x="900" y="32" width="340" height="580" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <rect x="912" y="36" width="224" height="16" rx="2" fill="#ffffff"/>
+        <text x="1024" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">PHỤC VỤ CÁ NHÂN &amp; NHÓM</text>
+
+        <line x1="352" y1="156" x2="480" y2="156" stroke="#a63412" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
+        <rect x="362" y="134" width="108" height="14" rx="2" fill="#ffffff"/>
+        <text x="416" y="145" fill="#a63412" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">VECTOR GU</text>
+
+        <path d="M 352,332 H 404 Q 412,332 412,324 V 188 Q 412,180 420,180 H 480" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="358" y="252" width="112" height="14" rx="2" fill="#ffffff"/>
+        <text x="414" y="263" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">≤50 SEEDS</text>
+
+        <line x1="208" y1="392" x2="208" y2="456" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="216" y="416" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="266" y="427" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CRON 03:30</text>
+
+        <path d="M 352,512 H 416 Q 424,512 424,504 V 348 Q 424,340 432,340 H 480" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <rect x="356" y="486" width="116" height="14" rx="2" fill="#ffffff"/>
+        <text x="414" y="497" fill="#1e293b" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AFFINITY JSON</text>
+
+        <line x1="638" y1="216" x2="638" y2="276" stroke="#a63412" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
+        <rect x="646" y="238" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="696" y="249" fill="#a63412" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐIỂM GỐC</text>
+
+        <path d="M 796,336 H 856 Q 864,336 864,328 V 228 Q 864,220 872,220 H 932" fill="none" stroke="#a63412" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
+        <rect x="814" y="268" width="100" height="14" rx="2" fill="#ffffff"/>
+        <text x="864" y="279" fill="#a63412" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CÁ NHÂN</text>
+
+        <path d="M 796,156 H 880 Q 888,156 888,164 V 448 Q 888,456 896,456 H 932" fill="none" stroke="#1d4ed8" stroke-width="1.9" marker-end="url(#arrow-link)"/>
+        <rect x="836" y="388" width="88" height="14" rx="2" fill="#ffffff"/>
+        <text x="880" y="399" fill="#1d4ed8" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">S_I(P)</text>
+
+        <path d="M 796,512 H 864 Q 872,512 872,504 V 256 Q 872,248 880,248 H 932" fill="none" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <rect x="802" y="520" width="112" height="14" rx="2" fill="#ffffff"/>
+        <text x="858" y="531" fill="#1e293b" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG TÍN HIỆU</text>
+
+        <rect x="64" y="96" width="288" height="116" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="72" y="106" width="76" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="110" y="117" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">HỒ SƠ GU</text>
+        <text x="208" y="150" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Taste Profile (taste_prefs)</text>
+        <text x="208" y="170" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">5 vibes · mức giá 1..3 · ≤6 quận</text>
+        <text x="208" y="188" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Kết hợp quán đã lưu &amp; đánh giá tốt</text>
+
+        <rect x="64" y="276" width="288" height="116" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="72" y="286" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="106" y="297" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">HÀNH VI</text>
+        <text x="208" y="330" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">interaction_events (90 ngày)</text>
+        <text x="208" y="350" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Bán rã 30 ngày · nén logarit</text>
+        <text x="208" y="368" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Tối đa 50 seeds · Rocchio β = 0.5</text>
+
+        <rect x="64" y="456" width="288" height="116" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="72" y="466" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="106" y="477" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">CRONER</text>
+        <text x="208" y="510" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Item-Item Affinity Cache</text>
+        <text x="208" y="530" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">affinity_cache.related [{id, score}]</text>
+        <text x="208" y="548" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chạy 03:30 VN · khóa tư vấn 71003</text>
+
+        <rect x="480" y="96" width="316" height="120" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <rect x="490" y="106" width="76" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="528" y="117" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PR-STEM</text>
+        <text x="638" y="150" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mô hình PR-STEM &amp; LightGCN</text>
+        <text x="638" y="172" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Băm đặc trưng D=8192 (24.578 tham số)</text>
+        <text x="638" y="190" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">+ 0.22·gScore Hetero-LightGCN</text>
+
+        <rect x="480" y="276" width="316" height="120" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
+        <rect x="490" y="286" width="60" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="520" y="297" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">MMR</text>
+        <text x="638" y="330" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ngữ cảnh, Phạt hiển thị &amp; MMR</text>
+        <text x="638" y="352" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khoảng cách @turf · giờ mở UTC+7</text>
+        <text x="638" y="370" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Phạt 0.88^n · MMR λ=0.75 (≤3/loại)</text>
+
+        <rect x="480" y="456" width="316" height="116" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <rect x="490" y="466" width="84" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
+        <text x="532" y="477" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">FALLBACK</text>
+        <text x="638" y="510" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dự phòng Xác suất SQL</text>
+        <text x="638" y="530" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khi chưa có Taste và tương tác</text>
+        <text x="638" y="548" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chất lượng Bayesian (m=10, 3.8)</text>
+
+        <rect x="932" y="152" width="276" height="144" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
+        <rect x="944" y="162" width="68" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
+        <text x="978" y="173" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">CÁ NHÂN</text>
+        <text x="1070" y="210" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khám phá Cá nhân hóa</text>
+        <text x="1070" y="232" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">GET /places/recommended</text>
+        <text x="1070" y="252" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PlaceDto[] kèm thẻ lý do khớp</text>
+
+        <rect x="932" y="388" width="276" height="144" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="944" y="398" width="60" height="16" rx="2" fill="transparent" stroke="rgba(29,78,216,0.65)" stroke-width="1.3"/>
+        <text x="974" y="409" fill="#1d4ed8" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">LAGA</text>
+        <text x="1070" y="446" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tổng hợp Gu Nhóm LAGA</text>
+        <text x="1070" y="468" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">score(p) = max_i rank_i(p)</text>
+        <text x="1070" y="488" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khoảng cách 0.6·avg + 0.4·max</text>
+
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="1.8"/>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Luồng gợi ý PR-STEM cá nhân hóa</text>
+        <line x1="444" y1="672" x2="478" y2="672" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <text x="488" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Tổng hợp hài lòng thành viên phòng nhóm (LAGA)</text>
+        <line x1="864" y1="672" x2="898" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
+        <text x="908" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Dự phòng xác suất SQL</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

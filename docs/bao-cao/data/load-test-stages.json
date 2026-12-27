@@ -1,0 +1,45 @@
+{
+  "measuredAt": "2026-12-22T09:51:03.793301+00:00",
+  "tool": "k6",
+  "script": "scripts/load-test/k6-search.js",
+  "target": "https://localhost:5173 (web HTTPS proxy)",
+  "mix": "search 45%, list 25%, detail 20%, healthz 10%; unique X-Forwarded-For per request",
+  "stages": [
+    {
+      "vus": 20,
+      "duration_s": 8,
+      "requests": 785,
+      "throughput_rps": 95.87,
+      "p95_ms": 6.39,
+      "avg_ms": 4.93,
+      "failed_rate_pct": 0
+    },
+    {
+      "vus": 50,
+      "duration_s": 8,
+      "requests": 1946,
+      "throughput_rps": 237.26,
+      "p95_ms": 10.43,
+      "avg_ms": 5.77,
+      "failed_rate_pct": 0
+    },
+    {
+      "vus": 100,
+      "duration_s": 8,
+      "requests": 3905,
+      "throughput_rps": 476.14,
+      "p95_ms": 17.54,
+      "avg_ms": 5.64,
+      "failed_rate_pct": 0
+    },
+    {
+      "vus": 200,
+      "duration_s": 8,
+      "requests": 6574,
+      "throughput_rps": 796.74,
+      "p95_ms": 120.93,
+      "avg_ms": 43.03,
+      "failed_rate_pct": 0
+    }
+  ]
+}

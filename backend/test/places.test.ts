@@ -437,8 +437,9 @@ describe("GET /places — sort", () => {
       name: "Người Sort",
       handle: `sort_rating_${Math.random().toString(36).slice(2, 8)}`,
     })
+    const district = "Hải Vân"
     const targets = await prisma.place.findMany({
-      where: { publishedAt: { not: null }, deletedAt: null },
+      where: { district, publishedAt: { not: null }, deletedAt: null },
       select: { id: true },
       orderBy: { id: "asc" },
       take: 2,
@@ -450,7 +451,8 @@ describe("GET /places — sort", () => {
       data: { placeId: targets[1]!.id, authorId: user.id, tier: "ok", content: "test" },
     })
 
-    const ids = await collectAll("sort=rating")
+    const query = `sort=rating&district=${encodeURIComponent(district)}`
+    const ids = await collectAll(query)
     expect(new Set(ids).size).toBe(ids.length)
 
     expect(ids[0]).toBe(targets[0]!.id)
@@ -459,7 +461,7 @@ describe("GET /places — sort", () => {
     let cursor: string | null = null
     const pages: SortPageJson[] = []
     for (let guard = 0; guard < 200; guard++) {
-      const path: string = `/api/v1/places?sort=rating${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
+      const path: string = `/api/v1/places?${query}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
       const page: SortPageJson = await getJson<SortPageJson>(path)
       pages.push(page)
       cursor = page.next

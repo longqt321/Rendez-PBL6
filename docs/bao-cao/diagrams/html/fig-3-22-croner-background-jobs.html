@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tác vụ Nền Định kỳ với Croner và Khóa Tư vấn PostgreSQL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #0f172a;
+      --color-muted:  #334155;
+      --color-accent: #b8441e;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Kiến trúc · Lập lịch Croner Nội bộ &amp; 4 Khóa Tư vấn PostgreSQL 17</p>
+    <h1>Tác vụ Nền Định kỳ với Croner và Khóa Tư vấn PostgreSQL</h1>
+    <div class="diagram-container">
+      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="croner-title croner-desc">
+        <title id="croner-title">Tác vụ Nền Định kỳ với Croner và Khóa Tư vấn PostgreSQL</title>
+        <desc id="croner-desc">Điều phối 4 tác vụ định kỳ trong tiến trình Bun bằng croner (place-detect, refresh-affinity, event-retention, auth-cleanup) bảo vệ bởi pg_try_advisory_lock(71001..71004) cùng hàng đợi bất đồng bộ nội bộ.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e293b"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8441e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
+        </defs>
+
+        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+
+        <rect x="40" y="36" width="292" height="568" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2"/>
+        <rect x="52" y="40" width="224" height="16" rx="2" fill="#ffffff"/>
+        <text x="164" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">ĐIỀU PHỐI TRONG TIẾN TRÌNH</text>
+
+        <rect x="408" y="36" width="468" height="568" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2"/>
+        <rect x="420" y="40" width="240" height="16" rx="2" fill="#ffffff"/>
+        <text x="540" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">4 TÁC VỤ CRON ĐỊNH KỲ</text>
+
+        <rect x="944" y="36" width="296" height="568" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <rect x="956" y="40" width="224" height="16" rx="2" fill="#ffffff"/>
+        <text x="1068" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">KHÓA TƯ VẤN &amp; QUAN TRẮC</text>
+
+        <path d="M 304,196 H 356 Q 364,196 364,188 V 140 Q 364,132 372,132 H 436" fill="none" stroke="#b8441e" stroke-width="1.9" marker-end="url(#arrow-accent)"/>
+        <path d="M 304,224 H 372 Q 380,224 380,232 V 252 Q 380,260 388,260 H 436" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arrow)"/>
+        <path d="M 304,252 H 364 Q 372,252 372,260 V 380 Q 372,388 380,388 H 436" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arrow)"/>
+        <path d="M 304,280 H 348 Q 356,280 356,288 V 508 Q 356,516 364,516 H 436" fill="none" stroke="#1e293b" stroke-width="1.7" marker-end="url(#arrow)"/>
+
+        <path d="M 304,468 H 336 Q 344,468 344,460 V 156 Q 344,148 352,148 H 436" fill="none" stroke="#1d4ed8" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+
+        <line x1="848" y1="132" x2="912" y2="132" stroke="#475569" stroke-width="1.5"/>
+        <line x1="848" y1="260" x2="968" y2="260" stroke="#b8441e" stroke-width="1.9" marker-end="url(#arrow-accent)"/>
+        <line x1="848" y1="388" x2="912" y2="388" stroke="#475569" stroke-width="1.5"/>
+        <line x1="848" y1="516" x2="912" y2="516" stroke="#475569" stroke-width="1.5"/>
+        <line x1="912" y1="132" x2="912" y2="516" stroke="#475569" stroke-width="1.5"/>
+
+        <line x1="1092" y1="340" x2="1092" y2="420" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
+        <rect x="1102" y="370" width="116" height="16" rx="2" fill="#ffffff"/>
+        <text x="1160" y="382" fill="#1d4ed8" font-size="12.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GETQUEUESTATS</text>
+
+        <rect x="64" y="116" width="240" height="200" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.0"/>
+        <rect x="76" y="126" width="64" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
+        <text x="108" y="137" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CRONER</text>
+        <text x="184" y="174" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">startQueue() (queue.ts)</text>
+        <text x="184" y="198" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chạy trong tiến trình Bun</text>
+        <text x="184" y="218" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Múi giờ Asia/Ho_Chi_Minh</text>
+        <text x="184" y="238" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Không cần broker ngoài</text>
+        <text x="184" y="262" fill="#b8441e" font-size="12.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">WORKER_DISABLED=false</text>
+
+        <rect x="64" y="380" width="240" height="172" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7"/>
+        <rect x="76" y="390" width="60" height="16" rx="2" fill="transparent" stroke="#1d4ed8" stroke-width="1.1"/>
+        <text x="106" y="401" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ASYNC</text>
+        <text x="184" y="438" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tác vụ Tức thời</text>
+        <text x="184" y="462" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">enqueuePlaceDetect(post)</text>
+        <text x="184" y="482" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">enqueueEmbedPlace(place)</text>
+        <text x="184" y="502" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chạy nền sau HTTP 201</text>
+
+        <rect x="436" y="88" width="412" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="454" y="120" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">1. place-detect (Cron */5 * * * *)</text>
+        <text x="454" y="146" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">Lock 71001 · phát hiện địa điểm trong bài viết</text>
+
+        <rect x="436" y="216" width="412" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="454" y="248" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">2. refresh-affinity (Cron 30 3 * * *)</text>
+        <text x="454" y="274" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">Lock 71003 · làm mới bảng affinity_cache 03:30</text>
+
+        <rect x="436" y="344" width="412" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="454" y="376" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">3. event-retention (Cron 0 4 * * *)</text>
+        <text x="454" y="402" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">Lock 71002 · tạo phân vùng T+1 &amp; dọn &gt;180 ngày</text>
+
+        <rect x="436" y="472" width="412" height="88" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="454" y="504" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif">4. auth-cleanup (Cron 15 4 * * *)</text>
+        <text x="454" y="530" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500">Lock 71004 · dọn phiên, xác thực &amp; khóa hết hạn</text>
+
+        <rect x="968" y="168" width="248" height="172" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.9"/>
+        <rect x="980" y="178" width="76" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
+        <text x="1018" y="189" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PG LOCKS</text>
+        <text x="1092" y="226" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khóa Tư vấn PG 17</text>
+        <text x="1092" y="250" fill="#1e293b" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">pg_try_advisory_lock</text>
+        <text x="1092" y="272" fill="#1e293b" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Bận → bỏ lượt an toàn</text>
+        <text x="1092" y="294" fill="#1e293b" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">pg_advisory_unlock</text>
+
+        <rect x="968" y="420" width="248" height="132" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7"/>
+        <rect x="980" y="430" width="60" height="16" rx="2" fill="transparent" stroke="#1d4ed8" stroke-width="1.1"/>
+        <text x="1010" y="441" fill="#1d4ed8" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ADMIN</text>
+        <text x="1092" y="478" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tab Tổng quan /admin</text>
+        <text x="1092" y="502" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">GET /admin/overview</text>
+        <text x="1092" y="522" fill="#1e293b" font-size="12.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">active · queued · failed</text>
+
+        <line x1="40" y1="648" x2="1240" y2="648" stroke="#64748b" stroke-width="1.2"/>
+        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH</text>
+        <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.5"/>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Bộ lập lịch Croner &amp; khóa tư vấn PostgreSQL chống chạy chồng</text>
+        <line x1="652" y1="672" x2="686" y2="672" stroke="#1d4ed8" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+        <text x="696" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Kích hoạt bất đồng bộ tức thời</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
