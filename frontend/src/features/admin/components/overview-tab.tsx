@@ -139,6 +139,38 @@ export function OverviewTab({ onSelectTab, onNavigateToPlaces, isAdmin = true }:
         />
       </div>
 
+      {data.funnel ? (
+        <section
+          aria-label={`Phễu tương tác ${data.funnel.windowDays} ngày`}
+          className="rounded-xl border border-border bg-card p-4"
+        >
+          <h2 className="font-display text-sm font-bold">
+            Phễu tương tác {data.funnel.windowDays} ngày
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Tìm kiếm → mở địa điểm → lưu → đánh giá
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: "Tìm kiếm", value: data.funnel.searches },
+              { label: "Mở địa điểm", value: data.funnel.placeClicks },
+              { label: "Lưu địa điểm", value: data.funnel.saves },
+              { label: "Đánh giá mới", value: data.funnel.reviews },
+            ].map((step) => (
+              <div
+                key={step.label}
+                className="rounded-control border border-border/70 bg-muted/20 p-3"
+              >
+                <p className="text-xs text-muted-foreground">{step.label}</p>
+                <p className="mt-1 font-display text-xl font-bold tabular-nums">
+                  {formatNumber(step.value)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <OverviewRecentPanel
         pendingCount={data.reports.pending}
         pendingReports={pendingReports}

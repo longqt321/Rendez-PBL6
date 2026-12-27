@@ -42,7 +42,16 @@ export interface AdminReportReasonBreakdown {
   total: number;
 }
 
+export interface AdminFunnel {
+  windowDays: number;
+  searches: number;
+  placeClicks: number;
+  saves: number;
+  reviews: number;
+}
+
 export interface AdminOverview {
+  funnel?: AdminFunnel;
   uptimeMs: number;
   totalQueries: number;
   avgLatencyMs: number;

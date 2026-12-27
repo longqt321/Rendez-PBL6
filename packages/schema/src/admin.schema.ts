@@ -90,6 +90,15 @@ export const adminOverviewSchema = z.object({
       total: z.number(),
     }),
   ),
+  funnel: z
+    .object({
+      windowDays: z.number().int().min(1),
+      searches: z.number().int().min(0),
+      placeClicks: z.number().int().min(0),
+      saves: z.number().int().min(0),
+      reviews: z.number().int().min(0),
+    })
+    .optional(),
 }) satisfies z.ZodType<AdminOverview>;
 
 export const adminReportSchema = z.object({

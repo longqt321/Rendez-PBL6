@@ -1,5 +1,5 @@
 import type { AdminOverview } from "@rendez/schema"
-import { subHours } from "date-fns"
+import { subDays, subHours } from "date-fns"
 import type { Hono } from "hono"
 import { Prisma } from "../../../generated/prisma/client"
 import type { AppEnv } from "../../app"
@@ -30,6 +30,7 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
     const lookbackDays = ADMIN_CONSTANTS.TREND_LOOKBACK_DAYS
     const filterWindowDays = ADMIN_CONSTANTS.TREND_FILTER_WINDOW_DAYS
     const since24h = subHours(new Date(), 24)
+    const funnelSince = subDays(new Date(), 7)
 
     const [
       venueRows,
@@ -45,6 +46,7 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
       districtRows,
       reasonTotalGroups,
       reasonPendingGroups,
+      funnelGroups,
     ] = await Promise.all([
       db
         .selectFrom("places as p")
@@ -156,6 +158,14 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
         where: { status: "pending" },
         _count: { reason: true },
       }),
+      prisma.interactionEvent.groupBy({
+        by: ["eventType"],
+        where: {
+          createdAt: { gte: funnelSince },
+          eventType: { in: ["search_query", "place_click", "place_save", "review_created"] },
+        },
+        _count: { eventType: true },
+      }),
     ])
 
     const v = venueRows[0]
@@ -172,6 +182,9 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
       categoryPublishedGroups.map((g) => [g.category, g._count.category]),
     )
     const pendingByReason = new Map(reasonPendingGroups.map((g) => [g.reason, g._count.reason]))
+    const funnelCounts = Object.fromEntries(
+      funnelGroups.map((g) => [g.eventType, g._count.eventType]),
+    )
 
     const overview: AdminOverview = {
       uptimeMs: snapshot.uptimeMs,
@@ -236,6 +249,13 @@ export function registerAdminOverviewRoutes(router: Hono<AppEnv>): void {
         pending: pendingByReason.get(row.reason) ?? 0,
         total: row._count.reason,
       })),
+      funnel: {
+        windowDays: 7,
+        searches: funnelCounts.search_query ?? 0,
+        placeClicks: funnelCounts.place_click ?? 0,
+        saves: funnelCounts.place_save ?? 0,
+        reviews: funnelCounts.review_created ?? 0,
+      },
     }
 
     return c.json(overview)
