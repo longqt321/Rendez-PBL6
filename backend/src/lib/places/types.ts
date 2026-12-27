@@ -49,6 +49,7 @@ export interface PlaceRow {
   phone?: string | null
   published_at: Date | null
   positive_ratio: number
+  rating_avg?: number | null
   must_try_count?: number
   review_count: number
   image_url: string | null
@@ -67,6 +68,8 @@ export function toPlaceDto(row: PlaceRow) {
     category: toApiCategory(row.category),
     tags: row.tags,
     positiveRatio: Number(row.positive_ratio),
+    ratingAvg: row.rating_avg == null ? null : Number(row.rating_avg),
+    ratingCount: Number(row.review_count),
     mustTryCount: Number(row.must_try_count ?? 0),
     reviewCount: Number(row.review_count),
     priceLevel: row.price_level,

@@ -23,8 +23,8 @@ export const REVIEW_TIER_META: Record<
     badgeClass: "border-open/40 bg-open/15 text-open",
   },
   ok: {
-    label: "Ổn",
-    hint: "Ăn được, vừa tầm",
+    label: "Bình thường",
+    hint: "Trải nghiệm trung lập, không có gì đặc biệt",
     icon: CheckIcon,
     badgeClass: "border-border bg-secondary text-secondary-foreground",
   },

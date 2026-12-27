@@ -25,6 +25,11 @@ export function selectPlacesQuery() {
               "positive_ratio",
             ),
             sql<number>`COUNT(*) FILTER (WHERE rv.tier = 'must_try')::int`.as("must_try_count"),
+            sql<
+              number | null
+            >`ROUND((5.0 * COUNT(*) FILTER (WHERE rv.tier = 'must_try') + 4.0 * COUNT(*) FILTER (WHERE rv.tier = 'good') + 3.0 * COUNT(*) FILTER (WHERE rv.tier = 'ok') + 1.0 * COUNT(*) FILTER (WHERE rv.tier = 'not_for_me')) / NULLIF(COUNT(*), 0), 1)`.as(
+              "rating_avg",
+            ),
             sql<number>`COUNT(*)::int`.as("review_count"),
           ])
           .as("r"),
@@ -59,6 +64,7 @@ export function selectPlacesQuery() {
       "p.created_at",
       "p.published_at",
       sql<number>`COALESCE(r.positive_ratio, 0)::int`.as("positive_ratio"),
+      sql<number | null>`r.rating_avg`.as("rating_avg"),
       sql<number>`COALESCE(r.must_try_count, 0)::int`.as("must_try_count"),
       sql<number>`COALESCE(r.review_count, 0)::int`.as("review_count"),
       "img.image_url",
@@ -72,6 +78,7 @@ export function selectPlaces(extra: Prisma.Sql = Prisma.empty): Prisma.Sql {
          COALESCE(tg.tags, ARRAY[]::text[]) AS tags,
          p.price_level, p.lat, p.lng, p.status::text AS status, p.description, p.opening_hours, p.phone, p.created_at, p.published_at,
          COALESCE(r.positive_ratio, 0)::int AS positive_ratio,
+         r.rating_avg AS rating_avg,
          COALESCE(r.must_try_count, 0)::int AS must_try_count,
          COALESCE(r.review_count, 0)::int AS review_count,
          img.url AS image_url, img.height AS image_height${extra}
@@ -85,6 +92,7 @@ export function selectPlaces(extra: Prisma.Sql = Prisma.empty): Prisma.Sql {
   LEFT JOIN LATERAL (
     SELECT
       COALESCE(ROUND(100.0 * COUNT(*) FILTER (WHERE rv.tier IN ('good', 'must_try')) / NULLIF(COUNT(*), 0))::int, 0) AS positive_ratio,
+      ROUND((5.0 * COUNT(*) FILTER (WHERE rv.tier = 'must_try') + 4.0 * COUNT(*) FILTER (WHERE rv.tier = 'good') + 3.0 * COUNT(*) FILTER (WHERE rv.tier = 'ok') + 1.0 * COUNT(*) FILTER (WHERE rv.tier = 'not_for_me')) / NULLIF(COUNT(*), 0), 1) AS rating_avg,
       COUNT(*) FILTER (WHERE rv.tier = 'must_try')::int AS must_try_count,
       COUNT(*) AS review_count
     FROM reviews rv

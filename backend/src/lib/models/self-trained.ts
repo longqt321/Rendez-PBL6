@@ -77,22 +77,22 @@ export function buildRecExplain(params: {
   const factors = normalizeFactors(
     params.strategy === "affinity"
       ? [
-          { label: "Đồ thị người dùng–địa điểm–thuộc tính", score: params.graphScore ?? 0.35 },
-          { label: "Bối cảnh & Khoảng cách", score: params.contextScore },
-          { label: "Tin cậy cộng đồng", score: params.trustScore },
+          { label: "Cùng gu với bạn", score: params.graphScore ?? 0.35 },
+          { label: "Gần bạn hoặc đang mở", score: params.contextScore },
+          { label: "Được cộng đồng đánh giá tốt", score: params.trustScore },
         ]
       : [
-          { label: "Độ đầy đủ & Khám phá", score: 0.45 },
-          { label: "Tin cậy cộng đồng", score: params.trustScore },
-          { label: "Bối cảnh địa bàn", score: params.contextScore },
+          { label: "Phù hợp để khám phá", score: 0.45 },
+          { label: "Được cộng đồng đánh giá tốt", score: params.trustScore },
+          { label: "Thuận tiện khu vực", score: params.contextScore },
         ],
   )
   return {
-    model: params.strategy === "affinity" ? "Heterogeneous-LightGCN" : "DES Cold-Start",
+    model: params.strategy === "affinity" ? "Gợi ý cá nhân hoá" : "Gợi ý cho người mới",
     summary:
       params.strategy === "affinity"
-        ? "Lan truyền sở thích trên đồ thị 3 tầng"
-        : "Ưu tiên độ đầy đủ hồ sơ & đa dạng loại hình",
+        ? "Dựa trên gu, lịch sử tương tác và vị trí của bạn"
+        : "Những quán đa dạng, nhiều thông tin để bạn bắt đầu khám phá",
     factors,
   }
 }

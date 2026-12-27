@@ -1,5 +1,11 @@
 export type TasteVibe =
-  "cafe" | "restaurant" | "street-food" | "bar" | "dessert";
+  | "cafe"
+  | "restaurant"
+  | "street-food"
+  | "bakery"
+  | "bar"
+  | "dessert"
+  | "entertainment";
 
 export type TastePriceLevel = 1 | 2 | 3;
 

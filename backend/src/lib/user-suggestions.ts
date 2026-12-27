@@ -120,6 +120,7 @@ function fetchCandidates(viewerId: string): Promise<CandidateRow[]> {
       FROM users u
       WHERE u.deleted_at IS NULL
         AND u.id <> ${viewerId}::uuid
+        AND u.handle NOT LIKE 'danang_foodie_%'
         AND NOT EXISTS (
           SELECT 1 FROM follows f
           WHERE f.follower_id = ${viewerId}::uuid AND f.following_id = u.id

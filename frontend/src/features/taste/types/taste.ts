@@ -1,4 +1,5 @@
-export type TasteVibe = "cafe" | "restaurant" | "street-food" | "bar" | "dessert"
+export type TasteVibe =
+  "cafe" | "restaurant" | "street-food" | "bakery" | "bar" | "dessert" | "entertainment"
 
 export interface TasteProfile {
   vibes: TasteVibe[]
@@ -21,16 +22,20 @@ export const TASTE_VIBES: readonly TasteVibe[] = [
   "cafe",
   "restaurant",
   "street-food",
+  "bakery",
   "bar",
   "dessert",
+  "entertainment",
 ]
 
 export const TASTE_VIBE_OPTIONS: readonly { id: TasteVibe; label: string }[] = [
   { id: "cafe", label: "Cà phê & Làm việc" },
   { id: "restaurant", label: "Đặc sản & Hải sản" },
   { id: "street-food", label: "Ăn vặt đường phố" },
+  { id: "bakery", label: "Tiệm bánh" },
   { id: "bar", label: "Bar & Chill tối" },
   { id: "dessert", label: "Trà sữa & Tráng miệng" },
+  { id: "entertainment", label: "Giải trí & Vui chơi" },
 ]
 
 export const TASTE_PRICE_OPTIONS: readonly { id: 1 | 2 | 3; label: string }[] = [

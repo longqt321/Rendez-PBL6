@@ -18,10 +18,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
-import { formatCount } from "@/lib/format"
 import { categoryLabel } from "../lib/category-meta"
 import { formatLocation } from "../lib/format-location"
 import { priceLevelAriaLabel, priceLevelLabel } from "../lib/price-level"
+import { ratingDisplay } from "../lib/rating"
 import type { Place } from "../types/place"
 import { CheckInDialog } from "./check-in-dialog"
 import { OpenStatusBadge } from "./place-detail-sections"
@@ -201,7 +201,7 @@ export function PlaceDetailHero({
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-2 pt-2 lg:hidden">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
             <CheckInDialog place={place}>
               <Button size="sm">
                 <CameraIcon className="size-4" />
@@ -254,34 +254,35 @@ export function PlaceDetailHero({
           padding="sm"
           className="flex w-full shrink-0 items-center justify-around gap-4 md:w-auto md:justify-start"
         >
-          <div className="text-center">
-            {place.reviewCount > 0 ? (
-              place.reviewCount >= 5 ? (
-                <>
-                  <div className="flex items-baseline justify-center gap-1">
-                    <span className="font-display text-2xl font-bold tabular-nums">
-                      {place.mustTryCount ?? 0}/{place.reviewCount}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Phải thử</p>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-baseline justify-center gap-1">
-                    <span className="font-display text-2xl font-bold tabular-nums">
-                      {formatCount(place.reviewCount)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Đánh giá</p>
-                </>
+          {(() => {
+            const rating = ratingDisplay(place)
+            if (rating.count === 0) {
+              return (
+                <div className="text-center">
+                  <p className="font-display text-sm font-bold text-muted-foreground">
+                    Chưa có đánh giá
+                  </p>
+                  <p className="text-xs text-muted-foreground">Hãy là người đầu tiên</p>
+                </div>
               )
-            ) : (
-              <>
-                <span className="font-display text-xl font-bold text-muted-foreground">-</span>
-                <p className="text-xs text-muted-foreground">Chưa có đánh giá</p>
-              </>
-            )}
-          </div>
+            }
+            if (!rating.trusted || rating.score === null) {
+              return (
+                <div className="text-center">
+                  <p className="font-display text-sm font-bold">Chưa đủ đánh giá</p>
+                  <p className="text-xs text-muted-foreground">{rating.count} đánh giá</p>
+                </div>
+              )
+            }
+            return (
+              <div className="text-center">
+                <p className="font-display text-2xl font-bold tabular-nums">
+                  {rating.score.toFixed(1).replace(".", ",")} ★
+                </p>
+                <p className="text-xs text-muted-foreground">từ {rating.count} đánh giá</p>
+              </div>
+            )
+          })()}
           <div className="h-9 w-px bg-border" aria-hidden="true" />
           <div className="text-center">
             <span
@@ -290,7 +291,7 @@ export function PlaceDetailHero({
             >
               {priceLevelLabel(place.priceLevel)}
             </span>
-            <p className="text-xs text-muted-foreground">Mức giá</p>
+            <p className="text-xs text-muted-foreground">Giá ước tính/người</p>
           </div>
         </SurfaceCard>
       </div>

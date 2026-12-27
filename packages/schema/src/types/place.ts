@@ -44,6 +44,8 @@ export interface Place {
   category: PlaceCategory;
   tags: string[];
   positiveRatio: number;
+  ratingAvg?: number | null;
+  ratingCount?: number;
   mustTryCount?: number;
   reviewCount: number;
   tierSummary?: ReviewTierSummary;

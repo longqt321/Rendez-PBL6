@@ -6,8 +6,10 @@ export const TASTE_VIBES = [
   "cafe",
   "restaurant",
   "street-food",
+  "bakery",
   "bar",
   "dessert",
+  "entertainment",
 ] as const;
 
 export const tasteVibeSchema = z.enum(

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { getOpeningHoursDetail, type ReviewTier } from "@rendez/schema"
-import { CameraIcon, FlagIcon, FolderPlusIcon, MapPinIcon, UsersIcon } from "lucide-react"
+import { FlagIcon, MapPinIcon, UsersIcon } from "lucide-react"
 import { toast } from "sonner"
 import {
   PageContainer,
@@ -15,7 +15,6 @@ import {
 import { ErrorState } from "@/components/shared/error-state"
 import { ImageLightbox } from "@/components/shared/image-lightbox"
 import { SectionHeading } from "@/components/shared/section-heading"
-import { ShareButton } from "@/components/shared/share-button"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -34,14 +33,11 @@ import {
 } from "@/components/ui/carousel"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { SaveToCollectionDialog } from "@/features/collections/components/save-to-collection-dialog"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useRooms } from "@/features/rooms/hooks/use-rooms"
 import type { Room } from "@/features/rooms/types/room"
 import { api, isNotFoundError } from "@/lib/axios"
-import { emitPlaceShare } from "@/lib/events"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { CheckInDialog } from "../components/check-in-dialog"
 import { PlaceCard } from "../components/place-card"
 import { PlaceDetailHero } from "../components/place-detail-hero"
 import { PlaceMiniMap } from "../components/place-mini-map"
@@ -249,22 +245,6 @@ export function PlaceDetailPage() {
           <SurfaceCard className="space-y-3">
             <SectionHeading className="hidden lg:flex">Tương tác tại địa điểm</SectionHeading>
             <div className="flex flex-col gap-2">
-              <div className="hidden flex-col gap-2 lg:flex">
-                <CheckInDialog place={place}>
-                  <Button className="w-full justify-center">
-                    <CameraIcon />
-                    Đăng bài check-in tại đây
-                  </Button>
-                </CheckInDialog>
-
-                <SaveToCollectionDialog placeId={placeId} placeName={place.name}>
-                  <Button variant="outline" className="w-full justify-center">
-                    <FolderPlusIcon />
-                    Lưu vào bộ sưu tập
-                  </Button>
-                </SaveToCollectionDialog>
-              </div>
-
               {activeCode ? (
                 <Button
                   type="button"
@@ -287,15 +267,7 @@ export function PlaceDetailPage() {
                 </Button>
               ) : null}
 
-              <div className="grid grid-cols-1 gap-2 pt-1 lg:grid-cols-2">
-                <div className="hidden lg:block">
-                  <ShareButton
-                    title={place.name}
-                    url={`/discover/${placeId}`}
-                    size="default"
-                    onShare={() => emitPlaceShare(placeId)}
-                  />
-                </div>
+              <div className="grid grid-cols-1 gap-2 pt-1">
                 <ReportPlaceDialog place={place}>
                   <Button variant="ghost" className="w-full justify-center text-muted-foreground">
                     <FlagIcon />

@@ -152,7 +152,7 @@ services:
 
 
       NODE_ENV: ${NODE_ENV:-development}
-      DEMO_AUTO_VERIFY_EMAIL: ${DEMO_AUTO_VERIFY_EMAIL:-false}
+      DEMO_AUTO_VERIFY_EMAIL: ${DEMO_AUTO_VERIFY_EMAIL:-true}
       PORT: "8000"
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-rendez-dev-secret-0123456789abcdef}

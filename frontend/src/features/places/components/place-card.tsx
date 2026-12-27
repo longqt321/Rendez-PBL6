@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils"
 import { isOpenNow } from "../lib/opening-hours"
 import { categoryLabel } from "../lib/category-meta"
 import { formatPlaceTrustLabel } from "../lib/review-tier-meta"
+import { ratingLine } from "../lib/rating"
 import { priceLevelAriaLabel, priceLevelLabel } from "../lib/price-level"
 import type { Place } from "../types/place"
 
@@ -302,7 +303,7 @@ export function PlaceCard({
             {place.reviewCount > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ThumbsUpIcon className="size-3 text-primary" aria-hidden="true" />
-                {place.positiveRatio}% tích cực ({place.reviewCount})
+                {ratingLine(place)}
               </span>
             ) : (
               <span>{formatPlaceTrustLabel(place.mustTryCount, place.reviewCount)}</span>
@@ -416,10 +417,10 @@ export function PlaceCard({
             {place.reviewCount > 0 ? (
               <span className="inline-flex items-center gap-1 truncate font-semibold text-foreground">
                 <ThumbsUpIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                {place.positiveRatio}% tích cực · {place.reviewCount} đánh giá
+                {ratingLine(place)}
               </span>
             ) : (
-              <span>Chưa có đánh giá</span>
+              <span>{ratingLine(place)}</span>
             )}
           </div>
           <div className="relative z-10 flex shrink-0 items-center gap-2">
@@ -451,12 +452,7 @@ export function PlaceCard({
                     event.stopPropagation()
                   }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-foreground">{place.explain.model}</span>
-                    <Badge variant="secondary" className="text-xs">
-                      AI tự train
-                    </Badge>
-                  </div>
+                  <span className="font-semibold text-foreground">Vì sao gợi ý quán này?</span>
                   <p className="text-muted-foreground">{place.explain.summary}</p>
                   <div className="space-y-1.5 pt-0.5">
                     {place.explain.factors.map((factor) => (

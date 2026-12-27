@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress"
 import { Toggle } from "@/components/ui/toggle"
 import type { RecommendedDishCount, Review, ReviewTier, ReviewTierSummary } from "@rendez/schema"
 import { REVIEW_TIER_META } from "../lib/review-tier-meta"
+import { weightedTierScore } from "../lib/rating"
 
 interface PlaceTierSummaryProps {
   summary?: ReviewTierSummary
@@ -86,7 +87,27 @@ export function PlaceTierSummary({
     <Card className="border-border/60 py-0 shadow-(--shadow-soft)">
       <CardContent className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-foreground">{summaryHeading}</span>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm font-semibold text-foreground">{summaryHeading}</span>
+            {total > 0 && total < 3 ? (
+              <span className="text-xs text-muted-foreground">
+                Chưa đủ đánh giá để hiện điểm trung bình (cần tối thiểu 3 đánh giá)
+              </span>
+            ) : null}
+            {total >= 3
+              ? (() => {
+                  const avg = weightedTierScore(effectiveSummary)
+                  return avg == null ? null : (
+                    <span className="font-display text-lg font-bold tabular-nums">
+                      {avg.toFixed(1).replace(".", ",")} ★{" "}
+                      <span className="font-sans text-xs font-normal text-muted-foreground">
+                        điểm cộng đồng
+                      </span>
+                    </span>
+                  )
+                })()
+              : null}
+          </div>
           {selectedTier ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => onSelectTier(null)}>
               Hiện tất cả

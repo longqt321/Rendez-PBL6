@@ -2,7 +2,15 @@ import { z } from "zod"
 import { DANANG_DISTRICTS_CANONICAL } from "@rendez/schema"
 import type { TasteProfile, TasteResponse } from "./taste"
 
-export const tasteVibeSchema = z.enum(["cafe", "restaurant", "street-food", "bar", "dessert"])
+export const tasteVibeSchema = z.enum([
+  "cafe",
+  "restaurant",
+  "street-food",
+  "bakery",
+  "bar",
+  "dessert",
+  "entertainment",
+])
 
 export const tasteProfileSchema = z.object({
   vibes: z.array(tasteVibeSchema).max(10),

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { DANANG_CENTER_TUPLE, DANANG_DEFAULT_ZOOM } from "@/lib/constants"
 import { formatDistance } from "@/lib/format"
+import { ratingLine } from "../lib/rating"
 import { cn } from "@/lib/utils"
 import type { MapBounds } from "../api/get-map-places"
 import { CATEGORY_META } from "../lib/category-meta"
@@ -211,7 +212,7 @@ export function PlacesMap({
                 <span className="flex items-center gap-1 font-semibold text-foreground tabular-nums">
                   <ThumbsUpIcon className="size-3.5 text-primary" aria-hidden="true" />
                   {selectedPlace.reviewCount > 0
-                    ? `${selectedPlace.positiveRatio}% tích cực`
+                    ? ratingLine(selectedPlace)
                     : formatPlaceTrustLabel(selectedPlace.mustTryCount, selectedPlace.reviewCount)}
                 </span>
                 {selectedDistanceKm !== undefined ? (

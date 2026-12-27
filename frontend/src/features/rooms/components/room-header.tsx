@@ -67,8 +67,8 @@ export function RoomHeader({
               variant="outline"
               className="gap-1.5 border-primary/30 bg-primary/10 text-primary"
             >
-              <span className="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
-              Đang đồng bộ
+              <span className="size-1.5 rounded-full bg-open" aria-hidden="true" />
+              Đã đồng bộ
             </Badge>
           ) : null}
 

@@ -10,6 +10,7 @@ import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatCoordinateKey, formatDistance } from "@/lib/format"
+import { ratingLine } from "../../lib/rating"
 import { CATEGORY_META } from "../../lib/category-meta"
 import { calculateDistanceKm } from "../../lib/danang-districts"
 import { priceLevelLabel } from "../../lib/price-level"
@@ -302,7 +303,7 @@ export function ClusteredPlaceMarkers({
                     {place.reviewCount > 0 ? (
                       <span className="flex items-center gap-1 text-xs font-semibold text-foreground">
                         <ThumbsUpIcon className="size-3.5 text-primary" aria-hidden="true" />
-                        <span className="tabular-nums">{place.positiveRatio}% tích cực</span>
+                        <span className="tabular-nums">{ratingLine(place)}</span>
                         <span className="text-xs font-normal text-muted-foreground tabular-nums">
                           ({place.reviewCount})
                         </span>

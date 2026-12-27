@@ -10,6 +10,7 @@ import { updateTaste } from "@/features/taste/api/update-taste"
 import { clearLocalTaste, readLocalTaste, writeLocalTaste } from "@/features/taste/lib/local-taste"
 import {
   hasTasteSelection,
+  MAX_TASTE_DISTRICTS,
   normalizeTaste,
   TASTE_PRICE_OPTIONS,
   TASTE_VIBE_OPTIONS,
@@ -81,11 +82,11 @@ function OnboardingBannerForm({
   const [priceLevel, setPriceLevel] = useState<string | null>(
     initial?.priceLevel ? String(initial.priceLevel) : null,
   )
-  const [district, setDistrict] = useState<string | null>(initial?.districts[0] ?? null)
+  const [districts, setDistricts] = useState<string[]>(initial?.districts ?? [])
 
   if (dismissed) return null
 
-  function finish(skipped = false, finalDistrict: string | null = district) {
+  function finish(skipped = false, finalDistricts: string[] = districts) {
     const currentUserId = me.id
     writeDoneFlag(currentUserId)
     setDismissed(true)
@@ -93,13 +94,13 @@ function OnboardingBannerForm({
       trackEvent({ eventType: "onboarding_skipped" })
       return
     }
-    emitOnboardingComplete({ vibes, priceLevel, district: finalDistrict })
+    emitOnboardingComplete({ vibes, priceLevel, district: finalDistricts[0] ?? null })
     void queryClient.invalidateQueries({ queryKey: ["recommended-places"] })
 
     const payload: UpdateTasteInput = {
       vibes: vibes as UpdateTasteInput["vibes"],
       priceLevel: priceLevel ? (Number(priceLevel) as 1 | 2 | 3) : null,
-      districts: finalDistrict ? [finalDistrict] : [],
+      districts: finalDistricts,
     }
     void updateTaste(payload)
       .then(({ taste }) => {
@@ -120,6 +121,14 @@ function OnboardingBannerForm({
 
   function toggleVibe(id: string) {
     setVibes((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  }
+
+  function toggleDistrict(name: string) {
+    setDistricts((prev) => {
+      if (prev.includes(name)) return prev.filter((item) => item !== name)
+      if (prev.length >= MAX_TASTE_DISTRICTS) return prev
+      return [...prev, name]
+    })
   }
 
   return (
@@ -193,7 +202,7 @@ function OnboardingBannerForm({
 
         {step === 3 &&
           DANANG_DISTRICTS.map((dist) => {
-            const active = district === dist
+            const active = districts.includes(dist)
             return (
               <Button
                 key={dist}
@@ -201,12 +210,10 @@ function OnboardingBannerForm({
                 size="xs"
                 variant={active ? "default" : "outline"}
                 aria-pressed={active}
-                onClick={() => {
-                  setDistrict(dist)
-                  finish(false, dist)
-                }}
+                onClick={() => toggleDistrict(dist)}
                 className="rounded-full"
               >
+                {active && <CheckIcon className="size-3" aria-hidden="true" />}
                 {dist}
               </Button>
             )
@@ -232,6 +239,11 @@ function OnboardingBannerForm({
         {step === 2 && (
           <Button type="button" size="xs" variant="outline" onClick={() => setStep(3)}>
             Bỏ qua bước này
+          </Button>
+        )}
+        {step < 3 && (
+          <Button type="button" size="xs" variant="ghost" onClick={() => finish(true)}>
+            Bỏ qua tất cả
           </Button>
         )}
         {step === 3 && (

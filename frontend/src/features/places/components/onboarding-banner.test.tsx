@@ -112,6 +112,7 @@ describe("OnboardingBanner", () => {
     await user.click(screen.getByRole("button", { name: "Tiếp theo" }))
     await user.click(screen.getByRole("button", { name: "Bình dân (<100k)" }))
     await user.click(screen.getByRole("button", { name: "Hải Châu" }))
+    await user.click(screen.getByRole("button", { name: "Hoàn tất" }))
 
     await waitFor(() =>
       expect(mockUpdateTaste).toHaveBeenCalledWith({

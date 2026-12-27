@@ -111,7 +111,7 @@ export function createPlacesRouter() {
       const { value: cached, hit } = await placesListCache.getWithStatus(cacheKey, async () => {
         const page = await listPlaces(filters, cursor, PLACES_PAGE_SIZE)
         const didYouMean =
-          page.total === 0 && filters.q !== undefined && filters.q.trim().length >= 3
+          page.total <= 2 && filters.q !== undefined && filters.q.trim().length >= 3
             ? await findDidYouMean(filters.q)
             : null
         return {

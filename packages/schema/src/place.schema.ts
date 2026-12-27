@@ -104,6 +104,8 @@ export const placeSchema = z.object({
   category: placeCategorySchema,
   tags: z.array(z.string()),
   positiveRatio: z.number().int().min(0).max(100),
+  ratingAvg: z.number().min(0).max(5).nullable().optional(),
+  ratingCount: z.number().int().min(0).optional(),
   mustTryCount: z.number().int().min(0).optional(),
   reviewCount: z.number(),
   tierSummary: reviewTierSummarySchema.optional(),

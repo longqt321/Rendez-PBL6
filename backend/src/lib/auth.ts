@@ -104,12 +104,12 @@ export const auth = betterAuth({
         !sent &&
         env.NODE_ENV !== "production" &&
         env.NODE_ENV !== "test" &&
-        process.env.DEMO_AUTO_VERIFY_EMAIL === "true"
+        process.env.DEMO_AUTO_VERIFY_EMAIL !== "false"
       ) {
         await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } })
         logger.warn(
           { userId: user.id },
-          "DEMO_AUTO_VERIFY_EMAIL=true — tự động kích hoạt email sau khi SMTP dự phòng kích hoạt",
+          "Chưa cấu hình SMTP — tự động xác thực email ở môi trường dev/demo",
         )
         return
       }
