@@ -1,8 +1,6 @@
 import { useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 import {
-  ArrowUpDownIcon,
-  ClockIcon,
   CoffeeIcon,
   CookieIcon,
   CroissantIcon,
@@ -10,7 +8,6 @@ import {
   IceCreamBowlIcon,
   LayoutGridIcon,
   MapIcon,
-  MapPinIcon,
   SlidersHorizontalIcon,
   UtensilsIcon,
   WineIcon,
@@ -18,13 +15,6 @@ import {
 import type { LucideIcon } from "lucide-react"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Toggle } from "@/components/ui/toggle"
@@ -33,13 +23,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { cn } from "@/lib/utils"
 import { CATEGORY_META } from "../lib/category-meta"
-import { DANANG_DISTRICTS } from "../lib/danang-districts"
-import { priceMaxLabel } from "../lib/price-level"
 import type { Place, PlaceCategory } from "../types/place"
 import type { DiscoverView } from "../hooks/use-discover-view"
 import { ActiveFilterPills } from "./discover/active-filter-pills"
 import { MobileFilterDrawer } from "./discover/mobile-filter-drawer"
-import { NearbyButtonIcon } from "./discover/toolbar-primitives"
 
 const CATEGORY_ICON_MAP: Record<PlaceCategory | "all", LucideIcon> = {
   all: LayoutGridIcon,
@@ -81,7 +68,6 @@ export function DiscoverToolbar({
 }: DiscoverToolbarProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [sortOpen, setSortOpen] = useState(false)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const isDesktop = useIsDesktop()
   const { filters } = view
@@ -106,7 +92,6 @@ export function DiscoverToolbar({
   }
 
   function handleSortChange(value: string) {
-    setSortOpen(false)
     filters.setSort(value === "rating" ? "rating" : "newest")
     if (filters.isNearbyActive) view.clearLocation()
   }
@@ -245,115 +230,25 @@ export function DiscoverToolbar({
               />
             ) : null}
 
-            <Toggle
+            <Button
+              type="button"
+              variant={activeFilterCount > 0 ? "secondary" : "outline"}
               size="sm"
-              variant="outline"
-              pressed={filters.openNow}
-              onPressedChange={filters.setOpenNow}
-              aria-label="Chỉ hiện quán đang mở cửa"
-              className="h-8 gap-1.5 rounded-full px-3 text-xs aria-pressed:bg-open aria-pressed:text-open-foreground"
+              className="h-8 gap-1.5 rounded-full px-3 text-xs"
+              onClick={() => setMobileFilterOpen(true)}
             >
-              <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>Đang mở</span>
-            </Toggle>
+              <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <span>Bộ lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+            </Button>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant={filters.district !== "all" ? "secondary" : "outline"}
-                    size="sm"
-                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
-                  />
-                }
-              >
-                <MapPinIcon className="size-3.5 text-primary" aria-hidden="true" />
-                <span>{filters.district === "all" ? "Khu vực" : filters.district}</span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuRadioGroup
-                  value={filters.district}
-                  onValueChange={(value: string) => filters.setDistrict(value)}
-                >
-                  <DropdownMenuRadioItem value="all">Tất cả quận</DropdownMenuRadioItem>
-                  {DANANG_DISTRICTS.map((district) => (
-                    <DropdownMenuRadioItem key={district} value={district}>
-                      {district}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant={filters.priceMax !== "all" ? "secondary" : "outline"}
-                    size="sm"
-                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
-                  />
-                }
-              >
-                <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
-                <span>
-                  {filters.priceMax === "all" ? "Mức giá" : priceMaxLabel(filters.priceMax)}
-                </span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuRadioGroup
-                  value={String(filters.priceMax)}
-                  onValueChange={(value: string) =>
-                    filters.setPriceMax(value === "all" ? "all" : (Number(value) as 1 | 2 | 3))
-                  }
-                >
-                  <DropdownMenuRadioItem value="all">Mọi mức giá</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="1">Dưới 100k (Bình dân)</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="2">Từ 200k trở xuống</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="3">Gồm cả trên 200k</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <Toggle
-              size="sm"
-              variant="outline"
-              pressed={filters.isNearbyActive}
-              onPressedChange={handleToggleNearby}
-              disabled={view.isLocating}
-              aria-label="Tìm quán gần tôi"
-              className="h-8 gap-1.5 rounded-full px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-            >
-              <NearbyButtonIcon
-                isLocating={view.isLocating}
-                isNearbyActive={filters.isNearbyActive}
-              />
-              <span>Gần tôi</span>
-            </Toggle>
-
-            <DropdownMenu open={sortOpen} onOpenChange={setSortOpen}>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant={filters.sort === "rating" ? "secondary" : "outline"}
-                    size="sm"
-                    className="h-8 gap-1.5 rounded-full px-3 text-xs"
-                  />
-                }
-              >
-                <ArrowUpDownIcon className="size-3.5" aria-hidden="true" />
-                <span>{filters.sort === "rating" ? "Đánh giá cao" : "Sắp xếp"}</span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuRadioGroup
-                  value={filters.sort === "distance" ? "newest" : filters.sort}
-                  onValueChange={handleSortChange}
-                >
-                  <DropdownMenuRadioItem value="newest">Phù hợp / Mới nhất</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="rating">Đánh giá cao</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <MobileFilterDrawer
+              open={mobileFilterOpen}
+              onOpenChange={setMobileFilterOpen}
+              activeFilterCount={activeFilterCount}
+              view={view}
+              onToggleNearby={handleToggleNearby}
+              onSortChange={handleSortChange}
+            />
 
             <Separator orientation="vertical" className="mx-0.5 h-5" />
 
