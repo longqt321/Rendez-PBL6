@@ -9,7 +9,7 @@ bun run scripts/eval-beir-scifact.ts
 bun run scripts/eval-beir-nfcorpus.ts
 
 echo "== Recommendation benchmark (MovieLens 100k/1M) =="
-bun run scripts/eval-rec-external-v2.ts
+bun run scripts/eval-rec-external.ts
 
 echo "== Vector index recall audit (needs DATABASE_URL with place_embeddings) =="
 bun run scripts/audit-vector-recall.ts

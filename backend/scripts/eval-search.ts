@@ -16,12 +16,6 @@ import {
 
 const EVAL_DIR = join(import.meta.dir, "..", "data", "eval")
 
-const SET = (() => {
-  const idx = process.argv.indexOf("--set")
-  const value = idx >= 0 ? Number(process.argv[idx + 1]) : 1
-  return Number.isInteger(value) && value >= 1 ? value : 1
-})()
-
 const FILE_BASE = (() => {
   const idx = process.argv.indexOf("--file")
   if (idx >= 0) {
@@ -30,7 +24,7 @@ const FILE_BASE = (() => {
   }
   return null
 })()
-const BASE = FILE_BASE ?? `search-eval-v${SET}`
+const BASE = FILE_BASE ?? "search-eval"
 const QUERIES_FILE = join(EVAL_DIR, `${BASE}.json`)
 const LABELS_FILE = join(EVAL_DIR, `${BASE}-labels.json`)
 const CHECKSUM_FILE = join(EVAL_DIR, `${BASE}.sha256`)
@@ -60,7 +54,6 @@ interface EvalQuery {
 }
 
 interface Labels {
-  version: number
   frozenAt: string
 
   grades: Record<string, Record<string, number>>
@@ -159,13 +152,13 @@ async function freeze(): Promise<void> {
       `${q.id} ${(q.intent ?? q.group ?? "?").padEnd(8)} exact=${String(exact).padStart(3)} partial=${String(partial).padStart(3)}  ${q.query}`,
     )
   }
-  const labels: Labels = { version: SET, frozenAt: new Date().toISOString(), grades }
+  const labels: Labels = { frozenAt: new Date().toISOString(), grades }
   writeFileSync(LABELS_FILE, `${JSON.stringify(labels, null, 2)}\n`)
 
   const checksum = sha256(readFileSync(QUERIES_FILE, "utf8") + readFileSync(LABELS_FILE, "utf8"))
   writeFileSync(
     CHECKSUM_FILE,
-    `# search-eval-v${SET} — ĐÓNG BĂNG. Không sửa 2 file json; tạo v${SET + 1} nếu cần bộ mới.\n${checksum}\n`,
+    `# search-eval — ĐÓNG BĂNG. Không sửa 2 file json khi đang đánh giá; cập nhật trực tiếp file gốc khi cần.\n${checksum}\n`,
   )
   console.log(counts.join("\n"))
   console.log(`\nĐã freeze: ${LABELS_FILE}\nchecksum: ${checksum}`)
@@ -183,7 +176,7 @@ function verifyFrozen(): Labels {
   const actual = sha256(readFileSync(QUERIES_FILE, "utf8") + readFileSync(LABELS_FILE, "utf8"))
   if (expected?.trim() !== actual) {
     console.error(
-      "Bộ test đã bị sửa (checksum lệch). KHÔNG chấm điểm trên bộ đã đổi — tạo search-eval-v2.json thay vì sửa v1.",
+      "Bộ test đã bị sửa (checksum lệch). KHÔNG đánh giá trên bộ đã đổi — sửa trực tiếp file gốc rồi freeze lại.",
     )
     process.exit(1)
   }
@@ -335,7 +328,7 @@ async function evaluate(): Promise<void> {
     pHolm: Number((holm[i] ?? 1).toFixed(4)),
   }))
 
-  console.log(`Bộ test đóng băng v${SET} — ${n} query (freeze ${labels.frozenAt})`)
+  console.log(`Bộ test đóng băng — ${n} query (freeze ${labels.frozenAt})`)
   console.log("\nChỉ số tổng (trung bình/query):")
   console.table(summary)
   console.log("P@5 theo ý định:")

@@ -505,7 +505,7 @@ def main():
 
     out = {
         "protocol": {
-            "spec": "PR-STEM v1 baselines_independent",
+            "spec": "PR-STEM baselines_independent",
             "prep_dir": args.prep_dir,
             "D": D,
             "n_places": len(places),

@@ -1,6 +1,5 @@
 {
-  "version": 6,
-  "description": "Bộ benchmark search-eval-v6 quy mô lớn (300+ queries) đa ngôn ngữ, đa hình thái và tình huống thực tế cho corpus 358 địa điểm Đà Nẵng: 70 English & Cross-lingual synonyms, 105 Entity variations, 55 Category/Tag taxonomy, 36 Geo-Spatial 6 quận, và 40 Complex situational queries.",
+  "description": "Bộ benchmark search-eval quy mô lớn (344 queries) tích hợp kiểm thử Inverted Word Order (đảo lộn thứ tự từ khóa), Cross-lingual synonyms (cafe vs coffee, bar vs pub), Code-switching và Situational queries.",
   "queries": [
     {
       "id": "q001",
@@ -3250,6 +3249,357 @@
       "constraints": {
         "category": [
           "street-food"
+        ]
+      }
+    },
+    {
+      "id": "q305",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Coffee P",
+      "expectName": "P Coffee"
+    },
+    {
+      "id": "q306",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "cà phê Trình",
+      "expectName": "Trình Cà Phê"
+    },
+    {
+      "id": "q307",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "ca phe trinh",
+      "expectName": "Trình Cà Phê"
+    },
+    {
+      "id": "q308",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Bà Lan bánh mì",
+      "expectName": "Bánh mì Bà Lan"
+    },
+    {
+      "id": "q309",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Ông Tý bánh mì",
+      "expectName": "Bánh mì Ông Tý"
+    },
+    {
+      "id": "q310",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Souvenir and Coffee Wonderlust",
+      "expectName": "Wonderlust Coffee and Souvenir"
+    },
+    {
+      "id": "q311",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Riverside Brewhaha",
+      "expectName": "Brewhaha Riverside"
+    },
+    {
+      "id": "q312",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Café Nối",
+      "expectName": "Nối Café"
+    },
+    {
+      "id": "q313",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Mộc Quán hải sản",
+      "expectName": "Hải sản Mộc Quán"
+    },
+    {
+      "id": "q314",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Bếp Trang mì quảng ếch",
+      "expectName": "Mì Quảng ếch Bếp Trang"
+    },
+    {
+      "id": "q315",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Roaster Coffee 43 Factory",
+      "expectName": "43 Factory Coffee Roaster"
+    },
+    {
+      "id": "q316",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Coffee 2AM",
+      "expectName": "2AM Coffee"
+    },
+    {
+      "id": "q317",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Coffee Garden Cloud",
+      "expectName": "Cloud Garden Coffee"
+    },
+    {
+      "id": "q318",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Coffee Dreamer",
+      "expectName": "Dreamer Coffee"
+    },
+    {
+      "id": "q319",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Café Acacia",
+      "expectName": "Acacia Café"
+    },
+    {
+      "id": "q320",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Gelato Boulevard & Coffee",
+      "expectName": "Boulevard Gelato & Coffee"
+    },
+    {
+      "id": "q321",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Marina Sơn Trà",
+      "expectName": "Sơn Trà Marina"
+    },
+    {
+      "id": "q322",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Pub OQ Lounge",
+      "expectName": "OQ Lounge Pub"
+    },
+    {
+      "id": "q323",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Cafe Book Velo",
+      "expectName": "Velo Book Cafe"
+    },
+    {
+      "id": "q324",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Cafe Book Comic",
+      "expectName": "Comic Book Cafe"
+    },
+    {
+      "id": "q325",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Cà phê Quán Trà Hoa",
+      "expectName": "Trà Hoa Quán"
+    },
+    {
+      "id": "q326",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Mondes Les 3000",
+      "expectName": "Les 3000 Mondes"
+    },
+    {
+      "id": "q327",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "cà phê Tiệm chú Mạnh",
+      "expectName": "Tiệm cà phê chú Mạnh"
+    },
+    {
+      "id": "q328",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Coffee House Third The",
+      "expectName": "The Third House Coffee"
+    },
+    {
+      "id": "q329",
+      "intent": "entity",
+      "variant": "inverted_order",
+      "query": "Pub Coffee GRAVEL",
+      "expectName": "GRAVEL Coffee Pub"
+    },
+    {
+      "id": "q330",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "sách đọc yên tĩnh cà phê quán",
+      "constraints": {
+        "category": [
+          "cafe"
+        ],
+        "tagsAny": [
+          "Sách & Cà phê sách"
+        ]
+      }
+    },
+    {
+      "id": "q331",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "thủ công bia pub bar",
+      "constraints": {
+        "category": [
+          "bar"
+        ]
+      }
+    },
+    {
+      "id": "q332",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "sống tươi sản hải biển gần",
+      "constraints": {
+        "category": [
+          "restaurant"
+        ],
+        "tagsAny": [
+          "Hải sản tươi sống"
+        ]
+      }
+    },
+    {
+      "id": "q333",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "hè vỉa ngon vặt ăn",
+      "constraints": {
+        "category": [
+          "street-food"
+        ]
+      }
+    },
+    {
+      "id": "q334",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "tiếng nổi mì bánh",
+      "constraints": {
+        "category": [
+          "bakery"
+        ]
+      }
+    },
+    {
+      "id": "q335",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "bè bạn với rai lai nhậu",
+      "constraints": {
+        "category": [
+          "restaurant",
+          "bar"
+        ]
+      }
+    },
+    {
+      "id": "q336",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "vẽ gốm làm workshop tranh",
+      "constraints": {
+        "tagsAny": [
+          "Workshop & Nghệ thuật"
+        ]
+      }
+    },
+    {
+      "id": "q337",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "trời ngoài ngoại dã trại cắm",
+      "constraints": {
+        "tagsAny": [
+          "Cắm trại & Glamping"
+        ]
+      }
+    },
+    {
+      "id": "q338",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "đôi cặp cho mạn lãng hò hẹn",
+      "constraints": {
+        "category": [
+          "restaurant",
+          "cafe"
+        ]
+      }
+    },
+    {
+      "id": "q339",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "em trẻ có đình gia cúng ấm",
+      "constraints": {
+        "category": [
+          "restaurant"
+        ]
+      }
+    },
+    {
+      "id": "q340",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "khuya mở muộn chuyện nói ngồi",
+      "constraints": {
+        "category": [
+          "cafe",
+          "bar"
+        ]
+      }
+    },
+    {
+      "id": "q341",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "rẻ bình ngon dân bổ ăn quán",
+      "constraints": {
+        "category": [
+          "restaurant",
+          "street-food"
+        ]
+      }
+    },
+    {
+      "id": "q342",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "rồng cầu ngắm rooftop bar",
+      "constraints": {
+        "category": [
+          "cafe",
+          "bar"
+        ]
+      }
+    },
+    {
+      "id": "q343",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "cưng thú cho phép cafe",
+      "constraints": {
+        "category": [
+          "cafe"
+        ]
+      }
+    },
+    {
+      "id": "q344",
+      "intent": "semantic",
+      "variant": "inverted_order",
+      "query": "trưa văn cơm phòng",
+      "constraints": {
+        "category": [
+          "restaurant"
         ]
       }
     }

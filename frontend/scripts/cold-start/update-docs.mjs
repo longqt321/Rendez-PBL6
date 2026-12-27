@@ -66,11 +66,11 @@ ${categoryRows}
    (\`osm\` / \`nominatim\` / \`google-maps\`).
 3. **Không trùng lặp**: cùng tên chuẩn hoá **và** cách nhau < 120m (cùng tên nhưng xa nhau là
    chi nhánh khác — giữ lại).
-4. **Không bịa**: mỗi mục nguồn \`curated-v2\` có \`sources\` là URL nơi thông tin xuất hiện.
+4. **Không bịa**: mỗi mục nguồn \`curated\` có \`sources\` là URL nơi thông tin xuất hiện.
 
 ## Cách hiểu các trường
 
-- \`tier\`: \`curated\` (báo chí ẩm thực) / \`curated-v2\` (nghiên cứu mạng xã hội 2026-11-09) /
+- \`tier\`: \`curated\` (báo chí ẩm thực) / \`curated\` (nghiên cứu mạng xã hội 2026-11-09) /
   \`osm\` (POI OpenStreetMap).
 - \`status\`: \`open\` / \`closed\` / \`unknown\` — hiện chưa xác minh quán còn hoạt động.
 - \`imageKind\`: \`venue\` (ảnh thật quán) / \`dish\` (ảnh món đại diện theo nhóm, **không phải** ảnh quán).
@@ -95,7 +95,7 @@ ${categoryRows}
 
 1. Xác minh \`status\` từng quán (frontend có nút "Báo cáo", backend duyệt rồi mới đổi).
 2. Xác minh giờ mở cửa/SĐT (chỉ một phần POI có tag).
-3. Bổ sung ảnh thật cho quán \`curated-v2\` (hiện dùng ảnh món đại diện).
+3. Bổ sung ảnh thật cho quán \`curated\` (hiện dùng ảnh món đại diện).
 4. Giấy phép ảnh quán (Foody/Google Maps) — cần xin phép trước khi phát hành công khai.
 `
 

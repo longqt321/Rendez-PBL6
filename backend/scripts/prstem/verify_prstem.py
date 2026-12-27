@@ -598,7 +598,7 @@ def main():
     verification = eval_score["metrics"]
     output = {
         "protocol": {
-            "spec": "PR-STEM v2 independent verification",
+            "spec": "PR-STEM independent verification",
             "prep_dir": args.prep_dir,
             "model_path": args.model,
             "D": D,

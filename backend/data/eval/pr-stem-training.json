@@ -15,7 +15,7 @@
     44
   ],
   "seed_note": "3-seed mean/std across seeds",
-  "selected_config": "v2_no_length_norm",
+  "selected_config": "no_length_norm",
   "selection_metric": "ndcg@10",
   "selection_split": "val",
   "selection_method": "max mean val ndcg@10 across 3 seeds; test scored once after selection; model weights from seed 42",
@@ -24,7 +24,7 @@
     "v2_full": 0.0669627549747626,
     "v2_no_shuffle": 0.05251352613170942,
     "v2_no_idf": 0.04128149896860123,
-    "v2_no_length_norm": 0.07933686425288518
+    "no_length_norm": 0.07933686425288518
   },
   "test_scored_after_selection": true,
   "selected_hyperparams": {
@@ -1762,9 +1762,9 @@
         }
       }
     },
-    "v2_no_length_norm": {
+    "no_length_norm": {
       "description": {
-        "name": "v2_no_length_norm",
+        "name": "no_length_norm",
         "type": "train",
         "use_idf": true,
         "use_length_norm": false,
@@ -2200,7 +2200,7 @@
             "p_holm": 0.0017998200179982003
           }
         },
-        "v2_no_length_norm": {
+        "no_length_norm": {
           "recall@10": {
             "delta": 0.12932007014751434,
             "ci95": [
@@ -2435,7 +2435,7 @@
             "p_holm": 0.043795620437956206
           }
         },
-        "v2_no_length_norm": {
+        "no_length_norm": {
           "recall@10": {
             "delta": 0.012394634075462818,
             "ci95": [
@@ -2476,7 +2476,7 @@
       }
     },
     "vs_baselines": {
-      "family_definition": "selected v2_no_length_norm (seed 42) vs all baselines x 3 per-example metrics",
+      "family_definition": "selected no_length_norm (seed 42) vs all baselines x 3 per-example metrics",
       "n_boot": 10000,
       "bootstrap_seed": 42,
       "comparisons": {
@@ -2728,5 +2728,5 @@
     "idf": true,
     "lengthNorm": false
   },
-  "selection_note": "validation selected v2_no_length_norm (mean val ndcg 0.07934 > v2_full 0.06696); eval artifacts regenerated for that config"
+  "selection_note": "validation selected no_length_norm (mean val ndcg 0.07934 > v2_full 0.06696); eval artifacts regenerated for that config"
 }

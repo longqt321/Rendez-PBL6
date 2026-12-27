@@ -1,5 +1,5 @@
 {
-  "name": "PR-STEM v1",
+  "name": "PR-STEM",
   "created": "2026-12-21",
   "goal": "Lightweight, explainable, trained-from-scratch cross-city POI recommender for Rendez zero-interaction cold start.",
   "constraints": {
@@ -51,9 +51,7 @@
       "metadata/place_attributes.parquet",
       "region_labels.parquet"
     ],
-    "skip": [
-      "reviews/reviews_all.parquet (23GB, do not download)"
-    ],
+    "skip": ["reviews/reviews_all.parquet (23GB, do not download)"],
     "raw_dir": "backend/data/external/tripworld",
     "prep_dir": "backend/data/external/prstem",
     "rendez_features_path": "backend/data/eval/prstem/rendez_places_features.json",
@@ -110,12 +108,7 @@
     "outputs": {
       "model": "backend/data/models/pr-stem.json",
       "training_artifact": "backend/data/eval/pr-stem-training.json",
-      "required_metrics": [
-        "recall@10",
-        "ndcg@10",
-        "mrr@10",
-        "coverage@10"
-      ],
+      "required_metrics": ["recall@10", "ndcg@10", "mrr@10", "coverage@10"],
       "diagnostics": [
         "hometown_shuffle_delta",
         "explanation_top_token_removal_drop (optional if time)"

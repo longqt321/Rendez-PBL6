@@ -1,6 +1,6 @@
 {
   "protocol": {
-    "spec": "PR-STEM v2 independent verification",
+    "spec": "PR-STEM independent verification",
     "prep_dir": "backend/data/external/prstem",
     "model_path": "backend/data/models/pr-stem.json",
     "D": 8192,
@@ -491,7 +491,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.42.val_metrics",
+        "path": "$.configs.no_length_norm.seeds.42.val_metrics",
         "metrics": {
           "recall@10": 0.08781599253416061,
           "ndcg@10": 0.07495643943548203,
@@ -500,7 +500,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.42.test_metrics",
+        "path": "$.configs.no_length_norm.seeds.42.test_metrics",
         "metrics": {
           "recall@10": 0.2017296999692917,
           "ndcg@10": 0.1507183462381363,
@@ -509,7 +509,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.43.val_metrics",
+        "path": "$.configs.no_length_norm.seeds.43.val_metrics",
         "metrics": {
           "recall@10": 0.08896090090274811,
           "ndcg@10": 0.07293595373630524,
@@ -518,7 +518,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.43.test_metrics",
+        "path": "$.configs.no_length_norm.seeds.43.test_metrics",
         "metrics": {
           "recall@10": 0.20645087957382202,
           "ndcg@10": 0.1462491750717163,
@@ -527,7 +527,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.44.val_metrics",
+        "path": "$.configs.no_length_norm.seeds.44.val_metrics",
         "metrics": {
           "recall@10": 0.1133757159113884,
           "ndcg@10": 0.09011819958686829,
@@ -536,7 +536,7 @@
         }
       },
       {
-        "path": "$.configs.v2_no_length_norm.seeds.44.test_metrics",
+        "path": "$.configs.no_length_norm.seeds.44.test_metrics",
         "metrics": {
           "recall@10": 0.20625442266464233,
           "ndcg@10": 0.13558624684810638,
@@ -573,14 +573,14 @@
       }
     ],
     "selected": {
-      "path": "$.configs.v2_no_length_norm.seeds.42.test_metrics",
+      "path": "$.configs.no_length_norm.seeds.42.test_metrics",
       "metrics": {
         "recall@10": 0.2017296999692917,
         "ndcg@10": 0.1507183462381363,
         "mrr@10": 0.20419880747795105,
         "coverage@10": 0.19711945778028805
       },
-      "selected_config": "v2_no_length_norm",
+      "selected_config": "no_length_norm",
       "seed": 42
     },
     "agreement_1e-4": true,

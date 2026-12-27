@@ -602,7 +602,7 @@ const TARGET_MIN_EXPANDED = 360
 function candidatePriority(p: RawPlace, canonicalCat: CanonicalCategory): number {
   let score = 0
   if (anchorIdsToEnsure.has(p.id)) score += 1000
-  if (p.tier === "curated" || p.tier === "curated-v2") score += 200
+  if (p.tier === "curated") score += 200
   if (p.openingHours) score += 40
   if (p.phone) score += 30
   if (p.description) score += 20

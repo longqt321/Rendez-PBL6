@@ -1,10 +1,3 @@
-// Schema v1 — 18 bảng quan hệ (mục 4.1 của docs/backend/de-xuat-techstack-backend.md).
-// `places.tags` là text[] (mục 4.2) nên KHÔNG có bảng place_tags.
-// Chưa có ở v1 (thêm bằng migration ở phase tương ứng, đã ghi docs/BACKLOG.md):
-//   - follows (T5.4)
-//   - place_suggestion_notifications (T4.4)
-//   - idempotency_keys (K2), rate_limits (H4), audit_logs (F3)
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"

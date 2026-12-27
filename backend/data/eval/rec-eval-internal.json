@@ -1,5 +1,5 @@
 {
-  "version": "internal-v1",
+  "version": "internal",
   "createdAt": "2026-11-16T09:37:40.471Z",
   "description": "Ground truth interaction events dataset for Rendez recommendation benchmark",
   "stats": {

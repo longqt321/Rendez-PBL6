@@ -1670,7 +1670,7 @@ func normalizeCuratedPlace(p outPlace) (outPlace, bool) {
 	if p.Tier != nil {
 		tier = *p.Tier
 	}
-	if tier != "curated" && tier != "curated-v2" {
+	if tier != "curated" {
 		return outPlace{}, false
 	}
 
@@ -2150,7 +2150,7 @@ func saveCorpusDataset(outPath string, out []outPlace, curatedCount, cafeDropped
 func main() {
 	rawDir := flag.String("raw", "../../data/raw", "thư mục chứa osm-*.json (tính từ backend/scripts/build-corpus)")
 	outPath := flag.String("out", "../../data/places.json", "file kết quả (seed.ts đọc data/places.json)")
-	origPath := flag.String("original", "../../../data/cold-start-places.json", "dataset gốc 491 — giữ lại quán curated/curated-v2")
+	origPath := flag.String("original", "../../../data/cold-start-places.json", "dataset gốc 491 — giữ lại quán curated")
 	capCafe := flag.Float64("cap-cafe", 0.35, "tỉ lệ cafe tối đa trong corpus (0 = không giới hạn). Downsample có seed cố định")
 	minSignals := flag.Int("min-signals", 2, "số tín hiệu kinh doanh thật tối thiểu (phone/website/giờ mở/brand/chuỗi) để giữ quán ăn-cafe-giải trí")
 	maxBranch := flag.Int("max-branch", 3, "số chi nhánh tối đa giữ lại cho mỗi thương hiệu (0 = không giới hạn)")

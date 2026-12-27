@@ -114,7 +114,7 @@ for (const c of candidates) {
     imageKind: null,
     verified: false,
     collectedAt: new Date().toISOString().slice(0, 10),
-    tier: "curated-v2",
+    tier: "curated",
     status: "unknown",
   })
 }
@@ -150,7 +150,7 @@ const output = {
     ...old.meta,
     count: finalPlaces.length,
     curatedCount: finalPlaces.filter((p) => p.tier === "curated").length,
-    curatedV2Count: finalPlaces.filter((p) => p.tier === "curated-v2").length,
+    curatedCount: finalPlaces.filter((p) => p.tier === "curated").length,
     osmCount: finalPlaces.filter((p) => p.tier === "osm").length,
     note: `${old.meta.note} — tái sinh 2026-11-09: chỉ giữ địa điểm có địa chỉ số nhà + đường (quyết định D-046).`,
   },

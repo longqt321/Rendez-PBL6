@@ -8,7 +8,7 @@
     "note": "Quán ăn/cafe THẬT tại Đà Nẵng. 'curated' = tuyển chọn từ báo chí ẩm thực (có nguồn từng quán). 'osm' = POI có tên thật trên OpenStreetMap trong địa giới TP Đà Nẵng (toạ độ chính xác theo OSM). Không có dữ liệu bịa. Ảnh là ảnh MÓN đại diện theo nhóm (imageKind='dish'), không phải ảnh quán. Mọi mục verified=false, cần xác minh trước khi dùng production. status='unknown' nghĩa là CHƯA xác minh quán còn hoạt động; chỉ đổi thành 'closed' khi có bằng chứng (báo cáo đã duyệt). — tái sinh 2026-11-09: chỉ giữ địa điểm có địa chỉ số nhà + đường (quyết định D-046). — tái sinh 2026-11-09: chỉ giữ địa điểm có địa chỉ số nhà + đường (quyết định D-046). — tái sinh 2026-11-09: chỉ giữ địa điểm có địa chỉ số nhà + đường (quyết định D-046). — tái sinh 2026-11-09: chỉ giữ địa điểm có địa chỉ số nhà + đường (quyết định D-046). — 2026-11-10: bỏ ảnh món, chỉ giữ ảnh venue thật (D-049). — 2026-11-10: bỏ ảnh món, chỉ giữ ảnh venue thật (D-049). — 2026-11-10: bỏ ảnh món, chỉ giữ ảnh venue thật (D-049).",
     "geoLicense": "© OpenStreetMap contributors, ODbL 1.0",
     "units": "6 quận chuẩn Đà Nẵng (kiểm định qua Polygon GeoJSON)",
-    "curatedV2Count": 52,
+    "curatedCount": 52,
     "cleanedAt": "2026-11-21",
     "withImage": 102
   },
@@ -12210,7 +12210,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/havana-442.jpg"
@@ -12244,7 +12244,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/shugardencoffee-443.webp"
@@ -12275,7 +12275,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/grandtcoffee-444.jpg"
@@ -12306,7 +12306,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/kaycoffee-445.jpg"
@@ -12337,7 +12337,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quananmen-446.jpg"
@@ -12368,7 +12368,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
@@ -12396,7 +12396,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/xoibachanh-448.jpg"
@@ -12427,7 +12427,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/chaolonghong-449.webp"
@@ -12460,7 +12460,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -12485,7 +12485,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quanghienseoul-452.jpg"
@@ -12518,7 +12518,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/haiman-453.webp"
@@ -12550,7 +12550,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tiemcom75s-454.jpg"
@@ -12581,7 +12581,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -12606,7 +12606,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tram247cnlythaitong-456.jpg"
@@ -12638,7 +12638,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tram247cnxovietnghetinh-457.jpg"
@@ -12670,7 +12670,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tram247cnninhton-458.jpg"
@@ -12702,7 +12702,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tram247station1nguhanhson-459.jpg"
@@ -12736,7 +12736,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/tram247station2lethanhnghi-460.jpg"
@@ -12767,7 +12767,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/icoffee121anduongvuong-461.jpg"
@@ -12801,7 +12801,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/ikafe357nguyentatthanh-462.webp"
@@ -12832,7 +12832,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/zonesix214luongnhuhoc-463.jpg"
@@ -12863,7 +12863,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/trinhcaphe334uong29-467.jpg"
@@ -12895,7 +12895,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/trinhcaphe111nguyenhuutho-468.jpg"
@@ -12927,7 +12927,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/omgarden-469.jpg"
@@ -12961,7 +12961,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/yolobuffet-470.jpg"
@@ -12992,7 +12992,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/caphenhan-472.webp"
@@ -13026,7 +13026,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/cherrycoffee-473.webp"
@@ -13057,7 +13057,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/cafe2424thanhkhe-474.jpg"
@@ -13090,7 +13090,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/laubooty-475.jpg"
@@ -13121,7 +13121,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -13146,7 +13146,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/haisan258-478.jpg"
@@ -13177,7 +13177,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quansontra-479.jpg"
@@ -13209,7 +13209,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/bunxuongmaham-474.jpg"
@@ -13242,7 +13242,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quannhauxuanlan-475.jpg"
@@ -13275,7 +13275,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện.",
@@ -13306,7 +13306,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/banhcanhcohoa-477.jpg"
@@ -13341,7 +13341,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/sashibbqbeer-478.jpg"
@@ -13372,7 +13372,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quanchaytaman-479.jpg"
@@ -13403,7 +13403,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/haisantudoii-480.jpg"
@@ -13434,7 +13434,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/bepmena-481.jpg"
@@ -13465,7 +13465,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -13490,7 +13490,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -13515,7 +13515,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -13540,7 +13540,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."
@@ -13565,7 +13565,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/quannhaunhungnguoiban-486.jpg"
@@ -13597,7 +13597,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/bunbohue106vanon-487.jpg"
@@ -13632,7 +13632,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/bunchacahien-488.jpg"
@@ -13666,7 +13666,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/bunbolocui-489.jpg"
@@ -13701,7 +13701,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/comnhanamco12thang-490.jpg"
@@ -13732,7 +13732,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/miquangcosau-491.jpg"
@@ -13763,7 +13763,7 @@
       "imageKind": "venue",
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [
         "images/venues/myquangsonle-492.jpg"
@@ -13796,7 +13796,7 @@
       "imageKind": null,
       "verified": false,
       "collectedAt": "2026-11-09",
-      "tier": "curated-v2",
+      "tier": "curated",
       "status": "unknown",
       "images": [],
       "imageNote": "Chưa có ảnh thật của quán — ảnh món không dùng làm ảnh đại diện."

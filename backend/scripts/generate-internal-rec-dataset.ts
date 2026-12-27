@@ -234,7 +234,7 @@ async function main() {
     evalInternalPath,
     JSON.stringify(
       {
-        version: "internal-v1",
+        version: "internal",
         createdAt: new Date().toISOString(),
         description: "Ground truth interaction events dataset for Rendez recommendation benchmark",
         stats: {

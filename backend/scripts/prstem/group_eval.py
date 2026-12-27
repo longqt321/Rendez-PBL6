@@ -447,8 +447,8 @@ def main():
             "test_scored_once_after_selection": True,
             "methods": {
                 "laga": "learned symmetric aggregation over member sigmoid scores; see laga.formula/params",
-                "average_user_vector": "L1-normalized mean of member user vectors, scored by PR-STEM v2",
-                "least_misery": "elementwise min of normalized member user vectors (fallback average), scored by PR-STEM v2",
+                "average_user_vector": "L1-normalized mean of member user vectors, scored by PR-STEM",
+                "least_misery": "elementwise min of normalized member user vectors (fallback average), scored by PR-STEM",
                 "nash_adaptive": "per-place sigmoid satisfaction with adaptive mean/nash/least-misery weights by dispersion",
                 "popularity": "sum of train-region place token document frequencies over place tokens",
                 "prior_only": "PR-STEM prior head only",

@@ -464,7 +464,7 @@ function runEasePython(users: PreparedUser[], nItems: number, lambda: number): R
     users: users.map((user) => user.train),
   }
   writeFileSync(inputPath, JSON.stringify(payload))
-  const helperPath = join(import.meta.dir, "eval-rec-external-v2-ease.py")
+  const helperPath = join(import.meta.dir, "eval-rec-external-ease.py")
   const proc = Bun.spawnSync({
     cmd: ["python3", helperPath, inputPath, outputPath],
     stdout: "pipe",
@@ -879,7 +879,7 @@ function main() {
     ],
   }
 
-  const outPath = join(backendRoot, "data", "eval", "rec-eval-external-v2.json")
+  const outPath = join(backendRoot, "data", "eval", "rec-eval-external.json")
   writeFileSync(outPath, JSON.stringify(artifact, null, 2))
   console.log("Wrote", outPath, "total ms", artifact.totalRuntimeMs)
 }

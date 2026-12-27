@@ -5,7 +5,7 @@
 - Rendez chỉ phục vụ Đà Nẵng. Dữ liệu POI đa thành phố chỉ là benchmark huấn luyện/đánh giá; Đà Nẵng giữ vai trò thành phố chưa có tương tác trong giao thức cold-start.
 
 ## Tìm kiếm nội bộ — artifact baseline đóng băng hiện hành (344 truy vấn, frozenAt 2026-12-11)
-SHA-256: `dca860d939c49b4502711655fca3bac9924e198e96e696b678669198a55ee1fa`
+SHA-256: `a16f1f1232c34de4451819760792afdce2654bf4c14debee6241d8cf80f19b02`
 
 | Phương pháp | P@5 | P@10 | R@10 | nDCG@10 | MRR | p95 (ms) |
 |---|---:|---:|---:|---:|---:|---:|

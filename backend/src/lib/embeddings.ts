@@ -131,7 +131,7 @@ export function normalizeEmbeddingCacheKey(text: string): string {
 
 function redisEmbedKey(normalizedKey: string): string {
   const hash = createHash("sha256").update(normalizedKey).digest("hex").slice(0, 24)
-  return `rendez:emb:q:v2:${hash}`
+  return `rendez:emb:q:${hash}`
 }
 
 export async function embedQuery(text: string): Promise<Float32Array | null> {

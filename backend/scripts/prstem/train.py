@@ -545,7 +545,7 @@ def main():
         {"name": "v2_full", "type": "train", "use_idf": True, "use_length_norm": True, "lambda_shuffle": best_lam, "epochs": best_ep, "lr": best_lr, "rank": 0, "matched": True, "hard": True},
         {"name": "v2_no_shuffle", "type": "train", "use_idf": True, "use_length_norm": True, "lambda_shuffle": 0.0, "epochs": best_ep, "lr": best_lr, "rank": 0, "matched": True, "hard": True},
         {"name": "v2_no_idf", "type": "train", "use_idf": False, "use_length_norm": True, "lambda_shuffle": best_lam, "epochs": best_ep, "lr": best_lr, "rank": 0, "matched": True, "hard": True},
-        {"name": "v2_no_length_norm", "type": "train", "use_idf": True, "use_length_norm": False, "lambda_shuffle": best_lam, "epochs": best_ep, "lr": best_lr, "rank": 0, "matched": True, "hard": True},
+        {"name": "no_length_norm", "type": "train", "use_idf": True, "use_length_norm": False, "lambda_shuffle": best_lam, "epochs": best_ep, "lr": best_lr, "rank": 0, "matched": True, "hard": True},
     ]
 
     results = {}

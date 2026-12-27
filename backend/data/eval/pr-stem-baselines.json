@@ -1,6 +1,6 @@
 {
   "protocol": {
-    "spec": "PR-STEM v1 baselines_independent",
+    "spec": "PR-STEM baselines_independent",
     "prep_dir": "backend/data/external/prstem",
     "D": 8192,
     "n_places": 80735,
