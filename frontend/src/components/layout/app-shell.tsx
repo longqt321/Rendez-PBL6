@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from "react"
-import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router"
+import { Link, Navigate, Outlet, ScrollRestoration, useLocation } from "react-router"
 import { PageLoading } from "@/components/shared/page-loading"
 import { useNotificationStream } from "@/features/notification/hooks/use-notification-stream"
 import { useMe } from "@/features/profile/hooks/use-me"
@@ -64,7 +64,9 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
 
   const showFooter = location.pathname !== "/map"
 
-  if (me && (me.role === "admin" || me.role === "moderator")) {
+  const previewParam = new URLSearchParams(location.search).get("preview") === "1"
+  const isStaff = me?.role === "admin" || me?.role === "moderator"
+  if (isStaff && !previewParam) {
     return <Navigate to="/admin" replace />
   }
 
@@ -76,6 +78,14 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
       >
         Bỏ qua tới nội dung
       </a>
+      {isStaff && previewParam ? (
+        <div className="sticky top-0 z-50 flex items-center justify-center gap-2 border-b border-star/50 bg-star/15 px-3 py-1.5 text-xs">
+          <span>Đang xem trước giao diện người dùng ở chế độ chỉ đọc.</span>
+          <Link to="/admin" className="font-semibold underline underline-offset-2">
+            Quay lại Cổng quản trị
+          </Link>
+        </div>
+      ) : null}
       <div className="flex min-h-dvh flex-col">
         <TopBar />
         <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">

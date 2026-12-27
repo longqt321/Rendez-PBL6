@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import {
+  EyeIcon,
   FlaskConicalIcon,
   LogOutIcon,
   RefreshCwIcon,
@@ -221,6 +222,17 @@ export function AdminShell<TTab extends string>({
                 )}
                 {isProd ? "PROD" : isStaging ? "STAGING" : "DEV · Sandbox"}
               </Badge>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.open("/discover?preview=1", "_blank", "noopener,noreferrer")}
+                className="h-8 gap-1.5"
+              >
+                <EyeIcon className="size-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Xem như người dùng</span>
+              </Button>
 
               <Button
                 type="button"

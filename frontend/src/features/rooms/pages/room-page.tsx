@@ -59,6 +59,10 @@ export function RoomPage() {
   const [desktopMapOpen, setDesktopMapOpen] = useState(true)
   const [prefsExpanded, setPrefsExpanded] = useState(true)
   const [copiedCode, setCopiedCode] = useState(false)
+  const joinRequested = new URLSearchParams(window.location.search).get("join") === "1"
+  const [joinModalName, setJoinModalName] = useState("")
+  const [joinModalDismissed, setJoinModalDismissed] = useState(false)
+  const [joinModalError, setJoinModalError] = useState<string | null>(null)
   const [, copyToClipboard] = useCopyToClipboard()
   const copyTimerRef = useRef<number | null>(null)
 
@@ -314,6 +318,31 @@ export function RoomPage() {
     </Item>
   ) : null
 
+  const joinModalOpen = joinRequested && !isMember && !joinModalDismissed
+
+  async function handleJoinModalSubmit() {
+    const name = joinModalName.trim()
+    if (!name) {
+      setJoinModalError("Nhập tên hiển thị của bạn")
+      return
+    }
+    try {
+      const result = await joinRoom(code, name)
+      if (result === "duplicate") {
+        setJoinModalError("Tên này đã có người dùng trong phòng, chọn tên khác")
+        return
+      }
+      if (result === "not-found") {
+        setJoinModalError("Không tìm thấy phòng này")
+        return
+      }
+      setJoinModalDismissed(true)
+      toast.success("Đã vào phòng nhóm")
+    } catch (error) {
+      setJoinModalError(error instanceof Error ? error.message : "Không vào được phòng")
+    }
+  }
+
   const missingLocationMembers = room.members.filter((m) => m.lat == null || m.lng == null)
   const phaseIndex = room.phase === "voting" ? 1 : room.phase === "locked" ? 2 : 0
   const phaseSteps = [
@@ -396,6 +425,44 @@ export function RoomPage() {
   return (
     <PageContainer size="wide" padded="compact">
       {locationGate}
+      {joinModalOpen && !isMember ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tham gia phòng nhóm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
+        >
+          <div className="w-full max-w-sm rounded-surface border border-border bg-card p-5 shadow-lg">
+            <h2 className="font-display text-lg font-bold">Tham gia “{room.name}”</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Nhập tên hiển thị để bạn bè trong phòng nhận ra bạn.
+            </p>
+            <input
+              value={joinModalName}
+              onChange={(event) => setJoinModalName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void handleJoinModalSubmit()
+              }}
+              maxLength={30}
+              placeholder="Tên của bạn"
+              aria-label="Tên hiển thị của bạn"
+              aria-invalid={Boolean(joinModalError)}
+              className="mt-3 h-10 w-full rounded-control border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            {joinModalError ? (
+              <p className="mt-1 text-xs text-destructive">{joinModalError}</p>
+            ) : null}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setJoinModalDismissed(true)}>
+                Để sau
+              </Button>
+              <Button size="sm" onClick={() => void handleJoinModalSubmit()}>
+                Tham gia
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <RoomHeader
         room={room}
         isMember={isMember}
