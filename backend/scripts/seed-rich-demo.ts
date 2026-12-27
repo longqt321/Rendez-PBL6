@@ -305,7 +305,13 @@ export async function seedRichDemoData(
   for (let i = 0; i < DEMO_NAMES.length; i += 1) {
     const idx = i + 1
     const id = demoPersonaId(idx)
-    const handle = `danang_foodie_${String(idx).padStart(2, "0")}`
+    const handle = `${DEMO_NAMES[i]!.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")}_dn`
     const email = `persona${String(idx).padStart(2, "0")}@rendez.local`
     const district = DISTRICTS[i % DISTRICTS.length]!
     const avatar = demoImageUrl(

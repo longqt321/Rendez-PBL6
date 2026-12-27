@@ -295,6 +295,47 @@ export function PlaceDetailHero({
           </div>
         </SurfaceCard>
       </div>
+
+      <div className="fixed inset-x-0 bottom-16 z-40 flex items-center gap-2 border-t border-border bg-background/95 p-2.5 shadow-lg backdrop-blur-sm lg:hidden">
+        {place.lat && place.lng ? (
+          <Button
+            size="sm"
+            className="flex-1 justify-center"
+            render={
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <NavigationIcon className="size-4" />
+                Chỉ đường
+              </a>
+            }
+          />
+        ) : null}
+        <SaveToCollectionDialog placeId={place.id} placeName={place.name}>
+          <Button size="sm" variant="outline" className="flex-1 justify-center">
+            <FolderPlusIcon className="size-4" />
+            Lưu
+          </Button>
+        </SaveToCollectionDialog>
+        {place.phone ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className="justify-center"
+            render={<a href={`tel:${place.phone.replace(/\s+/g, "")}`} aria-label="Gọi quán" />}
+          >
+            <PhoneIcon className="size-4" />
+          </Button>
+        ) : null}
+        <CheckInDialog place={place}>
+          <Button size="sm" variant="outline" className="justify-center">
+            <CameraIcon className="size-4" />
+            Check-in
+          </Button>
+        </CheckInDialog>
+      </div>
     </SurfaceCard>
   )
 }
