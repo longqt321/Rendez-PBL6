@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon, LogOutIcon, UsersIcon } from "lucide-react"
 import { SurfaceCard } from "@/components/layout/page-primitives"
 import { ShareButton } from "@/components/shared/share-button"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -61,16 +61,6 @@ export function RoomHeader({
             </TooltipTrigger>
             <TooltipContent>Bấm để sao chép mã phòng</TooltipContent>
           </Tooltip>
-
-          {isMember ? (
-            <Badge
-              variant="outline"
-              className="gap-1.5 border-primary/30 bg-primary/10 text-primary"
-            >
-              <span className="size-1.5 rounded-full bg-open" aria-hidden="true" />
-              Đã đồng bộ
-            </Badge>
-          ) : null}
 
           <div className="flex items-center gap-2 pl-1">
             <AvatarGroup>

@@ -344,12 +344,6 @@ export function RoomPage() {
   }
 
   const missingLocationMembers = room.members.filter((m) => m.lat == null || m.lng == null)
-  const phaseIndex = room.phase === "voting" ? 1 : room.phase === "locked" ? 2 : 0
-  const phaseSteps = [
-    { key: "filtering", label: "1. Chọn quán" },
-    { key: "voting", label: "2. Bỏ phiếu" },
-    { key: "locked", label: "3. Chốt quán" },
-  ]
 
   const mainPanel = (
     <div className="space-y-4">
@@ -361,23 +355,12 @@ export function RoomPage() {
         </Alert>
       ) : null}
 
-      <ol className="flex items-center gap-2 text-xs" aria-label="Tiến trình phòng nhóm">
-        {phaseSteps.map((step, index) => (
-          <li
-            key={step.key}
-            aria-current={index === phaseIndex ? "step" : undefined}
-            className={
-              index === phaseIndex
-                ? "rounded-full bg-primary px-2.5 py-1 font-semibold text-primary-foreground"
-                : index < phaseIndex
-                  ? "rounded-full bg-primary/15 px-2.5 py-1 font-medium text-primary"
-                  : "rounded-full bg-muted px-2.5 py-1 text-muted-foreground"
-            }
-          >
-            {step.label}
-          </li>
-        ))}
-      </ol>
+      <p className="text-xs text-muted-foreground" aria-label="Tóm tắt phòng nhóm">
+        {recommendedItems.length} gợi ý · {room.members.length} thành viên
+        {recQuery.data?.groupInsight
+          ? ` · đồng thuận ${recQuery.data.groupInsight.consensus}%`
+          : ""}
+      </p>
 
       <RoomRecommendedPanel
         room={room}
@@ -496,7 +479,7 @@ export function RoomPage() {
               ? ` và ${missingLocationMembers.length - 4} người khác`
               : ""}
           </strong>{" "}
-          — nhắc họ chọn "GPS hiện tại" hoặc địa danh để khoảng cách công bằng chính xác hơn.
+          - nhắc họ chọn "GPS hiện tại" hoặc địa danh để khoảng cách công bằng chính xác hơn.
         </p>
       ) : null}
 

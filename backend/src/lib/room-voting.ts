@@ -6,7 +6,7 @@ import { findRoomByCode } from "./rooms"
 import { publishRoom } from "./room-events"
 import type { CastRoomVoteInput, RoomVotingMode } from "@rendez/schema"
 
-const MAX_ROOM_CANDIDATES = 15
+const MAX_ROOM_CANDIDATES = 50
 
 export interface RankedBallot {
   memberId: string
@@ -52,12 +52,7 @@ export async function addRoomCandidate(
 ) {
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
-  if (room.phase === "voting") {
-    throw new ApiError(409, "Phòng đang trong phiên bình chọn")
-  }
-  if (room.phase === "locked" && !isOwner) {
-    throw new ApiError(409, "Phòng đã chốt địa điểm, chỉ chủ phòng mới có thể mở lại")
-  }
+  void isOwner
 
   const place = await prisma.place.findFirst({
     where: { id: placeId, publishedAt: { not: null }, deletedAt: null },
@@ -72,21 +67,9 @@ export async function addRoomCandidate(
   if (existing) return findRoomByCode(code)
 
   await prisma.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<{ phase: string }[]>`
-      SELECT phase FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
     `
-    if (!locked[0] || locked[0].phase === "voting") {
-      throw new ApiError(409, "Phòng đang trong phiên bình chọn")
-    }
-    if (locked[0].phase === "locked") {
-      if (!isOwner) {
-        throw new ApiError(409, "Phòng đã chốt địa điểm, chỉ chủ phòng mới có thể mở lại")
-      }
-      await tx.room.update({
-        where: { id: room.id },
-        data: { phase: "filtering", winnerPlaceId: null, lockedAt: null },
-      })
-    }
     const alreadyAdded = await tx.roomCandidate.findUnique({
       where: { roomId_placeId: { roomId: room.id, placeId } },
       select: { id: true },
@@ -119,17 +102,10 @@ export async function removeRoomCandidate(
 ) {
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
-  if (room.phase !== "filtering") {
-    throw new ApiError(409, "Chỉ có thể sửa danh sách ứng viên ở pha lọc")
-  }
-
   await prisma.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<{ phase: string }[]>`
-      SELECT phase FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
     `
-    if (!locked[0] || locked[0].phase !== "filtering") {
-      throw new ApiError(409, "Chỉ có thể sửa danh sách ứng viên ở pha lọc")
-    }
     const candidate = await tx.roomCandidate.findFirst({
       where: { id: candidateId, roomId: room.id },
       select: { id: true, addedByMemberId: true },
@@ -158,7 +134,7 @@ export async function startRoomVoting(
   code: string,
   ownerId: string,
   votingMode: RoomVotingMode,
-  votingDeadlineAt?: string,
+  _votingDeadlineAt?: string,
 ) {
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
@@ -201,7 +177,7 @@ export async function startRoomVoting(
     data: {
       phase: "voting",
       votingMode,
-      votingDeadlineAt: votingDeadlineAt ? new Date(votingDeadlineAt) : null,
+      votingDeadlineAt: null,
       version: room.version + 1,
     },
   })
@@ -214,13 +190,16 @@ export async function castRoomVote(code: string, memberId: string, input: CastRo
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
   if (room.phase !== "voting") {
-    throw new ApiError(409, "Phòng hiện không ở pha bình chọn")
-  }
-  if (room.votingDeadlineAt && room.votingDeadlineAt.getTime() < Date.now()) {
-    throw new ApiError(409, "Đã hết thời gian bình chọn")
+    await prisma.room.update({
+      where: { id: room.id },
+      data: { phase: "voting", votingMode: input.mode, votingDeadlineAt: null },
+    })
   }
   if (room.votingMode !== input.mode) {
-    throw new ApiError(400, "Chế độ bình chọn không khớp với phòng")
+    await prisma.room.update({
+      where: { id: room.id },
+      data: { votingMode: input.mode },
+    })
   }
 
   const candidateIds = new Set(
@@ -421,13 +400,14 @@ export async function quickVoteRoomPlace(code: string, memberId: string, placeId
 
 export async function quickPickRoomWinner(
   code: string,
-  ownerId: string,
+  actorId: string,
   options: { placeId?: string; reopen?: boolean },
 ) {
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
-  if (room.ownerId !== ownerId) {
-    throw new ApiError(403, "Chỉ chủ phòng mới có thể chốt hoặc mở lại quán")
+  const isMember = room.ownerId === actorId || room.members.some((m) => m.userId === actorId)
+  if (!isMember) {
+    throw new ApiError(403, "Chỉ thành viên phòng mới có thể chọn hoặc mở lại quán")
   }
 
   if (options.reopen) {
@@ -461,7 +441,7 @@ export async function quickPickRoomWinner(
       select: { id: true },
     })
     if (!existing) {
-      const ownerMember = room.members.find((m) => m.userId === ownerId) ?? room.members[0]
+      const ownerMember = room.members.find((m) => m.userId === actorId) ?? room.members[0]
       if (ownerMember) {
         await tx.roomCandidate.create({
           data: { roomId: room.id, placeId: place.id, addedByMemberId: ownerMember.id },
