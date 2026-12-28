@@ -63,48 +63,54 @@ export function createApp() {
     c.header("X-Request-Id", requestId)
 
     const startedAt = performance.now()
-    await runWithRequestContext(store, () => next())
+    let threw = false
+    try {
+      await runWithRequestContext(store, () => next())
+    } catch (err) {
+      threw = true
+      throw err
+    } finally {
+      const durationMs = Math.round(performance.now() - startedAt)
+      const status = threw ? 500 : c.res.status
+      const matchedRoute = routePath(c as Context<AppEnv, "*", Record<string, never>>)
+      const route = matchedRoute && matchedRoute !== "/*" ? matchedRoute : c.req.path
+      const dbMs = Math.round(store.dbMs)
+      const redisMs = Math.round(store.redisMs)
+      const embedMs = Math.round(store.embedMs)
+      const externalMs = Math.round(store.externalMs)
+      const appMs = Math.max(0, durationMs - dbMs - redisMs - embedMs - externalMs)
 
-    const durationMs = Math.round(performance.now() - startedAt)
-    const status = c.res.status
-    const matchedRoute = routePath(c as Context<AppEnv, "*", Record<string, never>>)
-    const route = matchedRoute && matchedRoute !== "/*" ? matchedRoute : c.req.path
-    const dbMs = Math.round(store.dbMs)
-    const redisMs = Math.round(store.redisMs)
-    const embedMs = Math.round(store.embedMs)
-    const externalMs = Math.round(store.externalMs)
-    const appMs = Math.max(0, durationMs - dbMs - redisMs - embedMs - externalMs)
+      const payload = {
+        type: "canonical_request",
+        "http.request.method": c.req.method,
+        "http.route": route,
+        "url.path": c.req.path,
+        "http.response.status_code": status,
+        duration_ms: durationMs,
+        ...(c.get("cacheHit") !== undefined || store.cacheHit !== undefined
+          ? { "cache.hit": c.get("cacheHit") ?? store.cacheHit }
+          : {}),
+        timing: {
+          db_ms: dbMs,
+          db_count: store.dbCount,
+          redis_ms: redisMs,
+          embed_ms: embedMs,
+          external_ms: externalMs,
+          app_ms: appMs,
+        },
+      }
 
-    const payload = {
-      type: "canonical_request",
-      "http.request.method": c.req.method,
-      "http.route": route,
-      "url.path": c.req.path,
-      "http.response.status_code": status,
-      duration_ms: durationMs,
-      ...(c.get("cacheHit") !== undefined || store.cacheHit !== undefined
-        ? { "cache.hit": c.get("cacheHit") ?? store.cacheHit }
-        : {}),
-      timing: {
-        db_ms: dbMs,
-        db_count: store.dbCount,
-        redis_ms: redisMs,
-        embed_ms: embedMs,
-        external_ms: externalMs,
-        app_ms: appMs,
-      },
+      const isLowValueProbe =
+        status === 200 &&
+        (c.req.path === "/healthz" ||
+          c.req.path === "/readyz" ||
+          c.req.path.startsWith("/api/v1/tiles/"))
+
+      if (status >= 500) logger.error(payload, "request")
+      else if (status >= 400 || durationMs > 500) logger.warn(payload, "request")
+      else if (isLowValueProbe) logger.debug(payload, "request")
+      else logger.info(payload, "request")
     }
-
-    const isLowValueProbe =
-      status === 200 &&
-      (c.req.path === "/healthz" ||
-        c.req.path === "/readyz" ||
-        c.req.path.startsWith("/api/v1/tiles/"))
-
-    if (status >= 500) logger.error(payload, "request")
-    else if (status >= 400 || durationMs > 500) logger.warn(payload, "request")
-    else if (isLowValueProbe) logger.debug(payload, "request")
-    else logger.info(payload, "request")
   })
 
   if (env.corsOrigins.length > 0) {
@@ -153,7 +159,15 @@ export function createApp() {
     const maxSize = isLocalMediaUpload ? 5 * 1024 * 1024 : 1024 * 1024
     return bodyLimit({
       maxSize,
-      onError: (ctx) => ctx.json({ message: "Nội dung request quá lớn" }, 413),
+      onError: (ctx) =>
+        ctx.json(
+          buildProblemDetails(413, "Nội dung request quá lớn", {
+            code: "PAYLOAD_TOO_LARGE",
+            instance: ctx.req.path,
+          }),
+          413,
+          { "Content-Type": "application/problem+json; charset=utf-8" },
+        ),
     })(c as Context<AppEnv, string, Record<string, never>>, next)
   })
 

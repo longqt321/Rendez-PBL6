@@ -3,19 +3,10 @@ import { toast } from "sonner"
 import {
   getCollection,
   getCollections,
-  getLikedCollections,
   getUserCollections,
   updateCollectionPlaceNote,
 } from "../api/collections"
 import { collectionsQueryKey, userCollectionsQueryKey } from "./use-collections"
-
-export function useLikedCollections() {
-  return useQuery({
-    queryKey: ["collections", "liked"],
-    queryFn: () => getLikedCollections(),
-    placeholderData: keepPreviousData,
-  })
-}
 
 export function useCollections(params?: { placeId?: string; enabled?: boolean }) {
   return useQuery({

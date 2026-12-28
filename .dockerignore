@@ -1,12 +1,20 @@
 # Loại khỏi build context — backend/frontend Dockerfile chỉ COPY thư mục cần thiết,
 # nhưng context nhỏ giúp build nhanh và tránh node_modules bản local lọt vào image.
 .git
+.github
 **/node_modules
 **/dist
 **/.turbo
 **/.cache
-frontend/playwright-report
+**/__pycache__
+**/*.pyc
+**/playwright-report
+**/test-results
+**/blob-report
+**/coverage
+frontend/e2e
 frontend/test-results
+frontend/playwright-report
 .env
 .env.*
 *.env
@@ -27,5 +35,11 @@ docs
 coverage
 *.log
 .agents
+.playwright-mcp
+graphify-out
+.ruff_cache
+.vscode
+slide.pptx
 backup
-
+deploy/certs
+deploy/runtime

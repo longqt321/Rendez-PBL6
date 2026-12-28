@@ -12,6 +12,7 @@ import type { OpeningHoursDetail } from "@rendez/schema"
 import { SurfaceCard } from "@/components/layout/page-primitives"
 import { CoverImage } from "@/components/shared/cover-image"
 import { placeImageAlt } from "@/components/shared/place-image-alt"
+import { formatRating } from "@/lib/format"
 import { SafeImage } from "@/components/shared/safe-image"
 import { ShareButton } from "@/components/shared/share-button"
 import { Badge } from "@/components/ui/badge"
@@ -42,7 +43,8 @@ export function PlaceDetailHero({
   onOpenLightbox,
 }: PlaceDetailHeroProps) {
   const hasRealImage = Boolean(place.imageUrl)
-  const showMosaic = heroGalleryUrls.length >= 3
+  const showMosaic = heroGalleryUrls.length >= 2
+  const hasSecondColumn = heroGalleryUrls.length >= 3
 
   return (
     <SurfaceCard padding="none" className="overflow-hidden">
@@ -60,14 +62,16 @@ export function PlaceDetailHero({
               blurredBackdrop
             />
           </div>
-          <div className="hidden grid-rows-2 gap-1.5 md:grid">
+          <div
+            className={`hidden gap-1.5 md:grid ${hasSecondColumn ? "grid-rows-2" : "grid-rows-1"}`}
+          >
             {heroGalleryUrls.slice(1, 3).map((url, idx) => (
               <Button
                 key={url}
                 type="button"
                 variant="ghost"
                 onClick={() => onOpenLightbox(idx + 1)}
-                className="group relative h-[167px] w-full overflow-hidden rounded-none bg-muted p-0"
+                className={`group relative w-full overflow-hidden rounded-none bg-muted p-0 ${hasSecondColumn ? "h-[167px]" : "h-[380px]"}`}
                 aria-label={`Xem ảnh ${idx + 2} của ${place.name}`}
               >
                 <SafeImage
@@ -277,7 +281,7 @@ export function PlaceDetailHero({
             return (
               <div className="text-center">
                 <p className="font-display text-2xl font-bold tabular-nums">
-                  {rating.score.toFixed(1).replace(".", ",")} ★
+                  {formatRating(rating.score)} ★
                 </p>
                 <p className="text-xs text-muted-foreground">từ {rating.count} đánh giá</p>
               </div>

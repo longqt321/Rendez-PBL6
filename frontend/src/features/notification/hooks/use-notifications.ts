@@ -27,8 +27,16 @@ export function useUnreadNotificationCount() {
   const { data: me } = useMe()
   return useQuery({
     queryKey: [...notificationsQueryKey, "unread-count"],
-    queryFn: ({ signal }) => getNotifications(null, signal),
-    select: (page) => page.items.filter((notification) => !notification.read).length,
+    queryFn: async ({ signal }) => {
+      let cursor: string | null = null
+      let count = 0
+      do {
+        const page = await getNotifications(cursor, signal)
+        count += page.items.filter((notification) => !notification.read).length
+        cursor = page.next
+      } while (cursor)
+      return count
+    },
     enabled: Boolean(me),
 
     refetchInterval: me ? 60_000 : false,

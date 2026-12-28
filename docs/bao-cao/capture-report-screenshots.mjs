@@ -53,6 +53,14 @@ async function shot(page, name, url, options = {}) {
     await page.getByText(options.scrollTo, { exact: false }).first().scrollIntoViewIfNeeded().catch(() => {});
     await page.waitForTimeout(500);
   }
+  if (options.scrollToTab) {
+    await page
+      .getByRole("tab", { name: options.scrollToTab })
+      .first()
+      .evaluate((element) => element.scrollIntoView({ block: "start" }))
+      .catch(() => {});
+    await page.waitForTimeout(500);
+  }
   if (options.action) await options.action(page).catch(() => {});
   await page.waitForTimeout(400);
   await page.screenshot({ path: resolve(OUT, name), fullPage: false });
@@ -76,12 +84,19 @@ await shot(mp, "fig-4-05-discover.png", "/discover");
 await shot(mp, "fig-4-06-search.png", "/search?q=ca%20phe%20san%20vuon");
 await shot(mp, "fig-4-07-map.png", "/map");
 let detailPath = "/discover";
-await mp.goto(BASE + "/discover", { waitUntil: "domcontentloaded" });
-await mp.waitForTimeout(1500);
-const placeLinks = await mp.locator('a[href^="/discover/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")).filter(Boolean));
-if (placeLinks[0]) detailPath = placeLinks[0];
+const reviewedPlacesResponse = await mp.request.get(BASE + "/api/v1/places?limit=50");
+const reviewedPlacesBody = await reviewedPlacesResponse.json().catch(() => null);
+const reviewedPlace = reviewedPlacesBody?.items?.find((place) => (place.reviewCount ?? 0) >= 3);
+if (reviewedPlace?.id) {
+  detailPath = "/discover/" + reviewedPlace.id;
+} else {
+  await mp.goto(BASE + "/discover", { waitUntil: "domcontentloaded" });
+  await mp.waitForTimeout(1500);
+  const placeLinks = await mp.locator('a[href^="/discover/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")).filter(Boolean));
+  if (placeLinks[0]) detailPath = placeLinks[0];
+}
 await shot(mp, "fig-4-08-place-detail.png", detailPath);
-await shot(mp, "fig-4-09-place-reviews.png", detailPath, { scrollTo: "Đánh giá" });
+await shot(mp, "fig-4-09-place-reviews.png", detailPath, { scrollToTab: /Đánh giá/ });
 await mp.goto(BASE + detailPath, { waitUntil: "domcontentloaded" });
 await mp.waitForTimeout(1200);
 const saveButton = mp.getByRole("button", { name: /Lưu/i }).first();
@@ -103,6 +118,20 @@ await shot(mp, "fig-4-12-suggest-place-dialog.png", "/discover", {
 });
 await shot(mp, "fig-4-13-collection-detail.png", "/collections/b224d7f2-34d1-41f4-82b2-e4133b45eeb1");
 await shot(mp, "fig-4-17-social.png", "/social");
+await shot(mp, "fig-4-18-compose-post.png", "/social", {
+  action: async (page) => {
+    const trigger = page.getByRole("button", { name: /Bạn vừa ghé quán nào ngon/ }).first();
+    if (await trigger.count()) {
+      await trigger.click();
+      await page.waitForTimeout(700);
+    }
+    const textarea = page.getByPlaceholder("Viết bài...").first();
+    if (await textarea.count()) {
+      await textarea.fill("Cuối tuần ghé quán cà phê sân vườn ở Hải Châu, không gian thoáng và đồ uống ngon");
+      await page.waitForTimeout(1500);
+    }
+  },
+});
 await shot(mp, "fig-4-22-notifications.png", "/notification");
 await shot(mp, "fig-4-23-rooms-lobby.png", "/rooms");
 await shot(mp, "fig-4-24-room-candidates.png", "/rooms/D9W2CX");

@@ -121,7 +121,7 @@ describe("Room Permission Matrix — Decision Table (Bảng quyết định)", (
     let proposalAId: string
 
     beforeAll(async () => {
-      const roomRes = await call(`/api/v1/rooms/${roomCode}`)
+      const roomRes = await call(`/api/v1/rooms/${roomCode}`, { cookie: ownerCookie })
       const room = (await roomRes.json()) as { proposals: { id: string; field: string }[] }
       const propA = room.proposals.find((p) => p.field === "district")
       expect(propA).toBeDefined()

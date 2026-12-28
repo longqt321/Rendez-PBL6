@@ -45,6 +45,10 @@ export function subscribeNotifications(userId: string, listener: Listener): () =
         }
       })
       .then((unsub) => {
+        if (channels.get(userId) !== listeners || listeners.size === 0) {
+          unsub()
+          return
+        }
         unsubs.set(userId, unsub)
       })
       .catch((err) => {
@@ -60,14 +64,10 @@ export function subscribeNotifications(userId: string, listener: Listener): () =
       const unsub = unsubs.get(userId)
       if (unsub) {
         unsub()
-        unsubs.delete(codeFallback(userId))
+        unsubs.delete(userId)
       }
     }
   }
-}
-
-function codeFallback(id: string): string {
-  return id
 }
 
 export function notificationVersion(userId: string): number {

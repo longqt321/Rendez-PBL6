@@ -1,4 +1,5 @@
 import { CompassIcon } from "lucide-react"
+import { ErrorState } from "@/components/shared/error-state"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { useRecommendedPlaces } from "../hooks/use-recommended-places"
 import { PlaceCard } from "./place-card"
@@ -8,9 +9,28 @@ const RECOMMENDED_LIMIT = 6
 const SKELETON_KEYS = Array.from({ length: 3 }, (_, index) => `rec-skeleton-${index}`)
 
 export function RecommendedSection() {
-  const { data, isPending, isError } = useRecommendedPlaces(RECOMMENDED_LIMIT)
+  const { data, isPending, isError, refetch } = useRecommendedPlaces(RECOMMENDED_LIMIT)
 
-  if (isError) return null
+  if (isError) {
+    return (
+      <section aria-labelledby="recommended-heading" className="mt-6">
+        <SectionHeading
+          id="recommended-heading"
+          icon={<CompassIcon className="size-4 text-primary" aria-hidden="true" />}
+        >
+          Gợi ý cho bạn
+        </SectionHeading>
+        <ErrorState
+          variant="plain"
+          className="mt-3"
+          title="Không tải được gợi ý"
+          onRetry={() => {
+            refetch().catch(() => {})
+          }}
+        />
+      </section>
+    )
+  }
   if (isPending) {
     return (
       <section aria-busy="true" className="mt-6">

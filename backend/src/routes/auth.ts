@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import { Hono } from "hono"
 import { z } from "zod"
 import { isAPIError } from "better-auth/api"
@@ -9,7 +10,7 @@ import {
 } from "@rendez/schema"
 import type { AppEnv } from "../app"
 import { auth, verifyEmailCallbackUrl } from "../lib/auth"
-import { localMediaBaseUrl } from "../lib/media-storage"
+import { deleteLocalMediaForUser, localMediaBaseUrl } from "../lib/media-storage"
 import { ApiError } from "../lib/errors"
 import { logger } from "../lib/logger"
 import { recordAuditLogSafe } from "../lib/audit-log"
@@ -38,7 +39,7 @@ const registerInputSchema = z.object({
 
 const loginInputSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
-  password: z.string().min(1),
+  password: z.string().min(1).max(128),
 })
 
 function mapAuthError(error: unknown): never {
@@ -68,7 +69,10 @@ async function buildProfile(userId: string, viewerId: string | null) {
 }
 
 async function assertHandleAvailable(handle: string) {
-  const taken = await prisma.user.findUnique({ where: { handle }, select: { id: true } })
+  const taken = await prisma.user.findFirst({
+    where: { handle: { equals: handle, mode: "insensitive" } },
+    select: { id: true },
+  })
   if (taken) throw new ApiError(409, "Handle đã được sử dụng")
 }
 
@@ -101,7 +105,7 @@ async function generateUniqueHandle(name: string, email: string): Promise<string
     if (!existing) return candidate
     candidate = `${base.slice(0, 26)}_${suffix}`
   }
-  return `${base.slice(0, 22)}_${Math.random().toString(36).slice(2, 7)}`
+  return `${base.slice(0, 22)}_${randomBytes(4).toString("hex").slice(0, 6)}`
 }
 
 async function assertActiveUser(userId: string) {
@@ -262,6 +266,7 @@ export function createAuthRouter() {
           name: "Người dùng đã xoá",
           bio: "",
           avatarUrl: null,
+          coverUrl: null,
         },
       })
       await tx.post.updateMany({
@@ -276,7 +281,22 @@ export function createAuthRouter() {
         where: { ownerId: userId, deletedAt: null },
         data: { deletedAt: now },
       })
+      await tx.notification.deleteMany({ where: { userId } })
+      await tx.placeReport.deleteMany({ where: { reporterId: userId } })
+      await tx.reviewHelpfulVote.deleteMany({ where: { userId } })
+      await tx.postLike.deleteMany({ where: { userId } })
+      await tx.postSave.deleteMany({ where: { userId } })
+      await tx.commentLike.deleteMany({ where: { userId } })
+      await tx.collectionLike.deleteMany({ where: { userId } })
+      await tx.follow.deleteMany({
+        where: { OR: [{ followerId: userId }, { followingId: userId }] },
+      })
+      await tx.roomMember.deleteMany({ where: { userId } })
       await tx.session.deleteMany({ where: { userId } })
+      await tx.account.deleteMany({ where: { userId } })
+    })
+    await deleteLocalMediaForUser(userId).catch((err) => {
+      logger.warn({ err, userId }, "Xoá media tài khoản thất bại")
     })
 
     return c.json({ deleted: true })

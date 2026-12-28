@@ -13,6 +13,16 @@ import {
 } from "lucide-react"
 import { Link } from "react-router"
 import { toast } from "sonner"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -41,13 +51,6 @@ function formatSatisfactionPercent(score: number): number {
   return Math.round(Math.max(0, Math.min(1, score)) * 100)
 }
 
-type SwipeVoteInput = { mode: "swipe_match"; candidateId: string; decision: "like" | "pass" }
-type RankedVoteInput = {
-  mode: "ranked_choice"
-  rankings: { candidateId: string; rank: 1 | 2 | 3 }[]
-}
-type RoomVoteInput = SwipeVoteInput | RankedVoteInput
-
 interface RoomRecommendedPanelProps {
   readonly room: Room
   readonly items: readonly RoomRecommendedItem[]
@@ -60,9 +63,6 @@ interface RoomRecommendedPanelProps {
   readonly onAddCandidate: (placeId: string) => Promise<unknown>
   readonly onQuickVote: (placeId: string) => Promise<unknown>
   readonly onQuickPick: (options: { placeId?: string; reopen?: boolean }) => Promise<unknown>
-  readonly onStartVoting?: (mode: "swipe_match" | "ranked_choice") => Promise<unknown>
-  readonly onCastVote?: (input: RoomVoteInput) => Promise<unknown>
-  readonly onFinalizeVoting?: () => Promise<unknown>
 }
 
 export function RoomRecommendedPanel({
@@ -77,12 +77,13 @@ export function RoomRecommendedPanel({
   onAddCandidate,
   onQuickVote,
   onQuickPick,
-  onStartVoting,
-  onCastVote,
-  onFinalizeVoting,
 }: RoomRecommendedPanelProps) {
   const [searchDraft, setSearchDraft] = useState("")
   const [viewMode, setViewMode] = useState<"all" | "mine" | "everyone" | "any">("all")
+  const [confirmPick, setConfirmPick] = useState<{ placeId: string; placeName: string } | null>(
+    null,
+  )
+  const [confirmReopen, setConfirmReopen] = useState(false)
   const debouncedSearch = useDebounce(searchDraft.trim(), 250)
 
   const searchQuery = useDiscoverPlaces(
@@ -133,17 +134,13 @@ export function RoomRecommendedPanel({
     }
   }
 
-  async function handleRandomPick() {
+  function handleRandomPick() {
     if (items.length === 0) return
     const topPool = items.slice(0, Math.min(5, items.length))
     const picked = topPool[Math.floor(Math.random() * topPool.length)]
     if (!picked) return
-    await handlePickWinner(picked.place.id, picked.place.name)
+    setConfirmPick({ placeId: picked.place.id, placeName: picked.place.name })
   }
-
-  void onStartVoting
-  void onCastVote
-  void onFinalizeVoting
 
   const filteredItems = items.filter((item) => {
     if (viewMode === "all") return true
@@ -153,7 +150,10 @@ export function RoomRecommendedPanel({
       return mine ? mine.matchesCriteria : true
     }
     if (viewMode === "everyone") {
-      return item.satisfactionByMember.every((m) => m.matchesCriteria)
+      return (
+        item.satisfactionByMember.length > 0 &&
+        item.satisfactionByMember.every((m) => m.matchesCriteria)
+      )
     }
     return item.satisfactionByMember.some((m) => m.matchesCriteria)
   })
@@ -182,7 +182,7 @@ export function RoomRecommendedPanel({
                 size="xs"
                 variant="ghost"
                 disabled={pending}
-                onClick={() => void handleReopen()}
+                onClick={() => setConfirmReopen(true)}
                 className="gap-1"
               >
                 <RotateCcwIcon className="size-3" aria-hidden="true" />
@@ -271,6 +271,7 @@ export function RoomRecommendedPanel({
             type="button"
             size="xs"
             variant={viewMode === option.id ? "default" : "outline"}
+            aria-pressed={viewMode === option.id}
             onClick={() => setViewMode(option.id)}
             className="rounded-full"
           >
@@ -289,7 +290,7 @@ export function RoomRecommendedPanel({
             size="xs"
             variant="outline"
             disabled={pending}
-            onClick={() => void handleRandomPick()}
+            onClick={handleRandomPick}
             className="gap-1.5"
           >
             <DicesIcon className="size-3.5 text-primary" aria-hidden="true" />
@@ -374,9 +375,20 @@ export function RoomRecommendedPanel({
             return (
               <li key={item.place.id}>
                 <Card
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  aria-label={`Chọn ${item.place.name}`}
                   onClick={() => onSelectPlace(item.place.id)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      onSelectPlace(item.place.id)
+                    }
+                  }}
                   className={cn(
-                    "cursor-pointer gap-2 p-3 transition-colors hover:border-primary/40",
+                    "cursor-pointer gap-2 p-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     isSelected && "border-primary bg-primary/5",
                     isWinner && "ring-2 ring-primary/40",
                   )}
@@ -502,6 +514,59 @@ export function RoomRecommendedPanel({
           })}
         </ul>
       )}
+
+      <AlertDialog
+        open={confirmPick !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmPick(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Chốt kèo ngẫu nhiên?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmPick ? `Nhóm sẽ chốt địa điểm “${confirmPick.placeName}”.` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Huỷ</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={pending}
+              onClick={() => {
+                if (!confirmPick) return
+                const picked = confirmPick
+                setConfirmPick(null)
+                void handlePickWinner(picked.placeId, picked.placeName)
+              }}
+            >
+              Chốt kèo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmReopen} onOpenChange={setConfirmReopen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Mở lại danh sách chọn quán?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Địa điểm đã chốt sẽ được bỏ khỏi trạng thái chốt kèo để nhóm chọn lại.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Huỷ</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={pending}
+              onClick={() => {
+                setConfirmReopen(false)
+                void handleReopen()
+              }}
+            >
+              Mở lại
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

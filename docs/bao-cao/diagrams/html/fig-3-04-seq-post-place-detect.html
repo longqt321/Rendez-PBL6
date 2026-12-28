@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Biểu đồ Tuần tự Luồng Đăng bài và Phát hiện Địa điểm Nền</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -12,9 +12,9 @@
       --color-ink:    #1e2433;
       --color-muted:  #2d3748;
       --color-accent: #a63412;
-      --font-sans:    'Geist', system-ui, sans-serif;
-      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
-      --font-mono:    'Geist Mono', ui-monospace, monospace;
+      --font-sans:    'Be Vietnam Pro', system-ui, sans-serif;
+      --font-serif:   'Be Vietnam Pro', system-ui, sans-serif;
+      --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     body {
       font-family: var(--font-sans);
@@ -29,7 +29,7 @@
     .frame { max-width: 1280px; width: 100%; }
     .diagram-container { width: 100%; overflow-x: auto; }
     .eyebrow {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 0.72rem;
       font-weight: 500;
       letter-spacing: 0.16em;
@@ -73,8 +73,8 @@
 
         <rect x="748" y="308" width="432" height="216" rx="4" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
         <rect x="748" y="308" width="48" height="18" rx="2" fill="#ffffff" stroke="rgba(30,36,51,0.55)" stroke-width="1.5"/>
-        <text x="772" y="321" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">OPT</text>
-        <text x="832" y="322" fill="#2d3748" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">[tìm thấy quán khớp · lock 71001]</text>
+        <text x="772" y="321" fill="#2d3748" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" letter-spacing="0.1em" font-weight="500">OPT</text>
+        <text x="832" y="322" fill="#2d3748" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif">[tìm thấy quán khớp · lock 71001]</text>
 
         <line x1="184" y1="112" x2="184" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
         <line x1="504" y1="112" x2="504" y2="620" stroke="rgba(30,36,51,0.52)" stroke-width="1.5" stroke-dasharray="7,4"/>
@@ -87,60 +87,60 @@
 
         <line x1="184" y1="164" x2="500" y2="164" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
         <rect x="234" y="142" width="216" height="14" rx="2" fill="#ffffff"/>
-        <text x="342" y="153" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /POSTS (CHƯA GẮN QUÁN)</text>
+        <text x="342" y="153" fill="#1d4ed8" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">POST /POSTS (CHƯA GẮN QUÁN)</text>
 
         <line x1="508" y1="204" x2="1108" y2="204" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="596" y="182" width="128" height="14" rx="2" fill="#ffffff"/>
-        <text x="660" y="193" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LƯU BẢNG POSTS</text>
+        <text x="660" y="193" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">LƯU BẢNG POSTS</text>
 
         <line x1="508" y1="244" x2="812" y2="244" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
         <rect x="548" y="222" width="224" height="14" rx="2" fill="#ffffff"/>
-        <text x="660" y="233" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ENQUEUEPLACEDETECT(POSTID)</text>
+        <text x="660" y="233" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">ENQUEUEPLACEDETECT(POSTID)</text>
 
         <line x1="500" y1="284" x2="184" y2="284" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
         <rect x="284" y="262" width="116" height="14" rx="2" fill="#ffffff"/>
-        <text x="342" y="273" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">201 CREATED</text>
+        <text x="342" y="273" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">201 CREATED</text>
 
         <line x1="820" y1="368" x2="1108" y2="368" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="852" y="346" width="224" height="14" rx="2" fill="#ffffff"/>
-        <text x="964" y="357" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẢI &amp; XẾP HẠNG ỨNG VIÊN</text>
+        <text x="964" y="357" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TẢI &amp; XẾP HẠNG ỨNG VIÊN</text>
 
         <line x1="820" y1="428" x2="1108" y2="428" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="852" y="406" width="224" height="14" rx="2" fill="#ffffff"/>
-        <text x="964" y="417" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TX: NOTIF + PSN(POST_ID PK)</text>
+        <text x="964" y="417" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TX: NOTIF + PSN(POST_ID PK)</text>
 
         <line x1="1108" y1="488" x2="820" y2="488" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
         <rect x="872" y="466" width="184" height="14" rx="2" fill="#ffffff"/>
-        <text x="964" y="477" fill="#1e293b" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COMMIT / BỎ QUA P2002</text>
+        <text x="964" y="477" fill="#1e293b" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">COMMIT / BỎ QUA P2002</text>
 
         <line x1="812" y1="560" x2="184" y2="560" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
         <rect x="226" y="538" width="232" height="14" rx="2" fill="#ffffff"/>
-        <text x="342" y="549" fill="#a63412" font-size="13.5" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SSE: GỢI Ý TỐI ĐA 3 ĐỊA ĐIỂM</text>
+        <text x="342" y="549" fill="#a63412" font-size="13.5" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">SSE: GỢI Ý TỐI ĐA 3 ĐỊA ĐIỂM</text>
 
         <rect x="68" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="184" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tác giả (Client)</text>
-        <text x="184" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Đăng bài + Nhận SSE</text>
+        <text x="184" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Tác giả (Client)</text>
+        <text x="184" y="94" fill="#2d3748" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Đăng bài + Nhận SSE</text>
 
         <rect x="388" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <text x="504" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bun API (Hono)</text>
-        <text x="504" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">routes/posts.ts</text>
+        <text x="504" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Bun API (Hono)</text>
+        <text x="504" y="94" fill="#2d3748" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">routes/posts.ts</text>
 
         <rect x="700" y="44" width="232" height="68" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
-        <text x="816" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tác vụ Phát hiện Nền</text>
-        <text x="816" y="94" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">In-process + Croner */5p</text>
+        <text x="816" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Tác vụ Phát hiện Nền</text>
+        <text x="816" y="94" fill="#2d3748" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">In-process + Croner */5p</text>
 
         <rect x="996" y="44" width="232" height="68" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <text x="1112" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL 17</text>
-        <text x="1112" y="94" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">posts · notifications · psn</text>
+        <text x="1112" y="72" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">PostgreSQL 17</text>
+        <text x="1112" y="94" fill="#2d3748" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">posts · notifications · psn</text>
 
         <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
-        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
+        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
         <line x1="148" y1="672" x2="182" y2="672" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
-        <text x="192" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Truy vấn CSDL đồng bộ</text>
+        <text x="192" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Truy vấn CSDL đồng bộ</text>
         <line x1="364" y1="672" x2="398" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow-open)"/>
-        <text x="408" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Kích hoạt tác vụ nền</text>
+        <text x="408" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Kích hoạt tác vụ nền</text>
         <line x1="564" y1="672" x2="598" y2="672" stroke="#a63412" stroke-width="2.1" stroke-dasharray="7,4" marker-end="url(#arrow-open-accent)"/>
-        <text x="608" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Thông báo SSE sau commit (chống trùng qua khóa chính psn)</text>
+        <text x="608" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Thông báo SSE sau commit (chống trùng qua khóa chính psn)</text>
       </svg>
     </div>
   </div>

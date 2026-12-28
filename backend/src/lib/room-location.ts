@@ -38,8 +38,14 @@ export async function setRoomMemberLocation(
   const key = keyFor(roomCode, memberId)
   const redis = getRedis()
   if (redis) {
-    await redis.set(key, sealed, "EX", ROOM_LOCATION_TTL_SECONDS)
-    return
+    try {
+      await redis.set(key, sealed, "EX", ROOM_LOCATION_TTL_SECONDS)
+      memoryRoomLocations.delete(key)
+      return
+    } catch {
+      memoryRoomLocations.set(key, sealed)
+      return
+    }
   }
   memoryRoomLocations.set(key, sealed)
 }
@@ -48,7 +54,7 @@ export async function clearRoomMemberLocation(roomCode: string, memberId: string
   const key = keyFor(roomCode, memberId)
   const redis = getRedis()
   if (redis) {
-    await redis.del(key)
+    await redis.del(key).catch(() => undefined)
   }
   memoryRoomLocations.delete(key)
 }
@@ -62,9 +68,16 @@ export async function getRoomMemberLocations(
 
   const keys = memberIds.map((id) => keyFor(roomCode, id))
   const redis = getRedis()
-  const rawValues: (string | null)[] = redis
-    ? await redis.mget(...keys)
-    : keys.map((k) => memoryRoomLocations.get(k) ?? null)
+  let rawValues: (string | null)[]
+  if (redis) {
+    try {
+      rawValues = await redis.mget(...keys)
+    } catch {
+      rawValues = keys.map((k) => memoryRoomLocations.get(k) ?? null)
+    }
+  } else {
+    rawValues = keys.map((k) => memoryRoomLocations.get(k) ?? null)
+  }
 
   for (let i = 0; i < memberIds.length; i++) {
     const memberId = memberIds[i]

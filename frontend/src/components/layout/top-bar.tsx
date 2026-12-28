@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import { useLocalStorage } from "@uidotdev/usehooks"
 import { formatDisallowedSearchWarning, sanitizeSearchQuery } from "@rendez/schema"
 import { AlertCircleIcon, ClockIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react"
 import { Link, NavLink } from "react-router"
@@ -12,6 +11,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { useRooms } from "@/features/rooms/hooks/use-rooms"
+import { useRecentSearches } from "@/features/search/hooks/use-recent-searches"
 import { useSearchQuerySync } from "@/features/search/hooks/use-search-query-sync"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { useMobileGpsAutoSync } from "@/hooks/use-user-location"
@@ -33,10 +33,11 @@ export function TopBar() {
   useMobileGpsAutoSync()
   const isDesktop = useIsDesktop()
   const { draft, setDraft, submit, goToUnifiedSearch, clear, isFilterPage } = useSearchQuerySync()
-  const [recentSearches, setRecentSearches] = useLocalStorage<string[]>("recent-searches", [])
+  const { recentSearches, addRecentSearch } = useRecentSearches()
   const { activeCode, getRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
   const [suggestOpen, setSuggestOpen] = useState(false)
+  const [activeOptionIndex, setActiveOptionIndex] = useState(-1)
   const [inputWarning, setInputWarning] = useState<string | null>(null)
   const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
@@ -57,13 +58,43 @@ export function TopBar() {
     return () => document.removeEventListener("mousedown", onPointerDown)
   }, [])
 
-  const addRecentSearch = (term: string) => {
-    const clean = term.trim()
-    if (!clean) return
-    setRecentSearches((prev = []) =>
-      [clean, ...prev.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8),
-    )
+  const trimmedDraft = draft.trim()
+  const allOptions: Array<{ id: string; label: string; run: () => void }> = []
+  if (trimmedDraft) {
+    allOptions.push({
+      id: "search-suggestion-all",
+      label: `Tìm tất cả cho “${trimmedDraft}”`,
+      run: () => {
+        addRecentSearch(trimmedDraft)
+        setSuggestOpen(false)
+        goToUnifiedSearch(trimmedDraft)
+      },
+    })
   }
+  const recentOptions = (recentSearches ?? []).slice(0, 5).map((term) => ({
+    id: `search-suggestion-recent-${term}`,
+    label: term,
+    run: () => {
+      addRecentSearch(term)
+      setSuggestOpen(false)
+      submit(term)
+    },
+  }))
+  allOptions.push(...recentOptions)
+  const quickOptions = QUICK_SEARCH_SUGGESTIONS.map((term) => ({
+    id: `search-suggestion-quick-${term}`,
+    label: term,
+    run: () => {
+      addRecentSearch(term)
+      setSuggestOpen(false)
+      submit(term)
+    },
+  }))
+  allOptions.push(...quickOptions)
+  const activeOptionId =
+    activeOptionIndex >= 0 && activeOptionIndex < allOptions.length
+      ? allOptions[activeOptionIndex]?.id
+      : undefined
 
   return (
     <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-md">
@@ -134,10 +165,16 @@ export function TopBar() {
                 name="q"
                 value={draft}
                 maxLength={100}
+                role="combobox"
+                aria-expanded={suggestOpen}
+                aria-controls="global-search-suggestions"
+                aria-autocomplete="list"
+                aria-activedescendant={activeOptionId}
                 aria-invalid={Boolean(inputWarning)}
                 className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                 onFocus={() => setSuggestOpen(true)}
                 onChange={(event) => {
+                  setActiveOptionIndex(-1)
                   const { value, removed, hadDisallowed } = sanitizeSearchQuery(
                     event.target.value,
                     { preserveSpaces: true },
@@ -156,11 +193,36 @@ export function TopBar() {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return
                   if (event.key === "Escape") {
                     setSuggestOpen(false)
+                    setActiveOptionIndex(-1)
+                    return
+                  }
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault()
+                    setSuggestOpen(true)
+                    if (allOptions.length > 0) {
+                      setActiveOptionIndex((prev) => (prev + 1) % allOptions.length)
+                    }
+                    return
+                  }
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault()
+                    setSuggestOpen(true)
+                    if (allOptions.length > 0) {
+                      setActiveOptionIndex((prev) => (prev <= 0 ? allOptions.length - 1 : prev - 1))
+                    }
                     return
                   }
                   if (event.key === "Enter") {
                     event.preventDefault()
+                    const activeOption =
+                      activeOptionIndex >= 0 ? allOptions[activeOptionIndex] : undefined
+                    if (suggestOpen && activeOption) {
+                      activeOption.run()
+                      setActiveOptionIndex(-1)
+                      return
+                    }
                     setSuggestOpen(false)
+                    setActiveOptionIndex(-1)
                     if (draft.trim()) {
                       addRecentSearch(draft)
                       submit()
@@ -171,7 +233,7 @@ export function TopBar() {
                   !isDesktop
                     ? "Tìm quán…"
                     : isFilterPage
-                      ? "Tìm quán, món ăn, quận, mức giá…"
+                      ? "Tìm quán, món ăn, khu vực, mức giá…"
                       : "Tìm quán, bài đăng, người dùng…"
                 }
                 aria-label="Tìm kiếm"
@@ -203,22 +265,27 @@ export function TopBar() {
           ) : null}
 
           {suggestOpen ? (
-            <div className="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-surface border border-border bg-popover p-2 shadow-(--shadow-floating)">
-              {draft.trim().length > 0 ? (
+            <div
+              id="global-search-suggestions"
+              role="listbox"
+              aria-label="Gợi ý tìm kiếm"
+              className="absolute top-full right-0 left-0 z-50 mt-1.5 overflow-hidden rounded-surface border border-border bg-popover p-2 shadow-(--shadow-floating)"
+            >
+              {trimmedDraft.length > 0 ? (
                 <Button
                   type="button"
+                  role="option"
+                  id="search-suggestion-all"
+                  aria-selected={activeOptionIndex === 0}
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
-                    addRecentSearch(draft)
-                    setSuggestOpen(false)
-                    goToUnifiedSearch(draft)
-                  }}
+                  onMouseEnter={() => setActiveOptionIndex(0)}
+                  onClick={() => allOptions[0]?.run()}
                   className="h-auto w-full justify-start gap-2 rounded-control px-2.5 py-2 text-left text-sm font-medium text-primary"
                 >
                   <SearchIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">
-                    Tìm tất cả (Địa điểm, Bài đăng, Người dùng) cho “{draft.trim()}”
+                    Tìm tất cả (Địa điểm, Bài đăng, Người dùng) cho “{trimmedDraft}”
                   </span>
                 </Button>
               ) : null}
@@ -229,23 +296,26 @@ export function TopBar() {
                     Tìm kiếm gần đây
                   </p>
                   <div className="flex flex-wrap gap-1.5 px-2 pb-1.5">
-                    {recentSearches.slice(0, 5).map((term) => (
-                      <Button
-                        key={term}
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        onClick={() => {
-                          addRecentSearch(term)
-                          setSuggestOpen(false)
-                          submit(term)
-                        }}
-                        className="h-7 gap-1 rounded-full px-2.5 text-xs font-normal"
-                      >
-                        <ClockIcon className="size-3 text-muted-foreground" aria-hidden="true" />
-                        {term}
-                      </Button>
-                    ))}
+                    {recentOptions.map((option, index) => {
+                      const optionIndex = index + (trimmedDraft ? 1 : 0)
+                      return (
+                        <Button
+                          key={option.id}
+                          type="button"
+                          role="option"
+                          id={option.id}
+                          aria-selected={activeOptionIndex === optionIndex}
+                          variant="outline"
+                          size="xs"
+                          onMouseEnter={() => setActiveOptionIndex(optionIndex)}
+                          onClick={option.run}
+                          className="h-7 gap-1 rounded-full px-2.5 text-xs font-normal aria-selected:border-primary aria-selected:bg-primary/10"
+                        >
+                          <ClockIcon className="size-3 text-muted-foreground" aria-hidden="true" />
+                          {option.label}
+                        </Button>
+                      )
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -255,22 +325,25 @@ export function TopBar() {
                   Gợi ý nhanh tại Đà Nẵng
                 </p>
                 <div className="flex flex-wrap gap-1.5 px-2 pb-1">
-                  {QUICK_SEARCH_SUGGESTIONS.map((term) => (
-                    <Button
-                      key={term}
-                      type="button"
-                      variant="secondary"
-                      size="xs"
-                      onClick={() => {
-                        addRecentSearch(term)
-                        setSuggestOpen(false)
-                        submit(term)
-                      }}
-                      className="h-7 rounded-full px-2.5 text-xs font-medium"
-                    >
-                      {term}
-                    </Button>
-                  ))}
+                  {quickOptions.map((option, index) => {
+                    const optionIndex = index + (trimmedDraft ? 1 : 0) + recentOptions.length
+                    return (
+                      <Button
+                        key={option.id}
+                        type="button"
+                        role="option"
+                        id={option.id}
+                        aria-selected={activeOptionIndex === optionIndex}
+                        variant="secondary"
+                        size="xs"
+                        onMouseEnter={() => setActiveOptionIndex(optionIndex)}
+                        onClick={option.run}
+                        className="h-7 rounded-full px-2.5 text-xs font-medium aria-selected:bg-primary aria-selected:text-primary-foreground"
+                      >
+                        {option.label}
+                      </Button>
+                    )
+                  })}
                 </div>
               </div>
             </div>

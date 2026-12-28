@@ -1,10 +1,11 @@
 import { useContext, useState } from "react"
 import { QueryClientContext } from "@tanstack/react-query"
-import { CheckIcon, PlusIcon } from "lucide-react"
+import { CheckIcon, LogInIcon, PlusIcon } from "lucide-react"
+import { Link, useLocation } from "react-router"
 import { toast } from "sonner"
 import { ResponsiveModal } from "@/components/shared/responsive-modal"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -19,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { MAX_COLLECTION_NAME_LENGTH } from "@/lib/constants"
+import { loginRedirectUrl } from "@/lib/axios"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { useCollections } from "../hooks/use-collection"
 import { useCreateCollection, useSetCollectionPlace } from "../hooks/use-collections"
@@ -121,7 +123,8 @@ function SaveToCollectionDialogInner({
   children,
 }: SaveToCollectionDialogProps) {
   const [open, setOpen] = useState(false)
-  const { data: me } = useMe()
+  const location = useLocation()
+  const { data: me, isPending: mePending } = useMe()
   const { data: collections, isPending } = useCollections({
     placeId,
     enabled: open && Boolean(me),
@@ -137,6 +140,10 @@ function SaveToCollectionDialogInner({
   }
 
   function handleToggle(collection: CollectionSummary, member: boolean) {
+    if (!me) {
+      toast.error("Vui lòng đăng nhập để lưu địa điểm")
+      return
+    }
     setPlace.mutate(
       { id: collection.id, placeId, member },
       {
@@ -151,6 +158,10 @@ function SaveToCollectionDialogInner({
   }
 
   function handleCreate() {
+    if (!me) {
+      toast.error("Vui lòng đăng nhập để tạo bộ sưu tập")
+      return
+    }
     const name = newName.trim()
     if (name.length === 0) return
     createCollection.mutate(
@@ -184,57 +195,86 @@ function SaveToCollectionDialogInner({
       title={`Lưu “${placeName}” vào bộ sưu tập`}
       description="Bật công tắc để lưu, tắt để bỏ khỏi bộ sưu tập. Một địa điểm nằm trong nhiều bộ sưu tập được."
     >
-      <div className="max-h-64 overflow-y-auto">
-        <CollectionDialogList
-          isPending={isPending}
-          collections={collections}
-          isSetPlacePending={setPlace.isPending}
-          onToggle={handleToggle}
-        />
-      </div>
-
-      <div className="flex flex-col gap-2 rounded-md border p-3">
-        <Field>
-          <FieldLabel htmlFor="new-collection-name">Tạo bộ sưu tập mới</FieldLabel>
-          <div className="flex items-center gap-2">
-            <Input
-              id="new-collection-name"
-              value={newName}
-              onChange={(event) =>
-                setNewName(event.target.value.slice(0, MAX_COLLECTION_NAME_LENGTH))
-              }
-              placeholder="Ví dụ: Quán hẹn hò"
-              maxLength={MAX_COLLECTION_NAME_LENGTH}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={newName.trim().length === 0 || createCollection.isPending}
-              onClick={handleCreate}
-            >
-              {createCollection.isPending ? (
-                <Spinner aria-label="Đang tạo bộ sưu tập" />
-              ) : (
-                <PlusIcon />
-              )}
-              Tạo
-            </Button>
-          </div>
-        </Field>
-        <Field orientation="horizontal">
-          <FieldLabel
-            htmlFor="new-collection-private"
-            className="flex-1 text-sm text-muted-foreground"
+      {mePending ? (
+        <p className="py-4 text-center text-sm text-muted-foreground">
+          <Spinner aria-label="Đang kiểm tra đăng nhập" /> Đang kiểm tra đăng nhập…
+        </p>
+      ) : !me ? (
+        <Empty className="border border-dashed border-border">
+          <EmptyHeader>
+            <EmptyTitle>Đăng nhập để lưu địa điểm</EmptyTitle>
+            <EmptyDescription>
+              Bạn cần đăng nhập để tạo bộ sưu tập và lưu “{placeName}”.
+            </EmptyDescription>
+          </EmptyHeader>
+          <Button
+            nativeButton={false}
+            render={
+              <Link
+                to={loginRedirectUrl(`${location.pathname}${location.search}`)}
+                onClick={() => setOpen(false)}
+              />
+            }
           >
-            Riêng tư (không hiện ở trang cá nhân)
-          </FieldLabel>
-          <Switch
-            id="new-collection-private"
-            checked={newPrivate}
-            onCheckedChange={setNewPrivate}
-          />
-        </Field>
-      </div>
+            <LogInIcon />
+            Đăng nhập để lưu
+          </Button>
+        </Empty>
+      ) : (
+        <>
+          <div className="max-h-64 overflow-y-auto">
+            <CollectionDialogList
+              isPending={isPending}
+              collections={collections}
+              isSetPlacePending={setPlace.isPending}
+              onToggle={handleToggle}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-md border p-3">
+            <Field>
+              <FieldLabel htmlFor="new-collection-name">Tạo bộ sưu tập mới</FieldLabel>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="new-collection-name"
+                  value={newName}
+                  onChange={(event) =>
+                    setNewName(event.target.value.slice(0, MAX_COLLECTION_NAME_LENGTH))
+                  }
+                  placeholder="Ví dụ: Quán hẹn hò"
+                  maxLength={MAX_COLLECTION_NAME_LENGTH}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={newName.trim().length === 0 || createCollection.isPending}
+                  onClick={handleCreate}
+                >
+                  {createCollection.isPending ? (
+                    <Spinner aria-label="Đang tạo bộ sưu tập" />
+                  ) : (
+                    <PlusIcon />
+                  )}
+                  Tạo
+                </Button>
+              </div>
+            </Field>
+            <Field orientation="horizontal">
+              <FieldLabel
+                htmlFor="new-collection-private"
+                className="flex-1 text-sm text-muted-foreground"
+              >
+                Riêng tư (không hiện ở trang cá nhân)
+              </FieldLabel>
+              <Switch
+                id="new-collection-private"
+                checked={newPrivate}
+                onCheckedChange={setNewPrivate}
+              />
+            </Field>
+          </div>
+        </>
+      )}
 
       <div className="mt-4 flex justify-end">
         <Button variant="ghost" onClick={() => setOpen(false)}>

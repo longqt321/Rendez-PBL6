@@ -2,10 +2,12 @@
 #
 # Thay `rendez.example.com` bằng domain thật trước khi chạy.
 
-rendez.example.com {
+{$RENDEZ_DOMAIN:rendez.example.com} {
 	# API: proxy vào service `api` trong mạng compose.
 	handle /api/v1/* {
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
 	}
 
 	# Health check cũng đi qua proxy để giám sát từ ngoài.

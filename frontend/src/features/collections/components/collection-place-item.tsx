@@ -25,7 +25,9 @@ export function CollectionPlaceItem({
   canRemove,
   collectionId,
 }: CollectionPlaceItemProps) {
-  const { data: fetchedPlace, isPending } = usePlace(initialPlace ? "" : placeId)
+  const { data: fetchedPlace, isPending } = usePlace(placeId, {
+    enabled: !initialPlace,
+  })
   const place = initialPlace ?? fetchedPlace
   const setPlace = useSetCollectionPlace()
   const updateNoteMutation = useUpdateCollectionPlaceNote(collectionId)

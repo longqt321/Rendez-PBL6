@@ -6,7 +6,8 @@
 
 set -euo pipefail
 
-FILE="${1:-data/places.json}"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+FILE="${1:-$ROOT/data/places.json}"
 
 if [ ! -f "$FILE" ]; then
   echo "Không tìm thấy $FILE" >&2

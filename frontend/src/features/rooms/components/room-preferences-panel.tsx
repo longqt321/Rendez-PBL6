@@ -211,7 +211,7 @@ export function RoomPreferencesPanel({
 
         <div>
           <p className="mb-1.5 text-xs font-medium text-muted-foreground">
-            {chipMode === "include" ? "Quận ưu tiên" : "Quận muốn tránh"}
+            {chipMode === "include" ? "Khu vực ưu tiên" : "Khu vực muốn tránh"}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {DANANG_DISTRICTS.map((district) => (

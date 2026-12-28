@@ -23,9 +23,9 @@ function toStorageKey(key: string): string {
   return key.replaceAll("/", ":")
 }
 
-function signPayload(key: string, contentType: string, expiresAtSec: number): string {
+function signPayload(key: string, contentType: string, expiresAtSec: number, size: string): string {
   return createHmac("sha256", env.BETTER_AUTH_SECRET)
-    .update(`${key}|${contentType}|${expiresAtSec}`, "utf8")
+    .update(`${key}|${contentType}|${expiresAtSec}|${size}`, "utf8")
     .digest("hex")
 }
 
@@ -41,15 +41,18 @@ export function signLocalUploadUrl(params: {
   key: string
   contentType: string
   expiresInSeconds: number
+  size?: number
 }): { uploadUrl: string; publicUrl: string; expiresAt: string } {
   const expiresMs = Date.now() + params.expiresInSeconds * 1000
   const expiresSec = Math.floor(expiresMs / 1000)
-  const sig = signPayload(params.key, params.contentType, expiresSec)
+  const size = params.size !== undefined ? String(params.size) : ""
+  const sig = signPayload(params.key, params.contentType, expiresSec, size)
   const base = publicOrigin()
   const query = new URLSearchParams({
     expires: String(expiresSec),
     contentType: params.contentType,
     sig,
+    ...(size ? { size } : {}),
   })
   return {
     uploadUrl: `${base}/api/v1/media/upload/${params.key}?${query.toString()}`,
@@ -63,13 +66,14 @@ export function verifyLocalUploadSignature(params: {
   contentType: string
   expires: string | undefined
   sig: string | undefined
+  size?: string | undefined
 }): boolean {
   if (!params.expires || !params.sig) return false
   const expiresSec = Number(params.expires)
   if (!Number.isFinite(expiresSec) || expiresSec < Math.floor(Date.now() / 1000)) {
     return false
   }
-  const expected = signPayload(params.key, params.contentType, expiresSec)
+  const expected = signPayload(params.key, params.contentType, expiresSec, params.size ?? "")
   const expectedBuf = Buffer.from(expected, "utf8")
   const actualBuf = Buffer.from(params.sig, "utf8")
   if (expectedBuf.length !== actualBuf.length) return false
@@ -90,6 +94,20 @@ export async function readLocalMedia(key: string): Promise<Uint8Array | null> {
     return new Uint8Array(raw)
   } catch {
     return null
+  }
+}
+
+export async function deleteLocalMediaForUser(userId: string): Promise<void> {
+  for (const folder of ["avatars", "covers", "posts", "places"]) {
+    const prefix = `${folder}:${userId}:`
+    try {
+      const keys = await localMediaStorage.getKeys()
+      for (const key of keys) {
+        if (key.startsWith(prefix)) await localMediaStorage.removeItem(key)
+      }
+    } catch {
+      continue
+    }
   }
 }
 

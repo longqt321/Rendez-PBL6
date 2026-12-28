@@ -140,7 +140,7 @@ export function AuthLayout({
               if (idx >= 0) setActiveIndex(idx)
             }}
             aria-label="Chọn ảnh địa điểm hiển thị"
-            className="gap-1 rounded-full border border-border/70 bg-background/90 px-2 py-1 shadow-sm backdrop-blur-sm"
+            className="gap-0.5 rounded-full border border-border/70 bg-background/90 p-0.5 shadow-sm backdrop-blur-sm"
           >
             {SHOWCASE_VENUES.map((venue, index) => {
               const isActive = index === activeIndex
@@ -149,13 +149,18 @@ export function AuthLayout({
                   key={venue.id}
                   value={venue.id}
                   aria-label={`Hiển thị ảnh ${venue.name}`}
-                  className={cn(
-                    "h-2 min-w-0 rounded-full border-0 p-0 transition-all duration-300 hover:bg-transparent aria-pressed:bg-primary",
-                    isActive
-                      ? "w-5 bg-primary"
-                      : "w-2 bg-muted-foreground/45 hover:bg-muted-foreground/75",
-                  )}
-                />
+                  className="grid size-6 min-w-6 place-items-center rounded-full border-0 bg-transparent p-0 hover:bg-transparent aria-pressed:bg-transparent"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block h-2 rounded-full transition-all duration-300",
+                      isActive
+                        ? "w-5 bg-primary"
+                        : "w-2 bg-muted-foreground/45 hover:bg-muted-foreground/75",
+                    )}
+                  />
+                </ToggleGroupItem>
               )
             })}
           </ToggleGroup>

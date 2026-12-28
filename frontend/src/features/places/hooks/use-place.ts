@@ -5,9 +5,10 @@ export function placeQueryKey(id: string) {
   return ["places", id] as const
 }
 
-export function usePlace(id: string) {
+export function usePlace(id: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: placeQueryKey(id),
     queryFn: ({ signal }) => fetchPlaceDetail(id, signal),
+    enabled: Boolean(id) && (options?.enabled ?? true),
   })
 }

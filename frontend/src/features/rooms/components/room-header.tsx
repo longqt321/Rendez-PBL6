@@ -4,6 +4,17 @@ import { SurfaceCard } from "@/components/layout/page-primitives"
 import { ShareButton } from "@/components/shared/share-button"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -98,10 +109,31 @@ export function RoomHeader({
             label="Mời bạn bè"
           />
           {isMember ? (
-            <Button variant="outline" size="xs" onClick={onLeave}>
-              <LogOutIcon className="size-3.5" aria-hidden="true" />
-              Rời phòng
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger
+                render={
+                  <Button variant="outline" size="xs">
+                    <LogOutIcon className="size-3.5" aria-hidden="true" />
+                    Rời phòng
+                  </Button>
+                }
+              />
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Rời phòng “{room.name}”?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Bạn sẽ rời khỏi phòng và không còn thấy cập nhật của nhóm cho đến khi vào lại
+                    bằng mã phòng.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Ở lại</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={() => onLeave()}>
+                    Rời phòng
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           ) : (
             <div className="flex items-center gap-1.5">
               <Input

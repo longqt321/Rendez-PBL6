@@ -23,11 +23,13 @@ afterAll(async () => {
   await stopTestDb()
 }, 60_000)
 
-function call(path: string, init: RequestInit & { cookie?: string } = {}) {
+function call(path: string, init: RequestInit & { cookie?: string } = {}, remoteAddress?: string) {
   const headers = new Headers(init.headers)
   if (init.body) headers.set("Content-Type", "application/json")
   if (init.cookie) headers.set("Cookie", init.cookie)
-  return app.request(path, { ...init, headers })
+  return remoteAddress
+    ? app.request(path, { ...init, headers }, { remoteAddress })
+    : app.request(path, { ...init, headers })
 }
 
 describe("rate limit + hạ tầng", () => {
@@ -61,22 +63,28 @@ describe("rate limit + hạ tầng", () => {
     let lastStatus = 0
     let retryAfter = ""
     for (let i = 0; i < 21; i++) {
-      const res = await call("/api/v1/session", {
-        method: "POST",
-        body: JSON.stringify({ email: `rl_${suffix}@rendez.test`, password: "sai-mat-khau" }),
-        headers: { "X-Forwarded-For": `10.9.9.${suffix.length % 250}` },
-      })
+      const res = await call(
+        "/api/v1/session",
+        {
+          method: "POST",
+          body: JSON.stringify({ email: `rl_${suffix}@rendez.test`, password: "sai-mat-khau" }),
+        },
+        "203.0.113.10",
+      )
       lastStatus = res.status
       retryAfter = res.headers.get("Retry-After") ?? ""
     }
     expect(lastStatus).toBe(429)
     expect(Number(retryAfter)).toBeGreaterThan(0)
 
-    const otherIp = await call("/api/v1/session", {
-      method: "POST",
-      body: JSON.stringify({ email: `rl_${suffix}@rendez.test`, password: "sai-mat-khau" }),
-      headers: { "X-Forwarded-For": "10.9.9.254" },
-    })
+    const otherIp = await call(
+      "/api/v1/session",
+      {
+        method: "POST",
+        body: JSON.stringify({ email: `rl_${suffix}@rendez.test`, password: "sai-mat-khau" }),
+      },
+      "203.0.113.20",
+    )
     expect(otherIp.status).toBe(401)
   })
 

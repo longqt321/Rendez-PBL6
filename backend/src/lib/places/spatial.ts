@@ -23,11 +23,32 @@ async function runMapSql(
   const conditions = buildConditionsFn(filters)
 
   if (filters.openNow) {
-    const rows = await prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
-      ${selectPlaces()}
-      WHERE ${Prisma.join([...conditions, Prisma.sql`p.opening_hours IS NOT NULL`], " AND ")}
-      ORDER BY p.created_at DESC, p.id DESC
-    `)
+    const OPEN_NOW_SCAN_CAP = 2000
+    const CHUNK_SIZE = 250
+    let scanned = 0
+    let scanCursor: { createdAt: Date; id: string } | null = null
+    const rows: PlaceRow[] = []
+    while (scanned < OPEN_NOW_SCAN_CAP) {
+      const chunkConditions = [...conditions, Prisma.sql`p.opening_hours IS NOT NULL`]
+      if (scanCursor) {
+        chunkConditions.push(
+          Prisma.sql`(p.created_at, p.id) < (${scanCursor.createdAt}::timestamptz, ${scanCursor.id})`,
+        )
+      }
+      const chunkLimit = Math.min(CHUNK_SIZE, OPEN_NOW_SCAN_CAP - scanned)
+      const batch = await prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
+        ${selectPlaces()}
+        WHERE ${Prisma.join(chunkConditions, " AND ")}
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT ${chunkLimit}
+      `)
+      if (batch.length === 0) break
+      rows.push(...batch)
+      scanned += batch.length
+      if (batch.length < chunkLimit) break
+      const lastScanned = batch[batch.length - 1]!
+      scanCursor = { createdAt: lastScanned.created_at, id: lastScanned.id }
+    }
     const openRows = rows.filter((row) => isOpenNow(row.opening_hours) === true)
     return {
       items: openRows.slice(0, limit).map(toPlaceDto),

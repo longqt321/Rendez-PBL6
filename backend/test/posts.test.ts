@@ -205,18 +205,30 @@ describe("bài đăng", () => {
     await save(false)
   })
 
-  test("PATCH /posts/:id/place gắn địa điểm + publish place chưa publish", async () => {
+  test("PATCH /posts/:id/place từ chối địa điểm chưa publish, chấp nhận địa điểm công khai", async () => {
     const unpublished = await prisma.place.findFirst({
       where: { publishedAt: null, deletedAt: null },
       select: { id: true },
     })
     if (!unpublished) throw new Error("Dataset seed không còn place chưa publish để test")
-    const unpublishedId = unpublished.id
+
+    const rejected = await call(`/api/v1/posts/${postId}/place`, {
+      method: "PATCH",
+      cookie: author.cookie,
+      body: JSON.stringify({ placeId: unpublished.id }),
+    })
+    expect(rejected.status).toBe(400)
+
+    const published = await prisma.place.findFirst({
+      where: { publishedAt: { not: null }, deletedAt: null, status: { not: "closed" } },
+      select: { id: true },
+    })
+    if (!published) throw new Error("Dataset seed không có place công khai để test")
 
     const res = await call(`/api/v1/posts/${postId}/place`, {
       method: "PATCH",
       cookie: author.cookie,
-      body: JSON.stringify({ placeId: unpublishedId }),
+      body: JSON.stringify({ placeId: published.id }),
     })
     expect(res.status).toBe(200)
 
@@ -224,10 +236,10 @@ describe("bài đăng", () => {
       placeId: string
       place: { id: string; isPublished: boolean }
     }
-    expect(body.placeId).toBe(unpublishedId)
+    expect(body.placeId).toBe(published.id)
     expect(body.place.isPublished).toBe(true)
 
-    const detail = await call(`/api/v1/places/${unpublishedId}`)
+    const detail = await call(`/api/v1/places/${published.id}`)
     expect(detail.status).toBe(200)
   })
 

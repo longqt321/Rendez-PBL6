@@ -11,8 +11,8 @@ const TTL_HOURS = 24
 
 const MAX_KEY_LENGTH = 64
 
-function hashBody(body: string): string {
-  return createHash("sha256").update(body).digest("hex")
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex")
 }
 
 export function idempotency() {
@@ -29,8 +29,11 @@ export function idempotency() {
     const userId = c.get("userId")
     if (!userId) throw new ApiError(401, "Chưa đăng nhập")
 
+    const method = c.req.method
+    const path = c.req.path
+    const storageKey = sha256(`${key}|${method}|${path}`)
     const body = await c.req.raw.clone().text()
-    const requestHash = hashBody(body)
+    const requestHash = sha256(`${method}|${path}|${body}`)
     const now = new Date()
     const expiresAt = addHours(now, TTL_HOURS)
 
@@ -39,7 +42,7 @@ export function idempotency() {
     const claimed = await db
       .insertInto("idempotency_keys")
       .values({
-        key,
+        key: storageKey,
         user_id: userId,
         request_hash: requestHash,
         status: "pending",
@@ -51,7 +54,7 @@ export function idempotency() {
 
     if (claimed.length === 0) {
       const existing = await prisma.idempotencyKey.findUnique({
-        where: { key_userId: { key, userId } },
+        where: { key_userId: { key: storageKey, userId } },
       })
 
       if (!existing) throw new ApiError(409, "Yêu cầu với Idempotency-Key này đang được xử lý")
@@ -75,31 +78,30 @@ export function idempotency() {
       })
     }
 
+    const deletePending = () =>
+      prisma.idempotencyKey
+        .delete({ where: { key_userId: { key: storageKey, userId } } })
+        .catch((cleanupErr: unknown) => {
+          logger.debug({ err: cleanupErr, key }, "Không dọn được idempotency key sau lỗi")
+        })
+
     try {
       await next()
     } catch (error) {
-      await prisma.idempotencyKey
-        .delete({ where: { key_userId: { key, userId } } })
-        .catch((cleanupErr: unknown) => {
-          logger.debug({ err: cleanupErr, key }, "Không dọn được pending idempotency key sau lỗi")
-        })
+      await deletePending()
       throw error
     }
 
     const response = c.res
 
-    if (response.status >= 500 || response.status === 401 || response.status === 429) {
-      await prisma.idempotencyKey
-        .delete({ where: { key_userId: { key, userId } } })
-        .catch((cleanupErr: unknown) => {
-          logger.debug({ err: cleanupErr, key }, "Không dọn được idempotency key sau phản hồi lỗi")
-        })
+    if (response.status < 200 || response.status >= 300) {
+      await deletePending()
       return
     }
 
     const responseBody = await response.clone().text()
     await prisma.idempotencyKey.update({
-      where: { key_userId: { key, userId } },
+      where: { key_userId: { key: storageKey, userId } },
       data: {
         status: "completed",
         responseStatus: response.status,

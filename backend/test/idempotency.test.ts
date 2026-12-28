@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { createHash } from "node:crypto"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
@@ -111,9 +112,10 @@ describe("idempotency", () => {
 
   test("key đang xử lý (pending) → 409", async () => {
     const key = crypto.randomUUID()
+    const storageKey = createHash("sha256").update(`${key}|POST|/api/v1/collections`).digest("hex")
     await prisma.idempotencyKey.create({
       data: {
-        key,
+        key: storageKey,
         userId: user.id,
         requestHash: "hash-cua-request-khac",
         status: "pending",
@@ -130,7 +132,7 @@ describe("idempotency", () => {
     expect(res.status).toBe(409)
   })
 
-  test("4xx cũng được lưu (key gắn với payload) — replay đúng lỗi cũ", async () => {
+  test("4xx không được cache — key được giải phóng để thử lại", async () => {
     const key = crypto.randomUUID()
     const body = JSON.stringify({ name: "" })
     const invalid = await call("/api/v1/collections", {
@@ -148,7 +150,7 @@ describe("idempotency", () => {
       body,
     })
     expect(replay.status).toBe(400)
-    expect(replay.headers.get("Idempotency-Replayed")).toBe("true")
+    expect(replay.headers.get("Idempotency-Replayed")).toBeNull()
 
     const changed = await call("/api/v1/collections", {
       method: "POST",
@@ -156,7 +158,7 @@ describe("idempotency", () => {
       headers: { "Idempotency-Key": key },
       body: JSON.stringify({ name: `Hợp lệ ${suffix}` }),
     })
-    expect(changed.status).toBe(422)
+    expect(changed.status).toBe(201)
   })
 
   test("key của user khác không ảnh hưởng nhau", async () => {

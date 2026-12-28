@@ -17,6 +17,7 @@ import fsLiteDriver from "unstorage/drivers/fs-lite"
 import type { AppEnv } from "../app"
 import { logger } from "../lib/logger"
 import { registerCircuitBreaker } from "../lib/metrics"
+import { rateLimit } from "../lib/rate-limit"
 import { recordExternalTiming } from "../lib/request-context"
 
 const TILE_CACHE_DIR = join(
@@ -30,6 +31,17 @@ const MAX_ZOOM = 19
 const tileMemoryCache = new LRUCache<string, Uint8Array>({
   max: 500,
   ttl: 1000 * 60 * 60 * 24,
+})
+
+const tileInflight = new Map<
+  string,
+  Promise<{ bytes: Uint8Array; source: "osm" | "carto" | "offline" }>
+>()
+
+const TILE_RATE_LIMIT = rateLimit({
+  scope: "tiles",
+  limit: 600,
+  windowSeconds: 60,
 })
 
 const tileDiskCache = createStorage({
@@ -155,7 +167,7 @@ function pngResponse(bytes: Uint8Array, cacheControl: string): Response {
 export function createTilesRouter() {
   const router = new Hono<AppEnv>()
 
-  router.get("/tiles/:z/:x/:file", async (c) => {
+  router.get("/tiles/:z/:x/:file", TILE_RATE_LIMIT, async (c) => {
     const zStr = c.req.param("z")
     const xStr = c.req.param("x")
     const file = c.req.param("file")
@@ -188,7 +200,14 @@ export function createTilesRouter() {
       return pngResponse(diskHit, "public, max-age=604800, stale-while-revalidate=2592000")
     }
 
-    const result = await fetchTileWithFallback(z, x, y)
+    let pending = tileInflight.get(cacheKey)
+    if (!pending) {
+      pending = fetchTileWithFallback(z, x, y).finally(() => {
+        tileInflight.delete(cacheKey)
+      })
+      tileInflight.set(cacheKey, pending)
+    }
+    const result = await pending
     if (result.source !== "offline") {
       tileMemoryCache.set(cacheKey, result.bytes)
       tileDiskCache.setItemRaw(cacheKey, Buffer.from(result.bytes)).catch((err) => {

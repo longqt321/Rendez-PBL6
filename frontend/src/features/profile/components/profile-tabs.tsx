@@ -79,7 +79,8 @@ function ProfileTabContentInner({
   profile,
   tab,
 }: Readonly<{ profile: UserProfile; tab: ProfileTab }>) {
-  const { data, isPending, isError, refetch } = useProfilePosts(profile.handle, tab)
+  const { data, isPending, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useProfilePosts(profile.handle, tab)
   const posts = data?.pages.flatMap((page) => page.items) ?? []
 
   const copy = {
@@ -107,6 +108,11 @@ function ProfileTabContentInner({
       }}
       emptyTitle={copy.title}
       emptyDescription={copy.description}
+      hasNextPage={hasNextPage}
+      isFetchingNextPage={isFetchingNextPage}
+      onLoadMore={() => {
+        fetchNextPage().catch(() => {})
+      }}
     />
   )
 }

@@ -12,6 +12,8 @@ import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/componen
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useCreatePost } from "@/features/social/hooks/use-create-post"
+import { useMe } from "@/features/profile/hooks/use-me"
+import { loginRedirectUrl } from "@/lib/axios"
 import { IMAGE_CONTENT_TYPES, MAX_CAPTION_LENGTH, MAX_POST_IMAGES } from "@/lib/constants"
 import { formatNumber } from "@/lib/format"
 import { isMediaUnavailableError, requestMediaUpload, uploadMediaFile } from "@/lib/media-upload"
@@ -45,6 +47,7 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
   const imagesRef = useRef(images)
   const createPost = useCreatePost()
   const queryClient = useQueryClient()
+  const { data: me, isPending: mePending } = useMe()
 
   useEffect(() => {
     imagesRef.current = images
@@ -70,6 +73,12 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
   }
 
   function handleOpenChange(next: boolean) {
+    if (next && !mePending && !me) {
+      window.location.assign(
+        loginRedirectUrl(`${window.location.pathname}${window.location.search}`),
+      )
+      return
+    }
     setOpen(next)
     if (!next) {
       setCaption("")

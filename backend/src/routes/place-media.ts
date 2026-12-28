@@ -14,6 +14,7 @@ import { idempotency } from "../lib/idempotency"
 import { SLUG_ID_RE } from "../lib/cursor"
 import { ApiError } from "../lib/errors"
 import { requireAuth } from "../lib/session"
+import { rateLimit } from "../lib/rate-limit"
 
 export function registerPlaceMediaRoutes(
   router: Hono<AppEnv>,
@@ -23,7 +24,7 @@ export function registerPlaceMediaRoutes(
     const id = c.req.param("id")
     if (!SLUG_ID_RE.test(id)) throw new ApiError(404, "Không tìm thấy địa điểm")
     const found = await prisma.place.findFirst({
-      where: { id, publishedAt: { not: null }, deletedAt: null },
+      where: { id, publishedAt: { not: null }, deletedAt: null, status: { not: "closed" } },
       select: { id: true },
     })
     if (!found) throw new ApiError(404, "Không tìm thấy địa điểm")
@@ -53,6 +54,7 @@ export function registerPlaceMediaRoutes(
       .innerJoin("users as u", "u.id", "p.author_id")
       .where("p.place_id", "=", id)
       .where("p.deleted_at", "is", null)
+      .where("u.private_profile", "=", false)
       .select([
         sql<string>`psi.id::text`.as("id"),
         "psi.url",
@@ -84,60 +86,66 @@ export function registerPlaceMediaRoutes(
     return c.json({ items, next: null })
   })
 
-  router.post("/places/:id/images", requireAuth, idempotency(), async (c) => {
-    const id = c.req.param("id")
-    if (!SLUG_ID_RE.test(id)) throw new ApiError(404, "Không tìm thấy địa điểm")
-    const found = await prisma.place.findFirst({
-      where: { id, publishedAt: { not: null }, deletedAt: null },
-      select: { id: true },
-    })
-    if (!found) throw new ApiError(404, "Không tìm thấy địa điểm")
-
-    const raw = await c.req.json<unknown>().catch(() => null)
-    const parsed = addPlaceImagesInputSchema.safeParse(raw)
-    if (!parsed.success) {
-      throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu ảnh không hợp lệ")
-    }
-
-    const userId = c.get("userId")
-    const publicBaseUrl = localMediaBaseUrl()
-    const folder: ProfileMediaFolder = "places"
-    for (const img of parsed.data.images) {
-      const check = validateProfileImageUrl(img.url, {
-        userId,
-        folder,
-        publicBaseUrl,
+  router.post(
+    "/places/:id/images",
+    requireAuth,
+    rateLimit({ scope: "place-media-upload", limit: 60, windowSeconds: 3600, byUser: true }),
+    idempotency(),
+    async (c) => {
+      const id = c.req.param("id")
+      if (!SLUG_ID_RE.test(id)) throw new ApiError(404, "Không tìm thấy địa điểm")
+      const found = await prisma.place.findFirst({
+        where: { id, publishedAt: { not: null }, deletedAt: null, status: { not: "closed" } },
+        select: { id: true },
       })
-      if (!check.ok) throw new ApiError(400, check.message)
-    }
+      if (!found) throw new ApiError(404, "Không tìm thấy địa điểm")
 
-    const created = await prisma.$transaction(
-      parsed.data.images.map((img, idx) =>
-        prisma.placeImage.create({
-          data: {
-            placeId: id,
-            url: img.url,
-            kind: img.kind,
-            uploadedById: userId,
-            position: 100 + idx,
-          },
-          select: { id: true, url: true, kind: true, capturedAt: true },
-        }),
-      ),
-    )
-    invalidatePlacesReadCaches()
+      const raw = await c.req.json<unknown>().catch(() => null)
+      const parsed = addPlaceImagesInputSchema.safeParse(raw)
+      if (!parsed.success) {
+        throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu ảnh không hợp lệ")
+      }
 
-    return c.json(
-      {
-        items: created.map((item) => ({
-          id: item.id,
-          url: item.url,
-          kind: item.kind,
-          capturedAt: item.capturedAt.toISOString(),
-          sourceType: "place" as const,
-        })),
-      },
-      201,
-    )
-  })
+      const userId = c.get("userId")
+      const publicBaseUrl = localMediaBaseUrl()
+      const folder: ProfileMediaFolder = "places"
+      for (const img of parsed.data.images) {
+        const check = validateProfileImageUrl(img.url, {
+          userId,
+          folder,
+          publicBaseUrl,
+        })
+        if (!check.ok) throw new ApiError(400, check.message)
+      }
+
+      const created = await prisma.$transaction(
+        parsed.data.images.map((img, idx) =>
+          prisma.placeImage.create({
+            data: {
+              placeId: id,
+              url: img.url,
+              kind: img.kind,
+              uploadedById: userId,
+              position: 100 + idx,
+            },
+            select: { id: true, url: true, kind: true, capturedAt: true },
+          }),
+        ),
+      )
+      invalidatePlacesReadCaches()
+
+      return c.json(
+        {
+          items: created.map((item) => ({
+            id: item.id,
+            url: item.url,
+            kind: item.kind,
+            capturedAt: item.capturedAt.toISOString(),
+            sourceType: "place" as const,
+          })),
+        },
+        201,
+      )
+    },
+  )
 }

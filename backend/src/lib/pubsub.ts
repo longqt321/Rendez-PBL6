@@ -9,14 +9,19 @@ class PostgresPubSub {
   private publisherClient: Client | null = null
   private readonly listeners = new Map<string, Set<BusListener>>()
   private readonly activeChannels = new Set<string>()
-  private isConnecting = false
+  private initPromise: Promise<void> | null = null
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
 
   async init(): Promise<void> {
     if (this.listenerClient && this.publisherClient) return
-    if (this.isConnecting) return
+    if (this.initPromise) return this.initPromise
+    this.initPromise = this.connectAndListen().finally(() => {
+      this.initPromise = null
+    })
+    return this.initPromise
+  }
 
-    this.isConnecting = true
+  private async connectAndListen(): Promise<void> {
     try {
       this.listenerClient = new Client({ connectionString: env.DATABASE_URL })
       this.publisherClient = new Client({ connectionString: env.DATABASE_URL })
@@ -56,10 +61,8 @@ class PostgresPubSub {
         ),
       )
 
-      this.isConnecting = false
       logger.info("Postgres PubSub (LISTEN/NOTIFY) đã sẵn sàng")
     } catch (err) {
-      this.isConnecting = false
       await this.cleanup().catch((cleanupErr) => {
         logger.debug({ err: cleanupErr }, "PubSub: cleanup thất bại")
       })
@@ -119,12 +122,14 @@ class PostgresPubSub {
 
   async publish(channel: string, payload: string = ""): Promise<void> {
     const sanitized = channel.replace(/\W/g, "_")
-    if (this.publisherClient) {
-      try {
-        await this.publisherClient.query("SELECT pg_notify($1, $2)", [sanitized, payload])
-      } catch (err) {
-        logger.error({ err, channel: sanitized }, "Lỗi khi NOTIFY channel")
-      }
+    if (!this.publisherClient) {
+      logger.debug({ channel: sanitized }, "PubSub chưa kết nối — bỏ qua NOTIFY")
+      return
+    }
+    try {
+      await this.publisherClient.query("SELECT pg_notify($1, $2)", [sanitized, payload])
+    } catch (err) {
+      logger.error({ err, channel: sanitized }, "Lỗi khi NOTIFY channel")
     }
   }
 

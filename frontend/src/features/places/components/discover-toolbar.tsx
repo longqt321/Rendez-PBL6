@@ -19,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { roomFilterChips } from "@/features/rooms/lib/room"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { cn } from "@/lib/utils"
 import { CATEGORY_META } from "../lib/category-meta"
@@ -119,9 +120,11 @@ export function DiscoverToolbar({
     filters.category !== "all" ||
     filters.district !== "all" ||
     filters.priceMax !== "all" ||
+    filters.openNow ||
     filters.isNearbyActive ||
     parsedChips.length > 0 ||
-    filters.parsedQuery.residualQuery.length > 0
+    filters.parsedQuery.residualQuery.length > 0 ||
+    (view.room ? roomFilterChips(view.room).length > 0 : false)
 
   return (
     <div

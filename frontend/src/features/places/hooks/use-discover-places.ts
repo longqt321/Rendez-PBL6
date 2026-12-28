@@ -12,9 +12,11 @@ export function discoverQueryKey(filters: DiscoverFilters) {
     filters.district ?? "all",
     filters.query,
     filters.priceMax ?? "all",
+    filters.openNow ? "open" : "any",
     filters.sort ?? "newest",
     roundCoord(filters.coords?.lat),
     roundCoord(filters.coords?.lng),
+    filters.roomCode ?? "",
     filters.room,
   ] as const
 }

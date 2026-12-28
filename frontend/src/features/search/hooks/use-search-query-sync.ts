@@ -45,11 +45,7 @@ export function useSearchQuerySync() {
       return
     }
 
-    if (trimmed.length === 0) {
-      return
-    }
-
-    void setQParam(trimmed)
+    void setQParam(trimmed || null)
   }, [debouncedDraft, draft, isSearchPage, isFilterPage, setQParam])
 
   const submit = useCallback(

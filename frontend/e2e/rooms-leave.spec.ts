@@ -12,6 +12,7 @@ test("thành viên rời phòng lọc nhóm thành công và dọn dẹp trạng
   const leaveBtn = page.getByRole("button", { name: "Rời phòng" })
   await expect(leaveBtn).toBeVisible()
   await leaveBtn.click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Rời phòng" }).click()
 
   await expect(page.getByText("Đã rời phòng")).toBeVisible()
 

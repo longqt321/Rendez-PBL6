@@ -2,10 +2,10 @@ import type { Hono } from "hono"
 import { z } from "zod"
 import { MAX_REVIEW_CONTENT_LENGTH } from "@rendez/schema"
 import type { AppEnv } from "../app"
-import { requireUuid } from "../lib/cursor"
+import { UUID_ID_RE, decodeCursor, encodeCursor, requireUuid } from "../lib/cursor"
 import { ApiError } from "../lib/errors"
 import { prisma } from "../lib/prisma"
-import { findComment, listCommentsForPost, parseCommentSort } from "../lib/comments"
+import { findComment, listCommentsForPostPage, parseCommentSort } from "../lib/comments"
 import { createActorNotification } from "../lib/notifications"
 import { rateLimit } from "../lib/rate-limit"
 import { getViewer, requireAuth } from "../lib/session"
@@ -41,27 +41,55 @@ function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown, fallback: string): 
   return parsed.data
 }
 
+async function requireVisiblePost(
+  postId: string,
+  viewerId: string | null,
+): Promise<{ id: string; authorId: string; placeId: string | null }> {
+  const post = await prisma.post.findFirst({
+    where: { id: postId, deletedAt: null },
+    select: {
+      id: true,
+      authorId: true,
+      placeId: true,
+      author: { select: { privateProfile: true } },
+    },
+  })
+  if (!post || (post.author.privateProfile && post.authorId !== viewerId)) {
+    throw new ApiError(404, "Không tìm thấy bài đăng")
+  }
+  return { id: post.id, authorId: post.authorId, placeId: post.placeId }
+}
+
 export function registerPostCommentRoutes(
   router: Hono<AppEnv>,
   actorOf: (userId: string) => Promise<{ id: string; name: string }>,
+  invalidatePublicPosts: () => void = () => {},
 ): void {
   router.get("/posts/:id/comments", async (c) => {
     const postId = requireUuid(c.req.param("id"), "Không tìm thấy bài đăng")
-    const post = await prisma.post.findFirst({
-      where: { id: postId, deletedAt: null },
-      select: { id: true },
-    })
-    if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
+    const viewer = await getViewer(c)
+    await requireVisiblePost(postId, viewer?.id ?? null)
 
     const rawLimit = Number(c.req.query("limit") ?? DEFAULT_COMMENTS_LIMIT)
     const limit = Number.isFinite(rawLimit)
       ? Math.min(MAX_COMMENTS_LIMIT, Math.max(1, Math.trunc(rawLimit)))
       : DEFAULT_COMMENTS_LIMIT
 
-    const viewer = await getViewer(c)
+    const rawCursor = c.req.query("cursor")
+    const cursor = rawCursor ? decodeCursor(rawCursor, UUID_ID_RE) : null
+    if (rawCursor && !cursor) throw new ApiError(400, "Cursor không hợp lệ")
     const sort = parseCommentSort(c.req.query("sort"))
-    const items = await listCommentsForPost(postId, viewer?.id ?? null, sort, limit)
-    return c.json({ items, next: null })
+    const page = await listCommentsForPostPage(
+      postId,
+      viewer?.id ?? null,
+      sort,
+      limit,
+      cursor?.id ?? null,
+    )
+    return c.json({
+      items: page.items,
+      next: page.next ? encodeCursor({ createdAt: new Date(0), id: page.next }) : null,
+    })
   })
 
   router.post("/posts/:id/comments", requireAuth, COMMENT_RATE_LIMIT, async (c) => {
@@ -69,11 +97,7 @@ export function registerPostCommentRoutes(
     const userId = c.get("userId")
     const input = parseOrThrow(createCommentSchema, await readJson(c), "Dữ liệu không hợp lệ")
 
-    const post = await prisma.post.findFirst({
-      where: { id: postId, deletedAt: null },
-      select: { id: true, authorId: true, placeId: true },
-    })
-    if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
+    const post = await requireVisiblePost(postId, userId)
 
     let parentAuthorId: string | null = null
     if (input.parentId) {
@@ -112,6 +136,7 @@ export function registerPostCommentRoutes(
 
     const comment = await findComment(created.id, userId)
     if (!comment) throw new ApiError(500, "Không tạo được bình luận")
+    invalidatePublicPosts()
     await recordEvent({ eventType: "comment_created", userId, postId, placeId: post.placeId })
     return c.json(comment, 201)
   })
@@ -123,9 +148,14 @@ export function registerPostCommentRoutes(
 
     const comment = await prisma.comment.findFirst({
       where: { id: commentId, deletedAt: null },
-      select: { id: true },
+      select: {
+        id: true,
+        post: { select: { authorId: true, author: { select: { privateProfile: true } } } },
+      },
     })
-    if (!comment) throw new ApiError(404, "Không tìm thấy bình luận")
+    if (!comment || (comment.post.author.privateProfile && comment.post.authorId !== userId)) {
+      throw new ApiError(404, "Không tìm thấy bình luận")
+    }
 
     const existing = await prisma.commentLike.findUnique({
       where: { commentId_userId: { commentId, userId } },
@@ -163,6 +193,7 @@ export function registerPostCommentRoutes(
         data: { deletedAt: now },
       }),
     ])
+    invalidatePublicPosts()
 
     return c.json({ deleted: true })
   })

@@ -77,6 +77,18 @@ export function MobileFilterDrawer({
           </div>
 
           <div className="space-y-1.5">
+            <Toggle
+              size="sm"
+              variant="outline"
+              pressed={filters.openNow}
+              onPressedChange={filters.setOpenNow}
+              className="h-8 gap-1.5 rounded-full px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            >
+              Đang mở cửa
+            </Toggle>
+          </div>
+
+          <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">Khu vực</p>
             <div className="flex flex-wrap gap-1.5">
               <Button
@@ -106,18 +118,25 @@ export function MobileFilterDrawer({
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">Mức giá</p>
             <div className="flex flex-wrap gap-1.5">
-              {(["all", 1, 2, 3] as const).map((lvl) => (
-                <Button
-                  key={String(lvl)}
-                  type="button"
-                  size="sm"
-                  variant={filters.priceMax === lvl ? "default" : "outline"}
-                  className="h-7 rounded-full px-2.5 text-xs"
-                  onClick={() => filters.setPriceMax(lvl)}
-                >
-                  {lvl === "all" ? "Mọi mức giá" : priceMaxLabel(lvl)}
-                </Button>
-              ))}
+              {([1, 2, 3] as const).map((lvl) => {
+                const active =
+                  lvl === 3
+                    ? filters.priceMax === "all" || filters.priceMax === 3
+                    : filters.priceMax === lvl
+                return (
+                  <Button
+                    key={String(lvl)}
+                    type="button"
+                    size="sm"
+                    variant={active ? "default" : "outline"}
+                    aria-pressed={active}
+                    className="h-7 rounded-full px-2.5 text-xs"
+                    onClick={() => filters.setPriceMax(lvl === 3 ? "all" : lvl)}
+                  >
+                    {priceMaxLabel(lvl)}
+                  </Button>
+                )
+              })}
             </div>
           </div>
 

@@ -66,6 +66,9 @@ export function PlaceDetailPage() {
     isPending: postsPending,
     isError: postsError,
     refetch: refetchPosts,
+    hasNextPage: postsHasNextPage,
+    isFetchingNextPage: postsFetchingNextPage,
+    fetchNextPage: fetchNextPosts,
   } = usePlacePosts(placeId)
   const posts = postsData?.pages.flatMap((page) => page.items) ?? []
   const {
@@ -202,7 +205,8 @@ export function PlaceDetailPage() {
                 Đánh giá{reviews && reviews.length > 0 ? ` (${reviews.length})` : ""}
               </TabsTrigger>
               <TabsTrigger value="posts">
-                Bài đăng check-in{posts.length > 0 ? ` (${posts.length})` : ""}
+                Bài đăng check-in
+                {posts.length > 0 ? ` (${posts.length}${postsHasNextPage ? "+" : ""})` : ""}
               </TabsTrigger>
             </TabsList>
 
@@ -236,6 +240,11 @@ export function PlaceDetailPage() {
                 postsError={postsError}
                 posts={posts}
                 refetchPosts={refetchPosts}
+                hasNextPage={postsHasNextPage}
+                isFetchingNextPage={postsFetchingNextPage}
+                onLoadMore={() => {
+                  fetchNextPosts().catch(() => {})
+                }}
               />
             </TabsContent>
           </Tabs>

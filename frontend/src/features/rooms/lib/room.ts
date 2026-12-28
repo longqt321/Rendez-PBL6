@@ -1,6 +1,6 @@
 import { parseNaturalFilterQuery } from "@rendez/schema"
 import { categoryLabel } from "@/features/places/lib/category-meta"
-import { priceLevelLabel } from "@/features/places/lib/price-level"
+import { priceMaxLabel } from "@/features/places/lib/price-level"
 import type { PlaceCategory } from "@/features/places/types/place"
 import { MAX_ROOM_KEYWORD_LENGTH } from "@/lib/constants"
 import type { Room, RoomProposal, RoomProposalField } from "../types/room"
@@ -34,11 +34,11 @@ export function describeProposal(proposal: Pick<RoomProposal, "kind" | "field" |
   const sign = proposal.kind === "include" ? "＋" : "－"
   if (proposal.field === "category")
     return `${sign} Loại hình: ${categoryLabel(proposal.value as PlaceCategory)}`
-  if (proposal.field === "district") return `${sign} Quận: ${proposal.value}`
+  if (proposal.field === "district") return `${sign} Khu vực: ${proposal.value}`
   if (proposal.field === "priceMax") {
     const level = Number(proposal.value)
 
-    const label = level === 1 || level === 2 || level === 3 ? priceLevelLabel(level) : "—"
+    const label = level === 1 || level === 2 || level === 3 ? priceMaxLabel(level) : "—"
     return `＋ Mức giá tối đa: ${label}`
   }
   return `${sign} Từ khoá: ${proposal.value}`
@@ -84,7 +84,7 @@ export function roomFilterChips(room: Room): RoomFilterChip[] {
       kind: "include",
       field: "priceMax",
       value: String(filter.priceMax),
-      label: `Tối đa ${priceLevelLabel(filter.priceMax)}`,
+      label: priceMaxLabel(filter.priceMax),
     })
   }
   for (const keyword of filter.includeKeywords) {

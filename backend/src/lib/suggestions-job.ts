@@ -1,4 +1,5 @@
 import { logger } from "./logger"
+import { toPrismaNotificationType } from "./enums"
 import { prisma } from "./prisma"
 import { rankPlaceSuggestions } from "./ranking"
 import { publishNotification } from "./notification-events"
@@ -57,7 +58,7 @@ export async function detectPlaceSuggestions(postId?: string): Promise<number> {
     const notification = await prisma.notification.create({
       data: {
         userId: post.authorId,
-        type: "place_suggestion" as never,
+        type: toPrismaNotificationType("place-suggestion"),
         payload: {
           postId: post.id,
           postCaption: post.caption,

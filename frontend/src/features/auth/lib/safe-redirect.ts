@@ -4,8 +4,14 @@ export function safeRedirectPath(raw: string | null | undefined): string | null 
   if (!raw) return null
   if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return null
 
-  // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f]/u.test(raw)) return null
+  if (
+    [...raw].some((char) => {
+      const code = char.charCodeAt(0)
+      return code <= 0x1f || code === 0x7f
+    })
+  ) {
+    return null
+  }
   if (
     AUTH_PATHS.some(
       (path) => raw === path || raw.startsWith(`${path}?`) || raw.startsWith(`${path}/`),

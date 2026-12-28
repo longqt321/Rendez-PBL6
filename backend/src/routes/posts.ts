@@ -68,6 +68,21 @@ function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown, fallback: string): 
   return parsed.data
 }
 
+async function requireAttachablePlace(placeId: string): Promise<void> {
+  const place = await prisma.place.findFirst({
+    where: {
+      id: placeId,
+      deletedAt: null,
+      publishedAt: { not: null },
+      status: { not: "closed" },
+    },
+    select: { id: true, moderationStatus: true },
+  })
+  if (!place || place.moderationStatus === "unpublish") {
+    throw new ApiError(400, "Địa điểm chưa được duyệt hoặc không công khai")
+  }
+}
+
 export function createPostsRouter() {
   const router = new Hono<AppEnv>()
 
@@ -131,11 +146,7 @@ export function createPostsRouter() {
       const userId = c.get("userId")
 
       if (input.placeId) {
-        const place = await prisma.place.findFirst({
-          where: { id: input.placeId, deletedAt: null },
-          select: { id: true },
-        })
-        if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
+        await requireAttachablePlace(input.placeId)
       }
 
       const images = validatePostImages(input.images, userId)
@@ -234,23 +245,12 @@ export function createPostsRouter() {
     if (!post) throw new ApiError(404, "Không tìm thấy bài đăng")
     if (post.authorId !== userId) throw new ApiError(403, "Không phải bài đăng của bạn")
 
-    let shouldPublishPlace = false
     if (placeId !== null) {
-      const place = await prisma.place.findFirst({
-        where: { id: placeId, deletedAt: null },
-        select: { id: true, publishedAt: true, moderationStatus: true },
-      })
-      if (!place || place.moderationStatus === "unpublish") {
-        throw new ApiError(404, "Không tìm thấy địa điểm")
-      }
-      shouldPublishPlace = place.publishedAt === null
+      await requireAttachablePlace(placeId)
     }
 
     await prisma.$transaction([
       prisma.post.update({ where: { id: postId }, data: { placeId } }),
-      ...(placeId !== null && shouldPublishPlace
-        ? [prisma.place.update({ where: { id: placeId }, data: { publishedAt: new Date() } })]
-        : []),
       prisma.notification.updateMany({
         where: {
           userId: post.authorId,
@@ -261,7 +261,7 @@ export function createPostsRouter() {
       }),
     ])
 
-    if (shouldPublishPlace) {
+    if (placeId !== null) {
       invalidateSuggestionCache()
     }
     invalidatePlacesReadCaches()
@@ -306,6 +306,7 @@ export function createPostsRouter() {
     }
 
     if (liked) await recordEvent({ eventType: "post_like", userId, postId, placeId: post.placeId })
+    publicPostsCache.clear()
 
     const updated = await findPost(postId, userId)
     if (!updated) throw new ApiError(404, "Không tìm thấy bài đăng")
@@ -342,7 +343,7 @@ export function createPostsRouter() {
     return c.json(updated)
   })
 
-  registerPostCommentRoutes(router, actorOf)
+  registerPostCommentRoutes(router, actorOf, () => publicPostsCache.clear())
 
   return router
 }

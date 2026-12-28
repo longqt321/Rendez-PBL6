@@ -18,6 +18,8 @@ export interface DiscoverFilters {
 
   coords?: { lat: number; lng: number }
 
+  roomCode?: string
+
   room?: {
     categories: PlaceCategory[]
     excludedCategories: PlaceCategory[]

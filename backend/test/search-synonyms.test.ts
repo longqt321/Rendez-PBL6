@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { allSynonyms, normalizeSearchText, synonymVariants } from "../src/lib/search-synonyms"
 
-
 describe("normalizeSearchText", () => {
   test("bỏ dấu, đ→d, lowercase, dấu câu → khoảng trắng, gộp space", () => {
     expect(normalizeSearchText("Cà Phê Trung")).toBe("ca phe trung")

@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser, type TestUser } from "./helpers/auth"
 
-
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 let userA: TestUser
@@ -37,7 +36,6 @@ afterAll(async () => {
 
 describe("Synced Location — Isolation & Boundary Cases", () => {
   test("BVA: /me/location PUT/GET/DELETE cô lập hoàn toàn giữa User A và User B, chặn tọa độ & accuracy ngoài biên", async () => {
-
     expect(
       (
         await req(
@@ -57,14 +55,12 @@ describe("Synced Location — Isolation & Boundary Cases", () => {
       ).status,
     ).toBe(400)
 
-
     const putA = await req(
       "/api/v1/me/location",
       { method: "PUT", body: JSON.stringify({ lat: 16.061, lng: 108.221, accuracy: 25 }) },
       userA.cookie,
     )
     expect(putA.status).toBe(200)
-
 
     const getA = await req("/api/v1/me/location", {}, userA.cookie)
     expect(getA.status).toBe(200)
@@ -75,7 +71,6 @@ describe("Synced Location — Isolation & Boundary Cases", () => {
     expect(getB.status).toBe(200)
     const locB = (await getB.json()) as { location: unknown }
     expect(locB.location).toBeNull()
-
 
     expect((await req("/api/v1/me/location", { method: "DELETE" }, userA.cookie)).status).toBe(200)
     const getAfterDel = await req("/api/v1/me/location", {}, userA.cookie)

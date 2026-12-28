@@ -3,7 +3,6 @@ import { pageSchema, userProfileSchema, userSuggestionsSchema } from "@rendez/sc
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -24,7 +23,6 @@ afterAll(async () => {
 }, 60_000)
 
 const userPageSchema = pageSchema(userProfileSchema)
-
 
 const suffix = Math.random().toString(36).slice(2, 8)
 
@@ -48,7 +46,6 @@ describe("GET /users", () => {
   })
 
   test("tìm không dấu khớp tên có dấu", async () => {
-
     await app.request("/api/v1/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -106,7 +103,6 @@ describe("GET /users", () => {
   })
 
   test("cursor keyset: trang sau chỉ gồm người cũ hơn mốc cursor", async () => {
-
     const rows = await prisma.$queryRaw<{ id: string; created_at: Date }[]>`
       SELECT id, created_at FROM users ORDER BY created_at DESC, id DESC LIMIT 5
     `
@@ -130,7 +126,6 @@ describe("GET /users", () => {
   })
 
   test("đăng nhập rồi tìm: isMe đúng cho chính mình", async () => {
-
     const { cookie } = await registerVerifiedUser(app, prisma, {
       name: "Tôi Tìm Kiếm",
       email: `me_search_${suffix}@rendez.test`,
@@ -147,14 +142,12 @@ describe("GET /users", () => {
   })
 })
 
-
 describe("GET /users/suggestions", () => {
   let viewer: { cookie: string; id: string }
   let shared: { cookie: string; id: string }
   let mutual: { cookie: string; id: string }
   let followed: { cookie: string; id: string }
   let removed: { cookie: string; id: string }
-
 
   const ip = (index: number) => ({ "X-Forwarded-For": `10.88.0.${index}` })
 
@@ -185,7 +178,6 @@ describe("GET /users/suggestions", () => {
       headers: ip(5),
     })
 
-
     const place = await prisma.place.findFirst({
       where: { publishedAt: { not: null }, deletedAt: null },
       select: { id: true },
@@ -198,7 +190,6 @@ describe("GET /users/suggestions", () => {
     await prisma.review.create({
       data: { placeId, authorId: shared.id, tier: "good", content: "Ổn" },
     })
-
 
     const post = await prisma.post.findFirst({
       where: { deletedAt: null },
@@ -215,7 +206,6 @@ describe("GET /users/suggestions", () => {
       })
     }
 
-
     await prisma.follow.createMany({
       data: [
         { followerId: viewer.id, followingId: followed.id },
@@ -223,7 +213,6 @@ describe("GET /users/suggestions", () => {
       ],
       skipDuplicates: true,
     })
-
 
     await prisma.review.create({
       data: { placeId, authorId: removed.id, tier: "ok", content: "Tạm" },
@@ -286,8 +275,6 @@ describe("GET /users/suggestions", () => {
       items: { user: { id: string }; reason: string }[]
     }
     const reasonById = new Map(body.items.map((item) => [item.user.id, item.reason]))
-
-
 
     expect(reasonById.get(shared.id)).toBe("Cùng quan tâm 1 quán")
     expect(reasonById.get(mutual.id)).toBe("Có 1 người theo dõi chung")

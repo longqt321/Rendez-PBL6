@@ -74,7 +74,7 @@ export async function findProfileByHandle(
   viewerId: string | null,
 ): Promise<ReturnType<typeof toUserProfile> | null> {
   const row = await prisma.user.findFirst({
-    where: { handle, deletedAt: null },
+    where: { handle: { equals: handle, mode: "insensitive" }, deletedAt: null },
     select: PROFILE_SELECT,
   })
   return row ? countProfile(row.id, viewerId, row) : null

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Biểu đồ Hoạt động Luồng Đăng bài và Phát hiện Địa điểm</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -12,9 +12,9 @@
       --color-ink:    #0f172a;
       --color-muted:  #334155;
       --color-accent: #b8441e;
-      --font-sans:    'Geist', system-ui, sans-serif;
-      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
-      --font-mono:    'Geist Mono', ui-monospace, monospace;
+      --font-sans:    'Be Vietnam Pro', system-ui, sans-serif;
+      --font-serif:   'Be Vietnam Pro', system-ui, sans-serif;
+      --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     body {
       font-family: var(--font-sans);
@@ -29,7 +29,7 @@
     .frame { max-width: 1280px; width: 100%; }
     .diagram-container { width: 100%; overflow-x: auto; }
     .eyebrow {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 0.72rem;
       font-weight: 500;
       letter-spacing: 0.16em;
@@ -75,78 +75,78 @@
 
         <line x1="364" y1="520" x2="520" y2="520" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="386" y="496" width="112" height="16" rx="2" fill="#ffffff"/>
-        <text x="442" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TOP 3 ỨNG VIÊN</text>
+        <text x="442" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TOP 3 ỨNG VIÊN</text>
 
         <line x1="632" y1="460" x2="632" y2="380" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
         <rect x="644" y="412" width="76" height="16" rx="2" fill="#ffffff"/>
-        <text x="682" y="424" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CÓ (&gt;0)</text>
+        <text x="682" y="424" fill="#b8441e" font-size="13" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">CÓ (&gt;0)</text>
 
         <line x1="744" y1="520" x2="924" y2="520" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
         <rect x="780" y="496" width="108" height="16" rx="2" fill="#ffffff"/>
-        <text x="834" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG KHỚP</text>
+        <text x="834" y="508" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">KHÔNG KHỚP</text>
 
         <line x1="632" y1="268" x2="632" y2="208" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
 
         <line x1="744" y1="148" x2="904" y2="148" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
         <rect x="770" y="124" width="108" height="16" rx="2" fill="#ffffff"/>
-        <text x="824" y="136" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">COMMIT OK</text>
+        <text x="824" y="136" fill="#b8441e" font-size="13" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">COMMIT OK</text>
 
         <path d="M 632,88 V 56 Q 632,48 640,48 H 1228 Q 1236,48 1236,56 V 512 Q 1236,520 1228,520 H 1204" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
         <rect x="852" y="28" width="196" height="16" rx="2" fill="#ffffff"/>
-        <text x="950" y="40" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">P2002 TRÙNG POST_ID (SKIP)</text>
+        <text x="950" y="40" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">P2002 TRÙNG POST_ID (SKIP)</text>
 
         <line x1="1064" y1="200" x2="1064" y2="292" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
 
         <rect x="60" y="56" width="304" height="52" rx="26" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="212" y="87" fill="#0f172a" font-size="17.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">enqueuePlaceDetect / Cron */5p</text>
+        <text x="212" y="87" fill="#0f172a" font-size="17.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">enqueuePlaceDetect / Cron */5p</text>
 
         <rect x="60" y="160" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
-        <text x="212" y="196" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Quét bài viết chưa gắn quán</text>
-        <text x="212" y="218" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">place_id IS NULL · psn IS NULL</text>
-        <text x="212" y="236" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Advisory lock 71001 · tối đa 50 bài</text>
+        <text x="212" y="196" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Quét bài viết chưa gắn quán</text>
+        <text x="212" y="218" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">place_id IS NULL · psn IS NULL</text>
+        <text x="212" y="236" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Advisory lock 71001 · tối đa 50 bài</text>
 
         <rect x="60" y="316" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
-        <text x="212" y="352" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chuẩn hóa Caption &amp; Tải Ứng viên</text>
-        <text x="212" y="374" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">normalizeCaption(post.caption)</text>
-        <text x="212" y="392" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Đối chiếu danh mục 1.729 địa điểm</text>
+        <text x="212" y="352" fill="#0f172a" font-size="18" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Chuẩn hóa Caption &amp; Tải Ứng viên</text>
+        <text x="212" y="374" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">normalizeCaption(post.caption)</text>
+        <text x="212" y="392" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Đối chiếu danh mục 1.729 địa điểm</text>
 
         <rect x="60" y="472" width="304" height="96" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
-        <text x="212" y="508" fill="#0f172a" font-size="17.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chấm điểm rankPlaceSuggestions</text>
-        <text x="212" y="530" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Khớp tên quán, đường, từ khóa</text>
-        <text x="212" y="548" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chọn tối đa 3 quán + lý do khớp</text>
+        <text x="212" y="508" fill="#0f172a" font-size="17.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Chấm điểm rankPlaceSuggestions</text>
+        <text x="212" y="530" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Khớp tên quán, đường, từ khóa</text>
+        <text x="212" y="548" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Chọn tối đa 3 quán + lý do khớp</text>
 
         <polygon points="632,460 744,520 632,580 520,520" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
-        <text x="632" y="516" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Có gợi ý &gt; 0?</text>
-        <text x="632" y="536" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">ranked.length</text>
+        <text x="632" y="516" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Có gợi ý &gt; 0?</text>
+        <text x="632" y="536" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">ranked.length</text>
 
         <rect x="472" y="268" width="320" height="112" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.0"/>
         <rect x="484" y="278" width="76" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
-        <text x="522" y="289" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ATOMIC TX</text>
-        <text x="632" y="320" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ghi Notification + Dấu Idempotent</text>
-        <text x="632" y="342" fill="#1e293b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">1. INSERT notifications (place-suggestion)</text>
-        <text x="632" y="360" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">2. INSERT psn (PK = post_id)</text>
+        <text x="522" y="289" fill="#b8441e" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">ATOMIC TX</text>
+        <text x="632" y="320" fill="#0f172a" font-size="18" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Ghi Notification + Dấu Idempotent</text>
+        <text x="632" y="342" fill="#1e293b" font-size="12" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">1. INSERT notifications (place-suggestion)</text>
+        <text x="632" y="360" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">2. INSERT psn (PK = post_id)</text>
 
         <polygon points="632,88 744,148 632,208 520,148" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
-        <text x="632" y="144" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Commit thành công?</text>
-        <text x="632" y="164" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">kiểm tra P2002</text>
+        <text x="632" y="144" fill="#0f172a" font-size="18" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Commit thành công?</text>
+        <text x="632" y="164" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">kiểm tra P2002</text>
 
         <rect x="904" y="96" width="300" height="104" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.9"/>
-        <text x="1054" y="136" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phát SSE publishNotification</text>
-        <text x="1054" y="160" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Chỉ phát SAU khi TX commit</text>
-        <text x="1054" y="178" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">pg_notify → Tác giả bài đăng</text>
+        <text x="1054" y="136" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Phát SSE publishNotification</text>
+        <text x="1054" y="160" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Chỉ phát SAU khi TX commit</text>
+        <text x="1054" y="178" fill="#1e293b" font-size="13" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">pg_notify → Tác giả bài đăng</text>
 
         <rect x="924" y="292" width="280" height="52" rx="26" fill="#ffffff" stroke="#b8441e" stroke-width="1.8"/>
-        <text x="1064" y="323" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hoàn tất (created += 1)</text>
+        <text x="1064" y="323" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Hoàn tất (created += 1)</text>
 
         <rect x="924" y="492" width="280" height="56" rx="28" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
-        <text x="1064" y="525" fill="#1e293b" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bỏ qua an toàn (Idempotent)</text>
+        <text x="1064" y="525" fill="#1e293b" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Bỏ qua an toàn (Idempotent)</text>
 
         <line x1="40" y1="648" x2="1240" y2="648" stroke="#64748b" stroke-width="1.2"/>
-        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH</text>
+        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" letter-spacing="0.12em">CHÚ THÍCH</text>
         <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.5"/>
-        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Giao dịch nguyên tử chống tạo thông báo trùng theo post_id</text>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Giao dịch nguyên tử chống tạo thông báo trùng theo post_id</text>
         <line x1="600" y1="672" x2="634" y2="672" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <text x="644" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Nhánh bỏ qua khi không khớp hoặc đã xử lý (P2002)</text>
+        <text x="644" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Nhánh bỏ qua khi không khớp hoặc đã xử lý (P2002)</text>
       </svg>
     </div>
   </div>

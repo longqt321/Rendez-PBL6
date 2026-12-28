@@ -11,7 +11,9 @@ Monorepo TypeScript: React 19 + Vite + Hono + Bun + PostgreSQL 17 (pgvector) + R
 - `frontend/`: SPA React 19, giao diện người dùng và Cổng quản trị 5 tab.
 - `backend/`: API Hono trên Bun, Prisma 7 + Kysely, Better Auth, 4 cron `croner` với advisory lock, SSE qua Postgres `LISTEN/NOTIFY`.
 - `packages/schema/`: schema Zod dùng chung hai đầu.
-- `ml-service/`: dịch vụ embedding `bge-m3` và script huấn luyện/đánh giá.
+- `ml-service/`: dịch vụ embedding `bge-m3` (FastAPI + ONNX) và script huấn luyện/đánh giá.
+- `data/`: corpus địa điểm `places.json` và ảnh nguồn.
+- `scripts/`: kiểm tra cụm từ cấm, load test và tiện ích dữ liệu.
 - `deploy/`: compose production, Caddy, script backup.
 - `docs/bao-cao/`: báo cáo đồ án và artifact đo lường.
 
@@ -24,8 +26,9 @@ bun install
 bun run db:up        # Postgres 17 + Redis 7
 bun run db:migrate   # chạy migration
 bun run db:seed      # nạp corpus 1.729 địa điểm (idempotent)
+bun run db:seed:demo # nạp thêm persona demo (SEED_RICH_DEMO=true)
 cd backend && bun run scripts/embed-places.ts   # nạp vector bge-m3
-bun run dev:api      # API tại :8000, cần backend/.env
+bun run dev:api      # API tại :8000, cần backend/.env (xem backend/.env.example)
 bun run dev          # frontend tại :5173
 ```
 
@@ -42,7 +45,7 @@ cd frontend && bun run dev:mock
 | `bun run test:api`             | tích hợp backend, mỗi tệp một Testcontainer PostgreSQL                          |
 | `bun run e2e`                  | Playwright project `mock`                                                       |
 | `bun run build:all`            | build production frontend và backend                                            |
-| `docker compose up -d --build` | full stack: postgres, redis, migrate, api, web                                  |
+| `docker compose up -d --build` | full stack: postgres, redis, migrate, api, ml-service, web                       |
 
 ## Quy mô hiện hành
 

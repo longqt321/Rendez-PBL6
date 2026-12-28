@@ -46,6 +46,7 @@ import { createRoomEventNotification } from "../lib/notifications"
 import {
   addProposal,
   applyProposalToFilter,
+  createEmptyFilter,
   createRoom,
   describeProposal,
   findRoomByCode,
@@ -80,6 +81,18 @@ const EVENTS_RATE_LIMIT = {
   windowSeconds: 60,
   byUser: true,
 } as const
+const MUTATION_RATE_LIMIT = rateLimit({
+  scope: "rooms-mutate",
+  limit: 120,
+  windowSeconds: 60,
+  byUser: true,
+})
+const CREATE_RATE_LIMIT = rateLimit({
+  scope: "rooms-create",
+  limit: 20,
+  windowSeconds: 3600,
+  byUser: true,
+})
 
 function requireCode(raw: string | undefined): string {
   const code = (raw ?? "").toUpperCase()
@@ -172,7 +185,7 @@ export function createRoomsRouter() {
     return c.json({ items })
   })
 
-  router.post("/rooms", requireAuth, async (c) => {
+  router.post("/rooms", requireAuth, CREATE_RATE_LIMIT, async (c) => {
     const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = createRoomInputSchema.safeParse(raw ?? {})
     if (!parsed.success) {
@@ -202,7 +215,33 @@ export function createRoomsRouter() {
   router.get("/rooms/:code", rateLimit(READ_RATE_LIMIT), async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
-    return c.json(await roomDtoFor(c, room))
+    const viewer = await getViewer(c)
+    const actor = tryResolveRoomActor(c, room, viewer)
+    if (actor) {
+      return c.json(await toRoomDtoAsync(room, viewer?.id ?? null, actor.memberId))
+    }
+    return c.json({
+      id: room.id,
+      code: room.code,
+      name: room.name,
+      phase: room.phase,
+      votingMode: room.votingMode,
+      votingDeadlineAt: null,
+      winnerPlaceId: null,
+      lockedAt: null,
+      members: [],
+      proposals: [],
+      candidates: [],
+      voteSummaries: [],
+      votingProgress: {
+        votedMemberIds: [],
+        totalActiveMembers: room.members.length,
+        matchedCandidateIds: [],
+      },
+      filter: createEmptyFilter(),
+      createdAt: room.createdAt.toISOString(),
+      memberCount: room.members.length,
+    })
   })
 
   router.post("/rooms/:code/join", rateLimit(JOIN_RATE_LIMIT), async (c) => {
@@ -238,7 +277,7 @@ export function createRoomsRouter() {
     })
   })
 
-  router.post("/rooms/:code/proposals", async (c) => {
+  router.post("/rooms/:code/proposals", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -263,7 +302,7 @@ export function createRoomsRouter() {
     return c.json(await roomDtoFor(c, updated), 201)
   })
 
-  router.post("/rooms/:code/filter", async (c) => {
+  router.post("/rooms/:code/filter", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     await resolveRoomActor(c, room)
@@ -282,7 +321,7 @@ export function createRoomsRouter() {
     return c.json(await roomDtoFor(c, updated))
   })
 
-  router.post("/rooms/:code/proposals/:proposalId/apply", async (c) => {
+  router.post("/rooms/:code/proposals/:proposalId/apply", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const proposalId = c.req.param("proposalId") ?? ""
     requireUuid(proposalId, "Không tìm thấy đề xuất")
@@ -296,6 +335,9 @@ export function createRoomsRouter() {
     }
 
     const applied = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
+      `
       const result = await tx.roomProposal.updateMany({
         where: { id: proposalId, roomId: room.id, status: "open" },
         data: { status: "applied", appliedBy: actor.memberId, appliedAt: new Date() },
@@ -310,7 +352,7 @@ export function createRoomsRouter() {
       })
       await tx.room.update({
         where: { id: room.id },
-        data: { filter: serializeRoomFilter(filter) },
+        data: { filter: serializeRoomFilter(filter), version: { increment: 1 } },
       })
       return true
     })
@@ -329,7 +371,7 @@ export function createRoomsRouter() {
     })
   })
 
-  router.post("/rooms/:code/proposals/:proposalId/dismiss", async (c) => {
+  router.post("/rooms/:code/proposals/:proposalId/dismiss", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const proposalId = c.req.param("proposalId") ?? ""
     requireUuid(proposalId, "Không tìm thấy đề xuất")
@@ -353,7 +395,7 @@ export function createRoomsRouter() {
     return c.json(await roomDtoFor(c, updated))
   })
 
-  router.delete("/rooms/:code/members/:memberId", async (c) => {
+  router.delete("/rooms/:code/members/:memberId", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -367,12 +409,43 @@ export function createRoomsRouter() {
       throw new ApiError(403, "Chỉ chủ phòng mới được cho người khác rời phòng")
     }
 
-    await prisma.roomMember.deleteMany({ where: { id: target.id, roomId: room.id } })
+    const deletedRoom = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
+      `
+      await tx.roomMember.deleteMany({ where: { id: target.id, roomId: room.id } })
+      if (target.userId !== null && target.userId === room.ownerId) {
+        const nextOwner = await tx.roomMember.findFirst({
+          where: { roomId: room.id, userId: { not: null } },
+          orderBy: { joinedAt: "asc" },
+          select: { userId: true },
+        })
+        if (nextOwner?.userId) {
+          await tx.room.update({
+            where: { id: room.id },
+            data: { ownerId: nextOwner.userId, version: { increment: 1 } },
+          })
+          return false
+        }
+        await tx.room.delete({ where: { id: room.id } })
+        return true
+      }
+      await tx.room.update({
+        where: { id: room.id },
+        data: { version: { increment: 1 } },
+      })
+      return false
+    })
     if (actor.memberId === target.id) {
       clearRoomTokenCookie(c, code)
-      clearActiveRoomCookie(c)
+      if (readActiveRoomCookie(c)?.code === code) {
+        clearActiveRoomCookie(c)
+      }
     }
     await clearRoomMemberLocation(code, target.id)
+    if (deletedRoom) {
+      return c.body(null, 204)
+    }
 
     const updated = await loadRoom(code)
     publishRoom(code)
@@ -380,7 +453,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, null))
   })
 
-  router.patch("/rooms/:code/me/location", async (c) => {
+  router.patch("/rooms/:code/me/location", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -408,7 +481,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
   })
 
-  router.delete("/rooms/:code/proposals/:proposalId", async (c) => {
+  router.delete("/rooms/:code/proposals/:proposalId", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -432,7 +505,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
   })
 
-  router.post("/rooms/:code/candidates", async (c) => {
+  router.post("/rooms/:code/candidates", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -443,13 +516,13 @@ export function createRoomsRouter() {
       throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu ứng viên không hợp lệ")
     }
 
-    const updated = await addRoomCandidate(code, actor.memberId, parsed.data.placeId, actor.isOwner)
+    const updated = await addRoomCandidate(code, actor.memberId, parsed.data.placeId)
     if (!updated) throw new ApiError(404, "Không tìm thấy phòng")
     const viewer = await getViewer(c)
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId), 201)
   })
 
-  router.delete("/rooms/:code/candidates/:candidateId", async (c) => {
+  router.delete("/rooms/:code/candidates/:candidateId", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -463,7 +536,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
   })
 
-  router.post("/rooms/:code/voting/start", requireAuth, async (c) => {
+  router.post("/rooms/:code/voting/start", requireAuth, MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const raw = await c.req.json<unknown>().catch(() => null)
     const parsed = startRoomVotingInputSchema.safeParse(raw)
@@ -497,7 +570,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, userId, actor?.memberId ?? null))
   })
 
-  router.post("/rooms/:code/votes", async (c) => {
+  router.post("/rooms/:code/votes", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -514,7 +587,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
   })
 
-  router.post("/rooms/:code/voting/finalize", requireAuth, async (c) => {
+  router.post("/rooms/:code/voting/finalize", requireAuth, MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = finalizeRoomVotingInputSchema.safeParse(raw ?? {})
@@ -533,7 +606,7 @@ export function createRoomsRouter() {
         userId: memberUserId,
         roomCode: updated.code,
         roomName: updated.name,
-        eventType: "voting_started",
+        eventType: "room_finalized",
       }).catch((err) =>
         logger.warn({ err, roomCode: updated.code, memberUserId }, "Tạo thông báo phòng thất bại"),
       )
@@ -546,13 +619,13 @@ export function createRoomsRouter() {
   router.get("/rooms/:code/recommendations", rateLimit(READ_RATE_LIMIT), async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
+    const actor = await resolveRoomActor(c, room)
     const viewer = await getViewer(c)
-    const actor = tryResolveRoomActor(c, room, viewer)
-    const result = await getRoomRecommendations(room, viewer?.id ?? null, actor?.memberId ?? null)
+    const result = await getRoomRecommendations(room, viewer?.id ?? null, actor.memberId)
     return c.json(result)
   })
 
-  router.post("/rooms/:code/quick-vote", async (c) => {
+  router.post("/rooms/:code/quick-vote", MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const room = await loadRoom(code)
     const actor = await resolveRoomActor(c, room)
@@ -567,7 +640,7 @@ export function createRoomsRouter() {
     return c.json(await toRoomDtoAsync(updated, viewer?.id ?? null, actor.memberId))
   })
 
-  router.post("/rooms/:code/quick-pick", requireAuth, async (c) => {
+  router.post("/rooms/:code/quick-pick", requireAuth, MUTATION_RATE_LIMIT, async (c) => {
     const code = requireCode(c.req.param("code"))
     const raw = await c.req.json<unknown>().catch(() => ({}))
     const parsed = quickPickRoomInputSchema.safeParse(raw ?? {})

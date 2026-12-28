@@ -345,7 +345,7 @@ export function SettingsPage() {
                 <FieldContent>
                   <FieldLabel htmlFor="settings-private">Hồ sơ riêng tư</FieldLabel>
                   <FieldDescription>
-                    Chỉ người theo dõi mới xem được bài đăng của bạn.
+                    Chỉ mình bạn xem được bài đăng và bộ sưu tập của mình.
                   </FieldDescription>
                 </FieldContent>
                 <Controller

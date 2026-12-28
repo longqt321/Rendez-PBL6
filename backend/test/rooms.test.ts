@@ -125,10 +125,23 @@ describe("phòng lọc nhóm", () => {
     expect(roomSchema.safeParse(body).success).toBe(true)
   })
 
-  test("guest GET phòng không thấy isMe (không có token/session)", async () => {
+  test("guest GET phòng chỉ nhận preview an toàn (không thành viên/vị trí/phiếu/đề xuất)", async () => {
     const res = await call(`/api/v1/rooms/${code}`)
-    const body = (await res.json()) as RoomBody
-    expect(body.members.every((member) => member.isMe === false)).toBe(true)
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      name: string
+      memberCount: number
+      members: unknown[]
+      proposals: unknown[]
+      candidates: unknown[]
+      voteSummaries: unknown[]
+    }
+    expect(body.name).toBe("Ăn tối nhóm")
+    expect(body.memberCount).toBe(1)
+    expect(body.members).toEqual([])
+    expect(body.proposals).toEqual([])
+    expect(body.candidates).toEqual([])
+    expect(body.voteSummaries).toEqual([])
   })
 
   test("guest join không cần tài khoản, nhận token đúng một lần", async () => {
@@ -286,7 +299,9 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("áp đề xuất đã xử lý → 409 (CAS)", async () => {
-    const room = (await (await call(`/api/v1/rooms/${code}`)).json()) as RoomBody
+    const room = (await (
+      await call(`/api/v1/rooms/${code}`, { cookie: ownerCookie })
+    ).json()) as RoomBody
     const applied = room.proposals.find((item) => item.status === "applied")!
     const res = await call(`/api/v1/rooms/${code}/proposals/${applied.id}/apply`, {
       method: "POST",
@@ -303,7 +318,9 @@ describe("phòng lọc nhóm", () => {
     const second = (await joined.json()) as JoinBody
     const secondCookie = roomCookie(joined, code)
 
-    const open = (await (await call(`/api/v1/rooms/${code}`)).json()) as RoomBody
+    const open = (await (
+      await call(`/api/v1/rooms/${code}`, { cookie: ownerCookie })
+    ).json()) as RoomBody
     const openProposal = open.proposals.find((item) => item.status === "open")!
 
     const applyOther = await call(`/api/v1/rooms/${code}/proposals/${openProposal.id}/apply`, {
@@ -349,7 +366,9 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("dismiss đề xuất mở → status dismissed, filter không đổi", async () => {
-    const before = (await (await call(`/api/v1/rooms/${code}`)).json()) as RoomBody
+    const before = (await (
+      await call(`/api/v1/rooms/${code}`, { cookie: ownerCookie })
+    ).json()) as RoomBody
     const add = await call(`/api/v1/rooms/${code}/proposals`, {
       method: "POST",
       cookie: guestCookie,
@@ -370,7 +389,9 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("rời phòng xoá thành viên và đề xuất của họ, xoá cookie", async () => {
-    const before = (await (await call(`/api/v1/rooms/${code}`)).json()) as RoomBody
+    const before = (await (
+      await call(`/api/v1/rooms/${code}`, { cookie: ownerCookie })
+    ).json()) as RoomBody
     expect(before.proposals.some((item) => item.memberId === guestMemberId)).toBe(true)
 
     const leave = await call(`/api/v1/rooms/${code}/members/${guestMemberId}`, {

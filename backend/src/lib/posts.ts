@@ -89,7 +89,14 @@ function basePostsQuery(viewerId: string | null) {
   return db
     .selectFrom("posts as p")
     .innerJoin("users as u", "u.id", "p.author_id")
-    .leftJoin("places as pl", "pl.id", "p.place_id")
+    .leftJoin("places as pl", (join) =>
+      join.onRef("pl.id", "=", "p.place_id").on("pl.status", "!=", "closed"),
+    )
+    .where(
+      viewerId
+        ? sql<boolean>`(u.private_profile = false OR p.author_id = ${viewerId}::uuid)`
+        : sql<boolean>`u.private_profile = false`,
+    )
     .select([
       "p.id",
       "p.caption",

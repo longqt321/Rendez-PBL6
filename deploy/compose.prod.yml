@@ -1,15 +1,8 @@
-
-
-
-
-
-
-
-
-
-
-
-
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   postgres:
@@ -21,9 +14,6 @@ services:
     cpus: '3.5'
     mem_limit: 1536m
     memswap_limit: 1536m
-
-
-
     networks:
       - rendez_net
 
@@ -37,34 +27,28 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD phải được đặt}@postgres:5432/${POSTGRES_DB:-rendez}
       SEED_MODE: prod
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_RICH_DEMO: ${SEED_RICH_DEMO:-}
     networks:
       - rendez_net
 
   api:
     environment:
       NODE_ENV: production
-
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET phải được đặt}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL phải là URL công khai}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS phải là origin của FE}
-
-
-
       APP_ORIGIN: ${APP_ORIGIN:?APP_ORIGIN phải là URL public https của FE}
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD phải được đặt}@postgres:5432/${POSTGRES_DB:-rendez}
-
-
       TRUSTED_PROXIES: "172.30.0.2"
-
-
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
-
-
-
     ports: !override []
     volumes:
       - api_data:/app/backend/data
@@ -84,23 +68,41 @@ services:
       - rendez_net
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     container_name: rendez-caddy
     restart: unless-stopped
+    environment:
+      RENDEZ_DOMAIN: ${RENDEZ_DOMAIN:-rendez.example.com}
     ports:
       - "80:80"
       - "443:443"
-    deploy:
-      resources:
-        limits:
-          cpus: '1.5'
-          memory: 256M
+    cpus: '1.5'
+    mem_limit: 256m
+    memswap_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+      - /run:rw,noexec,nosuid,nodev,size=4m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     volumes:
-
-
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-
-
       - ./frontend/dist:/srv/web:ro
       - caddy_data:/data
       - caddy_config:/config
@@ -111,16 +113,13 @@ services:
       rendez_net:
         ipv4_address: 172.30.0.2
 
-
-
-
-
-
-
-
   web:
-    entrypoint: ["true"]
-    restart: "no"
+    profiles: ["disabled"]
+
+  tailscale:
+    depends_on: !reset {}
+    networks:
+      - rendez_net
 
 networks:
   rendez_net:

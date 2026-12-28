@@ -183,7 +183,7 @@ export function EditPlaceSheet({
               </Field>
 
               <Field>
-                <FieldLabel>Quận</FieldLabel>
+                <FieldLabel>Phường / Xã</FieldLabel>
                 <ToggleGroup
                   value={[district || "none"]}
                   onValueChange={(next) => {

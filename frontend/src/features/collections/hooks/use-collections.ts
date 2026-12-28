@@ -20,13 +20,23 @@ export function userCollectionsQueryKey(handle: string) {
   return ["users", handle, "collections"] as const
 }
 
+function invalidateAllUserCollections(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({
+    queryKey: ["users"],
+    predicate: (query) => query.queryKey[2] === "collections",
+  })
+}
+
 export function useCreateCollection() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (input: CreateCollectionInput) => createCollection(input),
-    onSuccess: () => {
+    onSuccess: (collection) => {
       void queryClient.invalidateQueries({ queryKey: collectionsQueryKey() })
+      void queryClient.invalidateQueries({
+        queryKey: userCollectionsQueryKey(collection.owner.handle),
+      })
     },
   })
 }
@@ -56,6 +66,7 @@ export function useDeleteCollection() {
         items?.filter((item) => item.id !== id),
       )
       void queryClient.invalidateQueries({ queryKey: collectionsQueryKey() })
+      invalidateAllUserCollections(queryClient)
     },
   })
 }
@@ -71,6 +82,9 @@ export function useSetCollectionPlace() {
       void queryClient.invalidateQueries({ queryKey: collectionsQueryKey() })
 
       void queryClient.invalidateQueries({ queryKey: savedPlacesQueryKey })
+      void queryClient.invalidateQueries({
+        queryKey: userCollectionsQueryKey(collection.owner.handle),
+      })
     },
   })
 }
@@ -111,6 +125,7 @@ export function useSetCollectionLike(id: string) {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["collections", id] })
+      invalidateAllUserCollections(queryClient)
     },
   })
 }
@@ -139,6 +154,9 @@ export function useReorderCollectionPlaces(id: string) {
     onSuccess: (collection) => {
       queryClient.setQueryData<Collection>(["collections", collection.id], collection)
       void queryClient.invalidateQueries({ queryKey: collectionsQueryKey() })
+      void queryClient.invalidateQueries({
+        queryKey: userCollectionsQueryKey(collection.owner.handle),
+      })
     },
   })
 }

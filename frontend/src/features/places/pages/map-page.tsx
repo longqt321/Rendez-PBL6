@@ -140,6 +140,7 @@ export function MapPage() {
     view.serverFilters.district ?? "all",
     view.serverFilters.query,
     view.serverFilters.priceMax ?? "all",
+    view.serverFilters.openNow ? "open" : "any",
     JSON.stringify(view.serverFilters.room ?? null),
   ].join("|")
   const isNearbyActive = view.filters.isNearbyActive

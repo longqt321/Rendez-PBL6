@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kiến trúc Proxy Bản đồ có Bộ nhớ đệm và Chịu lỗi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -12,9 +12,9 @@
       --color-ink:    #0f172a;
       --color-muted:  #334155;
       --color-accent: #b8441e;
-      --font-sans:    'Geist', system-ui, sans-serif;
-      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
-      --font-mono:    'Geist Mono', ui-monospace, monospace;
+      --font-sans:    'Be Vietnam Pro', system-ui, sans-serif;
+      --font-serif:   'Be Vietnam Pro', system-ui, sans-serif;
+      --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     body {
       font-family: var(--font-sans);
@@ -29,7 +29,7 @@
     .frame { max-width: 1280px; width: 100%; }
     .diagram-container { width: 100%; overflow-x: auto; }
     .eyebrow {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 0.72rem;
       font-weight: 500;
       letter-spacing: 0.16em;
@@ -71,75 +71,75 @@
 
         <rect x="40" y="36" width="540" height="568" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2"/>
         <rect x="52" y="40" width="232" height="16" rx="2" fill="#ffffff"/>
-        <text x="168" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">TẦNG CACHE CỤC BỘ (L1 + L2)</text>
+        <text x="168" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" letter-spacing="0.1em">TẦNG CACHE CỤC BỘ (L1 + L2)</text>
 
         <rect x="644" y="36" width="596" height="568" rx="8" fill="rgba(30,36,51,0.02)" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4"/>
         <rect x="656" y="40" width="284" height="16" rx="2" fill="#ffffff"/>
-        <text x="798" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">UPSTREAM CIRCUIT BREAKERS &amp; OFFLINE</text>
+        <text x="798" y="52" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" letter-spacing="0.1em">UPSTREAM CIRCUIT BREAKERS &amp; OFFLINE</text>
 
         <line x1="310" y1="136" x2="310" y2="196" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
         <rect x="320" y="156" width="124" height="16" rx="2" fill="#ffffff"/>
-        <text x="382" y="168" fill="#1d4ed8" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ZOOM 10..19</text>
+        <text x="382" y="168" fill="#1d4ed8" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">ZOOM 10..19</text>
 
         <line x1="310" y1="308" x2="310" y2="388" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="320" y="340" width="84" height="16" rx="2" fill="#ffffff"/>
-        <text x="362" y="352" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">L1 MISS</text>
+        <text x="362" y="352" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">L1 MISS</text>
 
         <path d="M 484,444 H 604 Q 612,444 612,436 V 164 Q 612,156 620,156 H 700" fill="none" stroke="#b8441e" stroke-width="2.0" marker-end="url(#arrow-accent)"/>
         <rect x="568" y="292" width="88" height="16" rx="2" fill="#ffffff"/>
-        <text x="612" y="304" fill="#b8441e" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">L2 MISS</text>
+        <text x="612" y="304" fill="#b8441e" font-size="13" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">L2 MISS</text>
 
         <line x1="942" y1="212" x2="942" y2="288" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
         <rect x="954" y="240" width="152" height="16" rx="2" fill="#ffffff"/>
-        <text x="1030" y="252" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">LỖI / CB OPEN</text>
+        <text x="1030" y="252" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">LỖI / CB OPEN</text>
 
         <line x1="942" y1="400" x2="942" y2="476" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
         <rect x="954" y="428" width="152" height="16" rx="2" fill="#ffffff"/>
-        <text x="1030" y="440" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">MẤT MẠNG / CB</text>
+        <text x="1030" y="440" fill="#1e293b" font-size="13" font-weight="500" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">MẤT MẠNG / CB</text>
 
         <rect x="116" y="84" width="388" height="52" rx="26" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="310" y="115" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GET /tiles/:z/:x/:y.png (Leaflet)</text>
+        <text x="310" y="115" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">GET /tiles/:z/:x/:y.png (Leaflet)</text>
 
         <rect x="136" y="196" width="348" height="112" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
         <rect x="148" y="206" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
-        <text x="178" y="217" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẦNG 1</text>
-        <text x="310" y="248" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">LRU Memory Cache (RAM)</text>
-        <text x="310" y="270" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">lru-cache · tối đa 500 tile · TTL 24h</text>
-        <text x="310" y="288" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">HIT → trả PNG tức thời (&lt;1ms)</text>
+        <text x="178" y="217" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TẦNG 1</text>
+        <text x="310" y="248" fill="#0f172a" font-size="19" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">LRU Memory Cache (RAM)</text>
+        <text x="310" y="270" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">lru-cache · tối đa 500 tile · TTL 24h</text>
+        <text x="310" y="288" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">HIT → trả PNG tức thời (&lt;1ms)</text>
 
         <rect x="136" y="388" width="348" height="112" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
         <rect x="148" y="398" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
-        <text x="178" y="409" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẦNG 2</text>
-        <text x="310" y="440" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Disk Cache (unstorage fs-lite)</text>
-        <text x="310" y="462" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">backend/data/tile-cache/:z/:x/:y.png</text>
-        <text x="310" y="480" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">HIT → nạp lại L1 RAM &amp; trả PNG</text>
+        <text x="178" y="409" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TẦNG 2</text>
+        <text x="310" y="440" fill="#0f172a" font-size="19" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Disk Cache (unstorage fs-lite)</text>
+        <text x="310" y="462" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">backend/data/tile-cache/:z/:x/:y.png</text>
+        <text x="310" y="480" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">HIT → nạp lại L1 RAM &amp; trả PNG</text>
 
         <rect x="700" y="100" width="484" height="112" rx="6" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.0"/>
         <rect x="712" y="110" width="60" height="16" rx="2" fill="transparent" stroke="#b8441e" stroke-width="1.1"/>
-        <text x="742" y="121" fill="#b8441e" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẦNG 3</text>
-        <text x="942" y="152" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">OpenStreetMap Primary (Cockatiel CB)</text>
-        <text x="942" y="174" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Retry 2x (backoff 150–600ms) · Timeout 3.5s</text>
-        <text x="942" y="192" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">ConsecutiveBreaker(3) · danh sách miền cho phép</text>
+        <text x="742" y="121" fill="#b8441e" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TẦNG 3</text>
+        <text x="942" y="152" fill="#0f172a" font-size="19" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">OpenStreetMap Primary (Cockatiel CB)</text>
+        <text x="942" y="174" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Retry 2x (backoff 150–600ms) · Timeout 3.5s</text>
+        <text x="942" y="192" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">ConsecutiveBreaker(3) · danh sách miền cho phép</text>
 
         <rect x="700" y="288" width="484" height="112" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.7"/>
         <rect x="712" y="298" width="60" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
-        <text x="742" y="309" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TẦNG 4</text>
-        <text x="942" y="340" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CartoDB CDN Secondary (Cockatiel CB)</text>
-        <text x="942" y="362" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Circuit Breaker độc lập (tiles-carto) · 3.5s</text>
-        <text x="942" y="380" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Thành công → ghi đệm vào L1 + L2 Disk</text>
+        <text x="742" y="309" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">TẦNG 4</text>
+        <text x="942" y="340" fill="#0f172a" font-size="19" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">CartoDB CDN Secondary (Cockatiel CB)</text>
+        <text x="942" y="362" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Circuit Breaker độc lập (tiles-carto) · 3.5s</text>
+        <text x="942" y="380" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Thành công → ghi đệm vào L1 + L2 Disk</text>
 
         <rect x="700" y="476" width="484" height="100" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4"/>
         <rect x="712" y="486" width="68" height="16" rx="2" fill="transparent" stroke="#475569" stroke-width="1.1"/>
-        <text x="746" y="497" fill="#1e293b" font-size="11.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FALLBACK</text>
-        <text x="942" y="528" fill="#0f172a" font-size="19" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Sharp Offline Tile PNG (256×256)</text>
-        <text x="942" y="550" fill="#1e293b" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Render SVG lưới giấy ấm (#f5f1e8) → tránh vỡ UI bản đồ</text>
+        <text x="746" y="497" fill="#1e293b" font-size="11.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">FALLBACK</text>
+        <text x="942" y="528" fill="#0f172a" font-size="19" font-weight="600" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">Sharp Offline Tile PNG (256×256)</text>
+        <text x="942" y="550" fill="#1e293b" font-size="13.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle" font-weight="500">Render SVG lưới giấy ấm (#f5f1e8) → tránh vỡ UI bản đồ</text>
 
         <line x1="40" y1="648" x2="1240" y2="648" stroke="#64748b" stroke-width="1.2"/>
-        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em">CHÚ THÍCH</text>
+        <text x="40" y="676" fill="#1e293b" font-size="13.5" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" letter-spacing="0.12em">CHÚ THÍCH</text>
         <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="1.5"/>
-        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Nguồn Upstream chính (chống SSRF + Circuit Breaker)</text>
+        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Nguồn Upstream chính (chống SSRF + Circuit Breaker)</text>
         <line x1="564" y1="672" x2="598" y2="672" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <text x="608" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Hạ cấp ngoại tuyến an toàn khi mọi CDN lỗi</text>
+        <text x="608" y="676" fill="#0f172a" font-size="15" font-family="'Be Vietnam Pro', system-ui, sans-serif">Hạ cấp ngoại tuyến an toàn khi mọi CDN lỗi</text>
       </svg>
     </div>
   </div>

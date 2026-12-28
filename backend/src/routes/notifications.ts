@@ -5,7 +5,7 @@ import { UUID_ID_RE, decodeCursor, encodeCursor, requireUuid } from "../lib/curs
 import { ApiError } from "../lib/errors"
 import { logger } from "../lib/logger"
 import { prisma } from "../lib/prisma"
-import { findNotificationById, listAllNotifications, listNotifications } from "../lib/notifications"
+import { findNotificationById, listNotifications } from "../lib/notifications"
 import { requireAuth } from "../lib/session"
 import { noStore } from "../lib/http-cache"
 import { notificationVersion, subscribeNotifications } from "../lib/notification-events"
@@ -67,7 +67,8 @@ export function createNotificationsRouter() {
       data: { readAt: new Date() },
     })
 
-    return noStore(c, await listAllNotifications(userId))
+    const page = await listNotifications(userId, null, NOTIFICATIONS_PAGE_SIZE)
+    return noStore(c, page.items)
   })
 
   router.patch("/notifications/:id", requireAuth, async (c) => {

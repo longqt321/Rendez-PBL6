@@ -1,9 +1,10 @@
 import { Cron } from "croner"
+import type { PoolClient } from "pg"
 import { refreshAffinityCache } from "./affinity"
 import { embedSinglePlace } from "./embed-place-job"
 import { maintainInteractionPartitions } from "./event-retention"
 import { logger } from "./logger"
-import { prisma } from "./prisma"
+import { pgPool, prisma } from "./prisma"
 import { detectPlaceSuggestions } from "./suggestions-job"
 
 const TIME_ZONE = "Asia/Ho_Chi_Minh"
@@ -26,22 +27,29 @@ async function runWithAdvisoryLock(
   fn: () => Promise<void>,
 ): Promise<void> {
   inFlight += 1
+  let client: PoolClient | null = null
+  let acquired = false
   try {
-    const rows = await prisma.$queryRaw<{ locked: boolean }[]>`
-      SELECT pg_try_advisory_lock(${lockId}) AS locked
-    `
-    if (!rows[0]?.locked) return
-    try {
-      await fn()
-    } finally {
-      await prisma.$executeRaw`SELECT pg_advisory_unlock(${lockId})`.catch((err) => {
-        logger.warn({ err, job: name }, "Giải phóng advisory lock thất bại")
-      })
-    }
+    client = await pgPool.connect()
+    const locked = await client.query<{ locked: boolean }>(
+      "SELECT pg_try_advisory_lock($1) AS locked",
+      [lockId],
+    )
+    if (!locked.rows[0]?.locked) return
+    acquired = true
+    await fn()
   } catch (err) {
     failedCount += 1
     logger.error({ err, job: name }, "Cron job PostgreSQL thất bại")
   } finally {
+    if (client) {
+      if (acquired) {
+        await client.query("SELECT pg_advisory_unlock($1)", [lockId]).catch((err: unknown) => {
+          logger.warn({ err, job: name }, "Giải phóng advisory lock thất bại")
+        })
+      }
+      client.release()
+    }
     inFlight = Math.max(0, inFlight - 1)
   }
 }

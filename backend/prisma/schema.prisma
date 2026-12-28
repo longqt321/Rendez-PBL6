@@ -189,6 +189,7 @@ model User {
   submissions         PlaceSubmission[]   @relation("UserSubmissions")
   reviewedSubmissions PlaceSubmission[]   @relation("ReviewedSubmissions")
 
+  @@index([createdAt])
   @@map("users")
 }
 
@@ -303,6 +304,9 @@ model Place {
   imageNote    String?       @map("image_note")
 
   // Duyệt / kiểm duyệt (F2/F3)
+  searchText       String   @default("") @map("search_text")
+  searchTsv        Unsupported("tsvector")? @map("search_tsv")
+
   publishedAt      DateTime? @map("published_at")
   moderationStatus String?   @map("moderation_status")
   moderatedBy      String?   @map("moderated_by") @db.Uuid
@@ -672,6 +676,7 @@ model Room {
   candidates  RoomCandidate[]
   votes       RoomVote[]
 
+  @@index([ownerId, createdAt])
   @@map("rooms")
 }
 
@@ -694,11 +699,14 @@ model RoomMember {
 
   room       Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
   user       User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  proposals  RoomProposal[]
+  proposals  RoomProposal[]  @relation("RoomProposalMember")
+  proposalsApplied RoomProposal[] @relation("RoomProposalAppliedBy")
   candidates RoomCandidate[]
   votes      RoomVote[]
 
+  @@unique([roomId, userId])
   @@index([roomId])
+  @@index([userId, joinedAt])
   @@map("room_members")
 }
 
@@ -720,8 +728,9 @@ model RoomProposal {
   createdAt DateTime           @default(now()) @map("created_at")
   updatedAt DateTime           @updatedAt @map("updated_at")
 
-  room   Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  member RoomMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  room             Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  member           RoomMember  @relation("RoomProposalMember", fields: [memberId], references: [id], onDelete: Cascade)
+  appliedByMember  RoomMember? @relation("RoomProposalAppliedBy", fields: [appliedBy], references: [id], onDelete: SetNull)
 
   @@index([roomId, status])
   @@map("room_proposals")
@@ -799,10 +808,6 @@ model PlaceSuggestionNotification {
 }
 
 // ---------------------------------------------------------------------------
-// 19. rate_limits — đếm theo cửa sổ thời gian, không cần Redis (H4)
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
 // 20. idempotency_keys — replay response cho mutation quan trọng (K2)
 // ---------------------------------------------------------------------------
 
@@ -839,7 +844,7 @@ model PlaceEmbedding {
   /// halfvec(1024) — chỉ đọc/ghi qua `$queryRaw` (Xenova/bge-m3, giảm ~50% RAM HNSW).
   embedding   Unsupported("halfvec(1024)")?
   contentHash String   @map("content_hash")
-  embeddedAt  DateTime @default(now()) @map("embedded_at")
+  embeddedAt  DateTime @default(now()) @map("embedded_at") @db.Timestamptz(6)
 
   @@map("place_embeddings")
 }
@@ -860,7 +865,7 @@ model AffinityCache {
   placeId    String   @id @map("place_id")
   place      Place    @relation(fields: [placeId], references: [id])
   related    Json     @default("[]")
-  computedAt DateTime @default(now()) @map("computed_at")
+  computedAt DateTime @default(now()) @map("computed_at") @db.Timestamptz(6)
 
   @@map("affinity_cache")
 }
@@ -880,7 +885,7 @@ model InteractionEvent {
   weight     Int
   context    Json     @default("{}")
   sessionId  String?  @map("session_id")
-  createdAt  DateTime @default(now()) @map("created_at")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@id([id, createdAt])
   @@index([userId, createdAt(sort: Desc)])
@@ -923,7 +928,7 @@ model CityLandmark {
   lat       Float
   lng       Float
   sortOrder Int      @default(0) @map("sort_order")
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([sortOrder])
   @@map("city_landmarks")

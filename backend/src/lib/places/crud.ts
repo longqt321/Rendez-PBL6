@@ -8,6 +8,7 @@ export async function findPublicPlace(id: string): Promise<PlaceDto | null> {
     selectPlacesQuery()
       .where("p.id", "=", id)
       .where("p.published_at", "is not", null)
+      .where("p.status", "!=", "closed")
       .where("p.deleted_at", "is", null)
       .limit(1)
       .execute(),
@@ -60,6 +61,7 @@ export async function findPublicPlaceWithVersion(
     .select("p.updated_at")
     .where("p.id", "=", id)
     .where("p.published_at", "is not", null)
+    .where("p.status", "!=", "closed")
     .where("p.deleted_at", "is", null)
     .limit(1)
     .execute()
@@ -133,6 +135,7 @@ export async function listPublicPlacesByIds(ids: string[]): Promise<PlaceDto[]> 
   const rows = (await selectPlacesQuery()
     .where("p.id", "in", uniqueIds)
     .where("p.published_at", "is not", null)
+    .where("p.status", "!=", "closed")
     .where("p.deleted_at", "is", null)
     .execute()) as PlaceRow[]
 

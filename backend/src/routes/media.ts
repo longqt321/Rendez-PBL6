@@ -70,6 +70,7 @@ export function createMediaRouter() {
         key,
         contentType: parsed.data.contentType,
         expiresInSeconds: UPLOAD_TTL_SECONDS,
+        ...(contentLength !== undefined ? { size: contentLength } : {}),
       })
 
       return c.json(
@@ -88,61 +89,84 @@ export function createMediaRouter() {
     },
   )
 
-  router.put("/media/upload/:folder/:userId/:filename", async (c) => {
-    const folder = c.req.param("folder")
-    const userId = c.req.param("userId")
-    const filename = c.req.param("filename")
-    if (
-      !FOLDER_SET.has(folder) ||
-      !SAFE_USER_ID_RE.test(userId) ||
-      !SAFE_FILENAME_RE.test(filename)
-    ) {
-      throw new ApiError(400, "Đường dẫn tải ảnh không hợp lệ")
-    }
-
-    const key = `${folder}/${userId}/${filename}`
-    const contentType = c.req.query("contentType") ?? ""
-    const expires = c.req.query("expires")
-    const sig = c.req.query("sig")
-
-    if (!verifyLocalUploadSignature({ key, contentType, expires, sig })) {
-      throw new ApiError(403, "Liên kết tải ảnh không hợp lệ hoặc đã hết hạn")
-    }
-
-    const headerType = c.req.header("content-type")?.split(";")[0]?.trim()
-    if (!headerType || headerType !== contentType || !extensionForContentType(headerType)) {
-      throw new ApiError(400, "Định dạng ảnh không khớp")
-    }
-
-    const buf = await c.req.arrayBuffer()
-    if (buf.byteLength === 0 || buf.byteLength > MAX_MEDIA_FILE_SIZE) {
-      throw new ApiError(400, "Kích thước ảnh phải từ 1 byte đến 5MB")
-    }
-
-    const rawBytes = new Uint8Array(buf)
-    let sanitized: Uint8Array
-    try {
-      const sharpMod = await import("sharp")
-      const sharp = sharpMod.default
-      const img = sharp(rawBytes, { failOn: "error" }).rotate()
-      const meta = await img.metadata()
-      if (!meta.format || !["jpeg", "png", "webp", "avif", "gif"].includes(meta.format)) {
-        throw new Error("Unsupported image signature")
+  router.put(
+    "/media/upload/:folder/:userId/:filename",
+    rateLimit({ scope: "media-upload-put", limit: 120, windowSeconds: 60 }),
+    async (c) => {
+      const folder = c.req.param("folder")
+      const userId = c.req.param("userId")
+      const filename = c.req.param("filename")
+      if (
+        !FOLDER_SET.has(folder) ||
+        !SAFE_USER_ID_RE.test(userId) ||
+        !SAFE_FILENAME_RE.test(filename)
+      ) {
+        throw new ApiError(400, "Đường dẫn tải ảnh không hợp lệ")
       }
-      if (headerType === "image/png") {
-        sanitized = new Uint8Array(await img.png().toBuffer())
-      } else if (headerType === "image/webp") {
-        sanitized = new Uint8Array(await img.webp({ quality: 88 }).toBuffer())
-      } else {
-        sanitized = new Uint8Array(await img.jpeg({ quality: 88 }).toBuffer())
-      }
-    } catch {
-      throw new ApiError(400, "Nội dung tệp không phải ảnh hợp lệ")
-    }
 
-    await saveLocalMedia(key, sanitized)
-    return c.json({ ok: true, key }, 200)
-  })
+      const key = `${folder}/${userId}/${filename}`
+      const contentType = c.req.query("contentType") ?? ""
+      const expires = c.req.query("expires")
+      const sig = c.req.query("sig")
+      const size = c.req.query("size")
+
+      if (!verifyLocalUploadSignature({ key, contentType, expires, sig, size })) {
+        throw new ApiError(403, "Liên kết tải ảnh không hợp lệ hoặc đã hết hạn")
+      }
+
+      const signedSize = size ? Number(size) : null
+      const declaredLength = Number(c.req.header("content-length") ?? "")
+      const maxBytes =
+        signedSize !== null && Number.isFinite(signedSize) && signedSize > 0
+          ? Math.min(signedSize, MAX_MEDIA_FILE_SIZE)
+          : MAX_MEDIA_FILE_SIZE
+      if (
+        (signedSize !== null && (!Number.isInteger(signedSize) || signedSize <= 0)) ||
+        (Number.isFinite(declaredLength) && declaredLength > maxBytes)
+      ) {
+        throw new ApiError(400, "Kích thước ảnh vượt quá giới hạn cho phép")
+      }
+
+      const headerType = c.req.header("content-type")?.split(";")[0]?.trim()
+      if (!headerType || headerType !== contentType || !extensionForContentType(headerType)) {
+        throw new ApiError(400, "Định dạng ảnh không khớp")
+      }
+
+      const buf = await c.req.arrayBuffer()
+      if (buf.byteLength === 0 || buf.byteLength > maxBytes) {
+        throw new ApiError(400, "Kích thước ảnh vượt quá giới hạn cho phép")
+      }
+
+      const rawBytes = new Uint8Array(buf)
+      let sanitized: Uint8Array
+      try {
+        const sharpMod = await import("sharp")
+        const sharp = sharpMod.default
+        const img = sharp(rawBytes, { failOn: "error" }).rotate()
+        const meta = await img.metadata()
+        if (!meta.format || !["jpeg", "png", "webp", "avif", "gif"].includes(meta.format)) {
+          throw new Error("Unsupported image signature")
+        }
+        if (headerType === "image/png") {
+          sanitized = new Uint8Array(await img.png().toBuffer())
+        } else if (headerType === "image/webp") {
+          sanitized = new Uint8Array(await img.webp({ quality: 88 }).toBuffer())
+        } else if (headerType === "image/avif") {
+          sanitized = new Uint8Array(await img.avif({ quality: 60 }).toBuffer())
+        } else {
+          sanitized = new Uint8Array(await img.jpeg({ quality: 88 }).toBuffer())
+        }
+      } catch {
+        throw new ApiError(400, "Nội dung tệp không phải ảnh hợp lệ")
+      }
+      if (sanitized.byteLength > MAX_MEDIA_FILE_SIZE) {
+        throw new ApiError(400, "Kích thước ảnh vượt quá giới hạn cho phép")
+      }
+
+      await saveLocalMedia(key, sanitized)
+      return c.json({ ok: true, key }, 200)
+    },
+  )
 
   router.get("/media/files/:folder/:userId/:filename", async (c) => {
     const folder = c.req.param("folder")

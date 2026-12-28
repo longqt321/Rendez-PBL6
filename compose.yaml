@@ -66,7 +66,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     container_name: rendez-redis
     command:
       - redis-server
@@ -113,9 +113,11 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       SEED_MODE: ${SEED_MODE:-dev}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_RICH_DEMO: ${SEED_RICH_DEMO:-}
       EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://ml-service:8001}
     volumes:
-      - ./deploy/runtime/model-cache:/home/bun/.cache:rw
+      - bun_cache:/home/bun/.cache:rw
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=256m
@@ -152,8 +154,11 @@ services:
 
 
       NODE_ENV: ${NODE_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       DEMO_AUTO_VERIFY_EMAIL: ${DEMO_AUTO_VERIFY_EMAIL:-true}
       PORT: "8000"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-rendez}:${POSTGRES_PASSWORD:-rendez_dev}@postgres:5432/${POSTGRES_DB:-rendez}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-rendez-dev-secret-0123456789abcdef}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:8000}
@@ -173,7 +178,7 @@ services:
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
-      - ./deploy/runtime/api-data:/app/backend/data:rw
+      - api_data:/app/backend/data:rw
       - ./backend/data/models:/app/backend/data/models:ro
     read_only: true
     tmpfs:
@@ -206,7 +211,7 @@ services:
       OMP_NUM_THREADS: "2"
       EMBED_MAX_LENGTH: "256"
     volumes:
-      - ./deploy/runtime/model-cache:/home/app/.cache/huggingface:rw
+      - ml_cache:/home/app/.cache/huggingface:rw
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=128m
@@ -235,7 +240,13 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-5173}:443"
     volumes:
-      - ./deploy/certs:/etc/nginx/certs:ro
+      - web_certs:/etc/nginx/certs
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     read_only: true
     tmpfs:
       - /var/cache/nginx:rw,noexec,nosuid,nodev,size=64m
@@ -263,7 +274,7 @@ services:
 
 
   tailscale:
-    image: tailscale/tailscale:stable
+    image: tailscale/tailscale:v1.106.6
     container_name: rendez-tailscale
     profiles: ["funnel"]
     hostname: rendez
@@ -273,7 +284,7 @@ services:
       TS_SERVE_CONFIG: /config/tailscale-serve.json
       TS_USERSPACE: "true"
     volumes:
-      - ./deploy/runtime/tailscale:/var/lib/tailscale
+      - tailscale_state:/var/lib/tailscale
       - ./deploy/tailscale-serve.json:/config/tailscale-serve.json:ro
     read_only: true
     tmpfs:
@@ -325,10 +336,10 @@ services:
     logging: *default-logging
 
 volumes:
-
-
-
-  pgdata:
   pgdata2:
-
   pgdata-bench:
+  api_data:
+  bun_cache:
+  ml_cache:
+  web_certs:
+  tailscale_state:

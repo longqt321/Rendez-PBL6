@@ -3,6 +3,17 @@ import { CheckIcon, EyeIcon, StoreIcon, XIcon } from "lucide-react"
 import type { PlaceSubmission } from "@rendez/schema"
 import { formatRelativeTime } from "@/lib/format"
 import { SafeImage } from "@/components/shared/safe-image"
+import { ErrorState } from "@/components/shared/error-state"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,9 +44,16 @@ export function SubmissionsTab() {
   const [statusFilter, setStatusFilter] = useState<"pending" | "reviewed" | "dismissed">("pending")
   const [selectedSubmission, setSelectedSubmission] = useState<PlaceSubmission | null>(null)
   const [reviewNote, setReviewNote] = useState("")
+  const [confirmAction, setConfirmAction] = useState<"reviewed" | "dismissed" | null>(null)
 
-  const { data: items = [], isPending } = useAdminSubmissions(statusFilter)
+  const { data: items = [], isPending, isError, refetch } = useAdminSubmissions(statusFilter)
   const reviewMutation = useReviewAdminSubmission()
+
+  function closeDetail() {
+    setSelectedSubmission(null)
+    setReviewNote("")
+    setConfirmAction(null)
+  }
 
   return (
     <div className="space-y-4">
@@ -81,6 +99,13 @@ export function SubmissionsTab() {
         <div className="py-12 text-center text-sm text-muted-foreground">
           <Spinner aria-label="Đang tải danh sách đề xuất" /> Đang tải đề xuất…
         </div>
+      ) : isError ? (
+        <ErrorState
+          title="Không tải được danh sách đề xuất"
+          onRetry={() => {
+            refetch().catch(() => {})
+          }}
+        />
       ) : items.length === 0 ? (
         <Empty className="border border-dashed border-border">
           <EmptyHeader>
@@ -101,7 +126,7 @@ export function SubmissionsTab() {
             <TableHeader className="bg-muted/50">
               <TableRow>
                 <TableHead>Tên địa điểm</TableHead>
-                <TableHead>Địa chỉ & Quận</TableHead>
+                <TableHead>Địa chỉ & Phường/Xã</TableHead>
                 <TableHead>Loại hình</TableHead>
                 <TableHead>Người đề xuất</TableHead>
                 <TableHead>Thời gian</TableHead>
@@ -144,10 +169,7 @@ export function SubmissionsTab() {
       )}
 
       {selectedSubmission ? (
-        <Dialog
-          open={Boolean(selectedSubmission)}
-          onOpenChange={(open) => !open && setSelectedSubmission(null)}
-        >
+        <Dialog open={Boolean(selectedSubmission)} onOpenChange={(open) => !open && closeDetail()}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{selectedSubmission.name}</DialogTitle>
@@ -231,42 +253,14 @@ export function SubmissionsTab() {
                     variant="outline"
                     className="text-destructive hover:text-destructive"
                     disabled={reviewMutation.isPending}
-                    onClick={() =>
-                      reviewMutation.mutate(
-                        {
-                          id: selectedSubmission.id,
-                          status: "dismissed",
-                          reviewNote: reviewNote.trim() || undefined,
-                        },
-                        {
-                          onSuccess: () => {
-                            setSelectedSubmission(null)
-                            setReviewNote("")
-                          },
-                        },
-                      )
-                    }
+                    onClick={() => setConfirmAction("dismissed")}
                   >
                     <XIcon className="size-3.5" />
                     Từ chối
                   </Button>
                   <Button
                     disabled={reviewMutation.isPending}
-                    onClick={() =>
-                      reviewMutation.mutate(
-                        {
-                          id: selectedSubmission.id,
-                          status: "reviewed",
-                          reviewNote: reviewNote.trim() || undefined,
-                        },
-                        {
-                          onSuccess: () => {
-                            setSelectedSubmission(null)
-                            setReviewNote("")
-                          },
-                        },
-                      )
-                    }
+                    onClick={() => setConfirmAction("reviewed")}
                   >
                     {reviewMutation.isPending ? (
                       <Spinner aria-label="Đang xử lý" />
@@ -277,7 +271,7 @@ export function SubmissionsTab() {
                   </Button>
                 </>
               ) : (
-                <Button variant="outline" onClick={() => setSelectedSubmission(null)}>
+                <Button variant="outline" onClick={closeDetail}>
                   Đóng
                 </Button>
               )}
@@ -285,6 +279,48 @@ export function SubmissionsTab() {
           </DialogContent>
         </Dialog>
       ) : null}
+
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction === "reviewed" ? "Phê duyệt đề xuất?" : "Từ chối đề xuất?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "reviewed"
+                ? "Địa điểm sẽ được tạo và đăng lên hệ thống ngay lập tức."
+                : "Đề xuất sẽ bị từ chối và không được đăng lên hệ thống."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Huỷ</AlertDialogCancel>
+            <AlertDialogAction
+              variant={confirmAction === "dismissed" ? "destructive" : "default"}
+              disabled={reviewMutation.isPending}
+              onClick={() => {
+                if (!selectedSubmission || !confirmAction) return
+                const status = confirmAction
+                setConfirmAction(null)
+                reviewMutation.mutate(
+                  {
+                    id: selectedSubmission.id,
+                    status,
+                    reviewNote: reviewNote.trim() || undefined,
+                  },
+                  { onSuccess: closeDetail },
+                )
+              }}
+            >
+              Xác nhận
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

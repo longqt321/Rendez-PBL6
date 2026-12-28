@@ -1,3 +1,4 @@
+import { formatRating } from "@/lib/format"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -99,7 +100,7 @@ export function PlaceTierSummary({
                   const avg = weightedTierScore(effectiveSummary)
                   return avg == null ? null : (
                     <span className="font-display text-lg font-bold tabular-nums">
-                      {avg.toFixed(1).replace(".", ",")} ★{" "}
+                      {formatRating(avg)} ★{" "}
                       <span className="font-sans text-xs font-normal text-muted-foreground">
                         điểm cộng đồng
                       </span>

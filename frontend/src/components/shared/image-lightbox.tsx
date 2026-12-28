@@ -28,6 +28,16 @@ export function ImageLightbox({
         src,
         alt: `${altPrefix} ${idx + 1}`,
       }))}
+      labels={{
+        Previous: "Ảnh trước",
+        Next: "Ảnh sau",
+        Close: "Đóng",
+        Slide: "Ảnh",
+        Carousel: "Bộ ảnh",
+        Lightbox: "Xem ảnh",
+        "Photo gallery": "Thư viện ảnh",
+        "{index} of {total}": "Ảnh {index}/{total}",
+      }}
       carousel={{ finite: images.length <= 1 }}
       plugins={[Zoom]}
       zoom={{ maxZoomPixelRatio: 3, doubleTapDelay: 250 }}

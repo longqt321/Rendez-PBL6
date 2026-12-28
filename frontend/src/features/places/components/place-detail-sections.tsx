@@ -160,11 +160,17 @@ export function PostsTabContent({
   postsError,
   posts,
   refetchPosts,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
 }: Readonly<{
   postsPending: boolean
   postsError: boolean
   posts: Post[]
   refetchPosts: () => unknown
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  onLoadMore: () => void
 }>) {
   if (postsPending) {
     return <p className="py-8 text-center text-sm text-muted-foreground">Đang tải bài đăng…</p>
@@ -183,12 +189,27 @@ export function PostsTabContent({
     )
   }
   return (
-    <ul className="flex flex-col gap-4">
-      {posts.map((post) => (
-        <li key={post.id}>
-          <PostCard post={post} />
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="flex flex-col gap-4">
+        {posts.map((post) => (
+          <li key={post.id}>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+      {hasNextPage ? (
+        <div className="mt-4 flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isFetchingNextPage}
+            onClick={onLoadMore}
+          >
+            {isFetchingNextPage ? "Đang tải thêm…" : "Xem thêm bài đăng"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
   )
 }

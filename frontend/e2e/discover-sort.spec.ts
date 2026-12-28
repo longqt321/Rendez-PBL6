@@ -98,12 +98,32 @@ test("đổi sort 2 lần không nhân đôi card", async ({ page, context }) =>
   expect(new Set(await cards.allTextContents()).size).toBe(initialCount)
 
   await openFilters(page)
-  await page.getByRole("button", { name: "Gần tôi" }).click({ force: true })
+  const nearbyToggleAgain = page.getByRole("button", { name: "Gần tôi", exact: true })
+  await expect(nearbyToggleAgain).toHaveAttribute("aria-pressed", "true")
+  await nearbyToggleAgain.click()
   await page.keyboard.press("Escape")
   await expect(page).not.toHaveURL(/sort=distance/u)
   await expect(picks).toBeVisible()
   await expect(cards).toHaveCount(initialCount)
   expect(new Set(await cards.allTextContents()).size).toBe(initialCount)
+})
+
+test("bật 'Đang mở cửa' → URL openNow=true và có pill gỡ được", async ({ page }) => {
+  await page.goto("/discover")
+  await expect(
+    page
+      .getByRole("region", { name: /Tất cả địa điểm/u })
+      .getByRole("heading", { level: 3 })
+      .first(),
+  ).toBeVisible()
+
+  await openFilters(page)
+  await page.getByRole("button", { name: "Đang mở cửa" }).click()
+  await expect(page).toHaveURL(/openNow=true/u)
+  await page.keyboard.press("Escape")
+
+  await page.getByRole("button", { name: "Gỡ Đang mở cửa" }).click()
+  await expect(page).not.toHaveURL(/openNow=true/u)
 })
 
 test("?priceMax=2 ghi lên URL và lọc đúng (dữ liệu toàn mức 1 nên vẫn có kết quả)", async ({

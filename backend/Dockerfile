@@ -47,6 +47,7 @@ WORKDIR /app/backend
 COPY backend/src src
 COPY backend/scripts scripts
 COPY data/places.json /app/data/places.json
+RUN mkdir -p /home/bun/.cache && chown -R bun:bun /home/bun/.cache
 USER bun
 CMD ["sh", "-c", "bun run db:deploy && bun run scripts/seed.ts && bun run scripts/embed-places.ts"]
 

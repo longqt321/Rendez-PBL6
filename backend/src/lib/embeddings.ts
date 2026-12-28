@@ -32,11 +32,23 @@ const QUERY_CACHE_MAX = 100
 
 let extractor: FeatureExtractionPipeline | null = null
 let initPromise: Promise<FeatureExtractionPipeline | null> | null = null
+let nextInitAttemptAt = 0
+const INIT_RETRY_DELAY_MS = 60_000
+
+function isValidVector(vector: Float32Array, expectedDim: number = MODEL_DIM): boolean {
+  if (vector.length !== expectedDim) return false
+  for (let index = 0; index < vector.length; index += 1) {
+    if (!Number.isFinite(vector[index])) return false
+  }
+  return true
+}
 
 async function getExtractor(): Promise<FeatureExtractionPipeline | null> {
   if (EMBEDDING_SERVICE_URL || process.env.NODE_ENV === "test") return null
   if (extractor) return extractor
-  initPromise ??= import("@huggingface/transformers")
+  if (initPromise) return initPromise
+  if (Date.now() < nextInitAttemptAt) return null
+  initPromise = import("@huggingface/transformers")
     .then(({ pipeline, env }) => {
       env.cacheDir =
         process.env.TRANSFORMERS_CACHE_DIR ?? join(tmpdir(), "rendez-transformers-cache")
@@ -44,11 +56,13 @@ async function getExtractor(): Promise<FeatureExtractionPipeline | null> {
     })
     .then((pipe) => {
       extractor = pipe
+      nextInitAttemptAt = 0
       return extractor
     })
     .catch((err) => {
       logger.warn({ err }, "embeddings: khởi tạo model thất bại")
       initPromise = null
+      nextInitAttemptAt = Date.now() + INIT_RETRY_DELAY_MS
       return null
     })
   return initPromise
@@ -79,7 +93,14 @@ async function encodeRemote(texts: string[]): Promise<Float32Array[] | null> {
       }
       const payload = (await response.json()) as { vectors?: number[][] }
       if (!Array.isArray(payload.vectors)) return null
-      return payload.vectors.map((row) => new Float32Array(row))
+      const decoded: Float32Array[] = []
+      for (const row of payload.vectors) {
+        if (!Array.isArray(row)) return null
+        const vec = new Float32Array(row)
+        if (!isValidVector(vec)) return null
+        decoded.push(vec)
+      }
+      return decoded
     })
     return vectors
   } catch (err) {
@@ -108,10 +129,19 @@ export async function encode(texts: string[]): Promise<Float32Array[] | null> {
     const dims = output.dims
     const batchSize = dims[0] ?? texts.length
     const dim = dims[1] ?? MODEL_DIM
+    if (dim !== MODEL_DIM) {
+      logger.warn({ dim }, "embeddings: vector dimension không khớp")
+      return null
+    }
     const data = output.data as Float32Array
     const result: Float32Array[] = []
     for (let i = 0; i < batchSize; i++) {
-      result.push(data.slice(i * dim, (i + 1) * dim))
+      const vec = data.slice(i * dim, (i + 1) * dim)
+      if (!isValidVector(vec)) {
+        logger.warn({ index: i }, "embeddings: vector chứa giá trị không hợp lệ")
+        return null
+      }
+      result.push(vec)
     }
     return result
   } catch (err) {
@@ -150,8 +180,10 @@ export async function embedQuery(text: string): Promise<Float32Array | null> {
         const parsed: unknown = JSON.parse(raw)
         if (Array.isArray(parsed) && parsed.length > 0) {
           const vec = new Float32Array(parsed as number[])
-          queryCache.set(key, vec)
-          return vec
+          if (isValidVector(vec)) {
+            queryCache.set(key, vec)
+            return vec
+          }
         }
       }
     } catch (err) {

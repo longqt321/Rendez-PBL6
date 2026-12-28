@@ -65,7 +65,20 @@ export async function createRoom(
       })
       return { room, guestToken }
     } catch (error) {
-      if (isUniqueViolation(error)) continue
+      if (isUniqueViolation(error)) {
+        const existingMembership = await prisma.roomMember.findFirst({
+          where: { userId: ownerId },
+          select: { id: true },
+        })
+        if (existingMembership) {
+          throw new ApiError(
+            409,
+            "Bạn đang ở một phòng khác. Rời phòng đó trước khi tạo phòng mới.",
+            "ALREADY_IN_ROOM",
+          )
+        }
+        continue
+      }
       throw error
     }
   }
@@ -141,6 +154,26 @@ export async function joinRoom(
     return { room: updated, memberId: member.id, joined: true, guestToken }
   } catch (error) {
     if (isUniqueViolation(error)) {
+      if (viewerId) {
+        const membership = await prisma.roomMember.findFirst({
+          where: { userId: viewerId },
+          select: { room: { select: { code: true } } },
+        })
+        if (membership) {
+          if (membership.room.code === room.code) {
+            const refreshed = await findRoomByCode(room.code)
+            const member = refreshed?.members.find((item) => item.userId === viewerId)
+            if (refreshed && member) {
+              return { room: refreshed, memberId: member.id, joined: false }
+            }
+          }
+          throw new ApiError(
+            409,
+            `Bạn đang ở phòng ${membership.room.code}. Rời phòng đó trước khi tạo hoặc vào phòng khác.`,
+            "ALREADY_IN_ROOM",
+          )
+        }
+      }
       const existing = room.members.find(
         (member) => member.displayName.toLowerCase() === name.toLowerCase(),
       )
@@ -291,7 +324,7 @@ export async function updateRoomFilter(
 
     await tx.room.update({
       where: { id: roomId },
-      data: { filter: serializeRoomFilter(nextFilter) },
+      data: { filter: serializeRoomFilter(nextFilter), version: { increment: 1 } },
     })
   })
 

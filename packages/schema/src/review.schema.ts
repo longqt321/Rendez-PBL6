@@ -34,6 +34,7 @@ export const reviewSchema = z.object({
 
 const httpImageUrlSchema = z
   .string()
+  .max(2048, "URL ảnh quá dài")
   .url()
   .refine(
     (url) => /^https?:\/\//i.test(url),

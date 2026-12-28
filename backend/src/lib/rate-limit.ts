@@ -6,6 +6,7 @@ import { env } from "../env"
 import { logger } from "./logger"
 import { getRedis } from "./redis"
 import { recordRedisTiming } from "./request-context"
+import { getViewer } from "./session"
 
 export interface RateLimitOptions {
   limit: number
@@ -61,7 +62,7 @@ export function clientIp(headers: Headers, remoteAddress: string | undefined): s
     remoteAddress && remoteAddress.trim().length > 0 ? normalizeIp(remoteAddress) : undefined
   const fromTrustedProxy = normalizedRemote !== undefined && isTrustedProxyAddress(normalizedRemote)
 
-  if (fromTrustedProxy || normalizedRemote === undefined) {
+  if (fromTrustedProxy) {
     const forwarded = headers.get("x-forwarded-for")
     if (forwarded) {
       const hops = forwarded
@@ -154,7 +155,15 @@ export function rateLimit(options: RateLimitOptions) {
       return
     }
 
-    const userId = options.byUser ? c.get("userId") : undefined
+    let userId = options.byUser ? c.get("userId") : undefined
+    if (options.byUser && (!userId || userId.length === 0)) {
+      try {
+        const viewer = await getViewer(c)
+        userId = viewer?.id
+      } catch {
+        userId = undefined
+      }
+    }
     const identity =
       userId && userId.length > 0
         ? `user:${userId}`

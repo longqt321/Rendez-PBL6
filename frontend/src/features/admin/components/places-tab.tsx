@@ -110,7 +110,7 @@ export function PlacesTab() {
       },
       {
         accessorKey: "district",
-        header: "Quận",
+        header: "Phường/Xã",
         cell: ({ row }) => (
           <span className="text-xs whitespace-nowrap text-muted-foreground">
             {row.original.district ?? "Chưa rõ"}

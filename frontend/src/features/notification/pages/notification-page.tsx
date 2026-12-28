@@ -220,7 +220,7 @@ interface NotificationContentProps {
   readonly suggestions: Extract<AppNotification, { kind: "place-suggestion" }>[]
   readonly others: OtherNotification[]
   readonly sentinelRef: React.Ref<HTMLDivElement>
-  readonly hasNextPage: boolean
+  readonly isFetchingNextPage: boolean
 }
 
 function NotificationContent({
@@ -231,7 +231,7 @@ function NotificationContent({
   suggestions,
   others,
   sentinelRef,
-  hasNextPage,
+  isFetchingNextPage,
 }: NotificationContentProps) {
   if (isPending) {
     return (
@@ -274,7 +274,7 @@ function NotificationContent({
           </div>
         )}
         <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
-        {hasNextPage ? (
+        {isFetchingNextPage ? (
           <p className="mt-6 flex justify-center text-xs text-muted-foreground">
             <Spinner aria-label="Đang tải thêm thông báo" className="size-3" />
             <span className="ml-1.5">Đang tải thêm…</span>
@@ -350,7 +350,7 @@ export function NotificationPage() {
         suggestions={suggestions}
         others={others}
         sentinelRef={sentinelRef}
-        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
       />
     </PageContainer>
   )

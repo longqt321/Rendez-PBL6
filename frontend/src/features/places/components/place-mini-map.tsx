@@ -28,7 +28,7 @@ const MAP_PIN_SVG = `
 function createDetailMarkerIcon() {
   const html = `
     <div class="relative flex items-center justify-center">
-      <div class="size-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg ring-4 ring-primary/20 animate-bounce">
+      <div class="size-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg ring-4 ring-primary/20 motion-safe:animate-bounce">
         ${MAP_PIN_SVG}
       </div>
     </div>

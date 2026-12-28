@@ -61,7 +61,6 @@ export function useUpdateAdminReport() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "reports"] })
       void queryClient.invalidateQueries({ queryKey: ["admin", "places"] })
-      void queryClient.invalidateQueries({ queryKey: ["admin", "logs"] })
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.overview() })
       void queryClient.invalidateQueries({ queryKey: ["places"] })
       toast.success("Đã cập nhật báo cáo")
@@ -93,7 +92,6 @@ export function useUpdateAdminPlace() {
       updateAdminPlace(placeId, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "places"] })
-      void queryClient.invalidateQueries({ queryKey: ["admin", "logs"] })
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.overview() })
       void queryClient.invalidateQueries({ queryKey: ["places"] })
       toast.success("Đã lưu thay đổi địa điểm")
@@ -125,7 +123,6 @@ export function useUpdateAdminUser() {
       updateAdminUser(userId, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "users"] })
-      void queryClient.invalidateQueries({ queryKey: ["admin", "logs"] })
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.overview() })
       toast.success("Đã cập nhật tài khoản")
     },

@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
+import { z } from "zod"
 import { env } from "../env"
 import { logger } from "./logger"
 import { sendAccountExistsEmail, sendResetPasswordEmail, sendVerifyEmailEmail } from "./mailer"
@@ -12,24 +13,18 @@ export function verifyEmailCallbackUrl(): string {
 }
 
 const staticTrustedOrigins = [...new Set([...env.corsOrigins, env.APP_ORIGIN])]
-
-function resolveTrustedOrigins(request?: Request): string[] {
-  if (env.NODE_ENV === "production" || !request) return staticTrustedOrigins
-  const forwardedHost = request.headers.get("x-forwarded-host")
-  const forwardedProto = request.headers.get("x-forwarded-proto") || "https"
-  if (!forwardedHost) return staticTrustedOrigins
-  const dynamicOrigin = `${forwardedProto}://${forwardedHost}`
-  return staticTrustedOrigins.includes(dynamicOrigin)
-    ? staticTrustedOrigins
-    : [...staticTrustedOrigins, dynamicOrigin]
-}
+const handleFieldSchema = z
+  .string()
+  .min(3)
+  .max(30)
+  .regex(/^[a-z0-9_]+$/, "Handle chỉ gồm chữ thường, số và gạch dưới")
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
 
   basePath: "/api/v1/auth",
   secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: resolveTrustedOrigins,
+  trustedOrigins: staticTrustedOrigins,
 
   database: prismaAdapter(prisma, { provider: "postgresql" }),
 
@@ -141,7 +136,7 @@ export const auth = betterAuth({
       image: "avatarUrl",
     },
     additionalFields: {
-      handle: { type: "string", required: true },
+      handle: { type: "string", required: true, validator: { input: handleFieldSchema } },
       bio: { type: "string", required: false, defaultValue: "" },
       location: { type: "string", required: false, defaultValue: "" },
       privateProfile: { type: "boolean", required: false, defaultValue: false },

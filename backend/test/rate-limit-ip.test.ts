@@ -13,8 +13,8 @@ function headers(init: Record<string, string>): Headers {
 }
 
 describe("clientIp", () => {
-  test("không có remoteAddress (test gọi app.request) → dùng X-Forwarded-For", () => {
-    expect(clientIp(headers({ "x-forwarded-for": "203.0.113.7" }), undefined)).toBe("203.0.113.7")
+  test("không có remoteAddress → không tin X-Forwarded-For", () => {
+    expect(clientIp(headers({ "x-forwarded-for": "203.0.113.7" }), undefined)).toBe("unknown")
   })
 
   test("remoteAddress không thuộc TRUSTED_PROXIES → bỏ qua X-Forwarded-For giả mạo", () => {
@@ -37,7 +37,7 @@ describe("clientIp", () => {
     expect(clientIp(headers({}), undefined)).toBe("unknown")
   })
 
-  test("có X-Real-IP nhưng không có X-Forwarded-For → dùng X-Real-IP", () => {
-    expect(clientIp(headers({ "x-real-ip": "198.51.100.11" }), undefined)).toBe("198.51.100.11")
+  test("có X-Real-IP nhưng không có remoteAddress → vẫn là unknown", () => {
+    expect(clientIp(headers({ "x-real-ip": "198.51.100.11" }), undefined)).toBe("unknown")
   })
 })

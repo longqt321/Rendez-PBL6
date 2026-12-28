@@ -121,7 +121,7 @@ export function SuggestPlaceDialog({ children }: SuggestPlaceDialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel>Quận / Huyện</FieldLabel>
+            <FieldLabel>Phường / Xã</FieldLabel>
             <Controller
               control={form.control}
               name="district"
@@ -198,21 +198,21 @@ export function SuggestPlaceDialog({ children }: SuggestPlaceDialogProps) {
                     size="sm"
                     className="px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   >
-                    $ (Dưới 50k)
+                    $ (Dưới 100k)
                   </ToggleGroupItem>
                   <ToggleGroupItem
                     value="2"
                     size="sm"
                     className="px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   >
-                    $$ (50k - 150k)
+                    $$ (100k - 200k)
                   </ToggleGroupItem>
                   <ToggleGroupItem
                     value="3"
                     size="sm"
                     className="px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   >
-                    $$$ (Trên 150k)
+                    $$$ (Trên 200k)
                   </ToggleGroupItem>
                 </ToggleGroup>
               )}

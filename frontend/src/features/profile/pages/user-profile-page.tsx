@@ -1,8 +1,10 @@
+import { ErrorState } from "@/components/shared/error-state"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { UserRoundXIcon } from "lucide-react"
 import { ProfileHeader } from "../components/profile-header"
 import { ProfileTabs } from "../components/profile-tabs"
+import { isNotFoundError } from "@/lib/axios"
 import { useProfile } from "../hooks/use-profile"
 
 interface UserProfilePageProps {
@@ -10,7 +12,7 @@ interface UserProfilePageProps {
 }
 
 export function UserProfilePage({ handle }: UserProfilePageProps) {
-  const { data: profile, isPending, isError } = useProfile(handle)
+  const { data: profile, isPending, isError, error, refetch } = useProfile(handle)
 
   if (isPending) {
     return (
@@ -26,6 +28,19 @@ export function UserProfilePage({ handle }: UserProfilePageProps) {
             <Skeleton className="h-16" />
           </div>
         </div>
+      </div>
+    )
+  }
+
+  if (isError && !isNotFoundError(error)) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20">
+        <ErrorState
+          title="Không tải được hồ sơ"
+          onRetry={() => {
+            refetch().catch(() => {})
+          }}
+        />
       </div>
     )
   }

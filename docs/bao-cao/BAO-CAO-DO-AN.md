@@ -53,7 +53,7 @@ Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót. Nhóm mong nh�
 
 ## TÓM TẮT
 
-Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), phục vụ riêng địa bàn Đà Nẵng với tập dữ liệu **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) theo địa giới hành chính 2025. Trên cơ sở dữ liệu hiện hành có 1.728 địa điểm đã công bố, 1.564 địa điểm có ảnh thật nội bộ (90,5%; lưu cục bộ kèm biến thể WebP), 1.535 địa điểm có giờ mở cửa (88,8%), 449 địa điểm có mô tả dài hơn 50 ký tự (26,0%), 1.729 vector nhúng 1024 chiều và 204 đánh giá. Phân bố hạng mục gồm quán ăn 798, cà phê 486, quán bar 119, ăn vặt 104, tiệm bánh 102, tráng miệng 71 và giải trí 49. Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối cô lập hoàn toàn với Cổng quản trị; tầng dịch vụ API tổ chức theo 15 router module cùng điểm kiểm tra sức khỏe `/healthz`; tầng lưu trữ PostgreSQL chuẩn hóa 3NF gồm 38 model và 14 enum kết hợp tìm kiếm vector `halfvec(1024)` với chỉ mục HNSW; lập lịch 4 tác vụ nền bằng `croner` kèm khóa tư vấn PostgreSQL trong một tiến trình Bun đơn; và luồng đồng bộ thời gian thực qua Server-Sent Events (SSE). Ảnh được lưu cục bộ với URL tải lên ký HMAC-SHA256 có thời hạn 600 giây và làm sạch bằng `sharp`; hạ tầng đóng gói bằng Docker Compose, trong đó `compose.yaml` dùng cho phát triển và `deploy/compose.prod.yml` dùng Caddy cho production.
+Đồ án xây dựng mạng xã hội khám phá địa điểm tại Đà Nẵng (Rendez), phục vụ riêng địa bàn Đà Nẵng với tập dữ liệu **1.729 địa điểm** thuộc 7 hạng mục trên 12 địa bàn (phường/xã) theo địa giới hành chính 2025. Trên cơ sở dữ liệu hiện hành có 1.728 địa điểm đã công bố, 1.564 địa điểm có ảnh thật nội bộ (90,5%; lưu cục bộ kèm biến thể WebP), 1.535 địa điểm có giờ mở cửa (88,8%), 449 địa điểm có mô tả dài hơn 50 ký tự (26,0%), 1.728/1.728 địa điểm đã công bố có vector nhúng 1024 chiều (1 bản ghi chưa công bố nằm ngoài phạm vi kiểm toán vector) và tối đa 192 đánh giá mẫu theo seed (12 đánh giá nền và 180 đánh giá demo khi bật `SEED_RICH_DEMO=true`). Phân bố hạng mục gồm quán ăn 798, cà phê 486, quán bar 119, ăn vặt 104, tiệm bánh 102, tráng miệng 71 và giải trí 49. Hệ thống thiết kế theo mô hình monorepo tách lớp rõ ràng: ứng dụng người dùng cuối cô lập hoàn toàn với Cổng quản trị; tầng dịch vụ API tổ chức theo 15 router module cùng điểm kiểm tra sức khỏe `/healthz`; tầng lưu trữ PostgreSQL chuẩn hóa 3NF gồm 38 model và 14 enum kết hợp tìm kiếm vector `halfvec(1024)` với chỉ mục HNSW; lập lịch 4 tác vụ nền bằng `croner` kèm khóa tư vấn PostgreSQL trong một tiến trình Bun đơn; và luồng đồng bộ thời gian thực qua Server-Sent Events (SSE). Ảnh được lưu cục bộ với URL tải lên ký HMAC-SHA256 có thời hạn 600 giây và làm sạch bằng `sharp`; hạ tầng đóng gói bằng Docker Compose, trong đó `compose.yaml` dùng cho phát triển và `deploy/compose.prod.yml` dùng Caddy cho production.
 
 Trọng tâm trí tuệ nhân tạo của đồ án gồm mô hình xếp hạng nhẹ **PR-STEM** cho cold-start và cá nhân hóa, **Taste Profile** lưu trong trường JSON `users.taste_prefs`, và thuật toán tổng hợp gu nhóm **LAGA** cho phòng nhóm cộng tác. PR-STEM là một mô hình tuyến tính băm đặc trưng duy nhất với số chiều $D = 8192$, hạng 0, 24.578 tham số, tệp trọng số 179.735 byte, dùng trọng số IDF (`idf = true`) và tắt chuẩn hóa độ dài (`lengthNorm = false`). Trên tập đánh giá giữ lại, PR-STEM đạt recall@10 = 0,2017, nDCG@10 = 0,1507, MRR@10 = 0,2042 và coverage@10 = 0,1971, vượt baseline tốt nhất `tfidf_content_cosine` trên ba chỉ số xếp hạng chính: chênh lệch nDCG@10 = $+0{,}0249$ với khoảng tin cậy 95% $[0{,}0156;\, 0{,}0345]$, $p_{\text{Holm}} = 0{,}0015$; MRR@10 = $+0{,}0429$, $[0{,}0267;\, 0{,}0595]$, $p_{\text{Holm}} = 0{,}0015$; recall@10 = $+0{,}0126$, $[0{,}0007;\, 0{,}0245]$, $p_{\text{Holm}} = 0{,}0342$. Quy trình gợi ý kết hợp hồ sơ gu khai báo, độ thuộc hạt giống từ `interaction_events` trong cửa sổ 90 ngày (bán rã 30 ngày, tối đa 50 hạt giống, Rocchio $\beta = 0{,}5$), nội dung vector và cụm HNSW, tín hiệu ngữ cảnh (khoảng cách $0{,}12\,e^{-d/4}$, đang mở cửa $+0{,}08$, khung giờ trong ngày), phạt số lần hiển thị $0{,}88^{\min(\text{imp},5)}$, tín hiệu đồ thị **Hetero-LightGCN** cộng $0{,}22\,gScore$ và đa dạng hóa MMR với $\lambda = 0{,}75$, trần 3 địa điểm/hạng mục. Khi không có tín hiệu cá nhân, hệ thống dùng bộ xếp hạng dự phòng xác suất trên SQL: Bayesian 0,50 (tiên nghiệm 3,8, $m = 10$), siêu dữ liệu 0,30, độ mới 0,15 và nhiễu tất định 0,05. Với nhóm đi chung, LAGA chấm điểm mỗi ứng viên bằng percentile hạng thành viên tốt nhất, $\text{score}_{\text{LAGA}}(p) = \max_i \text{rank}_i(p)$; trọng số học trên validation chọn `rank_max = 1,0`. Trên 500 nhóm kiểm thử, LAGA đạt recall@10 = 0,1571, nDCG@10 = 0,2053, MRR@10 = 0,4580, vượt gộp vector trung bình (0,1404/0,1820/0,4296) và Nash thích ứng (0,1437/0,1875/0,4445).
 
@@ -65,7 +65,7 @@ Trục truy xuất thông tin được hiện thực bằng **tìm kiếm lai gh
 
 ## ABSTRACT
 
-This project builds Rendez, a place-discovery social network serving Da Nang exclusively over a curated corpus of **1,729 venues** across 7 categories and 12 administrative wards under the 2025 boundary scheme. The live database contains 1,728 published venues, 1,564 with locally hosted photos (90.5%), 1,535 with opening hours (88.8%), 449 with descriptions longer than 50 characters (26.0%), 1,729 1024-dimensional embeddings and 204 reviews. The architecture is a layered monorepo separating the consumer application from a dedicated admin portal, exposes 15 router modules plus `/healthz`, stores data in a 3NF PostgreSQL schema of 38 models and 14 enums with `halfvec(1024)` HNSW vectors, schedules four background jobs through `croner` and PostgreSQL advisory locks inside one Bun process, and streams real-time updates over Server-Sent Events. Media is stored locally through HMAC-SHA256 signed upload URLs valid for 600 seconds with `sharp` sanitisation; `compose.yaml` runs the development stack while `deploy/compose.prod.yml` fronts production with Caddy.
+This project builds Rendez, a place-discovery social network serving Da Nang exclusively over a curated corpus of **1,729 venues** across 7 categories and 12 administrative wards under the 2025 boundary scheme. The live database contains 1,728 published venues, 1,564 with locally hosted photos (90.5%), 1,535 with opening hours (88.8%), 449 with descriptions longer than 50 characters (26.0%), 1,728/1,728 published venues with 1024-dimensional embeddings (the single unpublished record is outside the vector audit), and up to 192 seeded sample reviews (12 base plus 180 rich-demo reviews when `SEED_RICH_DEMO=true`; the runtime count depends on that flag). The architecture is a layered monorepo separating the consumer application from a dedicated admin portal, exposes 15 router modules plus `/healthz`, stores data in a 3NF PostgreSQL schema of 38 models and 14 enums with `halfvec(1024)` HNSW vectors, schedules four background jobs through `croner` and PostgreSQL advisory locks inside one Bun process, and streams real-time updates over Server-Sent Events. Media is stored locally through HMAC-SHA256 signed upload URLs valid for 600 seconds with `sharp` sanitisation; `compose.yaml` runs the development stack while `deploy/compose.prod.yml` fronts production with Caddy.
 
 The AI core consists of **PR-STEM**, a single lightweight ranking model for cold-start and personalisation, a JSON **Taste Profile** stored in `users.taste_prefs`, and **LAGA** (Learned Adaptive Group Aggregation) for collaborative rooms. PR-STEM has `D = 8192`, rank 0, 24,578 parameters, a 179,735-byte weight file, `idf = true` and `lengthNorm = false`. On the held-out evaluation it reaches recall@10 = 0.2017, nDCG@10 = 0.1507, MRR@10 = 0.2042 and coverage@10 = 0.1971, outperforming the strongest baseline `tfidf_content_cosine` on the three main ranking metrics: nDCG@10 delta +0.0249, 95% CI [0.0156, 0.0345], $p_{\text{Holm}} = 0.0015$; MRR@10 +0.0429, [0.0267, 0.0595], $p_{\text{Holm}} = 0.0015$; recall@10 +0.0126, [0.0007, 0.0245], $p_{\text{Holm}} = 0.0342$. The production recommender blends declared taste, 90-day affinity with a 30-day half-life and up to 50 seeds (Rocchio $\beta = 0.5$), embedding clusters over HNSW, contextual signals ($0.12\,e^{-d/4}$ distance, $+0.08$ open-now, daypart boost), impression decay $0.88^{\min(\text{imp},5)}$, a Hetero-LightGCN score weighted by $0.22$, and MMR diversity with $\lambda = 0.75$ and a cap of 3 venues per category. Without personal signals, a SQL probabilistic fallback scores Bayesian rating 0.50 (prior 3.8, $m = 10$), metadata completeness 0.30, recency 0.15 and deterministic jitter 0.05. LAGA aggregates member satisfaction by the best member percentile rank, $\text{score}_{\text{LAGA}}(p) = \max_i \text{rank}_i(p)$, with validation-selected `rank_max = 1.0`. On 500 test groups LAGA reaches recall@10 = 0.1571, nDCG@10 = 0.2053 and MRR@10 = 0.4580, outperforming average-vector aggregation (0.1404/0.1820/0.4296) and adaptive Nash (0.1437/0.1875/0.4445).
 
@@ -246,7 +246,11 @@ Retrieval uses **hybrid search** over parallel lexical/FTS streams, dense `Xenov
 | Hình 3.15 | Biểu đồ trạng thái vòng đời phòng nhóm cộng tác |
 | Hình 3.16 | Luồng ưu tiên định vị và đồng bộ GPS mã hóa AES-256-GCM |
 | Hình 3.17 | Luồng chỉ số vận hành nội bộ tới tab Tổng quan của Cổng quản trị |
-| Hình 3.18 | Tác vụ nền định kỳ với croner và khóa tư vấn PostgreSQL |
+| Hình 3.18 | Quy trình gợi ý cá nhân hóa PR-STEM và phòng nhóm LAGA |
+| Hình 3.19 | Kiến trúc proxy bản đồ có bộ nhớ đệm và chịu lỗi |
+| Hình 3.20 | Biểu đồ tuần tự sinh thẻ xem trước Open Graph |
+| Hình 3.21 | Kiến trúc lược đồ dùng chung và chống trùng lặp ghi |
+| Hình 3.22 | Tác vụ nền định kỳ với croner và khóa tư vấn PostgreSQL |
 | Hình 4.1 | Biểu đồ độ chính xác tại 5 trên tập truy vấn nội bộ đóng băng |
 | Hình 4.2 | Kết quả PR-STEM so với baseline trên tập đánh giá giữ lại |
 | Hình 4.3 | Màn hình Đăng nhập với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà |
@@ -259,8 +263,8 @@ Retrieval uses **hybrid search** over parallel lexical/FTS streams, dense `Xenov
 | Hình 4.10 | Cổng quản trị độc lập (`/admin`) — Tab Tổng quan vận hành |
 | Hình C.1 | Sơ đồ ERD phân rã miền Tài khoản và Kiểm toán |
 | Hình C.2 | Sơ đồ ERD phân rã miền Phòng nhóm cộng tác và Bỏ phiếu |
-| Hình C.3 | Sơ đồ ERD phân rã miền Đánh giá 4 mức, Đề xuất quán và Bộ sưu tập |
-| Hình D.1 – Hình D.23 | Toàn bộ ảnh chụp 23 màn hình phụ trợ (Phụ lục D) |
+| Hình C.3 | Sơ đồ ERD phân rã miền Cộng đồng, Đánh giá 4 mức, Bộ sưu tập, Báo cáo, Thông báo và Đề xuất quán |
+| Hình D.1 – Hình D.24 | Toàn bộ ảnh chụp 24 màn hình phụ trợ (Phụ lục D) |
 
 *(Số trang cập nhật tự động theo trường danh mục khi kết xuất trên Word/Google Docs.)*
 
@@ -344,10 +348,10 @@ Công cụ chính gồm bốn nhóm: runtime Bun kết hợp framework Hono, cơ
 **1. Mô hình (model).** Đồ án đề xuất **PR-STEM**, một mô hình xếp hạng tuyến tính băm đặc trưng duy nhất cho cold-start và cá nhân hóa tại Đà Nẵng, cùng **Taste Profile** và thuật toán **LAGA** cho tổng hợp gu nhóm:
 
 - **PR-STEM** dùng số chiều $D = 8192$, hạng 0, 24.578 tham số, tệp trọng số 179.735 byte, bật IDF và tắt chuẩn hóa độ dài; điểm logit phân rã thành ba số hạng prior (tiên nghiệm theo token), additive (trọng số riêng theo token có nhân IDF) và low-rank (hạng 0 nên bằng 0). Trên tập đánh giá giữ lại, mô hình đạt recall@10 = 0,2017, nDCG@10 = 0,1507, MRR@10 = 0,2042, coverage@10 = 0,1971 và vượt baseline tốt nhất `tfidf_content_cosine` có ý nghĩa thống kê trên cả ba chỉ số xếp hạng (nDCG@10 +0,0249, MRR@10 +0,0429, recall@10 +0,0126; $p_{\text{Holm}} \le 0{,}0342$).
-- **Taste Profile** cho phép thành viên khai báo gu gồm 5 nhóm sở thích (`cafe`, `restaurant`, `street-food`, `bar`, `dessert`), mức giá 1–3 và tối đa 6 địa bàn, lưu trong trường JSON `users.taste_prefs`, truy cập qua `GET/PUT /me/taste` và hiển thị tại banner onboarding và thẻ trong Cài đặt.
+- **Taste Profile** cho phép thành viên khai báo gu gồm 7 nhóm sở thích (`cafe`, `restaurant`, `street-food`, `bakery`, `bar`, `dessert`, `entertainment`), mức giá 1–3 và tối đa 6 địa bàn, lưu trong trường JSON `users.taste_prefs`, truy cập qua `GET/PUT /me/taste` và hiển thị tại banner onboarding và thẻ trong Cài đặt.
 - **LAGA (Learned Adaptive Group Aggregation)** tổng hợp độ hài lòng của các thành viên bằng percentile hạng tốt nhất, $\text{score}_{\text{LAGA}}(p) = \max_i \text{rank}_i(p)$, trọng số học trên validation chọn `rank_max = 1,0`. Trên 500 nhóm kiểm thử, LAGA đạt recall@10 = 0,1571, nDCG@10 = 0,2053, MRR@10 = 0,4580, vượt gộp trung bình (0,1404/0,1820/0,4296) và Nash thích ứng (0,1437/0,1875/0,4445).
 
-**2. Bộ dữ liệu (dataset).** Đồ án công bố một corpus **1.729 địa điểm F&B/nightlife Đà Nẵng** đã kiểm định hình học, phủ đủ 7 hạng mục và 12 địa bàn theo địa giới 2025, độ phủ toạ độ/giá 100%, ảnh thật nội bộ 90,5% (1.564/1.729) và 1.729 vector nhúng; kèm theo các bộ kiểm chuẩn đóng băng có mã băm SHA-256 cho tìm kiếm và gợi ý cùng một giao thức đánh giá đăng ký trước (`docs/RESEARCH-PROTOCOL.md`). Đây là bộ dữ liệu miền hẹp (một thành phố, tiếng Việt) mà các bộ chuẩn quốc tế như Yelp/MovieLens không bao phủ.
+**2. Bộ dữ liệu (dataset).** Đồ án công bố một corpus **1.729 địa điểm F&B/nightlife Đà Nẵng** đã kiểm định hình học, phủ đủ 7 hạng mục và 12 địa bàn theo địa giới 2025, độ phủ toạ độ/giá 100%, ảnh thật nội bộ 90,5% (1.564/1.729) và 1.728/1.728 vector nhúng cho tập địa điểm đã công bố (bản ghi chưa công bố nằm ngoài phạm vi kiểm toán); kèm theo các bộ kiểm chuẩn đóng băng có mã băm SHA-256 cho tìm kiếm và gợi ý cùng một giao thức đánh giá đăng ký trước (`docs/RESEARCH-PROTOCOL.md`). Đây là bộ dữ liệu miền hẹp (một thành phố, tiếng Việt) mà các bộ chuẩn quốc tế như Yelp/MovieLens không bao phủ.
 
 **3. Thực nghiệm (experiment).** Đồ án thực hiện các thực nghiệm tách train/validation/test theo trục thời gian, chọn siêu tham số trên validation và chấm test một lần: đánh giá tìm kiếm trên 344 truy vấn nội bộ đóng băng và benchmark ngoài NanoBEIR-vi; đánh giá PR-STEM trên tập giữ lại cùng thí nghiệm ngoài miền MovieLens-1M; đánh giá LAGA trên 500 nhóm kiểm thử. Kết quả được kiểm định bằng paired bootstrap 10.000 vòng kèm hiệu chỉnh Holm; số liệu được lấy trực tiếp từ các artifact đánh giá đang lưu trong `backend/data/eval/`.
 
@@ -632,7 +636,7 @@ Bảng 3.2 liệt kê mười yêu cầu phi chức năng kèm chỉ tiêu đo l
 |---|---|---|---|
 | NFR-01 | Thời gian phản hồi tìm kiếm | p95 ≤ 300 ms với tập dữ liệu địa điểm hiện hành | Đo lặp nhiều lần gọi tuần tự |
 | NFR-02 | Thời gian phản hồi danh sách | p95 ≤ 200 ms | Đo lặp nhiều lần gọi tuần tự |
-| NFR-03 | Khả dụng dưới tải | 0% lỗi máy chủ ở mức tải khảo sát | Kiểm thử tải tăng dần trên k6; hiện đã có phép đo tải đơn lẻ, còn phép đo tải tăng dần chờ artifact mới |
+| NFR-03 | Khả dụng dưới tải | 0% lỗi máy chủ ở mức tải khảo sát | Kiểm thử tải tăng dần trên k6 (Bảng 4.7, `load-test-stages.json`): 0% lỗi ở cả bốn mức 20–200 VU, 6.574 yêu cầu tại 200 VU với p95 120,93 ms |
 | NFR-04 | Độ trễ cập nhật trạng thái nhóm | ≤ 2 giây tới mọi thành viên đang mở phòng | Quan sát đồng bộ thời gian thực SSE |
 | NFR-05 | Kiểm soát xác thực cho thao tác ghi | 100% thao tác ghi có kiểm tra quyền truy cập | Kiểm tra tích hợp phân quyền |
 | NFR-06 | Không phát sinh truy vấn N+1 ở danh sách | Số truy vấn không tăng tuyến tính theo kích thước trang | Đếm truy vấn ở nhiều kích thước trang |
@@ -777,7 +781,7 @@ Bảng 3.3 tổng hợp 20 use case cùng tiền điều kiện và hậu điề
 
 ## 3.4. Kiến trúc hệ thống
 
-Hình 3.2 mô tả kiến trúc triển khai tổng thể của hệ thống theo `compose.yaml` cho môi trường phát triển: các container thường trực gồm web (nginx), api, ml-service, postgres và redis, cộng service `migrate` chạy một lần (2,0 nhân / 1.024 MB) để migrate – seed – sinh embedding rồi thoát; profile `funnel` bật tailscale (0,5 nhân / 128 MB) và profile `bench` bật postgres-bench (4,0 nhân / 2.048 MB). Ở production, `deploy/compose.prod.yml` thay container `web` (nginx) bằng Caddy biên 1,5 nhân / 256 MB và nâng API lên 5,0 nhân / 2.944 MB, PostgreSQL lên 3,5 nhân / 1.536 MB.
+Hình 3.2 mô tả kiến trúc triển khai tổng thể của hệ thống theo `compose.yaml` cho môi trường phát triển: các container thường trực gồm web (nginx), api, ml-service, postgres và redis, cộng service `migrate` chạy một lần (2,0 nhân / 1.024 MB) để migrate – seed – sinh embedding rồi thoát; profile `funnel` bật tailscale (0,5 nhân / 128 MB) và profile `bench` bật postgres-bench (4,0 nhân / 2.048 MB). Ở production, `deploy/compose.prod.yml` bổ sung Caddy biên 1,5 nhân / 256 MB phục vụ tệp tĩnh và vô hiệu hoá container `web` (nginx) bằng `entrypoint: ["true"]`, đồng thời nâng API lên 5,0 nhân / 2.944 MB, PostgreSQL lên 3,5 nhân / 1.536 MB.
 
 ```mermaid
 flowchart TB
@@ -898,36 +902,24 @@ sequenceDiagram
 
 *Hình 3.4: Biểu đồ tuần tự luồng đăng bài và tác vụ phát hiện địa điểm nền*
 
-Hình 3.5 minh họa luồng cộng tác thời gian thực trong phòng nhóm, từ lúc tham gia phòng, mở luồng sự kiện SSE đến lúc áp dụng đề xuất tiêu chí có kiểm soát tương tranh.
+Hình 3.5 minh họa luồng bình chọn, chốt quán và đồng bộ thời gian thực (SSE) trong phòng nhóm: thao tác ghi của thành viên được khóa ở mức hàng bản ghi phòng, tính kết quả bỏ phiếu (bao gồm chế độ xếp hạng IRV) rồi phát sự kiện theo mã phòng tới mọi thành viên đang mở kết nối.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant TD as Trình duyệt
-    participant XL as Tiến trình dịch vụ
-    participant CSDL as Cơ sở dữ liệu
-    participant KN as Kênh sự kiện nội bộ
+    participant TV as Thành viên / Khách
+    participant XL as Hono API
+    participant CSDL as PostgreSQL 17
+    participant KN as Mọi thành viên (SSE)
 
-    TD->>XL: Yêu cầu tham gia phòng bằng mã mời
-    XL->>CSDL: Kiểm tra mã phòng và ghi nhận thành viên
-    CSDL-->>XL: Trả thẻ phiên phòng bảo mật HttpOnly
-    XL-->>TD: Phản hồi thành công kèm trạng thái phòng
-    TD->>XL: Mở kết nối nhận sự kiện thời gian thực (SSE)
-    XL->>KN: Đăng ký lắng nghe sự kiện theo mã phòng
-    TD->>XL: Gửi đề xuất tiêu chí hoặc quán ứng viên
-    XL->>CSDL: Lưu đề xuất ở trạng thái mở
-    XL->>KN: Phát sự kiện có đề xuất mới
-    KN-->>XL: Chuyển tiếp tới mọi tiến trình đang kết nối
-    XL-->>TD: Đẩy cập nhật giao diện thời gian thực qua SSE
-    TD->>XL: Gửi yêu cầu áp dụng đề xuất vào phòng
-    XL->>CSDL: Mở giao dịch, chuyển trạng thái có điều kiện từ Mở sang Đã áp dụng
-    alt Cập nhật thành công
-        XL->>CSDL: Ghi nhận bộ lọc mới của phòng
-        XL->>KN: Phát sự kiện đã áp dụng tiêu chí
-        XL-->>TD: Phản hồi thành công kèm bộ lọc mới
-    else Xung đột do đã có người áp dụng trước
-        XL-->>TD: Từ chối với mã xung đột (409)
-    end
+    TV->>XL: Bỏ phiếu / Chốt quán / Mở lại
+    XL->>CSDL: Mở giao dịch, khóa hàng bản ghi phòng (FOR UPDATE)
+    XL->>CSDL: Lưu phiếu hoặc tính kết quả IRV
+    CSDL-->>XL: Xác nhận giao dịch
+    XL->>CSDL: Phát sự kiện theo mã phòng (LISTEN/NOTIFY)
+    CSDL-->>XL: Chuyển tiếp thông điệp sự kiện
+    XL-->>KN: Đẩy cập nhật tức thì qua luồng SSE
+    KN-->>TV: Hiển thị trạng thái phòng và kết quả mới
 ```
 
 *Hình 3.5: Biểu đồ tuần tự luồng bình chọn nhóm thời gian thực (SSE)*
@@ -973,7 +965,7 @@ sequenceDiagram
     XL-->>TD: Trả về TasteProfile (vibes, priceLevel, districts, updatedAt)
     TD->>TD: Hiển thị banner onboarding hoặc thẻ Taste Profile trong Cài đặt
     TD->>XL: PUT /me/taste (vibes, priceLevel, districts)
-    XL->>XL: Kiểm chứng bằng tasteProfileSchema (5 vibes, giá 1–3, tối đa 6 địa bàn)
+    XL->>XL: Kiểm chứng bằng tasteProfileSchema (7 vibes, giá 1–3, tối đa 6 địa bàn)
     XL->>CSDL: Cập nhật users.taste_prefs
     CSDL-->>XL: Xác nhận cập nhật
     XL-->>TD: Trả về TasteProfile đã lưu kèm updatedAt
@@ -1185,7 +1177,7 @@ Thành viên khai báo gu chủ động qua trường JSON `users.taste_prefs` (
 
 | Trường | Kiểu | Ràng buộc | Vai trò trong gợi ý |
 |---|---|---|---|
-| `vibes` | mảng chuỗi | Tối đa 10 mục, không trùng; giá trị hợp lệ: `cafe`, `restaurant`, `street-food`, `bar`, `dessert` | Tạo token onboarding có trọng số 2 khi dựng vector người dùng PR-STEM |
+| `vibes` | mảng chuỗi | Tối đa 10 mục, không trùng; giá trị hợp lệ: `cafe`, `restaurant`, `street-food`, `bakery`, `bar`, `dessert`, `entertainment` | Tạo token onboarding có trọng số 2 khi dựng vector người dùng PR-STEM |
 | `priceLevel` | số nguyên hoặc `null` | 1, 2 hoặc 3 | Bổ sung token mức giá khi không có vibes hoặc kết hợp trong vector |
 | `districts` | mảng chuỗi | Tối đa 6 địa bàn thuộc danh mục chuẩn Đà Nẵng | Cộng $+0{,}15$ khi địa điểm gợi ý thuộc địa bàn đã khai báo |
 | `updatedAt` | chuỗi thời gian | `null` hoặc ISO | Theo dõi thời điểm cập nhật gu |
@@ -1219,6 +1211,23 @@ Quy trình `getRecommendedPlaces` trong `backend/src/lib/recommendations.ts` tr�
 3. **Tín hiệu ngữ cảnh:** cộng khoảng cách **$0{,}12 \cdot e^{-d/4}$**, cộng **$+0{,}08$** khi đang mở cửa, cộng boost khung giờ trong ngày (0,06–0,10 theo hạng mục và giờ), nhân phạt số lần hiển thị **$0{,}88^{\min(\text{imp},5)}$**, và cộng tín hiệu đồ thị **Hetero-LightGCN** với hệ số **$0{,}22 \cdot gScore$** (`scoreHeteroLightGcn`).
 4. **Đa dạng hóa:** `rerankWithMmr` với **$\lambda = 0{,}75$**, trần **3 địa điểm/hạng mục**; nếu còn thiếu suất thì bù bằng nhánh cold-start và giữ một suất khám phá khi giới hạn từ 6 trở lên.
 5. **Cold-start:** khi chưa có lịch sử tương tác, `getPrStemColdStart` dựng vector người dùng từ **PR-STEM + Taste Profile + hạt giống đã lưu/đã đánh giá** (`place_save`, `review` mức tốt/must-try), chấm điểm toàn catalog, cộng $+0{,}15$ cho địa bàn trong gu và áp trần 3/hạng mục; nếu không có tín hiệu nào, hệ thống dùng **bộ xếp hạng dự phòng xác suất** trên SQL gồm Bayesian **0,50** (trung bình tiên nghiệm 3,8, $m = 10$), siêu dữ liệu **0,30** (ảnh 0,35, mô tả >10 ký tự 0,20, giờ mở cửa 0,20, thẻ 0,15, điện thoại 0,10), độ mới **0,15** và nhiễu tất định theo khung giờ **0,05**.
+
+Hình 3.18 tóm tắt quy trình gợi ý cá nhân hóa và tổng hợp gu nhóm.
+
+```mermaid
+flowchart TD
+    Taste["Taste Profile (vibes, priceLevel, districts)"] --> Blend["Bộ xếp hạng lai"]
+    Affinity["Affinity 90 ngày · half-life 30 ngày · tối đa 50 hạt giống"] --> Blend
+    Content["Cụm vector hạt giống bge-m3 + HNSW · Rocchio beta = 0,5"] --> Blend
+    Context["Tín hiệu ngữ cảnh: khoảng cách, đang mở, khung giờ"] --> Blend
+    Graph["Hetero-LightGCN · 0,22 * gScore"] --> Blend
+    Blend --> MMR["MMR lambda = 0,75 · trần 3 địa điểm/hạng mục"] --> Out["Danh sách gợi ý cá nhân hóa"]
+    Cold["Cold-start: PR-STEM + Taste Profile + hạt giống lưu/đánh giá"] --> MMR
+    Fallback["Dự phòng xác suất SQL khi không có tín hiệu"] --> Out
+    Group["Phòng nhóm: LAGA max_i rank_i(p) + khoảng cách công bằng"] --> RoomOut["Danh sách ứng viên nhóm"]
+```
+
+*Hình 3.18: Quy trình gợi ý cá nhân hóa PR-STEM và phòng nhóm LAGA*
 
 Giao thức đánh giá PR-STEM tách train/validation/test (dữ liệu nhiều thành phố), chọn siêu tham số trên validation và chấm test một lần; Đà Nẵng là thành phố chưa có tương tác khi đánh giá cold-start. Kết quả chi tiết ở mục 4.5.4.
 
@@ -1271,7 +1280,7 @@ Nguồn dữ liệu địa điểm là tập biên tuyển tổng hợp từ web
 1. **Loại bỏ nhiễu phi ẩm thực (`isNonFnbPlace`):** Chặn các địa điểm không thuộc nhóm ăn uống/giải trí ẩm thực thông qua danh sách thẻ loại trừ và mẫu biểu thức chính quy tiếng Việt không dấu.
 2. **Chuẩn hóa phân loại và tên hành chính:** Ánh xạ phân loại chi tiết về đúng 7 hạng mục chuẩn (`restaurant`, `cafe`, `street-food`, `bar`, `bakery`, `dessert`, `entertainment`); quy chiếu tên phường/xã cũ và mới về đúng 12 địa bàn thuộc danh mục chuẩn `DANANG_DISTRICTS_CANONICAL` theo địa giới hành chính Đà Nẵng 2025 (`DISTRICT_ALIAS`).
 3. **Kiểm định ranh giới hình học (`@turf/boolean-point-in-polygon`):** Đối chiếu từng cặp tọa độ với đa giác hành chính `danang-districts.geojson`, chỉnh sửa các điểm geocode nhảy bờ sông Hàn (`COORD_FIXES_BY_NAME`) và tách giãn tọa độ trùng lặp (`destackCoordinates`).
-4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp (tên chuẩn hóa, địa bàn) bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `data/places.json` (**1.729 địa điểm**), dùng cho cả `backend/scripts/seed.ts` và dữ liệu thử nghiệm giao diện.
+4. **Hợp nhất ảnh thực tế và khử trùng lặp:** Gộp các bản ghi trùng cặp (tên chuẩn hóa, địa bàn) bằng cách giữ lại bản ghi giàu siêu dữ liệu và hợp nhất tập thẻ tags; kết quả được ghi duy nhất vào tệp phát hành chuẩn `data/places.json` (**1.729 địa điểm**), dùng cho cả `backend/scripts/seed.ts` và dữ liệu thử nghiệm giao diện. Tệp `backend/data/places.json` là bản sao cũ không được `seed.ts` đọc (đường dẫn ảnh thiếu tiền tố `data/`); nguồn chuẩn duy nhất là `data/places.json` ở gốc kho.
 5. **Sinh và đồng bộ vector nhúng gia tăng (`embed-places.ts`):** Ghép văn bản mô tả ngữ nghĩa đầy đủ gồm tên quán, nhãn hạng mục tiếng Việt, mã hạng mục, quận, thẻ phân loại và mô tả chi tiết, sau đó tính mã băm `SHA-256` thành cột `content_hash` để chỉ gọi mô hình `Xenova/bge-m3` cho các địa điểm mới hoặc thay đổi nội dung.
 
 Bảng 3.12 thống kê phân bố hạng mục, phân bố địa bàn và độ phủ siêu dữ liệu đo trực tiếp trên cơ sở dữ liệu PostgreSQL hiện hành (`rendez-postgres`). Một bản ghi trong 1.729 địa điểm chưa có `published_at` (1.728 địa điểm đã công bố); các trường khác được tính trên toàn bộ địa điểm chưa xoá mềm.
@@ -1291,9 +1300,9 @@ Bảng 3.12 thống kê phân bố hạng mục, phân bố địa bàn và đ�
 | Mô tả dài hơn 50 ký tự (`description`) | 449 / 1.729 địa điểm có mô tả dài hơn 50 ký tự (1.602 địa điểm có mô tả khác rỗng) | **26,0%** mô tả đủ giàu ngữ cảnh cho tìm kiếm ngữ nghĩa |
 | Số điện thoại (`phone`) | 1.344 / 1.729 địa điểm có số liên hệ | **77,7%** |
 | Xác minh thực địa (`verified`) | 1.176 / 1.729 địa điểm được đánh dấu đã xác minh | **68,0%** |
-| Vector nhúng (`place_embeddings`) | 1.729 / 1.729 địa điểm có vector `halfvec(1024)` | **100,0%** phủ tìm kiếm ngữ nghĩa và cụm gợi ý |
+| Vector nhúng (`place_embeddings`) | 1.728 / 1.728 địa điểm đã công bố có vector `halfvec(1024)` (khớp `backend/data/eval/vector-recall-audit.json`) | **100,0%** trên tập đã công bố; 1 bản ghi chưa công bố nằm ngoài phạm vi kiểm toán |
 | Mức giá (`priceLevel`) | 1.729 / 1.729 địa điểm có nhãn giá 1–3 | **100,0%** phủ bộ lọc giá và tín hiệu gu |
-| Đánh giá (`reviews`) | 204 đánh giá chưa xoá mềm | Dữ liệu mẫu để kiểm thử phân bố 4 mức |
+| Đánh giá (`reviews`) | Tối đa 192 đánh giá mẫu theo seed: 12 từ `seed.ts` và 180 từ `seed-rich-demo.ts` khi bật `SEED_RICH_DEMO=true` | Số bản ghi thực tế trong cơ sở dữ liệu phụ thuộc cờ seed và có thể thay đổi do đánh giá người dùng; không phải hằng số của corpus |
 
 Hình 3.12 mô tả sơ đồ lớp các miền nghiệp vụ chính trong hệ thống, thống nhất ngôn ngữ tiếng Việt và tách biệt lớp nghiệp vụ `DichVuTimKiem` cùng `DichVuGoiY`.
 
@@ -1406,7 +1415,7 @@ classDiagram
 
 *Hình 3.12: Sơ đồ lớp các lớp miền nghiệp vụ chính*
 
-Hình 3.13 trình bày sơ đồ thực thể liên kết (ERD) cốt lõi kết nối các thực thể trung tâm của hệ thống. Các sơ đồ ERD chi tiết phân rã theo ba miền chuyên sâu (Tài khoản & Kiểm toán; Phòng nhóm & Bỏ phiếu; Đánh giá 4 mức, Đề xuất quán & Bộ sưu tập) được đặt tại Phụ lục C (Hình C.1 đến Hình C.3).
+Hình 3.13 trình bày sơ đồ thực thể liên kết (ERD) cốt lõi kết nối các thực thể trung tâm của hệ thống. Các sơ đồ ERD chi tiết phân rã theo ba miền chuyên sâu (Tài khoản & Kiểm toán; Phòng nhóm & Bỏ phiếu; Cộng đồng, Đánh giá 4 mức, Bộ sưu tập, Báo cáo, Thông báo & Đề xuất quán) được đặt tại Phụ lục C (Hình C.1 đến Hình C.3).
 
 ```mermaid
 erDiagram
@@ -1577,7 +1586,7 @@ flowchart TD
 
 ### 3.10.3. Chỉ số vận hành nội bộ và Cổng quản trị 5 tab
 
-Cổng quản trị gồm đúng 5 tab và 5 nhóm API: `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users`. Không có API hay tab observability/audit-logs riêng. Chỉ số vận hành (`lib/metrics.ts`) được thu thập trong tiến trình API và trả về trong tab Tổng quan qua `GET /admin/overview`: HDR histogram cho p50/p95/p99, độ trễ vòng lặp sự kiện, trạng thái và số lần ngắt của các cầu dao `cockatiel`, tỷ lệ cache hit, số lỗi 4xx/5xx và bộ đếm bảo mật (401, 403, 429, đăng nhập thất bại). Thao tác quản trị, xác thực và kiểm duyệt ghi bản ghi nội bộ vào bảng `audit_logs`; số bản ghi 24 giờ gần nhất được đếm trong ảnh chụp Tổng quan. Tác vụ nền dùng `croner` kèm 4 khóa tư vấn PostgreSQL (Hình 3.17 và Hình 3.18).
+Cổng quản trị gồm đúng 5 tab và 5 nhóm API: `/admin/overview`, `/admin/reports`, `/admin/submissions`, `/admin/places`, `/admin/users`. Không có API hay tab observability/audit-logs riêng. Chỉ số vận hành (`lib/metrics.ts`) được thu thập trong tiến trình API và trả về trong tab Tổng quan qua `GET /admin/overview`: HDR histogram cho p50/p95/p99, độ trễ vòng lặp sự kiện, trạng thái và số lần ngắt của các cầu dao `cockatiel`, tỷ lệ cache hit, số lỗi 4xx/5xx và bộ đếm bảo mật (401, 403, 429, đăng nhập thất bại). Thao tác quản trị, xác thực và kiểm duyệt ghi bản ghi nội bộ vào bảng `audit_logs`; số bản ghi 24 giờ gần nhất được đếm trong ảnh chụp Tổng quan. Tác vụ nền dùng `croner` kèm 4 khóa tư vấn PostgreSQL (Hình 3.17 và Hình 3.22).
 
 ```mermaid
 flowchart LR
@@ -1606,6 +1615,58 @@ flowchart LR
 
 *Hình 3.17: Luồng chỉ số vận hành nội bộ tới tab Tổng quan của Cổng quản trị*
 
+### 3.10.4. Proxy tile, Open Graph, lược đồ dùng chung và tác vụ nền
+
+Hình 3.19 trình bày kiến trúc proxy tile bản đồ chống SSRF với cache hai tầng, cầu dao cho từng nguồn upstream và fallback tile lưới ngoại tuyến. Hình 3.20 mô tả luồng sinh thẻ xem trước Open Graph cho bot mạng xã hội tại cổng biên. Hình 3.21 tóm tắt vai trò hợp đồng `@rendez/schema` dùng chung giữa frontend và backend cùng cơ chế khóa lũy đẳng ghi; Hình 3.22 trình bày bốn tác vụ nền định kỳ.
+
+```mermaid
+flowchart LR
+    Req["GET /tiles/:z/:x/:y.png"] --> L1{"L1 LRU (500 tile, TTL 24h)"}
+    L1 -->|HIT| PNG["Trả PNG tức thời (<1 ms)"]
+    L1 -->|MISS| L2{"L2 Disk (unstorage fs-lite)"}
+    L2 -->|HIT| PNG
+    L2 -->|MISS| OSM["OSM primary (cockatiel CB, retry 2x, timeout 3,5 s)"]
+    OSM -->|OK| Store["Ghi đệm L1 + L2"] --> PNG
+    OSM -->|Lỗi hoặc CB mở| Carto["CartoDB secondary (CB độc lập, timeout 3,5 s)"]
+    Carto -->|OK| Store
+    Carto -->|Lỗi hoặc CB mở| Offline["Fallback tile lưới ngoại tuyến (sharp, 256x256)"] --> PNG
+```
+
+*Hình 3.19: Kiến trúc proxy bản đồ có bộ nhớ đệm và chịu lỗi*
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Bot as Social Bot / Trình duyệt
+    participant GW as Caddy / nginx
+    participant API as Hono API (og.ts)
+    participant DB as PostgreSQL 17
+    Bot->>GW: GET /discover/:id hoặc /post/:id
+    alt User-Agent khớp social bot
+        GW->>API: Rewrite /api/v1/og/place/:id hoặc /og/post/:id
+        API->>DB: Đọc tên, mô tả, ảnh
+        DB-->>API: Dữ liệu quán hoặc bài viết
+        API-->>Bot: 200 OK HTML kèm meta og:title / og:image
+    else Trình duyệt người dùng thật
+        GW-->>Bot: 200 OK trả SPA tĩnh index.html
+    end
+```
+
+*Hình 3.20: Biểu đồ tuần tự sinh thẻ xem trước Open Graph*
+
+```mermaid
+flowchart LR
+    Schema["@rendez/schema (Zod, natural-query, opening-hours, cursor)"] --> FE["Frontend: React Hook Form + zodResolver, TanStack Query, nuqs"]
+    Schema --> BE["Backend: Hono safeParse, DTO và migration"]
+    FE -->|HTTP + Idempotency-Key| Guard["Idempotency guard (PostgreSQL)"]
+    Guard -->|pending| Conflict["409 Conflict"]
+    Guard -->|body hash khác| Unprocessable["422 Unprocessable"]
+    Guard -->|completed| Replay["Replay response cũ"]
+    Guard -->|mới| Handler["Xử lý mutation và lưu kết quả"]
+```
+
+*Hình 3.21: Kiến trúc lược đồ dùng chung và chống trùng lặp ghi*
+
 ```mermaid
 flowchart TD
     Start(["Khởi động API: startQueue()"]) --> J1["place-detect: */5 * * * *"]
@@ -1622,7 +1683,7 @@ flowchart TD
     Async["enqueuePlaceDetect / enqueueEmbedPlace"] --> Run
 ```
 
-*Hình 3.18: Tác vụ nền định kỳ với croner và khóa tư vấn PostgreSQL*
+*Hình 3.22: Tác vụ nền định kỳ với croner và khóa tư vấn PostgreSQL*
 
 # CHƯƠNG 4: CÀI ĐẶT VÀ THỬ NGHIỆM
 
@@ -1645,10 +1706,10 @@ Bảng 4.1 mô tả môi trường cài đặt và đo lường của hệ thố
 | Service một lần | `migrate` | 3.12 | 2,0 nhân / 1.024 MB | 2,0 nhân / 1.024 MB |
 | Service tùy chọn | `tailscale` (profile `funnel`) | stable | 0,5 nhân / 128 MB | Không chạy mặc định |
 | Service đo đạc | `postgres-bench` (profile `bench`) | 17 | 4,0 nhân / 2.048 MB | Không chạy mặc định |
-| Đóng gói | Docker Compose | Plugin hiện hành | Các container thường trực: web, api, ml-service, postgres, redis | Bổ sung Caddy, bỏ proxy nginx |
+| Đóng gói | Docker Compose | Plugin hiện hành | Các container thường trực: web, api, ml-service, postgres, redis | Bổ sung Caddy biên phục vụ tệp tĩnh; vô hiệu hoá container `web` (nginx) bằng `entrypoint: ["true"]` |
 | Kiểm thử tải | k6 | 0.5x | Chạy trên cùng máy vật lý | Không áp dụng |
 
-> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` và `deploy/compose.prod.yml`. Trong `compose.yaml`, các container thường trực gồm `postgres` 1,0 nhân / 768 MB, `redis` 0,2 nhân / 128 MB, `api` 1,0 nhân / 512 MB, `ml-service` 1,0 nhân / 1.536 MB, `web` 0,35 nhân / 64 MB; `migrate` chạy một lần 2,0 nhân / 1.024 MB rồi thoát; `tailscale` và `postgres-bench` chỉ chạy khi bật profile tương ứng. Ở production, `deploy/compose.prod.yml` nâng `api` lên 5,0 nhân / 2.944 MB, `postgres` lên 3,5 nhân / 1.536 MB, thay `web` bằng `caddy:2-alpine` 1,5 nhân / 256 MB và giữ nguyên `redis`, `ml-service`, `web` như tệp gốc.
+> Giới hạn tài nguyên trên lấy trực tiếp từ `compose.yaml` và `deploy/compose.prod.yml`. Trong `compose.yaml`, các container thường trực gồm `postgres` 1,0 nhân / 768 MB, `redis` 0,2 nhân / 128 MB, `api` 1,0 nhân / 512 MB, `ml-service` 1,0 nhân / 1.536 MB, `web` 0,35 nhân / 64 MB; `migrate` chạy một lần 2,0 nhân / 1.024 MB rồi thoát; `tailscale` và `postgres-bench` chỉ chạy khi bật profile tương ứng. Ở production, `deploy/compose.prod.yml` nâng `api` lên 5,0 nhân / 2.944 MB, `postgres` lên 3,5 nhân / 1.536 MB, bổ sung `caddy:2-alpine` 1,5 nhân / 256 MB phục vụ `frontend/dist` và vô hiệu hoá container `web` (`entrypoint: ["true"]`, `restart: "no"`), đồng thời giữ nguyên `redis` và `ml-service` như tệp gốc.
 
 ### 4.1.1. Hướng dẫn cài đặt và vận hành hệ thống
 
@@ -1663,14 +1724,14 @@ bun run db:up                            # Khởi động PostgreSQL (pgvector) 
 bun run db:migrate                       # Áp dụng toàn bộ migration Prisma
 bun run db:generate                      # Sinh kiểu dữ liệu Prisma và Kysely
 bun run db:seed                          # Nạp 1.729 địa điểm và mốc địa danh Đà Nẵng
-(cd backend && bun run scripts/embed-places.ts) # Nạp vector bge-m3 1024 chiều cho 1.729 quán
+(cd backend && bun run scripts/embed-places.ts) # Nạp vector bge-m3 1024 chiều cho 1.728 địa điểm đã công bố
 bun run dev:api                          # Khởi động dịch vụ API
 bun run dev                              # Khởi động giao diện React
 ```
 
 Lệnh `db:seed` có tính lũy đẳng: đọc trực tiếp tệp phát hành `data/places.json` (**1.729 địa điểm**) và chỉ nạp những bản ghi chưa tồn tại, nên chạy lại nhiều lần không tạo trùng; biến `SEED_MODE` (`dev`/`prod`/`test`) quyết định phạm vi dữ liệu mẫu được tạo thêm. Trên dữ liệu phát triển hiện hành, 1.728/1.729 địa điểm ở trạng thái công bố.
 
-**Chế độ triển khai đầy đủ:** Thực thi lệnh `docker compose up -d --build` để khởi động PostgreSQL/Redis qua healthcheck, chạy service `migrate` một lần (migration, seed và nạp vector `embed-places.ts`), rồi khởi động dịch vụ API (một tiến trình Bun), dịch vụ suy luận `ml-service` và container `web` (nginx) phục vụ giao diện; ở production, chồng thêm `deploy/compose.prod.yml` để thay bằng Caddy biên.
+**Chế độ triển khai đầy đủ:** Thực thi lệnh `docker compose up -d --build` để khởi động PostgreSQL/Redis qua healthcheck, chạy service `migrate` một lần (migration, seed và nạp vector `embed-places.ts`), rồi khởi động dịch vụ API (một tiến trình Bun), dịch vụ suy luận `ml-service` và container `web` (nginx) phục vụ giao diện; ở production, chồng thêm `deploy/compose.prod.yml` để bật Caddy biên phục vụ `frontend/dist` và vô hiệu hoá container `web` (`entrypoint: ["true"]`).
 
 ## 4.2. Các module đã cài đặt
 
@@ -1683,7 +1744,7 @@ Bảng 4.2 tổng hợp các phân hệ chức năng đã hoàn thiện theo t�
 | Xác thực và phiên | Đăng ký kèm Điều khoản sử dụng, đăng nhập (Email + Google OAuth tùy chọn), xác thực email và khôi phục mật khẩu qua SMTP, phân quyền RBAC và xóa ẩn danh tài khoản |
 | Địa điểm và thư viện ảnh | Danh sách, bản đồ cụm, chi tiết địa điểm, bộ lọc đa điều kiện kiểm kiểu tĩnh, thư viện ảnh phân loại |
 | Tìm kiếm lai ghép | Chạy song song các nhánh tín hiệu (trigram GIN, FTS, vector `halfvec` 1024 chiều, bốn mức khớp tên, suy luận cấu trúc), chọn trọng số theo trạng thái định danh, hợp nhất RRF động ($k = 83$ cho 1.729 địa điểm) và gợi ý sửa lỗi từ khoá |
-| Taste Profile | Lưu gu trong `users.taste_prefs` với 5 vibes, mức giá 1–3 và tối đa 6 địa bàn; API `GET/PUT /me/taste`; banner onboarding và thẻ trong Cài đặt |
+| Taste Profile | Lưu gu trong `users.taste_prefs` với 7 vibes, mức giá 1–3 và tối đa 6 địa bàn; API `GET/PUT /me/taste`; banner onboarding và thẻ trong Cài đặt |
 | Gợi ý PR-STEM và pipeline | Mô hình PR-STEM (`D = 8192`, 24.578 tham số, 179.735 byte) chấm điểm cold-start/cá nhân hóa kết hợp Taste Profile, hạt giống lưu/đánh giá; pipeline affinity 90 ngày, half-life 30 ngày, 50 hạt giống, nội dung vector, tín hiệu ngữ cảnh, phạt hiển thị và MMR; Hetero-LightGCN cộng $0{,}22 \cdot gScore$; dự phòng xác suất SQL khi không có tín hiệu |
 | Tổng hợp gu nhóm LAGA | Phòng nhóm tính điểm hài lòng từng thành viên bằng PR-STEM, tổng hợp bằng `max_i rank_i(p)` với `rank_max = 1,0`, khoảng cách công bằng và nhận định mức đồng thuận |
 | Bài đăng cộng đồng | Tạo, xem, xoá, thích, lưu, bình luận/trả lời 1 cấp và tự động phát hiện địa điểm qua `enqueuePlaceDetect` + cron 5 phút |
@@ -1769,7 +1830,7 @@ Bảng 4.5 trình bày mười hai kịch bản kiểm thử tiêu biểu theo c
 |---|---|---|---|---|---|---|
 | TC-01 | Tìm kiếm tiếng Việt không dấu | Từ khoá `"banh xeo"` | Gửi yêu cầu tìm kiếm qua API và kiểm tra danh sách địa điểm trả về | Chỉ trả địa điểm có tên chuẩn hoá khớp cụm từ | Mọi kết quả khớp chính xác Bánh xèo | Đạt |
 | TC-02 | Từ chối con trỏ phân trang sai (PBT) | Hàng trăm chuỗi con trỏ ngẫu nhiên sinh bởi `fast-check` | Gửi lần lượt các con trỏ bị cắt, đảo byte qua tham số phân trang | Từ chối bằng mã 400, không phát sinh lỗi 500 | 100% mẫu biến dạng trả về mã 400 | Đạt |
-| TC-03 | Kiểm chứng Taste Profile | Payload vibes 5 giá trị và districts vượt 6 mục | Gọi `PUT /me/taste` với dữ liệu hợp lệ và dữ liệu vượt giới hạn | Lưu đúng vào `users.taste_prefs`; từ chối payload vượt giới hạn bằng 400 | Lưu và từ chối đúng theo lược đồ Zod | Đạt |
+| TC-03 | Kiểm chứng Taste Profile | Payload vibes 7 giá trị hợp lệ và districts vượt 6 mục | Gọi `PUT /me/taste` với dữ liệu hợp lệ và dữ liệu vượt giới hạn | Lưu đúng vào `users.taste_prefs`; từ chối payload vượt giới hạn bằng 400 | Lưu và từ chối đúng theo lược đồ Zod | Đạt |
 | TC-04 | Đánh giá giờ mở cửa xuyên đêm đa múi giờ | Khung `18:00-02:00` dưới nhiều múi giờ OS | Thực thi hàm kiểm tra mở cửa qua biến môi trường `TZ` khác nhau | Khớp giờ Việt Nam (`UTC+7`) tại mọi thời điểm biên | Đồng nhất chính xác dưới mọi múi giờ | Đạt |
 | TC-05 | Gợi ý địa điểm theo ngữ cảnh bài viết | Nội dung nhắc món và địa danh Đà Nẵng | Gọi API gợi ý theo nội dung đang soạn trên giao diện và API | Trả 1–3 địa điểm phù hợp kèm lý do khớp | Trả đủ danh sách và lý do trong ngưỡng xử lý | Đạt |
 | TC-06 | Cold-start PR-STEM từ Taste Profile | Người dùng mới có `vibes = ["cafe"]`, `priceLevel = 1` | Gọi `GET /places/recommended` rồi kiểm tra vector gu và trần hạng mục | Danh sách gợi ý có giải thích yếu tố, tối đa 3 quán/hạng mục | Trả danh sách cold-start đúng trần và có giải thích | Đạt |
@@ -1929,7 +1990,7 @@ Trên miền phim, bật tín hiệu hồ sơ thuộc tính nâng recall@10 từ
 
 ## 4.6. Ảnh giao diện hệ thống tiêu biểu
 
-Tám màn hình đại diện dưới đây trình bày các phân hệ trọng tâm của Rendez theo ba ngữ cảnh tài khoản độc lập ở độ phân giải 1280×800 (`Khách vãng lai`, `Thành viên` và `Quản trị viên`). Toàn bộ 23 màn hình phụ trợ còn lại được sắp xếp đầy đủ trong **Phụ lục D** (Hình D.1 đến Hình D.23).
+Tám màn hình đại diện dưới đây trình bày các phân hệ trọng tâm của Rendez theo ba ngữ cảnh tài khoản độc lập ở độ phân giải 1280×800 (`Khách vãng lai`, `Thành viên` và `Quản trị viên`). Toàn bộ 24 màn hình phụ trợ còn lại được sắp xếp đầy đủ trong **Phụ lục D** (Hình D.1 đến Hình D.24).
 
 ![Màn hình Đăng nhập với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà](hinh/fig-4-01-login.png)
 
@@ -2168,7 +2229,9 @@ Phụ lục này bổ sung đặc tả chi tiết cho hai use case mở rộng (
 
 Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `places` (Bảng C.1), danh mục 14 kiểu liệt kê Enum (Bảng C.2) và ba sơ đồ thực thể liên kết phân rã chi tiết theo miền nghiệp vụ (Hình C.1 đến Hình C.3) được dẫn chiếu từ Mục 3.7.
 
-**Bảng C.1: Mô tả cấu trúc chi tiết bảng Địa điểm (`places`)**
+**Bảng C.1: Mô tả cấu trúc chi tiết bảng Địa điểm (`places`, trích các nhóm cột chính)**
+
+Bảng `places` gồm 35 cột vật lý trong migration hiện hành; bảng dưới liệt kê các cột nghiệp vụ và cột dẫn xuất chính (nhóm metadata kiểm duyệt/cào dữ liệu được tóm tắt ở các dòng cuối). Mọi cột thời gian dùng kiểu PostgreSQL `TIMESTAMP(3)` (`timestamp(3) without time zone`).
 
 | Trường dữ liệu | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -2178,19 +2241,26 @@ Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `places` (B
 | `city` | `text` | Mặc định `"Đà Nẵng"` | Thành phố trực thuộc |
 | `district` | `text` | Cho phép rỗng | Một trong 12 địa bàn (phường/xã) chuẩn Đà Nẵng 2025 |
 | `category` | `PlaceCategory` (Enum) | Bắt buộc | Một trong 7 hạng mục: `restaurant`, `cafe`, `street-food`, `bar`, `bakery`, `dessert`, `entertainment` |
-| `price_level` | `integer` | `NULL` hoặc `CHECK (price_level BETWEEN 1 AND 3)` | Mức giá tham khảo theo 3 bậc |
+| `price_level` | `integer` | `NULL` hoặc `CHECK (price_level IS NULL OR price_level BETWEEN 1 AND 3)` | Mức giá tham khảo theo 3 bậc |
 | `lat` | `double precision` | Cho phép rỗng | Vĩ độ thực tế của địa điểm |
 | `lng` | `double precision` | Cho phép rỗng | Kinh độ thực tế của địa điểm |
 | `status` | `PlaceStatus` (Enum) | Mặc định `unknown` | Trạng thái hoạt động: `open`, `closed`, `unknown` |
 | `description` | `text` | Cho phép rỗng | Mô tả chi tiết phục vụ hiển thị và vector nhúng |
 | `phone` | `text` | Cho phép rỗng | Số điện thoại liên hệ |
 | `opening_hours` | `text` | Cho phép rỗng | Giờ mở cửa dạng chuỗi chuẩn hóa |
-| `published_at` | `timestamptz` | Cho phép rỗng | Thời điểm được công bố hiển thị công khai |
-| `deleted_at` | `timestamptz` | Cho phép rỗng | Thời điểm xoá mềm giữ toàn vẹn tham chiếu |
+| `geo_source`, `geo_precision`, `venue_page_url`, `tier`, `osm_id`, `image_kind`, `image_note` | `text` | Cho phép rỗng | Siêu dữ liệu nguồn, độ chính xác định vị và ảnh của corpus |
+| `verified` | `boolean` | Mặc định `false` | Cờ đã xác minh thực địa |
+| `collected_at` | `timestamp(3)` | Cho phép rỗng | Thời điểm thu thập dữ liệu |
+| `published_at` | `timestamp(3)` | Cho phép rỗng | Thời điểm được công bố hiển thị công khai |
+| `moderation_status`, `moderation_note`, `moderated_by`, `moderated_at`, `created_by`, `updated_by` | `text` / `uuid` / `timestamp(3)` | Cho phép rỗng | Metadata kiểm duyệt và người tạo/cập nhật |
+| `created_at`, `updated_at` | `timestamp(3)` | `created_at` mặc định `CURRENT_TIMESTAMP` | Mốc tạo và cập nhật bản ghi |
+| `deleted_at` | `timestamp(3)` | Cho phép rỗng | Thời điểm xoá mềm giữ toàn vẹn tham chiếu |
 | `version` | `integer` | Mặc định `1` | Số phiên bản kiểm soát đồng thời lạc quan |
+| `search_text` | `text` | `NOT NULL DEFAULT ''` | Chuỗi tìm kiếm chuẩn hóa (tên, địa chỉ, thành phố, quận, tag, mô tả), cập nhật tự động bằng trigger |
+| `search_tsv` | `tsvector` | Cho phép rỗng | Vector FTS trọng số A/B/C/D trên tên, tag, địa chỉ/quận/thành phố và mô tả |
 
 > [!NOTE]
-> Bảng `places` **không** lưu cột vật lý `name_unaccent`. Tìm kiếm không dấu dựa trên chỉ mục GIN trigram tạo trên **biểu thức** bọc hàm `unaccent(lower(name))`, nên không cần đồng bộ thêm cột khi cập nhật tên địa điểm.
+> Hai cột `search_text` và `search_tsv` được tạo bởi migration `20261208163000_search_fts_and_trgm_materialized` và cập nhật bằng trigger `places_search_columns_trg` cùng trigger trên `place_tags`; chúng không được ánh xạ trong model Prisma `Place` mà chỉ đọc/ghi qua SQL thô. Các chỉ mục GIN liên quan gồm `places_search_text_trgm_idx` trên `search_text gin_trgm_ops`, `places_search_tsv_gin_idx` trên `search_tsv` và `places_name_norm_trgm_idx` trên `immutable_search_normalize(name) gin_trgm_ops`; ngoài ra có các chỉ mục B-tree `places_published_at_status_idx`, `places_lat_lng_idx`, `places_category_idx`, `places_district_idx` và chỉ mục một phần `places_active_published_idx` cho bản ghi chưa xoá.
 
 **Bảng C.2: Tổng hợp 14 kiểu liệt kê (Enum) trong cơ sở dữ liệu**
 
@@ -2215,48 +2285,70 @@ Phụ lục này cung cấp đặc tả chi tiết bảng trung tâm `places` (B
 erDiagram
     NGUOI_DUNG ||--o{ PHIEN_DANG_NHAP : "1-n"
     NGUOI_DUNG ||--o{ TAI_KHOAN_LIEN_KET : "1-n"
-    NGUOI_DUNG ||--o{ MA_XAC_THUC : "1-n"
     NGUOI_DUNG ||--o{ QUAN_HE_THEO_DOI : "người theo dõi"
-    NGUOI_DUNG ||--o{ BO_DEM_SO_THICH : "1-n"
-    NGUOI_DUNG ||--o{ NHAT_KY_KIEM_TOAN : "thao tác"
+    NGUOI_DUNG |o--o{ NHAT_KY_KIEM_TOAN : "thao tác"
     NGUOI_DUNG ||--o{ KHOA_LUY_DANG : "1-n"
 
     NGUOI_DUNG {
-        uuid ma PK
+        uuid id PK
+        text name
+        text handle UK
         text email UK
-        text dinh_danh UK
-        text vai_tro
-        bool da_xac_thuc_email
-        bool ho_so_rieng_tu
-        json gu_ca_nhan
-        timestamptz xoa_luc
+        bool email_verified
+        text role
+        bool private_profile
+        json taste_prefs
+        json notification_prefs
+        timestamp deleted_at
     }
     PHIEN_DANG_NHAP {
-        uuid ma PK
-        uuid nguoi_dung_ma FK
-        timestamptz het_han
+        uuid id PK
+        uuid user_id FK
+        text token UK
+        timestamp expires_at
     }
     TAI_KHOAN_LIEN_KET {
-        uuid ma PK
-        uuid nguoi_dung_ma FK
-        text nha_cung_cap
+        uuid id PK
+        uuid user_id FK
+        text provider_id
+        text account_id
+        text password
+    }
+    MA_XAC_THUC {
+        uuid id PK
+        text identifier
+        text value
+        timestamp expires_at
     }
     QUAN_HE_THEO_DOI {
-        uuid nguoi_theo_doi_ma PK
-        uuid nguoi_duoc_theo_doi_ma PK
+        uuid follower_id PK, FK
+        uuid following_id PK, FK
+        timestamp created_at
     }
     NHAT_KY_KIEM_TOAN {
-        uuid ma PK
-        uuid nguoi_thuc_hien_ma FK
-        text hanh_dong
-        text muc_tieu
-        json chi_tiet
+        uuid id PK
+        uuid actor_id FK
+        text action
+        text entity
+        text entity_id
+        json meta
+        timestamp created_at
     }
     KHOA_LUY_DANG {
-        uuid ma PK
-        uuid nguoi_dung_ma FK
-        text khoa UK
-        timestamptz het_han
+        text key PK
+        uuid user_id PK, FK
+        text request_hash
+        text status
+        timestamp expires_at
+    }
+    CITY_LANDMARK {
+        uuid id PK
+        text slug UK
+        text name
+        text district
+        float lat
+        float lng
+        int sort_order
     }
 ```
 
@@ -2264,58 +2356,79 @@ erDiagram
 
 ```mermaid
 erDiagram
+    NGUOI_DUNG ||--o{ PHONG : "sở hữu"
+    NGUOI_DUNG |o--o{ THANH_VIEN_PHONG : "là thành viên"
     PHONG ||--o{ THANH_VIEN_PHONG : "1-n"
     PHONG ||--o{ DE_XUAT_TRONG_PHONG : "1-n"
-    PHONG ||--o{ UNG_VIEN_PHONG : "1-n"
+    PHONG ||--o{ UNG_VIEN_PHONG : "1-n (tối đa 50)"
     PHONG ||--o{ PHIEU_BAU_PHONG : "1-n"
+    PHONG |o--o| DIA_DIEM : "quán thắng"
     THANH_VIEN_PHONG ||--o{ DE_XUAT_TRONG_PHONG : "đề xuất"
+    THANH_VIEN_PHONG ||--o{ UNG_VIEN_PHONG : "đề cử"
     THANH_VIEN_PHONG ||--o{ PHIEU_BAU_PHONG : "bỏ phiếu"
     DIA_DIEM ||--o{ UNG_VIEN_PHONG : "ứng viên"
     UNG_VIEN_PHONG ||--o{ PHIEU_BAU_PHONG : "nhận phiếu"
 
     PHONG {
-        uuid ma PK
-        text ma_moi UK
-        uuid chu_phong_ma FK
-        text giai_doan
-        text che_do_bau
-        json bo_loc_chung
+        uuid id PK
+        text code UK
+        text name
+        uuid owner_id FK
+        text phase
+        text voting_mode
+        timestamp voting_deadline_at
+        uuid winner_place_id FK
+        timestamp locked_at
+        json filter
+        int version
+        timestamp created_at
+        timestamp updated_at
     }
     THANH_VIEN_PHONG {
-        uuid ma PK
-        uuid phong_ma FK
-        uuid nguoi_dung_ma FK
-        text ten_hien_thi
-        bool la_khach
-        text bam_token UK
+        uuid id PK
+        uuid room_id FK
+        uuid user_id FK
+        text display_name
+        bool is_guest
+        text token_hash UK
+        timestamp last_seen_at
+        timestamp joined_at
     }
     DE_XUAT_TRONG_PHONG {
-        uuid ma PK
-        uuid phong_ma FK
-        uuid thanh_vien_ma FK
-        text loai_tieu_chi
-        text gia_tri
-        text trang_thai
-        uuid nguoi_ap_dung_ma FK
+        uuid id PK
+        uuid room_id FK
+        uuid member_id FK
+        text kind
+        text field
+        text value
+        text status
+        uuid applied_by FK
+        timestamp applied_at
+        timestamp created_at
+        timestamp updated_at
     }
     UNG_VIEN_PHONG {
-        uuid ma PK
-        uuid phong_ma FK
-        text dia_diem_ma FK
-        uuid nguoi_de_cu_ma FK
+        uuid id PK
+        uuid room_id FK
+        text place_id FK
+        uuid added_by_member_id FK
+        timestamp created_at
     }
     PHIEU_BAU_PHONG {
-        uuid ma PK
-        uuid phong_ma FK
-        uuid ung_vien_ma FK
-        uuid thanh_vien_ma FK
-        int thu_hang
+        uuid id PK
+        uuid room_id FK
+        uuid candidate_id FK
+        uuid member_id FK
+        text decision
+        int rank
+        timestamp created_at
+        timestamp updated_at
     }
     DIA_DIEM {
-        text ma PK
-        text ten
-        text hang_muc
-        text quan
+        text id PK
+        text name
+        text category
+        text district
     }
 ```
 
@@ -2323,51 +2436,144 @@ erDiagram
 
 ```mermaid
 erDiagram
-    NGUOI_DUNG ||--o{ DE_XUAT_DIA_DIEM : "gửi đề xuất"
+    NGUOI_DUNG ||--o{ BAI_DANG : "viết"
+    NGUOI_DUNG ||--o{ BINH_LUAN : "viết"
+    NGUOI_DUNG ||--o{ DANH_GIA : "đánh giá"
     NGUOI_DUNG ||--o{ BINH_CHON_HUU_ICH : "bình chọn"
+    NGUOI_DUNG ||--o{ BAO_CAO_DIA_DIEM : "báo cáo"
+    NGUOI_DUNG ||--o{ BO_SUU_TAP : "sở hữu"
+    NGUOI_DUNG ||--o{ THONG_BAO : "nhận"
+    NGUOI_DUNG ||--o{ DE_XUAT_DIA_DIEM : "gửi đề xuất"
+    DIA_DIEM ||--o{ BAI_DANG : "gắn thẻ"
+    DIA_DIEM ||--o{ DANH_GIA : "nhận"
+    DIA_DIEM ||--o{ BAO_CAO_DIA_DIEM : "bị báo cáo"
+    DIA_DIEM |o--o{ DE_XUAT_DIA_DIEM : "được tạo từ"
+    BAI_DANG ||--o{ ANH_BAI_DANG : "kèm ảnh"
+    BAI_DANG ||--o{ BINH_LUAN : "chứa"
+    BAI_DANG ||--o{ THICH_BAI_DANG : "nhận"
+    BAI_DANG ||--o{ LUU_BAI_DANG : "được lưu"
+    BAI_DANG ||--o| THONG_BAO_GOI_Y_DIA_DIEM : "gợi ý"
+    BINH_LUAN |o--o{ BINH_LUAN : "trả lời 1 cấp"
+    BINH_LUAN ||--o{ THICH_BINH_LUAN : "nhận"
     DANH_GIA ||--o{ ANH_DANH_GIA : "kèm ảnh"
     DANH_GIA ||--o{ BINH_CHON_HUU_ICH : "nhận phiếu"
-    DE_XUAT_DIA_DIEM }o--o| DIA_DIEM : "tạo địa điểm"
     BO_SUU_TAP ||--o{ BO_SUU_TAP_DIA_DIEM : "chứa"
+    BO_SUU_TAP ||--o{ THICH_BO_SUU_TAP : "nhận"
     DIA_DIEM ||--o{ BO_SUU_TAP_DIA_DIEM : "được lưu"
+    THONG_BAO ||--o| THONG_BAO_GOI_Y_DIA_DIEM : "đính kèm"
 
-    DE_XUAT_DIA_DIEM {
-        uuid ma PK
-        uuid nguoi_de_xuat_ma FK
-        text ten_quan
-        text dia_chi
-        text quan
-        text trang_thai
-        text dia_diem_tao_ma FK
+    BAI_DANG {
+        uuid id PK
+        uuid author_id FK
+        text place_id FK
+        text caption
+        timestamp pinned_at
+        timestamp deleted_at
+    }
+    ANH_BAI_DANG {
+        uuid id PK
+        uuid post_id FK
+        text url
+        int position
+    }
+    THICH_BAI_DANG {
+        uuid post_id PK, FK
+        uuid user_id PK, FK
+    }
+    LUU_BAI_DANG {
+        uuid post_id PK, FK
+        uuid user_id PK, FK
+    }
+    BINH_LUAN {
+        uuid id PK
+        uuid post_id FK
+        uuid author_id FK
+        uuid parent_id FK
+        text content
+    }
+    THICH_BINH_LUAN {
+        uuid comment_id PK, FK
+        uuid user_id PK, FK
+    }
+    DANH_GIA {
+        uuid id PK
+        text place_id FK
+        uuid author_id FK
+        text tier
+        text content
+        text[] recommended_dishes
+        text[] quick_tags
+        timestamp deleted_at
     }
     ANH_DANH_GIA {
-        uuid ma PK
-        uuid danh_gia_ma FK
-        text duong_dan
-        int thu_tu
+        uuid id PK
+        uuid review_id FK
+        text url
+        int position
     }
     BINH_CHON_HUU_ICH {
-        uuid danh_gia_ma PK
-        uuid nguoi_dung_ma PK
+        uuid review_id PK, FK
+        uuid user_id PK, FK
+        timestamp created_at
+    }
+    BAO_CAO_DIA_DIEM {
+        uuid id PK
+        text place_id FK
+        uuid reporter_id FK
+        text reason
+        text status
+        int version
     }
     BO_SUU_TAP {
-        uuid ma PK
-        uuid nguoi_dung_ma FK
-        text ten
-        bool rieng_tu
+        uuid id PK
+        uuid owner_id FK
+        text name
+        bool is_private
+        int version
+        timestamp deleted_at
     }
     BO_SUU_TAP_DIA_DIEM {
-        uuid bo_suu_tap_ma PK
-        uuid dia_diem_ma PK
-        text ghi_chu
+        uuid collection_id PK, FK
+        text place_id PK, FK
+        int position
+        text note
+    }
+    THICH_BO_SUU_TAP {
+        uuid collection_id PK, FK
+        uuid user_id PK, FK
+    }
+    THONG_BAO {
+        uuid id PK
+        uuid user_id FK
+        text type
+        json payload
+        timestamp read_at
+    }
+    THONG_BAO_GOI_Y_DIA_DIEM {
+        uuid post_id PK, FK
+        uuid notification_id FK, UK
+        timestamp created_at
+    }
+    DE_XUAT_DIA_DIEM {
+        uuid id PK
+        uuid submitter_id FK
+        text name
+        text address
+        text category
+        text district
+        text status
+        uuid reviewer_id FK
+        uuid created_place_id FK
     }
 ```
 
-*Hình C.3: Sơ đồ ERD phân rã miền Đánh giá 4 mức, Đề xuất quán và Bộ sưu tập*
+Tên bảng vật lý tương ứng của các thực thể trong sơ đồ: `BAI_DANG` = `posts`, `BINH_LUAN` = `comments`, `DANH_GIA` = `reviews`, `BINH_CHON_HUU_ICH` = `review_helpful_votes`, `ANH_DANH_GIA` = `review_images`, `BAO_CAO_DIA_DIEM` = `place_reports`, `BO_SUU_TAP_DIA_DIEM` = `collection_places`, `THONG_BAO` = `notifications` và `THONG_BAO_GOI_Y_DIA_DIEM` = `place_suggestion_notifications`.
+
+*Hình C.3: Sơ đồ ERD phân rã miền Cộng đồng, Đánh giá 4 mức, Bộ sưu tập, Báo cáo, Thông báo và Đề xuất quán*
 
 # PHỤ LỤC D: TOÀN BỘ ẢNH CHỤP CÁC MÀN HÌNH PHỤ TRỢ CỦA HỆ THỐNG
 
-Phụ lục này lưu trữ 23 màn hình phụ trợ (chi tiết từng hộp thoại, tab quản trị, hồ sơ, bộ sưu tập và điều hướng tĩnh) bổ sung cho 8 màn hình chính đã trình bày ở Mục 4.6.
+Phụ lục này lưu trữ 24 màn hình phụ trợ (chi tiết từng hộp thoại, tab quản trị, hồ sơ, bộ sưu tập và điều hướng tĩnh) bổ sung cho 8 màn hình chính đã trình bày ở Mục 4.6.
 
 ## D.1. Nhóm màn hình xác thực và hỗ trợ tài khoản
 
@@ -2468,3 +2674,9 @@ Phụ lục này lưu trữ 23 màn hình phụ trợ (chi tiết từng hộp t
 ![Admin — Quản lý người dùng](hinh/fig-4-30-admin-users.png)
 
 *Hình D.23: Cổng quản trị — Tab Quản lý người dùng (RBAC)*
+
+## D.5. Nhóm màn hình phòng nhóm bổ sung
+
+![Tiêu chí từng thành viên trong phòng nhóm](hinh/fig-4-25-room-preferences.png)
+
+*Hình D.24: Khu vực Tiêu chí từng thành viên trong phòng nhóm cộng tác (`/rooms/:code`)*

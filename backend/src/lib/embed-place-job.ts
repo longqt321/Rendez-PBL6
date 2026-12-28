@@ -54,7 +54,7 @@ export async function embedSinglePlace(placeId: string): Promise<boolean> {
 
   const hash = createHash("sha256").update(text).digest("hex")
   const [vec] = await embedPassages([text])
-  if (!vec) {
+  if (!vec || vec.length !== DIM || !Array.from(vec).every((value) => Number.isFinite(value))) {
     logger.warn({ placeId }, "embedSinglePlace: không encode được vector")
     return false
   }

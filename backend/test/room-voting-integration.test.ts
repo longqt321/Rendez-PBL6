@@ -244,6 +244,27 @@ describe("Room Voting — Concurrency TOCTOU, State Machine & AuthZ", () => {
         rankings: [{ candidateId: c1!.id, rank: 1 }],
       }),
     })
-    expect(postLockVote.status).toBe(200)
+    expect(postLockVote.status).toBe(409)
+
+    const postLockAdd = await req(`/api/v1/rooms/${code}/candidates`, {
+      method: "POST",
+      cookie: owner.cookie,
+      body: JSON.stringify({ placeId: placeIds[3] }),
+    })
+    expect(postLockAdd.status).toBe(409)
+
+    const postLockQuickVote = await req(`/api/v1/rooms/${code}/quick-vote`, {
+      method: "POST",
+      cookie: guest1Cookie,
+      body: JSON.stringify({ placeId: placeIds[4] }),
+    })
+    expect(postLockQuickVote.status).toBe(409)
+
+    const roomAfterLock = (await (
+      await req(`/api/v1/rooms/${code}`, { cookie: owner.cookie })
+    ).json()) as { phase: string; winnerPlaceId: string | null; votingMode: string }
+    expect(roomAfterLock.phase).toBe("locked")
+    expect(roomAfterLock.winnerPlaceId).toBe(c2!.placeId)
+    expect(roomAfterLock.votingMode).toBe("ranked_choice")
   })
 })

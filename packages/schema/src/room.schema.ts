@@ -174,7 +174,19 @@ export const castRoomVoteInputSchema = z.union([
         }),
       )
       .min(1)
-      .max(3),
+      .max(3)
+      .refine(
+        (rankings) =>
+          new Set(rankings.map((r) => r.candidateId)).size === rankings.length,
+        { message: "Mỗi ứng viên chỉ được xếp hạng một lần" },
+      )
+      .refine(
+        (rankings) =>
+          new Set(rankings.map((r) => r.rank)).size === rankings.length,
+        {
+          message: "Thứ hạng không được trùng nhau",
+        },
+      ),
   }),
 ]);
 

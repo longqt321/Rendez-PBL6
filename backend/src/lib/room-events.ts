@@ -42,6 +42,10 @@ export function subscribeRoom(code: string, listener: Listener): () => void {
         }
       })
       .then((unsub) => {
+        if (channels.get(code) !== listeners || listeners.size === 0) {
+          unsub()
+          return
+        }
         unsubs.set(code, unsub)
       })
       .catch((err) => {

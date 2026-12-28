@@ -8,11 +8,16 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { MAX_CAPTION_LENGTH, MIN_CAPTION_LENGTH } from "@/lib/constants"
 import { useUpdatePost } from "../hooks/use-update-post"
 import type { Post } from "../types/post"
 
 const editCaptionSchema = z.object({
-  caption: z.string().trim().min(1, "Nội dung không được để trống").max(2000, "Tối đa 2000 ký tự"),
+  caption: z
+    .string()
+    .trim()
+    .min(MIN_CAPTION_LENGTH, `Nội dung cần ít nhất ${MIN_CAPTION_LENGTH} ký tự`)
+    .max(MAX_CAPTION_LENGTH, `Tối đa ${MAX_CAPTION_LENGTH} ký tự`),
 })
 
 type EditCaptionValues = z.infer<typeof editCaptionSchema>
@@ -62,6 +67,7 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
           <Textarea
             id={`edit-post-caption-${post.id}`}
             rows={5}
+            maxLength={MAX_CAPTION_LENGTH}
             aria-invalid={Boolean(form.formState.errors.caption)}
             aria-describedby={
               form.formState.errors.caption ? `edit-post-caption-error-${post.id}` : undefined

@@ -29,6 +29,7 @@ import { useSendVerificationEmail } from "../hooks/use-send-verification-email"
 import { AuthLayout } from "../components/auth-layout"
 import { PasswordInput } from "../components/password-input"
 import { TermsDialog } from "../components/terms-dialog"
+import { env } from "@/lib/env"
 import { safeRedirectPath } from "../lib/safe-redirect"
 import { serverErrorField } from "../lib/server-field-error"
 
@@ -343,7 +344,8 @@ export function RegisterPage() {
                     })
                     return
                   }
-                  window.location.href = `/api/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent(
+                  const base = env.apiBaseUrl.replace(/\/$/, "")
+                  window.location.href = `${base}/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent(
                     window.location.origin + (next ?? defaultAuthenticatedPath("user")),
                   )}`
                 }}

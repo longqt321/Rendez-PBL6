@@ -29,6 +29,8 @@ export function mapPlacesQueryKey(filters: DiscoverFilters, snapped: MapBounds |
     filters.district ?? "all",
     filters.query,
     filters.priceMax ?? "all",
+    filters.openNow ? "open" : "any",
+    filters.roomCode ?? "",
     filters.room,
   ] as const
 

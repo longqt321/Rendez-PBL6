@@ -11,8 +11,8 @@ const submissionStatusSchema = z.enum([
 export const createPlaceSubmissionInputSchema = z.object({
   name: z.string().trim().min(2, "Tên địa điểm cần ít nhất 2 ký tự").max(120),
   address: z.string().trim().min(3, "Địa chỉ cần ít nhất 3 ký tự").max(255),
-  city: z.string().trim(),
-  district: z.string().trim().optional(),
+  city: z.string().trim().min(2, "Thành phố cần ít nhất 2 ký tự").max(80),
+  district: z.string().trim().max(60).optional(),
   category: placeCategorySchema,
   priceLevel: z
     .union([z.literal(1), z.literal(2), z.literal(3)])
@@ -28,10 +28,12 @@ export const createPlaceSubmissionInputSchema = z.object({
     .array(
       z
         .string()
+        .max(2048, "URL ảnh quá dài")
         .url()
         .refine(
-          (url) => /^https?:\/\//i.test(url),
-          "URL ảnh phải bắt đầu bằng http:// hoặc https://",
+          (url) =>
+            /^https?:\/\//i.test(url) && !/^https?:\/\/[^/@]*@/i.test(url),
+          "URL ảnh phải là liên kết http(s) công khai",
         ),
     )
     .max(5)

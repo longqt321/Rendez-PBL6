@@ -161,6 +161,7 @@ export async function isNotificationEnabled(
   if (!user?.notificationPrefs || typeof user.notificationPrefs !== "object") return true
   const prefs = user.notificationPrefs as Record<string, boolean>
   if (prefs[kind] === false) return false
+  if (kind === "room-event" && prefs.roomActivity === false) return false
   return true
 }
 

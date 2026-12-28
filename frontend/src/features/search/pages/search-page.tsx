@@ -17,38 +17,15 @@ import {
   SearchPlacesTabContent,
   SearchPostsTabContent,
 } from "../components/search-tab-panels"
+import { rememberSearch, useRecentSearches } from "../hooks/use-recent-searches"
 import { useUserSuggestions } from "../hooks/use-user-suggestions"
 import { useUsersSearch } from "../hooks/use-users-search"
 
-const RECENT_SEARCH_KEY = "rendez_recent_searches"
 const POPULAR_SEARCHES = ["Mì Quảng", "Bánh xèo", "Cà phê", "Hải sản", "Quán bar"]
-
-function readRecentSearches(): string[] {
-  try {
-    const raw = window.localStorage.getItem(RECENT_SEARCH_KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === "string").slice(0, 8)
-      : []
-  } catch {
-    return []
-  }
-}
-
-function rememberSearch(query: string): void {
-  try {
-    const current = readRecentSearches().filter(
-      (item) => item.toLowerCase() !== query.toLowerCase(),
-    )
-    window.localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify([query, ...current].slice(0, 8)))
-  } catch {
-    return
-  }
-}
 
 function SearchLanding() {
   const navigate = useNavigate()
-  const [recent, setRecent] = useState<string[]>(() => readRecentSearches())
+  const { recentSearches: recent, clearRecentSearches } = useRecentSearches()
   const [draft, setDraft] = useState("")
 
   function submit(value: string) {
@@ -93,19 +70,7 @@ function SearchLanding() {
         <section className="mt-8" aria-label="Tìm kiếm gần đây">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">Tìm gần đây</h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => {
-                try {
-                  window.localStorage.removeItem(RECENT_SEARCH_KEY)
-                } catch {
-                  return
-                }
-                setRecent([])
-              }}
-            >
+            <Button type="button" variant="ghost" size="xs" onClick={clearRecentSearches}>
               Xoá lịch sử
             </Button>
           </div>
@@ -178,6 +143,7 @@ function SearchResults({ query }: Readonly<{ query: string }>) {
 
   const {
     posts: allPosts,
+    data: postsData,
     isPending: postsPending,
     isError: postsError,
     refetch: refetchPosts,
@@ -209,11 +175,35 @@ function SearchResults({ query }: Readonly<{ query: string }>) {
 
   const parsedQuery = parseNaturalFilterQuery(query)
   const places = placesData?.pages.flatMap((page) => page.items) ?? []
-  const placesTotal = placesData?.pages[0]?.meta?.totalResults ?? places.length
-  const peopleTotal =
-    peopleData?.pages[0]?.meta?.totalResults ??
-    peopleData?.pages.flatMap((page) => page.items).length ??
-    0
+  const people = peopleData?.pages.flatMap((page) => page.items) ?? []
+  const countLabel = (
+    isError: boolean,
+    loaded: number,
+    total: number | undefined,
+    hasNext: boolean,
+  ) => {
+    if (isError) return "—"
+    if (typeof total === "number") return String(total)
+    return `${loaded}${hasNext ? "+" : ""}`
+  }
+  const placesCount = countLabel(
+    placesError,
+    places.length,
+    placesData?.pages[0]?.meta?.totalResults,
+    placesHasNextPage,
+  )
+  const postsCount = countLabel(
+    postsError,
+    allPosts.length,
+    postsData?.pages[0]?.meta?.totalResults,
+    postsHasNextPage,
+  )
+  const peopleCount = countLabel(
+    peopleError,
+    people.length,
+    peopleData?.pages[0]?.meta?.totalResults,
+    peopleHasNextPage,
+  )
   const didYouMean = placesData?.pages[0]?.meta?.didYouMean
 
   function removeChip(chip: (typeof parsedQuery.chips)[number]) {
@@ -227,7 +217,6 @@ function SearchResults({ query }: Readonly<{ query: string }>) {
     void setRawQuery(nextQuery.trim() || null)
   }
   const posts = allPosts
-  const people = peopleData?.pages.flatMap((page) => page.items) ?? []
 
   return (
     <PageContainer size="wide">
@@ -291,20 +280,19 @@ function SearchResults({ query }: Readonly<{ query: string }>) {
           <TabsTrigger value="places" className="gap-1.5">
             Địa điểm
             <Badge variant="secondary" className="px-1.5 py-0 text-xs tabular-nums">
-              {placesTotal}
+              {placesCount}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="posts" className="gap-1.5">
             Bài đăng
             <Badge variant="secondary" className="px-1.5 py-0 text-xs tabular-nums">
-              {posts.length}
-              {postsHasNextPage ? "+" : ""}
+              {postsCount}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="people" className="gap-1.5">
             Người
             <Badge variant="secondary" className="px-1.5 py-0 text-xs tabular-nums">
-              {peopleTotal}
+              {peopleCount}
             </Badge>
           </TabsTrigger>
         </TabsList>

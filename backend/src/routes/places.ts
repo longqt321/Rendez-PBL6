@@ -4,6 +4,7 @@ import type { AppEnv } from "../app"
 import { prisma } from "../lib/prisma"
 import {
   SLUG_ID_RE,
+  UUID_ID_RE,
   decodeCursor,
   decodePlaceCursor,
   encodeCursor,
@@ -47,6 +48,8 @@ const DEFAULT_SUGGESTIONS = 3
 
 const MIN_CAPTION_CHARS = 8
 
+const ANON_ID_RE = /^[A-Za-z0-9_-]{8,64}$/
+
 const placesListCache = createTtlCache<{
   items: Awaited<ReturnType<typeof listPlaces>>["items"]
   next: string | null
@@ -84,9 +87,9 @@ export function invalidateRecommendedCacheForActor(
   userId: string | null,
   anonId: string | null,
 ): Promise<void> {
-  const prefix = userId ? `u:${userId}:` : anonId ? `${anonId}:` : null
+  const prefix = userId ? `u:${userId}:` : anonId ? `a:${anonId}:` : null
   if (!prefix) return Promise.resolve()
-  recommendedPlacesCache.clear()
+  recommendedPlacesCache.clearPrefix(prefix)
   return Promise.resolve()
 }
 
@@ -149,118 +152,135 @@ export function createPlacesRouter() {
     },
   )
 
-  router.get("/places/suggestions", async (c) => {
-    const caption = c.req.query("q") ?? ""
+  router.get(
+    "/places/suggestions",
+    rateLimit({ scope: "places-suggestions", limit: 60, windowSeconds: 60 }),
+    async (c) => {
+      const caption = c.req.query("q") ?? ""
 
-    if (caption.length > 500) return c.json({ suggestions: [] })
-    if (caption.trim().length < MIN_CAPTION_CHARS) return c.json({ suggestions: [] })
+      if (caption.length > 500) return c.json({ suggestions: [] })
+      if (caption.trim().length < MIN_CAPTION_CHARS) return c.json({ suggestions: [] })
 
-    const rawLimit = Number(c.req.query("limit") ?? DEFAULT_SUGGESTIONS)
-    const limit = Number.isFinite(rawLimit)
-      ? Math.min(MAX_SUGGESTIONS, Math.max(1, Math.trunc(rawLimit)))
-      : DEFAULT_SUGGESTIONS
+      const rawLimit = Number(c.req.query("limit") ?? DEFAULT_SUGGESTIONS)
+      const limit = Number.isFinite(rawLimit)
+        ? Math.min(MAX_SUGGESTIONS, Math.max(1, Math.trunc(rawLimit)))
+        : DEFAULT_SUGGESTIONS
 
-    const startedAt = performance.now()
-    const [captionNorm, candidates] = await Promise.all([
-      normalizeCaption(caption),
-      fetchPublishedRankCandidatesWithStatus(),
-    ])
-    const tookMs = Math.round(performance.now() - startedAt)
+      const startedAt = performance.now()
+      const [captionNorm, candidates] = await Promise.all([
+        normalizeCaption(caption),
+        fetchPublishedRankCandidatesWithStatus(),
+      ])
+      const tookMs = Math.round(performance.now() - startedAt)
 
-    c.set("cacheHit", candidates.cacheHit)
+      c.set("cacheHit", candidates.cacheHit)
 
-    const ranked = rankPlaceSuggestions(
-      captionNorm,
-      candidates.rows.map(toSuggestionCandidate),
-      limit,
-    )
-    return c.json({
-      suggestions: ranked.map(({ candidate, reason }) => ({
-        place: toSuggestionPlaceSummary(candidate.row, true),
-        reason,
-      })),
-      meta: {
-        tookMs,
-        cacheHit: candidates.cacheHit,
-        totalResults: ranked.length,
-      },
-    })
-  })
-
-  router.get("/places/recommended", async (c) => {
-    const viewer = await getViewer(c)
-    const rawLimit = Number(c.req.query("limit") ?? 6)
-    const limit = Number.isFinite(rawLimit) ? Math.min(20, Math.max(1, Math.trunc(rawLimit))) : 6
-    const anonId = viewer ? null : (c.req.query("anonId") ?? null)
-    const latRaw = Number(c.req.query("lat"))
-    const lngRaw = Number(c.req.query("lng"))
-    const hasCoords =
-      c.req.query("lat") !== undefined &&
-      c.req.query("lng") !== undefined &&
-      Number.isFinite(latRaw) &&
-      Number.isFinite(lngRaw) &&
-      latRaw >= -90 &&
-      latRaw <= 90 &&
-      lngRaw >= -180 &&
-      lngRaw <= 180
-    const coords = hasCoords ? { lat: latRaw, lng: lngRaw } : {}
-
-    const startedAt = performance.now()
-    const coordKey = hasCoords ? `:${latRaw.toFixed(2)},${lngRaw.toFixed(2)}` : ""
-    const cacheKey = viewer
-      ? `u:${viewer.id}:${limit}${coordKey}`
-      : `${anonId ?? "guest"}:${limit}${coordKey}`
-    const cached = await recommendedPlacesCache.getWithStatus(cacheKey, () =>
-      getRecommendedPlaces(
-        { userId: viewer?.id ?? null, anonId: viewer ? null : anonId, ...coords },
+      const ranked = rankPlaceSuggestions(
+        captionNorm,
+        candidates.rows.map(toSuggestionCandidate),
         limit,
-      ),
-    )
-    const result = cached.value
-    const cacheHit = cached.hit
-    c.set("cacheHit", cacheHit)
-    const tookMs = Math.round(performance.now() - startedAt)
-
-    return c.json({
-      items: result.items,
-      next: null,
-      meta: {
-        tookMs,
-        cacheHit,
-        totalResults: result.items.length,
-        strategy: result.strategy,
-        seedCount: result.seedCount,
-      },
-    })
-  })
-
-  router.get("/places/map", async (c) => {
-    const filters = parsePlaceFilters(c.req.query())
-    const startedAt = performance.now()
-    const { value: result, hit } = await mapPlacesCache.getWithStatus(JSON.stringify(filters), () =>
-      listPlacesInMap(filters, MAP_MAX_PLACES),
-    )
-    c.set("cacheHit", hit)
-    const tookMs = Math.round(performance.now() - startedAt)
-
-    const parsedChips = filters.q ? parseNaturalFilterQuery(filters.q).chips : []
-
-    return jsonWithCache(
-      c,
-      {
-        items: result.items,
-        total: result.total,
+      )
+      return c.json({
+        suggestions: ranked.map(({ candidate, reason }) => ({
+          place: toSuggestionPlaceSummary(candidate.row, true),
+          reason,
+        })),
         meta: {
           tookMs,
-          cacheHit: hit,
-          totalResults: result.total,
-          ...(parsedChips.length > 0 ? { parsedFilters: parsedChips } : {}),
-          ...(result.relaxedFilters ? { relaxedFilters: true } : {}),
+          cacheHit: candidates.cacheHit,
+          totalResults: ranked.length,
         },
-      },
-      { maxAge: 30, etagData: { items: result.items, total: result.total } },
-    )
-  })
+      })
+    },
+  )
+
+  router.get(
+    "/places/recommended",
+    rateLimit({ scope: "places-recommended", limit: 120, windowSeconds: 60 }),
+    async (c) => {
+      const viewer = await getViewer(c)
+      const rawLimit = Number(c.req.query("limit") ?? 6)
+      const limit = Number.isFinite(rawLimit) ? Math.min(20, Math.max(1, Math.trunc(rawLimit))) : 6
+      const anonRaw = viewer ? null : c.req.query("anonId")?.trim() || null
+      if (anonRaw && !ANON_ID_RE.test(anonRaw)) {
+        throw new ApiError(400, "anonId không hợp lệ")
+      }
+      const anonId = anonRaw
+      const latRaw = Number(c.req.query("lat"))
+      const lngRaw = Number(c.req.query("lng"))
+      const hasCoords =
+        c.req.query("lat") !== undefined &&
+        c.req.query("lng") !== undefined &&
+        Number.isFinite(latRaw) &&
+        Number.isFinite(lngRaw) &&
+        latRaw >= -90 &&
+        latRaw <= 90 &&
+        lngRaw >= -180 &&
+        lngRaw <= 180
+      const coords = hasCoords ? { lat: latRaw, lng: lngRaw } : {}
+
+      const startedAt = performance.now()
+      const coordKey = hasCoords ? `:${latRaw.toFixed(2)},${lngRaw.toFixed(2)}` : ""
+      const cacheKey = viewer
+        ? `u:${viewer.id}:${limit}${coordKey}`
+        : `a:${anonId ?? "guest"}:${limit}${coordKey}`
+      const cached = await recommendedPlacesCache.getWithStatus(cacheKey, () =>
+        getRecommendedPlaces(
+          { userId: viewer?.id ?? null, anonId: viewer ? null : anonId, ...coords },
+          limit,
+        ),
+      )
+      const result = cached.value
+      const cacheHit = cached.hit
+      c.set("cacheHit", cacheHit)
+      const tookMs = Math.round(performance.now() - startedAt)
+
+      return c.json({
+        items: result.items,
+        next: null,
+        meta: {
+          tookMs,
+          cacheHit,
+          totalResults: result.items.length,
+          strategy: result.strategy,
+          seedCount: result.seedCount,
+        },
+      })
+    },
+  )
+
+  router.get(
+    "/places/map",
+    rateLimit({ scope: "places-map", limit: 120, windowSeconds: 60 }),
+    async (c) => {
+      const filters = parsePlaceFilters(c.req.query())
+      const startedAt = performance.now()
+      const { value: result, hit } = await mapPlacesCache.getWithStatus(
+        JSON.stringify(filters),
+        () => listPlacesInMap(filters, MAP_MAX_PLACES),
+      )
+      c.set("cacheHit", hit)
+      const tookMs = Math.round(performance.now() - startedAt)
+
+      const parsedChips = filters.q ? parseNaturalFilterQuery(filters.q).chips : []
+
+      return jsonWithCache(
+        c,
+        {
+          items: result.items,
+          total: result.total,
+          meta: {
+            tookMs,
+            cacheHit: hit,
+            totalResults: result.total,
+            ...(parsedChips.length > 0 ? { parsedFilters: parsedChips } : {}),
+            ...(result.relaxedFilters ? { relaxedFilters: true } : {}),
+          },
+        },
+        { maxAge: 30, etagData: { items: result.items, total: result.total } },
+      )
+    },
+  )
 
   router.get("/places/saved", requireAuth, async (c) => {
     const rawCursor = c.req.query("cursor")
@@ -283,7 +303,7 @@ export function createPlacesRouter() {
     if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
     const rawCursor = c.req.query("cursor")
-    const cursor = rawCursor ? decodeCursor(rawCursor) : null
+    const cursor = rawCursor ? decodeCursor(rawCursor, UUID_ID_RE) : null
     if (rawCursor && !cursor) throw new ApiError(400, "Cursor không hợp lệ")
 
     const viewer = await getViewer(c)

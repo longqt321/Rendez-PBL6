@@ -3,177 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Luồng Chỉ số Vận hành Nội bộ tới Tab Tổng quan của Cổng Quản trị</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <title>Kiến trúc Giám sát và Thống kê Vận hành Hệ thống</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --color-paper:  #ffffff;
-      --color-ink:    #1e2433;
-      --color-muted:  #2d3748;
-      --color-accent: #a63412;
-      --font-sans:    'Geist', system-ui, sans-serif;
-      --font-serif:   'Noto Serif', 'Instrument Serif', serif;
-      --font-mono:    'Geist Mono', ui-monospace, monospace;
-    }
-    body {
-      font-family: var(--font-sans);
-      background: var(--color-paper);
-      color: var(--color-ink);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2.5rem 2rem;
-    }
-    .frame { max-width: 1280px; width: 100%; }
-    .diagram-container { width: 100%; overflow-x: auto; }
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--color-muted);
-      margin-bottom: 0.5rem;
-    }
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: var(--color-ink);
-      margin-bottom: 1.5rem;
-    }
-    svg { width: 100%; min-width: 1280px; display: block; }
-    @media print {
-      .diagram-container { overflow-x: visible; }
-      svg { min-width: 0; }
-    }
+    :root { --color-paper:#fff; --color-ink:#0f172a; --color-muted:#334155; --color-accent:#b8441e; --font-sans:'Be Vietnam Pro', system-ui, sans-serif; --font-serif:'Be Vietnam Pro', system-ui, sans-serif; --font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    body { font-family:var(--font-sans); background:var(--color-paper); color:var(--color-ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2.5rem 2rem; }
+    .frame { max-width:1280px; width:100%; }
+    .eyebrow { font-family:var(--font-sans); font-size:0.72rem; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-muted); margin-bottom:0.5rem; }
+    h1 { font-family:var(--font-serif); font-size:clamp(1.5rem,2.4vw + 0.75rem,2rem); font-weight:400; letter-spacing:-0.02em; line-height:1.15; margin-bottom:1.5rem; }
+    svg { width:100%; min-width:1280px; display:block; }
   </style>
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Kiến trúc Vận hành · Chỉ số Nội bộ, Cầu dao Chịu lỗi &amp; Nhật ký Kiểm toán</p>
-    <h1>Luồng Chỉ số Vận hành Nội bộ tới Tab Tổng quan Quản trị</h1>
-    <div class="diagram-container">
-      <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="obs-arch-title obs-arch-desc">
-        <title id="obs-arch-title">Luồng Chỉ số Vận hành Nội bộ tới Tab Tổng quan của Cổng Quản trị</title>
-        <desc id="obs-arch-desc">Thu thập chỉ số vận hành trong tiến trình Bun API gồm HDR Histogram p50/p95/p99, độ trễ vòng lặp sự kiện, cầu dao Cockatiel, bộ đếm bảo mật và bảng audit_logs hiển thị tại tab Tổng quan /admin.</desc>
-        <defs>
-          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3748"/></marker>
-          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a63412"/></marker>
-          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker>
-        </defs>
+    <p class="eyebrow">Quan sát Vận hành · Chỉ số API, Tài nguyên &amp; Nhật ký Kiểm toán</p>
+    <h1>Kiến trúc Thu thập Chỉ số Vận hành và Giám sát Hệ thống</h1>
+    <svg viewBox="24 14 1232 682" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="obs-arch-title obs-arch-desc">
+      <title id="obs-arch-title">Kiến trúc Thu thập Chỉ số Vận hành và Giám sát Hệ thống</title>
+      <desc id="obs-arch-desc">Thu thập độ trễ API bằng HDR Histogram, tài nguyên PostgreSQL/Redis và nhật ký kiểm toán audit_logs để hiển thị tại Tab Tổng quan Cổng quản trị.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#334155"/></marker>
+        <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#1d4ed8"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#b8441e"/></marker>
+      </defs>
+      <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
 
-        <rect x="24" y="14" width="1232" height="682" fill="#ffffff"/>
+      <line x1="348" y1="152" x2="464" y2="276" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+      <line x1="348" y1="320" x2="464" y2="320" stroke="#b8441e" stroke-width="2" marker-end="url(#arrow-accent)"/>
+      <line x1="348" y1="488" x2="464" y2="364" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
-        <rect x="40" y="32" width="328" height="584" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
-        <rect x="52" y="36" width="236" height="16" rx="2" fill="#ffffff"/>
-        <text x="170" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">NGUỒN TÍN HIỆU NỘI BỘ</text>
+      <line x1="796" y1="320" x2="904" y2="320" stroke="#b8441e" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
 
-        <rect x="448" y="32" width="352" height="584" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
-        <rect x="460" y="36" width="224" height="16" rx="2" fill="#ffffff"/>
-        <text x="572" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">TỔNG HỢP &amp; LƯU VẾT</text>
+      <g transform="translate(56,92)">
+        <rect width="292" height="120" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <path d="M36,74 L46,56 L54,66 L64,46" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="178" y="52" fill="#0f172a" font-size="16.5" font-weight="600" text-anchor="middle">Độ trễ &amp; Lỗi API</text>
+        <text x="178" y="76" fill="#1d4ed8" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">HDR Histogram · p50/p95/p99</text>
+      </g>
 
-        <rect x="880" y="32" width="360" height="584" rx="8" fill="rgba(30,36,51,0.02)" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
-        <rect x="892" y="36" width="252" height="16" rx="2" fill="#ffffff"/>
-        <text x="1018" y="48" fill="#1e293b" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em" font-weight="500">CỔNG QUẢN TRỊ (/ADMIN · 5 TAB)</text>
+      <g transform="translate(56,260)">
+        <rect width="292" height="120" rx="8" fill="rgba(184,68,30,0.05)" stroke="#b8441e" stroke-width="1.8"/>
+        <ellipse cx="48" cy="52" rx="13" ry="5" fill="rgba(184,68,30,0.14)" stroke="#b8441e" stroke-width="1.7"/>
+        <path d="M35,52 V68 C35,72 61,72 61,68 V52" fill="none" stroke="#b8441e" stroke-width="1.7"/>
+        <text x="178" y="52" fill="#0f172a" font-size="16.5" font-weight="600" text-anchor="middle">Tài nguyên &amp; Truy vấn</text>
+        <text x="178" y="76" fill="#b8441e" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">PostgreSQL · Redis · Cầu dao</text>
+      </g>
 
-        <line x1="344" y1="156" x2="480" y2="156" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
-        <rect x="358" y="134" width="108" height="14" rx="2" fill="#ffffff"/>
-        <text x="412" y="145" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐO ĐỘ TRỄ</text>
+      <g transform="translate(56,428)">
+        <rect width="292" height="120" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.7"/>
+        <rect x="34" y="46" width="28" height="28" rx="4" fill="rgba(51,65,85,0.08)" stroke="#334155" stroke-width="1.8"/>
+        <line x1="40" y1="56" x2="56" y2="56" stroke="#334155" stroke-width="1.8"/>
+        <line x1="40" y1="64" x2="52" y2="64" stroke="#334155" stroke-width="1.8"/>
+        <text x="178" y="52" fill="#0f172a" font-size="16.5" font-weight="600" text-anchor="middle">Nhật ký &amp; Trải nghiệm</text>
+        <text x="178" y="76" fill="#334155" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">audit_logs · Web Vitals</text>
+      </g>
 
-        <path d="M 344,332 H 404 Q 412,332 412,324 V 188 Q 412,180 420,180 H 480" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
-        <rect x="354" y="252" width="116" height="14" rx="2" fill="#ffffff"/>
-        <text x="412" y="263" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">401/403/429</text>
+      <g transform="translate(464,228)">
+        <rect width="332" height="184" rx="10" fill="rgba(184,68,30,0.07)" stroke="#b8441e" stroke-width="2.1"/>
+        <circle cx="166" cy="52" r="16" fill="rgba(184,68,30,0.14)" stroke="#b8441e" stroke-width="2"/>
+        <polyline points="158,52 164,58 175,46" fill="none" stroke="#b8441e" stroke-width="2.2"/>
+        <text x="166" y="102" fill="#0f172a" font-size="18.5" font-weight="600" text-anchor="middle">Tổng hợp Chỉ số Hono</text>
+        <text x="166" y="128" fill="#b8441e" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">Middleware ghi nhận mỗi request</text>
+        <text x="166" y="150" fill="#334155" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">Che PII bằng maskdata</text>
+      </g>
 
-        <line x1="344" y1="508" x2="480" y2="508" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
-        <rect x="354" y="486" width="116" height="14" rx="2" fill="#ffffff"/>
-        <text x="412" y="497" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GHI KIỂM TOÁN</text>
+      <g transform="translate(904,228)">
+        <rect width="316" height="184" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.9"/>
+        <rect x="136" y="34" width="44" height="32" rx="4" fill="rgba(29,78,216,0.08)" stroke="#1d4ed8" stroke-width="1.9"/>
+        <line x1="146" y1="58" x2="146" y2="48" stroke="#1d4ed8" stroke-width="3"/>
+        <line x1="158" y1="58" x2="158" y2="42" stroke="#b8441e" stroke-width="3"/>
+        <line x1="170" y1="58" x2="170" y2="51" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="158" y="102" fill="#0f172a" font-size="18" font-weight="600" text-anchor="middle">Tab Tổng quan Quản trị</text>
+        <text x="158" y="128" fill="#1d4ed8" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">GET /api/v1/admin/overview</text>
+        <text x="158" y="150" fill="#334155" font-size="12.5" font-family="Be Vietnam Pro, system-ui, sans-serif" text-anchor="middle">Phân quyền Admin / Mod</text>
+      </g>
 
-        <path d="M 768,156 H 832 Q 840,156 840,164 V 192 Q 840,200 848,200 H 912" fill="none" stroke="#a63412" stroke-width="2.1" marker-end="url(#arrow-accent)"/>
-        <rect x="774" y="134" width="96" height="14" rx="2" fill="#ffffff"/>
-        <text x="822" y="145" fill="#a63412" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">P50/P95/P99</text>
-
-        <path d="M 768,332 H 832 Q 840,332 840,324 V 244 Q 840,236 848,236 H 912" fill="none" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
-        <rect x="770" y="310" width="108" height="14" rx="2" fill="#ffffff"/>
-        <text x="824" y="321" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CB + QUEUE</text>
-
-        <path d="M 768,508 H 856 Q 864,508 864,500 V 276 Q 864,268 872,268 H 912" fill="none" stroke="#2d3748" stroke-width="1.8" marker-end="url(#arrow)"/>
-        <rect x="770" y="486" width="108" height="14" rx="2" fill="#ffffff"/>
-        <text x="824" y="497" fill="#1e293b" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AUDIT 24H</text>
-
-        <line x1="1064" y1="300" x2="1064" y2="424" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)"/>
-        <rect x="1072" y="352" width="128" height="14" rx="2" fill="#ffffff"/>
-        <text x="1136" y="363" fill="#1d4ed8" font-size="13" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐIỀU HÀNH 5 TAB</text>
-
-        <rect x="64" y="100" width="280" height="112" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="76" y="110" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="110" y="121" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">HTTP</text>
-        <text x="204" y="152" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Middleware &amp; Event Loop</text>
-        <text x="204" y="172" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Độ trễ request · mã lỗi 4xx/5xx</text>
-        <text x="204" y="190" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">monitorEventLoopDelay · cache hit</text>
-
-        <rect x="64" y="276" width="280" height="112" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="76" y="286" width="68" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="110" y="297" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">BẢO MẬT</text>
-        <text x="204" y="330" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bộ đếm An ninh &amp; Pino Log</text>
-        <text x="204" y="350" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">401 · 403 · 429 · đăng nhập lỗi</text>
-        <text x="204" y="368" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Che PII tự động qua maskdata</text>
-
-        <rect x="64" y="452" width="280" height="112" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="76" y="462" width="76" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="114" y="473" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">QUẢN TRỊ</text>
-        <text x="204" y="506" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Sự kiện Quản trị &amp; Auth</text>
-        <text x="204" y="526" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Duyệt quán · xử lý báo cáo · khóa</text>
-        <text x="204" y="544" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Gọi recordAuditLog(actor, entity)</text>
-
-        <rect x="480" y="100" width="288" height="112" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
-        <rect x="490" y="110" width="61" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
-        <text x="520" y="121" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">CHỈ SỐ</text>
-        <text x="624" y="152" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">metricsSnapshot() · HDR</text>
-        <text x="624" y="172" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">lib/metrics.ts · hdr-histogram-js</text>
-        <text x="624" y="190" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Phân vị p50 / p95 / p99 trực tuyến</text>
-
-        <rect x="480" y="276" width="288" height="112" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="490" y="286" width="76" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="528" y="297" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">BREAKER</text>
-        <text x="624" y="330" fill="#0f172a" font-size="18" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cầu dao Cockatiel &amp; Croner</text>
-        <text x="624" y="350" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">embeddings · mailer · 2 nguồn tile</text>
-        <text x="624" y="368" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">getQueueStats() · 4 khóa tư vấn</text>
-
-        <rect x="480" y="452" width="288" height="112" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="491" y="462" width="54" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="518" y="473" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">PGSQL</text>
-        <text x="624" y="506" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bảng audit_logs Nội bộ</text>
-        <text x="624" y="526" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Lưu actor_id · action · entity · ip</text>
-        <text x="624" y="544" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Tổng hợp bộ đếm auditLogs24h</text>
-
-        <rect x="912" y="152" width="304" height="148" rx="6" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="2.1"/>
-        <rect x="924" y="162" width="96" height="16" rx="2" fill="transparent" stroke="rgba(166,52,18,0.68)" stroke-width="1.3"/>
-        <text x="972" y="173" fill="#a63412" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">TAB TỔNG QUAN</text>
-        <text x="1064" y="210" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tổng quan Vận hành (/admin)</text>
-        <text x="1064" y="232" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">GET /admin/overview</text>
-        <text x="1064" y="252" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Hiển thị độ trễ · cầu dao · cache</text>
-        <text x="1064" y="270" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Thống kê hàng đợi &amp; audit 24h</text>
-
-        <rect x="912" y="424" width="304" height="140" rx="6" fill="#ffffff" stroke="#1e2433" stroke-width="1.8"/>
-        <rect x="924" y="434" width="84" height="16" rx="2" fill="transparent" stroke="rgba(30,36,51,0.62)" stroke-width="1.3"/>
-        <text x="966" y="445" fill="#2d3748" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">4 TAB KHÁC</text>
-        <text x="1064" y="482" fill="#0f172a" font-size="18.5" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Điều hành Nghiệp vụ</text>
-        <text x="1064" y="504" fill="#2d3748" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Báo cáo vi phạm · Đề xuất quán</text>
-        <text x="1064" y="524" fill="#1e293b" font-size="13" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" font-weight="500">Địa điểm (1.729) · Người dùng</text>
-
-        <line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(30,36,51,0.48)" stroke-width="1.3"/>
-        <text x="40" y="676" fill="#2d3748" font-size="13.5" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.12em" font-weight="500">CHÚ THÍCH</text>
-        <rect x="148" y="666" width="18" height="12" rx="2" fill="rgba(184,68,30,0.07)" stroke="#a63412" stroke-width="1.8"/>
-        <text x="174" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Tổng hợp HDR Histogram &amp; Tab Tổng quan /admin</text>
-        <line x1="564" y1="672" x2="598" y2="672" stroke="#2d3748" stroke-width="1.8" stroke-dasharray="7,4" marker-end="url(#arrow)"/>
-        <text x="608" y="676" fill="#0f172a" font-size="15" font-family="'Geist', system-ui, sans-serif">Trạng thái cầu dao Cockatiel &amp; tác vụ nền Croner</text>
-      </svg>
-    </div>
+      <line x1="44" y1="648" x2="1236" y2="648" stroke="#64748b" stroke-width="1.2"/>
+      <text x="44" y="676" fill="#1e293b" font-size="13" font-weight="600" font-family="Be Vietnam Pro, system-ui, sans-serif" letter-spacing="0.12em">CHÚ THÍCH</text>
+      <text x="156" y="676" fill="#0f172a" font-size="14.5">Số liệu độ trễ, tải DB/Redis và nhật ký kiểm toán được tổng hợp trực tiếp trong Tab Tổng quan của Cổng quản trị.</text>
+    </svg>
   </div>
 </body>
 </html>

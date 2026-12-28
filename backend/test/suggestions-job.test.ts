@@ -168,10 +168,23 @@ describe("job phát hiện địa điểm", () => {
     const postId = ((await created.json()) as { id: string }).id
     await detectPlaceSuggestions(postId)
 
-    const attach = await call(`/api/v1/posts/${postId}/place`, {
+    const rejected = await call(`/api/v1/posts/${postId}/place`, {
       method: "PATCH",
       cookie: author.cookie,
       body: JSON.stringify({ placeId: unpublishedId }),
+    })
+    expect(rejected.status).toBe(400)
+
+    const published = await prisma.place.findFirst({
+      where: { publishedAt: { not: null }, deletedAt: null, status: { not: "closed" } },
+      select: { id: true },
+    })
+    if (!published) throw new Error("Dataset seed không có place công khai để test")
+
+    const attach = await call(`/api/v1/posts/${postId}/place`, {
+      method: "PATCH",
+      cookie: author.cookie,
+      body: JSON.stringify({ placeId: published.id }),
     })
     expect(attach.status).toBe(200)
 

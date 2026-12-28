@@ -91,7 +91,8 @@ function PlaceCardBadges({
           >
             Đã đóng
           </Badge>
-        ) : isNew ? (
+        ) : null}
+        {isNew ? (
           <Badge className="h-6 border-transparent bg-primary px-2 text-xs text-primary-foreground">
             Mới
           </Badge>
@@ -240,6 +241,11 @@ export function PlaceCard({
               className="absolute top-2 left-2 h-5 border-border/70 bg-background/85 px-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm"
             >
               Đã đóng
+            </Badge>
+          ) : null}
+          {isNew ? (
+            <Badge className="absolute top-2 right-2 h-5 border-transparent bg-primary px-1.5 text-xs text-primary-foreground">
+              Mới
             </Badge>
           ) : null}
         </CoverImage>

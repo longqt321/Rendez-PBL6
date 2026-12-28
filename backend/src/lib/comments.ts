@@ -92,45 +92,75 @@ export function parseCommentSort(raw: string | undefined): CommentSort {
   return raw === "top" ? "top" : "new"
 }
 
+export async function listCommentsForPostPage(
+  postId: string,
+  viewerId: string | null,
+  sort: CommentSort = "new",
+  limit = 50,
+  cursorId: string | null = null,
+): Promise<{ items: CommentDto[]; next: string | null }> {
+  if (cursorId) {
+    const cursorParent = await prisma.comment.findFirst({
+      where: { id: cursorId, postId, parentId: null, deletedAt: null },
+      select: { id: true },
+    })
+    if (!cursorParent) return { items: [], next: null }
+  }
+
+  const parentRecords = await prisma.comment.findMany({
+    where: { postId, parentId: null, deletedAt: null },
+    include: {
+      author: { select: { name: true, handle: true } },
+      parent: { select: { deletedAt: true, author: { select: { handle: true } } } },
+      _count: { select: { likes: true } },
+      likes: viewerId ? { where: { userId: viewerId }, select: { userId: true } } : false,
+    },
+    orderBy:
+      sort === "top"
+        ? [{ likes: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }]
+        : [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+    ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+  })
+  const hasMore = parentRecords.length > limit
+  const parents = parentRecords.slice(0, limit)
+  if (parents.length === 0) return { items: [], next: null }
+
+  const parentIds = parents.map((parent) => parent.id)
+  const replyRecords = await prisma.comment.findMany({
+    where: { postId, parentId: { in: parentIds }, deletedAt: null },
+    include: buildCommentInclude(viewerId),
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  })
+
+  const repliesByParent = new Map<string, CommentRow[]>()
+  for (const record of replyRecords) {
+    const row = toCommentRow(record)
+    if (!row.parent_id) continue
+    const list = repliesByParent.get(row.parent_id) ?? []
+    list.push(row)
+    repliesByParent.set(row.parent_id, list)
+  }
+
+  const items: CommentDto[] = []
+  for (const parent of parents) {
+    items.push(toCommentDto(toCommentRow(parent), viewerId))
+    for (const reply of repliesByParent.get(parent.id) ?? []) {
+      items.push(toCommentDto(reply, viewerId))
+    }
+  }
+  const next = hasMore && parents.length > 0 ? parents[parents.length - 1]!.id : null
+  return { items, next }
+}
+
 export async function listCommentsForPost(
   postId: string,
   viewerId: string | null,
   sort: CommentSort = "new",
   limit?: number,
 ): Promise<CommentDto[]> {
-  const records = await prisma.comment.findMany({
-    where: { postId, deletedAt: null },
-    include: buildCommentInclude(viewerId),
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  })
-  const rows = records.map((record) => toCommentRow(record as PrismaCommentRecord))
-
-  const byParent = new Map<string | null, CommentRow[]>()
-  for (const row of rows) {
-    const list = byParent.get(row.parent_id) ?? []
-    list.push(row)
-    byParent.set(row.parent_id, list)
-  }
-
-  const topLevel = byParent.get(null) ?? []
-  if (sort === "top") {
-    topLevel.sort(
-      (a, b) =>
-        Number(b.like_count) - Number(a.like_count) ||
-        b.created_at.getTime() - a.created_at.getTime(),
-    )
-  } else {
-    topLevel.sort((a, b) => b.created_at.getTime() - a.created_at.getTime())
-  }
-
-  const items: CommentDto[] = []
-  for (const parent of topLevel) {
-    items.push(toCommentDto(parent, viewerId))
-    const replies = byParent.get(parent.id) ?? []
-    replies.sort((a, b) => a.created_at.getTime() - b.created_at.getTime())
-    for (const reply of replies) items.push(toCommentDto(reply, viewerId))
-  }
-  return limit === undefined ? items : items.slice(0, limit)
+  const page = await listCommentsForPostPage(postId, viewerId, sort, limit ?? 50, null)
+  return page.items
 }
 
 export async function findComment(id: string, viewerId: string | null): Promise<CommentDto | null> {

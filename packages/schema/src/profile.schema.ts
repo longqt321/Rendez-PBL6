@@ -36,15 +36,19 @@ export const userProfileSchema = z.object({
   taste: tasteProfileSchema.optional(),
 }) satisfies z.ZodType<UserProfile>;
 
-export const updateMeInputSchema = z.object({
-  name: z.string().min(2).max(MAX_PROFILE_NAME_LENGTH),
-  bio: z.string().max(MAX_PROFILE_BIO_LENGTH),
-  location: z.string().max(MAX_PROFILE_LOCATION_LENGTH),
-  privateProfile: z.boolean(),
+export const updateMeInputSchema = z
+  .object({
+    name: z.string().trim().min(2).max(MAX_PROFILE_NAME_LENGTH).optional(),
+    bio: z.string().max(MAX_PROFILE_BIO_LENGTH).optional(),
+    location: z.string().trim().max(MAX_PROFILE_LOCATION_LENGTH).optional(),
+    privateProfile: z.boolean().optional(),
 
-  avatarUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
-  coverUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
-});
+    avatarUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
+    coverUrl: z.string().max(MAX_POST_IMAGE_URL_LENGTH).nullable().optional(),
+  })
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: "Cần ít nhất một trường cần cập nhật",
+  });
 
 export const userSuggestionSchema = z.object({
   user: userProfileSchema,

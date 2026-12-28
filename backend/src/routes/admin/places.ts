@@ -15,6 +15,7 @@ import { db, sql } from "../../lib/kysely"
 import { prisma } from "../../lib/prisma"
 import { requireRole } from "../../lib/session"
 import { slugify } from "../../lib/slug"
+import { enqueueEmbedPlace } from "../../lib/queue"
 import { invalidateSuggestionCache } from "../../lib/suggestions"
 import { invalidatePlacesReadCaches } from "../places"
 import {
@@ -26,6 +27,35 @@ import {
   toAdminPlaceDto,
   type PlaceAdminRow,
 } from "./shared"
+
+async function replacePlaceTags(
+  tx: Prisma.TransactionClient,
+  placeId: string,
+  rawTags: readonly string[],
+): Promise<string[]> {
+  const tags = [...new Set(rawTags.map((tag) => tag.trim()).filter(Boolean))]
+  await tx.placeTag.deleteMany({ where: { placeId } })
+  const rows: { tagId: string; position: number }[] = []
+  for (const [position, name] of tags.entries()) {
+    const tag = await tx.tag.upsert({
+      where: { name },
+      create: { name },
+      update: {},
+      select: { id: true },
+    })
+    rows.push({ tagId: tag.id, position })
+  }
+  if (rows.length > 0) {
+    await tx.placeTag.createMany({
+      data: rows.map((row) => ({
+        placeId,
+        tagId: row.tagId,
+        position: row.position,
+      })),
+    })
+  }
+  return tags
+}
 
 export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
   router.get("/admin/places", requireRole("admin", "moderator"), async (c) => {
@@ -191,13 +221,29 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
         changes.openingHours = input.openingHours || null
       }
       if (input.imageUrl !== undefined) {
-        await tx.placeImage.deleteMany({ where: { placeId: id } })
+        const primaryImage = await tx.placeImage.findFirst({
+          where: { placeId: id },
+          orderBy: [{ position: "asc" }, { id: "asc" }],
+          select: { id: true, uploadedById: true },
+        })
         if (input.imageUrl) {
-          await tx.placeImage.create({
-            data: { placeId: id, url: input.imageUrl, position: 0 },
-          })
+          if (primaryImage) {
+            await tx.placeImage.update({
+              where: { id: primaryImage.id },
+              data: { url: input.imageUrl },
+            })
+          } else {
+            await tx.placeImage.create({
+              data: { placeId: id, url: input.imageUrl, position: 0 },
+            })
+          }
+        } else if (primaryImage && primaryImage.uploadedById === null) {
+          await tx.placeImage.delete({ where: { id: primaryImage.id } })
         }
         changes.imageUrl = input.imageUrl
+      }
+      if (input.tags !== undefined) {
+        changes.tags = await replacePlaceTags(tx, id, input.tags)
       }
 
       const updated = await tx.place.update({
@@ -257,6 +303,7 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
 
     invalidateSuggestionCache()
     invalidatePlacesReadCaches()
+    await enqueueEmbedPlace(id)
     return c.json(updatedDto)
   })
 
@@ -306,6 +353,9 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
           })),
         })
       }
+      if (input.tags && input.tags.length > 0) {
+        await replacePlaceTags(tx, place.id, input.tags)
+      }
 
       await recordAuditLog(
         {
@@ -324,6 +374,7 @@ export function registerAdminPlaceRoutes(router: Hono<AppEnv>): void {
 
     invalidateSuggestionCache()
     invalidatePlacesReadCaches()
+    await enqueueEmbedPlace(created.id)
 
     return c.json(
       toAdminPlaceDto({

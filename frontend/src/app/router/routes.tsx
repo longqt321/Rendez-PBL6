@@ -156,7 +156,14 @@ export const routes: RouteObject[] = [
       { path: "/map", element: <MapPage /> },
       { path: "/social", element: <SocialPage /> },
       { path: "/post/:id", element: <PostDetailPage /> },
-      { path: "/notification", element: <NotificationPage /> },
+      {
+        path: "/notification",
+        element: (
+          <RequireAuth>
+            <NotificationPage />
+          </RequireAuth>
+        ),
+      },
       { path: "/discover/:id", element: <PlaceDetailPage /> },
       { path: "/search", element: <SearchPage /> },
       {

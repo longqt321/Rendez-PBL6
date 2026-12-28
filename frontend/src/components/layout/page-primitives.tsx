@@ -141,32 +141,6 @@ export function StickyAside({ span, sticky, className, ...props }: Readonly<Stic
   return <aside className={cn(stickyAsideVariants({ span, sticky }), className)} {...props} />
 }
 
-export function BentoGrid({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
-  return <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-12", className)} {...props} />
-}
-
-const bentoCellVariants = cva("min-w-0", {
-  variants: {
-    span: {
-      7: "lg:col-span-7",
-      5: "lg:col-span-5",
-      6: "lg:col-span-6",
-      4: "lg:col-span-4",
-      12: "lg:col-span-12",
-    },
-  },
-  defaultVariants: {
-    span: 6,
-  },
-})
-
-interface BentoCellProps
-  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof bentoCellVariants> {}
-
-export function BentoCell({ span, className, ...props }: Readonly<BentoCellProps>) {
-  return <div className={cn(bentoCellVariants({ span }), className)} {...props} />
-}
-
 const surfaceCardVariants = cva("rounded-surface border transition-shadow", {
   variants: {
     variant: {

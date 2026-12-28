@@ -26,7 +26,7 @@ function getEmptyDescription(room: unknown, district: string, priceMax: string):
   if (room) {
     text = "Bộ lọc của phòng đang loại hết kết quả. Thử bỏ một đề xuất trong phòng."
   } else if (district !== "all") {
-    text = `Chưa có địa điểm phù hợp tại Quận ${district}. Thử chọn quận khác hoặc xoá bộ lọc.`
+    text = `Chưa có địa điểm phù hợp tại khu vực ${district}. Thử chọn khu vực khác hoặc xoá bộ lọc.`
   } else {
     text = "Thử bỏ bộ lọc hoặc tìm bằng từ khoá khác."
   }

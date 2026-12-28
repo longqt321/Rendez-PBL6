@@ -27,7 +27,10 @@ function actorFromViewer(
     const member = room.members.find((item) => item.tokenHash === hash)
     if (member) {
       void touchMemberSeen(member.id)
-      return { memberId: member.id, isOwner: false }
+      return {
+        memberId: member.id,
+        isOwner: member.userId !== null && room.ownerId === member.userId,
+      }
     }
   }
 

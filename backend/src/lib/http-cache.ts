@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import type { Context } from "hono"
 import { LRUCache } from "lru-cache"
 import { logger } from "./logger"
+import { pubsub } from "./pubsub"
 import { getRedis } from "./redis"
 import { recordRedisTiming, setRequestCacheHit } from "./request-context"
 
@@ -57,6 +58,65 @@ export function noStore(c: Context, data: unknown): Response {
  * Dùng `LRUCache` chuẩn thay vì tự quản lý `Map` FIFO thủ công; hỗ trợ
  * single-flight (`inflight`) để tránh cache stampede khi nhiều request cùng miss.
  */
+interface CacheInvalidationHandlers {
+  clear: () => void
+  clearPrefix: (keyPrefix: string) => void
+}
+
+const invalidationRegistry = new Map<string, Set<CacheInvalidationHandlers>>()
+let invalidationSubscribed = false
+
+function ensureInvalidationSubscriber(): void {
+  if (invalidationSubscribed) return
+  invalidationSubscribed = true
+  void pubsub
+    .subscribe("cache_invalidate", (payload) => {
+      let parsed: { namespace?: unknown; prefix?: unknown }
+      try {
+        parsed = JSON.parse(payload) as { namespace?: unknown; prefix?: unknown }
+      } catch {
+        return
+      }
+      if (typeof parsed.namespace !== "string") return
+      const handlers = invalidationRegistry.get(parsed.namespace)
+      if (!handlers) return
+      const keyPrefix = typeof parsed.prefix === "string" ? parsed.prefix : ""
+      for (const handler of handlers) {
+        if (keyPrefix === "") handler.clear()
+        else handler.clearPrefix(keyPrefix)
+      }
+    })
+    .catch((err) => {
+      invalidationSubscribed = false
+      logger.warn({ err }, "Không đăng ký được cache invalidation pubsub")
+    })
+}
+
+function publishInvalidation(namespace: string, prefix: string): void {
+  ensureInvalidationSubscriber()
+  void pubsub.publish("cache_invalidate", JSON.stringify({ namespace, prefix })).catch((err) => {
+    logger.debug({ err, namespace, prefix }, "Publish cache invalidation lỗi")
+  })
+}
+
+async function unlinkRedisPattern(
+  redis: NonNullable<ReturnType<typeof getRedis>>,
+  pattern: string,
+) {
+  try {
+    let cursor = "0"
+    do {
+      const [nextCursor, keys] = await redis.scan(cursor, "MATCH", pattern, "COUNT", 100)
+      cursor = nextCursor
+      if (keys.length > 0) {
+        await redis.unlink(...keys)
+      }
+    } while (cursor !== "0")
+  } catch (err) {
+    logger.debug({ err, pattern }, "Redis cache clear lỗi — bỏ qua")
+  }
+}
+
 export function createTtlCache<T>(options: {
   ttlMs: number
   maxEntries: number
@@ -68,7 +128,28 @@ export function createTtlCache<T>(options: {
   })
   const inflight = new Map<string, Promise<T>>()
   const ttlSeconds = Math.max(1, Math.ceil(options.ttlMs / 1000))
+  const namespace = options.namespace ?? "default"
   const prefix = options.namespace ? `cache:${options.namespace}:` : "cache:"
+
+  function clearLocal(): void {
+    entries.clear()
+  }
+
+  function clearPrefixLocal(keyPrefix: string): void {
+    if (keyPrefix === "") {
+      entries.clear()
+      return
+    }
+    for (const key of [...entries.keys()]) {
+      if (key.startsWith(keyPrefix)) entries.delete(key)
+    }
+  }
+
+  const handlers: CacheInvalidationHandlers = { clear: clearLocal, clearPrefix: clearPrefixLocal }
+  const registered = invalidationRegistry.get(namespace) ?? new Set<CacheInvalidationHandlers>()
+  registered.add(handlers)
+  invalidationRegistry.set(namespace, registered)
+  ensureInvalidationSubscriber()
 
   async function getWithStatus(
     key: string,
@@ -129,23 +210,19 @@ export function createTtlCache<T>(options: {
     getWithStatus,
 
     clear(): void {
-      entries.clear()
+      clearLocal()
+      publishInvalidation(namespace, "")
       const redis = getRedis()
       if (!redis) return
-      void (async () => {
-        try {
-          let cursor = "0"
-          do {
-            const [nextCursor, keys] = await redis.scan(cursor, "MATCH", `${prefix}*`, "COUNT", 100)
-            cursor = nextCursor
-            if (keys.length > 0) {
-              await redis.unlink(...keys)
-            }
-          } while (cursor !== "0")
-        } catch (err) {
-          logger.debug({ err, prefix }, "Redis cache clear lỗi — bỏ qua")
-        }
-      })()
+      void unlinkRedisPattern(redis, `${prefix}*`)
+    },
+
+    clearPrefix(keyPrefix: string): void {
+      clearPrefixLocal(keyPrefix)
+      publishInvalidation(namespace, keyPrefix)
+      const redis = getRedis()
+      if (!redis) return
+      void unlinkRedisPattern(redis, `${prefix}${keyPrefix}*`)
     },
   }
 }

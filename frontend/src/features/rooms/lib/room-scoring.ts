@@ -2,7 +2,7 @@ import distance from "@turf/distance"
 import { point } from "@turf/helpers"
 import { normalizeQueryText } from "@rendez/schema"
 import { CATEGORY_META } from "@/features/places/lib/category-meta"
-import { priceLevelLabel } from "@/features/places/lib/price-level"
+import { priceMaxLabel } from "@/features/places/lib/price-level"
 import type { Place, PlaceCategory } from "@/features/places/types/place"
 import type { Room, RoomCandidate, RoomMember, RoomProposal } from "../types/room"
 
@@ -58,11 +58,11 @@ function formatSingleConflict(proposal: RoomProposal): string {
     return isExclude ? `Tránh loại hình ${label}` : `Muốn loại hình ${label}`
   }
   if (proposal.field === "district") {
-    return isExclude ? `Tránh quận ${proposal.value}` : `Muốn ở quận ${proposal.value}`
+    return isExclude ? `Tránh khu vực ${proposal.value}` : `Muốn ở khu vực ${proposal.value}`
   }
   if (proposal.field === "priceMax") {
     const level = Number(proposal.value) as 1 | 2 | 3
-    return `Vượt ngân sách (${priceLevelLabel(level)} trở xuống)`
+    return `Vượt ngân sách (${priceMaxLabel(level)})`
   }
   return isExclude ? `Tránh “${proposal.value}”` : `Thiếu từ khóa “${proposal.value}”`
 }

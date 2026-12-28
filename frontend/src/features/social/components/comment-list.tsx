@@ -1,4 +1,5 @@
 import { MessageCircleIcon } from "lucide-react"
+import { ErrorState } from "@/components/shared/error-state"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { ItemGroup, ItemSeparator } from "@/components/ui/item"
@@ -18,10 +19,8 @@ interface CommentListProps {
 }
 
 export function CommentList({ postId, sort, onReply, onDelete, className }: CommentListProps) {
-  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useComments(
-    postId,
-    sort,
-  )
+  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useComments(postId, sort)
 
   if (isPending) {
     return (
@@ -41,15 +40,15 @@ export function CommentList({ postId, sort, onReply, onDelete, className }: Comm
 
   if (isError) {
     return (
-      <Empty className="py-6">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <MessageCircleIcon />
-          </EmptyMedia>
-          <EmptyTitle>Không tải được bình luận</EmptyTitle>
-          <EmptyDescription>Đã có lỗi khi lấy dữ liệu. Thử lại sau.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <ErrorState
+        variant="plain"
+        className="py-6"
+        title="Không tải được bình luận"
+        description="Đã có lỗi khi lấy dữ liệu."
+        onRetry={() => {
+          refetch().catch(() => {})
+        }}
+      />
     )
   }
 

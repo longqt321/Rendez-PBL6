@@ -1,9 +1,12 @@
 import { useRef, useState } from "react"
+import { Link, useLocation } from "react-router"
 import { SendIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { MAX_CAPTION_LENGTH } from "@/lib/constants"
+import { loginRedirectUrl } from "@/lib/axios"
+import { useMe } from "@/features/profile/hooks/use-me"
 import { toast } from "sonner"
 import { useCreateComment } from "../hooks/use-create-comment"
 import type { Comment } from "../types/comment"
@@ -19,6 +22,8 @@ export function CommentComposer({ postId, replyTo, onCancelReply }: CommentCompo
   const [body, setBody] = useState("")
   const createComment = useCreateComment(postId)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const location = useLocation()
+  const { data: me, isPending: mePending } = useMe()
 
   const handleSubmit = () => {
     const text = body.trim()
@@ -35,6 +40,19 @@ export function CommentComposer({ postId, replyTo, onCancelReply }: CommentCompo
           toast.error("Không gửi được bình luận. Thử lại nhé.")
         },
       },
+    )
+  }
+
+  if (!mePending && !me) {
+    return (
+      <p className="py-2 text-center text-xs text-muted-foreground">
+        <Link
+          to={loginRedirectUrl(`${location.pathname}${location.search}`)}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Đăng nhập để bình luận
+        </Link>
+      </p>
     )
   }
 
@@ -63,9 +81,8 @@ export function CommentComposer({ postId, replyTo, onCancelReply }: CommentCompo
           className="min-h-9"
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault()
-
               if (event.nativeEvent.isComposing || event.keyCode === 229) return
+              event.preventDefault()
               handleSubmit()
             }
           }}

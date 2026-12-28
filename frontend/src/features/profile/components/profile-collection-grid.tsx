@@ -1,4 +1,5 @@
 import { FolderIcon } from "lucide-react"
+import { ErrorState } from "@/components/shared/error-state"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
 import { CollectionCard } from "@/features/collections/components/collection-card"
@@ -11,7 +12,7 @@ interface ProfileCollectionGridProps {
 }
 
 export function ProfileCollectionGrid({ handle, isMe }: ProfileCollectionGridProps) {
-  const { data: collections, isPending, isError } = useUserCollections(handle)
+  const { data: collections, isPending, isError, refetch } = useUserCollections(handle)
 
   if (isPending) {
     return (
@@ -23,12 +24,14 @@ export function ProfileCollectionGrid({ handle, isMe }: ProfileCollectionGridPro
 
   if (isError) {
     return (
-      <Empty className="mt-2">
-        <EmptyHeader>
-          <EmptyTitle>Không tải được bộ sưu tập</EmptyTitle>
-          <EmptyDescription>Kiểm tra kết nối rồi thử lại.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <ErrorState
+        variant="plain"
+        className="mt-2"
+        title="Không tải được bộ sưu tập"
+        onRetry={() => {
+          refetch().catch(() => {})
+        }}
+      />
     )
   }
 

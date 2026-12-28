@@ -1,4 +1,3 @@
-
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
@@ -10,12 +9,9 @@ import {
 import { mulberry32, pairedBootstrap, score } from "../src/lib/eval-metrics"
 import { prisma } from "../src/lib/prisma"
 
-
 const MIN_POSITIVE_EVENTS = 5
 
-
 const MAX_K = 20
-
 
 const BOOTSTRAP_ITERATIONS = 10_000
 const SEED = 42
@@ -46,11 +42,9 @@ function mean(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length
 }
 
-
 function recallAt(ids: string[], relevant: string, k: number): number {
   return ids.slice(0, k).includes(relevant) ? 1 : 0
 }
-
 
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5
@@ -60,7 +54,6 @@ function fnv1a(text: string): number {
   }
   return hash >>> 0
 }
-
 
 function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   const out = [...items]
@@ -72,7 +65,6 @@ function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   }
   return out
 }
-
 
 function toAffinityEvent(
   actor: string,
@@ -86,8 +78,6 @@ function toAffinityEvent(
 }
 
 function metricsFor(ranked: string[], relevant: string): UserMetrics {
-
-
   const graded = score(ranked, { [relevant]: 2 })
   return {
     recall5: recallAt(ranked, relevant, 5),
@@ -97,7 +87,6 @@ function metricsFor(ranked: string[], relevant: string): UserMetrics {
     mrr: graded.mrr,
   }
 }
-
 
 function rankByAffinity(seen: ReadonlySet<string>, related: Map<string, AffinityItem[]>): string[] {
   const scores = new Map<string, number>()
@@ -112,7 +101,6 @@ function rankByAffinity(seen: ReadonlySet<string>, related: Map<string, Affinity
     .slice(0, MAX_K)
     .map(([id]) => id)
 }
-
 
 const COLUMN_WIDTHS = [8, 8, 8, 9, 8] as const
 
@@ -147,7 +135,6 @@ async function main(): Promise<void> {
     if (list) list.push(row)
     else byActor.set(row.actor, [row])
   }
-
 
   const trainEvents: AffinityEvent[] = []
   const testByActor = new Map<string, string>()
@@ -196,7 +183,6 @@ async function main(): Promise<void> {
     )
   }
 
-
   const popularityScore = new Map<string, number>()
   for (const event of trainEvents) {
     popularityScore.set(event.placeId, (popularityScore.get(event.placeId) ?? 0) + event.weight)
@@ -235,7 +221,6 @@ async function main(): Promise<void> {
     easeResult.perUser.set(actor, metricsFor(rankByAffinity(seen, relatedEase), relevant))
   }
 
-
   const metricKeys: (keyof UserMetrics)[] = ["recall5", "recall10", "recall20", "ndcg10", "mrr"]
   console.log("\n=== So sánh (trung bình trên actor) ===")
   console.log(formatHeader(["R@5", "R@10", "R@20", "NDCG@10", "MRR"]))
@@ -245,7 +230,6 @@ async function main(): Promise<void> {
     )
     console.log(formatRow(result.name, values))
   }
-
 
   console.log(
     `\n=== Paired bootstrap vs item-item (NDCG@10, ${BOOTSTRAP_ITERATIONS} vòng, seed ${SEED}) ===`,
@@ -270,7 +254,6 @@ async function main(): Promise<void> {
       p: Number(bootstrap.pOneSided.toFixed(4)),
     })
   }
-
 
   const summary = Object.fromEntries(
     results.map((result) => {

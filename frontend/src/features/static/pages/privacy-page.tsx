@@ -28,8 +28,8 @@ export function PrivacyPage() {
           <Link to="/settings" className="underline underline-offset-2">
             Cài đặt
           </Link>{" "}
-          để hạn chế người lạ xem nội dung của bạn. Email và mật khẩu không bao giờ hiển thị công
-          khai.
+          để ẩn bài đăng và bộ sưu tập của bạn (chỉ chính bạn xem được). Email và mật khẩu không bao
+          giờ hiển thị công khai.
         </p>
       </StaticSection>
 

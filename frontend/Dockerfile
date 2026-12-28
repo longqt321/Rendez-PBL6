@@ -27,12 +27,12 @@ ARG VITE_DEV_BYPASS_AUTH="false"
 ARG VITE_MOCK_SCENARIO="ok"
 WORKDIR /app/frontend
 RUN VITE_APP_ORIGIN="$VITE_APP_ORIGIN" bun scripts/copy-cold-start-images.mjs \
-  && VITE_APP_ORIGIN="$VITE_APP_ORIGIN" bunx tsc@~6.0.3 -b \
+  && VITE_APP_ORIGIN="$VITE_APP_ORIGIN" bun ./node_modules/typescript/bin/tsc -b \
   && VITE_APP_ORIGIN="$VITE_APP_ORIGIN" \
      VITE_ENABLE_MOCKS="$VITE_ENABLE_MOCKS" \
      VITE_DEV_BYPASS_AUTH="$VITE_DEV_BYPASS_AUTH" \
      VITE_MOCK_SCENARIO="$VITE_MOCK_SCENARIO" \
-     bunx vite@^8.3.6 build
+     bun ./node_modules/vite/bin/vite.js build
 
 
 

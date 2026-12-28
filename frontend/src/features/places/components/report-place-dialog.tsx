@@ -13,6 +13,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { MAX_REPORT_DETAIL_LENGTH } from "@/lib/constants"
 import { formatNumber } from "@/lib/format"
+import { useMe } from "@/features/profile/hooks/use-me"
+import { loginRedirectUrl } from "@/lib/axios"
 import { useCreatePlaceReport } from "../hooks/use-create-place-report"
 import { REPORT_REASON_META } from "../lib/report-meta"
 import { PLACE_REPORT_REASONS, type PlaceReportReason } from "../types/place-report"
@@ -49,12 +51,19 @@ export function ReportPlaceDialog({ place, children }: ReportPlaceDialogProps) {
     defaultValues: { reason: "closed", detail: "" },
   })
   const createReport = useCreatePlaceReport(place.id)
+  const { data: me, isPending: mePending } = useMe()
   const reason = useWatch({ control: form.control, name: "reason" })
   const detail = useWatch({ control: form.control, name: "detail" })
 
   const detailRequired = reason === "other"
 
   function handleOpenChange(next: boolean) {
+    if (next && !mePending && !me) {
+      window.location.assign(
+        loginRedirectUrl(`${window.location.pathname}${window.location.search}`),
+      )
+      return
+    }
     setOpen(next)
     if (!next) {
       form.reset()

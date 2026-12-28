@@ -12,6 +12,15 @@ const peopleResults = (page: import("@playwright/test").Page) =>
 const suggestions = (page: import("@playwright/test").Page) =>
   page.getByRole("region", { name: "Gợi ý theo dõi" })
 
+test("xoá từ khoá trên /search quay về trang tìm kiếm và bỏ q", async ({ page }) => {
+  await page.goto(`/search?q=${query}`)
+  await expect(page.getByRole("heading", { name: /Kết quả cho/u })).toBeVisible()
+
+  await page.getByRole("button", { name: "Xoá từ khoá tìm kiếm" }).click()
+  await expect(page).toHaveURL(/\/search$/u)
+  await expect(page.getByRole("heading", { name: "Tìm kiếm" })).toBeVisible()
+})
+
 test("tab Người: theo dõi rồi bỏ theo dõi ngay trong kết quả", async ({ page }) => {
   await page.goto(`/search?q=${query}`)
   await page.getByRole("tab", { name: "Người" }).click()

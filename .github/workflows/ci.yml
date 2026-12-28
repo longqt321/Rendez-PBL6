@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -18,6 +21,12 @@ jobs:
         with:
           bun-version: 1.3.14
 
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
 
       - name: Cài dependency
         working-directory: .
@@ -42,8 +51,6 @@ jobs:
       - name: Build
         run: bun run build
 
-
-
   api:
     runs-on: ubuntu-latest
     defaults:
@@ -56,6 +63,13 @@ jobs:
         with:
           bun-version: 1.3.14
 
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Cài dependency
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
@@ -63,36 +77,64 @@ jobs:
       - name: Sinh Prisma client
         env:
           DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
-        run: bunx prisma@7.10.1 generate
+        run: bun run db:generate
 
       - name: Kiểm tra kiểu
         run: bun run typecheck
 
       - name: Lint backend & schema
         working-directory: .
-        run: ./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js backend/src packages/schema/src
+        run: ./frontend/node_modules/.bin/eslint -c frontend/eslint.backend.config.js backend/src backend/scripts backend/test packages/schema/src
 
       - name: Kiểm tra format
         working-directory: .
-        run: bunx prettier@3.10.1 --check "backend/src/**/*.ts" "packages/schema/src/**/*.ts" "scripts/**/*.ts"
-
+        run: ./node_modules/.bin/prettier --check "backend/src/**/*.ts" "backend/scripts/**/*.ts" "backend/test/**/*.ts" "packages/schema/src/**/*.ts" "scripts/**/*.ts"
 
       - name: Test
-        run: bun test --parallel=1
-
+        working-directory: .
+        run: bun run test:api
 
   deploy-config:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      - name: Cài công cụ lint cấu hình
+        run: python3 -m pip install --quiet --break-system-packages yamllint==1.38.0 ruff==0.17.8
+
+      - name: Validation actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+      - name: Validation yamllint
+        run: yamllint compose.yaml deploy/compose.prod.yml .github/workflows/ci.yml
+
+      - name: Kiểm tra compose dev
+        run: docker compose config > /dev/null
+
       - name: Kiểm tra compose production
         env:
-          BETTER_AUTH_SECRET: ci-placeholder-secret
+          POSTGRES_PASSWORD: ci-placeholder
+          APP_ORIGIN: https://ci.example.com
+          BETTER_AUTH_SECRET: ci-placeholder
           BETTER_AUTH_URL: https://ci.example.com
           CORS_ORIGINS: https://ci.example.com
-          POSTGRES_PASSWORD: ci-placeholder
         run: docker compose -f compose.yaml -f deploy/compose.prod.yml config > /dev/null
+
+      - name: Validation Caddyfile
+        run: |
+          docker run --rm \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Validation nginx config
+        run: |
+          mkdir -p /tmp/nginx-certs
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+            -keyout /tmp/nginx-certs/key.pem -out /tmp/nginx-certs/cert.pem -subj '/CN=localhost'
+          docker run --rm --add-host api:127.0.0.1 \
+            -v "$PWD/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v /tmp/nginx-certs:/etc/nginx/certs:ro \
+            nginx:1.27.5-alpine nginx -t
 
       - name: Kiểm tra shell scripts (shellcheck)
         run: |
@@ -103,10 +145,7 @@ jobs:
           fi
 
       - name: Lint Python ml-service (ruff)
-        run: |
-          python3 -m pip install -q ruff
-          ruff check ml-service/
-
+        run: ruff check ml-service/
 
   e2e-mock:
     runs-on: ubuntu-latest
@@ -120,12 +159,37 @@ jobs:
         with:
           bun-version: 1.3.14
 
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Cài dependency
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Cài trình duyệt Playwright
-        run: bunx playwright@1.65.0 install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: E2E (mock)
         run: bun run e2e --project=mock
+
+      - name: Tải artifact Playwright
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: playwright-mock
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7

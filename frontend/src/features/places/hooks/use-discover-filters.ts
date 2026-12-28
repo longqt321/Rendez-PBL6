@@ -111,8 +111,9 @@ export function useDiscoverFilters(): DiscoverFiltersState {
       (district === "all" ? 0 : 1) +
       (query.trim() ? 1 : 0) +
       (priceMax === "all" ? 0 : 1) +
+      (openNow ? 1 : 0) +
       (isNearbyActive ? 1 : 0),
-    [category, district, query, priceMax, isNearbyActive],
+    [category, district, query, priceMax, openNow, isNearbyActive],
   )
 
   const toolbarFilterCount = useMemo(

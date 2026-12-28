@@ -100,31 +100,50 @@ async function runSqlPaginated(
   const conditions = keyset ? [...filterConditions, keyset] : filterConditions
 
   if (filters.openNow) {
-    const withHours = [...conditions, Prisma.sql`p.opening_hours IS NOT NULL`]
-    const [rows, totalRows] = await Promise.all([
-      prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
-        ${selectPlaces(extraSelect)}
+    const OPEN_NOW_SCAN_CAP = 2000
+    const CHUNK_SIZE = 250
+    let scanCursor = cursor
+    let scanned = 0
+    let complete = false
+    const rows: PlaceRow[] = []
+    while (scanned < OPEN_NOW_SCAN_CAP) {
+      const clause = buildSortClause(filters.sort, scanCursor, filters.lat, filters.lng)
+      const withHours = [
+        ...filterConditions,
+        ...(clause.keyset ? [clause.keyset] : []),
+        Prisma.sql`p.opening_hours IS NOT NULL`,
+      ]
+      const limit = Math.min(CHUNK_SIZE, OPEN_NOW_SCAN_CAP - scanned)
+      const batch = await prisma.$queryRaw<PlaceRow[]>(Prisma.sql`
+        ${selectPlaces(clause.extraSelect)}
         WHERE ${Prisma.join(withHours, " AND ")}
-        ORDER BY ${orderBy}
-      `),
-      keyset
-        ? prisma.$queryRaw<{ opening_hours: string | null }[]>(Prisma.sql`
-            SELECT p.opening_hours
-            FROM places p
-            WHERE ${Prisma.join([...filterConditions, Prisma.sql`p.opening_hours IS NOT NULL`], " AND ")}
-          `)
-        : Promise.resolve(null),
-    ])
+        ORDER BY ${clause.orderBy}
+        LIMIT ${limit}
+      `)
+      if (batch.length === 0) {
+        complete = true
+        break
+      }
+      rows.push(...batch)
+      scanned += batch.length
+      if (batch.length < limit) {
+        complete = true
+        break
+      }
+      scanCursor = cursorForSort(filters.sort, batch[batch.length - 1]!)
+    }
 
     const openRows = rows.filter((row) => isOpenNow(row.opening_hours) === true)
     const page = openRows.slice(0, pageSize)
     const last = page.at(-1)
-    const next = openRows.length > pageSize && last ? cursorForSort(filters.sort, last) : null
-    const total = totalRows
-      ? totalRows.filter((row) => isOpenNow(row.opening_hours) === true).length
-      : openRows.length
+    const next =
+      openRows.length > pageSize && last
+        ? cursorForSort(filters.sort, last)
+        : !complete && rows.length > 0
+          ? cursorForSort(filters.sort, rows[rows.length - 1]!)
+          : null
 
-    return { items: page.map(toPlaceDto), next, total }
+    return { items: page.map(toPlaceDto), next, total: openRows.length }
   }
 
   const [rows, countRows] = await Promise.all([

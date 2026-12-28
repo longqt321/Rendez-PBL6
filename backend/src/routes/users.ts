@@ -259,19 +259,40 @@ export function createUsersRouter() {
   router.patch("/me/notification-prefs", requireAuth, async (c) => {
     const userId = c.get("userId")
     const raw = await c.req.json<unknown>().catch(() => null)
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+      throw new ApiError(400, "Dữ liệu không hợp lệ")
+    }
+    const allowedKeys = new Set([
+      "place-suggestion",
+      "like",
+      "comment",
+      "follow",
+      "system",
+      "room-event",
+      "roomActivity",
+      "marketingUpdates",
+    ])
+    const rawEntries = Object.entries(raw as Record<string, unknown>)
+    if (rawEntries.length > allowedKeys.size) {
+      throw new ApiError(400, "Dữ liệu không hợp lệ")
+    }
+    const patchEntries: Record<string, boolean> = {}
+    for (const [key, val] of rawEntries) {
+      if (!allowedKeys.has(key) || typeof val !== "boolean") {
+        throw new ApiError(400, "Tùy chọn thông báo không hợp lệ")
+      }
+      patchEntries[key] = val
+    }
     const current = await prisma.user.findUnique({
       where: { id: userId },
       select: { notificationPrefs: true },
     })
-    const existing = (current?.notificationPrefs as Record<string, boolean> | null) ?? {}
-    const patchEntries: Record<string, boolean> = {}
-    if (typeof raw === "object" && raw !== null) {
-      for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
-        if (typeof val === "boolean") {
-          patchEntries[key] = val
-        }
-      }
-    }
+    const existing =
+      current?.notificationPrefs &&
+      typeof current.notificationPrefs === "object" &&
+      !Array.isArray(current.notificationPrefs)
+        ? (current.notificationPrefs as Record<string, boolean>)
+        : {}
     const updated: Record<string, boolean> = { ...existing, ...patchEntries }
 
     await prisma.user.update({

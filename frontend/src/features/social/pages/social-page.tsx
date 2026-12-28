@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 import { CompassIcon, MapPinIcon, PenSquareIcon, UsersIcon, XIcon } from "lucide-react"
 import {
@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useMe } from "@/features/profile/hooks/use-me"
 import { UserSuggestionsSection } from "@/features/search/components/user-suggestions-section"
+import { loginRedirectUrl } from "@/lib/axios"
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll"
 import { PostCard } from "../components/post-card"
 import { PostComposer } from "../components/post-composer"
@@ -110,6 +111,7 @@ export function SocialPage() {
       .withOptions({ history: "replace" }),
   )
   const { data: me, isPending: mePending } = useMe()
+  const location = useLocation()
   const [composerExpanded, setComposerExpanded] = useState(false)
 
   const filter: PostFeedFilter =
@@ -144,7 +146,23 @@ export function SocialPage() {
 
       <SplitLayout ratio="8-4" gap="lg">
         <SplitMain span={8}>
-          {composerExpanded ? (
+          {!mePending && !me ? (
+            <Button
+              type="button"
+              variant="outline"
+              nativeButton={false}
+              render={<Link to={loginRedirectUrl(`${location.pathname}${location.search}`)} />}
+              className="h-auto w-full justify-between gap-3 rounded-surface border-border/80 bg-card px-4 py-3 text-left text-sm font-normal text-muted-foreground shadow-(--shadow-soft) hover:border-primary/40 hover:bg-accent/30 hover:text-foreground"
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                <PenSquareIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="truncate">Đăng nhập để chia sẻ trải nghiệm của bạn</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                Đăng nhập
+              </span>
+            </Button>
+          ) : composerExpanded ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">

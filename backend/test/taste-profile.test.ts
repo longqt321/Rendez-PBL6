@@ -229,7 +229,7 @@ describe("GCE room recommendations", () => {
   })
 
   test("Không có tín hiệu -> fallback heuristic, consensus 50, balanced", async () => {
-    const res = await call(`/api/v1/rooms/${roomCode}/recommendations`)
+    const res = await call(`/api/v1/rooms/${roomCode}/recommendations`, { cookie: ownerCookie })
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       items: Array<{
@@ -276,7 +276,9 @@ describe("GCE room recommendations", () => {
     })
     expect(proposal.status).toBe(201)
 
-    const res = await call(`/api/v1/rooms/${roomCode}/recommendations`)
+    const res = await call(`/api/v1/rooms/${roomCode}/recommendations`, {
+      cookie: ownerCookie,
+    })
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       items: Array<{
@@ -318,6 +320,8 @@ describe("GCE room recommendations", () => {
   })
 
   test("Gu xung đột -> strategy conflict và consensus thấp", async () => {
+    const owner = await prisma.user.findFirst({ where: { handle: `gce_owner_${suffix}` } })
+    if (owner) await prisma.roomMember.deleteMany({ where: { userId: owner.id } })
     const createRes = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
@@ -337,7 +341,7 @@ describe("GCE room recommendations", () => {
       body: JSON.stringify({ kind: "include", field: "category", value: "bar" }),
     })
     expect(proposal.status).toBe(201)
-    const res = await call(`/api/v1/rooms/${code2}/recommendations`)
+    const res = await call(`/api/v1/rooms/${code2}/recommendations`, { cookie: ownerCookie })
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       groupInsight: { consensus: number; strategy: string; summary: string }

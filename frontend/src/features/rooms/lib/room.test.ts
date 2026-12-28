@@ -33,7 +33,7 @@ describe("describeProposal", () => {
       field: "district",
       value: "Hải Châu",
     }
-    expect(describeProposal(proposal)).toBe("－ Quận: Hải Châu")
+    expect(describeProposal(proposal)).toBe("－ Khu vực: Hải Châu")
   })
 
   it("priceMax hợp lệ -> nhãn mức giá; giá trị lạ -> không tự quy về 3", () => {
@@ -94,7 +94,7 @@ describe("naturalQueryToProposalInputs & roomFilterChips", () => {
       { kind: "exclude", field: "category", value: "bar", label: "Không quán bar" },
       { kind: "include", field: "district", value: "Hải Châu", label: "Hải Châu" },
       { kind: "exclude", field: "district", value: "Cẩm Lệ", label: "Không Cẩm Lệ" },
-      { kind: "include", field: "priceMax", value: "1", label: "Tối đa < 100k" },
+      { kind: "include", field: "priceMax", value: "1", label: "Dưới 100k" },
       { kind: "include", field: "keyword", value: "yên tĩnh", label: "Có “yên tĩnh”" },
       { kind: "exclude", field: "keyword", value: "ồn", label: "Không “ồn”" },
     ])

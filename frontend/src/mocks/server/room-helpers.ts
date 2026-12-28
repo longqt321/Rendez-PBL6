@@ -2,7 +2,7 @@ import type { InternalAxiosRequestConfig } from "axios"
 import type { PlaceCategory } from "@/features/places/types/place"
 import type { Room, RoomFilter, RoomProposal } from "@/features/rooms/types/room"
 import { categoryLabel } from "@/features/places/lib/category-meta"
-import { priceLevelLabel } from "@/features/places/lib/price-level"
+import { priceMaxLabel } from "@/features/places/lib/price-level"
 import { CURRENT_USER } from "../fixtures/users"
 import type { MockRoom, MockRoomMember } from "../types"
 import { db, getRoomVotingState } from "./db-core"
@@ -119,10 +119,10 @@ export function describeMockProposal(proposal: RoomProposal): string {
   const sign = proposal.kind === "include" ? "＋" : "－"
   if (proposal.field === "category")
     return `${sign} Loại hình: ${categoryLabel(proposal.value as PlaceCategory)}`
-  if (proposal.field === "district") return `${sign} Quận: ${proposal.value}`
+  if (proposal.field === "district") return `${sign} Khu vực: ${proposal.value}`
   if (proposal.field === "priceMax") {
     const level = Number(proposal.value)
-    const label = level === 1 || level === 2 || level === 3 ? priceLevelLabel(level) : "-"
+    const label = level === 1 || level === 2 || level === 3 ? priceMaxLabel(level) : "-"
     return `＋ Mức giá tối đa: ${label}`
   }
   return `${sign} Từ khoá: ${proposal.value}`

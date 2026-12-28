@@ -1,15 +1,15 @@
 import type { Place } from "../types/place"
 
 const PRICE_LEVEL_LABELS: Record<1 | 2 | 3, string> = {
-  1: "< 100k",
+  1: "Dưới 100k",
   2: "100–200k",
-  3: "> 200k",
+  3: "Trên 200k",
 }
 
 const PRICE_MAX_LABELS: Record<1 | 2 | 3, string> = {
   1: "Dưới 100k",
-  2: "Từ 200k trở xuống",
-  3: "Mọi tầm giá (gồm > 200k)",
+  2: "Dưới 200k",
+  3: "Mọi mức giá",
 }
 
 export function priceLevelLabel(priceLevel: Place["priceLevel"]): string {

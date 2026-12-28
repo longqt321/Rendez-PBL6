@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { RoomSummary, UpdateRoomFilterInput } from "@rendez/schema"
+import type { UpdateRoomFilterInput } from "@rendez/schema"
 import { useSessionStorage } from "@uidotdev/usehooks"
 import { isEqual } from "es-toolkit"
 import { ApiError, api } from "@/lib/axios"
@@ -61,18 +61,6 @@ interface ApplyProposalResponse {
   summary: string
 }
 
-export function useMyRooms(enabled: boolean) {
-  return useQuery({
-    queryKey: ["rooms", "mine"] as const,
-    queryFn: async () => {
-      const { data } = await api.get<{ items: RoomSummary[] }>("/rooms/mine")
-      return data.items
-    },
-    enabled,
-    staleTime: 30_000,
-  })
-}
-
 export function useActiveRoom() {
   return useQuery({
     queryKey: ["rooms", "active"] as const,
@@ -84,7 +72,7 @@ export function useActiveRoom() {
   })
 }
 
-export function useRoomsState(): UseRoomsResult {
+export function useRoomsState(enabled = true): UseRoomsResult {
   const [rooms, setRooms] = useState<Record<string, Room>>({})
   const [activeCode, setActiveCode] = useSessionStorage<string>(ACTIVE_ROOM_KEY, "")
   const [missingCodes, setMissingCodes] = useState<ReadonlySet<string>>(new Set())
@@ -291,10 +279,10 @@ export function useRoomsState(): UseRoomsResult {
       const me = rooms[code]?.members.find((member) => member.isMe)
       if (!me) throw new ApiError("Bạn cần tham gia phòng trước khi rời", 403)
 
+      await api.delete<Room>(`/rooms/${code}/members/${me.id}`)
       if (activeCode === code) {
         setActiveCode("")
       }
-      await api.delete<Room>(`/rooms/${code}/members/${me.id}`)
       setRooms((prev) => {
         const next = { ...prev }
         delete next[code]
@@ -327,7 +315,7 @@ export function useRoomsState(): UseRoomsResult {
   )
 
   useEffect(() => {
-    if (!activeCode) return
+    if (!enabled || !activeCode) return
 
     let cancelled = false
     let pollTimer: ReturnType<typeof setInterval> | undefined
@@ -364,7 +352,7 @@ export function useRoomsState(): UseRoomsResult {
       if (pollTimer) clearInterval(pollTimer)
       source?.close()
     }
-  }, [activeCode, fetchRoom])
+  }, [activeCode, enabled, fetchRoom])
 
   return {
     rooms,
@@ -390,7 +378,6 @@ export function useRoomsState(): UseRoomsResult {
 
 export function useRooms(): UseRoomsResult {
   const shared = useContext(RoomsContext)
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  return shared ?? useRoomsState()
+  const local = useRoomsState(shared === null)
+  return shared ?? local
 }
