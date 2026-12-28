@@ -298,6 +298,7 @@ function SearchResults({ query }: Readonly<{ query: string }>) {
             Bài đăng
             <Badge variant="secondary" className="px-1.5 py-0 text-xs tabular-nums">
               {posts.length}
+              {postsHasNextPage ? "+" : ""}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="people" className="gap-1.5">

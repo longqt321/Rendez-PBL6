@@ -391,6 +391,9 @@ export function RoomPage() {
         onAddCandidate={voting.addCandidate}
         onQuickVote={voting.quickVote}
         onQuickPick={voting.quickPick}
+        onStartVoting={voting.startVoting}
+        onCastVote={voting.castVote}
+        onFinalizeVoting={() => voting.finalizeVoting()}
       />
 
       <div className="rounded-surface border border-border/70 bg-muted/20 p-3">

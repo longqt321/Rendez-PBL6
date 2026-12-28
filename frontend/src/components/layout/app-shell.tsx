@@ -80,7 +80,9 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
       </a>
       {isStaff && previewParam ? (
         <div className="sticky top-0 z-50 flex items-center justify-center gap-2 border-b border-star/50 bg-star/15 px-3 py-1.5 text-xs">
-          <span>Đang xem trước giao diện người dùng ở chế độ chỉ đọc.</span>
+          <span>
+            Đang xem trước giao diện người dùng — thao tác vẫn lưu bằng phiên quản trị hiện tại.
+          </span>
           <Link to="/admin" className="font-semibold underline underline-offset-2">
             Quay lại Cổng quản trị
           </Link>

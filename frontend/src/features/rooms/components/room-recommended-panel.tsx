@@ -41,6 +41,13 @@ function formatSatisfactionPercent(score: number): number {
   return Math.round(Math.max(0, Math.min(1, score)) * 100)
 }
 
+type SwipeVoteInput = { mode: "swipe_match"; candidateId: string; decision: "like" | "pass" }
+type RankedVoteInput = {
+  mode: "ranked_choice"
+  rankings: { candidateId: string; rank: 1 | 2 | 3 }[]
+}
+type RoomVoteInput = SwipeVoteInput | RankedVoteInput
+
 interface RoomRecommendedPanelProps {
   readonly room: Room
   readonly items: readonly RoomRecommendedItem[]
@@ -53,6 +60,9 @@ interface RoomRecommendedPanelProps {
   readonly onAddCandidate: (placeId: string) => Promise<unknown>
   readonly onQuickVote: (placeId: string) => Promise<unknown>
   readonly onQuickPick: (options: { placeId?: string; reopen?: boolean }) => Promise<unknown>
+  readonly onStartVoting?: (mode: "swipe_match" | "ranked_choice") => Promise<unknown>
+  readonly onCastVote?: (input: RoomVoteInput) => Promise<unknown>
+  readonly onFinalizeVoting?: () => Promise<unknown>
 }
 
 export function RoomRecommendedPanel({
@@ -67,8 +77,15 @@ export function RoomRecommendedPanel({
   onAddCandidate,
   onQuickVote,
   onQuickPick,
+  onStartVoting,
+  onCastVote,
+  onFinalizeVoting,
 }: RoomRecommendedPanelProps) {
   const [searchDraft, setSearchDraft] = useState("")
+  const [voteModeChoice, setVoteModeChoice] = useState<"swipe_match" | "ranked_choice">(
+    "ranked_choice",
+  )
+  const [rankPicks, setRankPicks] = useState<[string, string, string]>(["", "", ""])
   const debouncedSearch = useDebounce(searchDraft.trim(), 250)
 
   const searchQuery = useDiscoverPlaces(
@@ -126,6 +143,61 @@ export function RoomRecommendedPanel({
     if (!picked) return
     await handlePickWinner(picked.place.id, picked.place.name)
   }
+
+  async function handleStartVoting() {
+    if (!onStartVoting) return
+    try {
+      await onStartVoting(voteModeChoice)
+      toast.success(
+        voteModeChoice === "ranked_choice"
+          ? "Đã mở pha bỏ phiếu — mỗi thành viên chọn tối đa 3 quán yêu thích theo thứ tự"
+          : "Đã mở pha bỏ phiếu — mỗi thành viên thích hoặc bỏ qua từng quán",
+      )
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không bắt đầu được bỏ phiếu")
+    }
+  }
+
+  async function handleCastSwipe(candidateId: string, decision: "like" | "pass") {
+    if (!onCastVote) return
+    try {
+      await onCastVote({ mode: "swipe_match", candidateId, decision })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không gửi được bình chọn")
+    }
+  }
+
+  async function handleSubmitRanking() {
+    if (!onCastVote) return
+    const rankings = rankPicks
+      .map((candidateId, index) => ({ candidateId, rank: (index + 1) as 1 | 2 | 3 }))
+      .filter(
+        (item): item is { candidateId: string; rank: 1 | 2 | 3 } => item.candidateId.length > 0,
+      )
+    if (rankings.length === 0) {
+      toast.error("Chọn ít nhất một quán để xếp hạng")
+      return
+    }
+    try {
+      await onCastVote({ mode: "ranked_choice", rankings })
+      toast.success("Đã gửi thứ hạng của bạn")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không gửi được thứ hạng")
+    }
+  }
+
+  async function handleFinalizeVoting() {
+    if (!onFinalizeVoting) return
+    try {
+      await onFinalizeVoting()
+      toast.success("Đã chốt kết quả bỏ phiếu")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không chốt được kết quả")
+    }
+  }
+
+  const candidateIdByPlace = new Map(room.candidates.map((c) => [c.placeId, c.id]))
+  const voteSummaryByCandidate = new Map(room.voteSummaries.map((v) => [v.candidateId, v]))
 
   async function handleReopen() {
     try {
@@ -219,6 +291,123 @@ export function RoomRecommendedPanel({
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{groupInsight.summary}</p>
+        </section>
+      ) : null}
+
+      {room.phase === "filtering" && isOwner && onStartVoting && !winnerPlace ? (
+        <section
+          aria-label="Bắt đầu bỏ phiếu"
+          className="rounded-control border border-primary/30 bg-primary/5 p-3"
+        >
+          <p className="text-xs font-semibold text-foreground">Chuyển sang bỏ phiếu nhóm</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Chọn cách cả nhóm bỏ phiếu — chỉ chủ phòng bắt đầu và chốt được.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="xs"
+              variant={voteModeChoice === "ranked_choice" ? "default" : "outline"}
+              onClick={() => setVoteModeChoice("ranked_choice")}
+            >
+              Xếp hạng 1–3
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant={voteModeChoice === "swipe_match" ? "default" : "outline"}
+              onClick={() => setVoteModeChoice("swipe_match")}
+            >
+              Thích / Bỏ qua
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              disabled={pending || room.candidates.length < 2}
+              onClick={() => void handleStartVoting()}
+            >
+              Bắt đầu bỏ phiếu
+            </Button>
+          </div>
+          {room.candidates.length < 2 ? (
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Cần ít nhất 2 quán ứng viên để bắt đầu bỏ phiếu.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {room.phase === "voting" ? (
+        <section
+          aria-label="Đang bỏ phiếu"
+          className="rounded-control border border-star/40 bg-star/10 p-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-foreground">
+              Đang bỏ phiếu ·{" "}
+              {room.votingMode === "ranked_choice" ? "Xếp hạng 1–3" : "Thích / Bỏ qua"} ·{" "}
+              {room.votingProgress.votedMemberIds.length}/{room.votingProgress.totalActiveMembers}{" "}
+              thành viên đã bỏ phiếu
+            </p>
+            {isOwner && onFinalizeVoting ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                disabled={pending}
+                onClick={() => void handleFinalizeVoting()}
+              >
+                <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
+                Chốt kết quả bỏ phiếu
+              </Button>
+            ) : (
+              <span className="text-xs text-muted-foreground">Chờ chủ phòng chốt kết quả</span>
+            )}
+          </div>
+
+          {isMember && room.votingMode === "ranked_choice" ? (
+            <div className="mt-2 space-y-2">
+              {[0, 1, 2].map((slot) => (
+                <label key={slot} className="flex items-center gap-2 text-xs">
+                  <span className="w-14 shrink-0 text-muted-foreground">Hạng {slot + 1}</span>
+                  <select
+                    value={rankPicks[slot] ?? ""}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      setRankPicks((prev) => {
+                        const next: [string, string, string] = [...prev] as [string, string, string]
+                        next[slot] = value
+                        return next
+                      })
+                    }}
+                    className="h-8 min-w-0 flex-1 rounded-control border border-input bg-background px-2 text-xs"
+                  >
+                    <option value="">— Không chọn —</option>
+                    {room.candidates.map((candidate) => (
+                      <option
+                        key={candidate.id}
+                        value={candidate.id}
+                        disabled={rankPicks.some(
+                          (picked, idx) => idx !== slot && picked === candidate.id,
+                        )}
+                      >
+                        {candidate.place.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <Button
+                type="button"
+                size="xs"
+                disabled={pending}
+                onClick={() => void handleSubmitRanking()}
+              >
+                Gửi thứ hạng
+              </Button>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -354,24 +543,67 @@ export function RoomRecommendedPanel({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant={item.votedByMe ? "default" : "outline"}
-                        disabled={!isMember || pending}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          void handleVote(item.place.id)
-                        }}
-                        className="gap-1 tabular-nums"
-                        aria-label={`Bình chọn ${item.place.name}`}
-                      >
-                        <HeartIcon
-                          className={cn("size-3.5", item.votedByMe && "fill-current")}
-                          aria-hidden="true"
-                        />
-                        {item.voteCount}
-                      </Button>
+                      {room.phase === "voting" &&
+                      room.votingMode === "swipe_match" &&
+                      isMember &&
+                      onCastVote &&
+                      candidateIdByPlace.get(item.place.id) ? (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant={
+                              voteSummaryByCandidate.get(candidateIdByPlace.get(item.place.id)!)
+                                ?.myDecision === "like"
+                                ? "default"
+                                : "outline"
+                            }
+                            disabled={pending}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void handleCastSwipe(candidateIdByPlace.get(item.place.id)!, "like")
+                            }}
+                          >
+                            Thích
+                          </Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant={
+                              voteSummaryByCandidate.get(candidateIdByPlace.get(item.place.id)!)
+                                ?.myDecision === "pass"
+                                ? "default"
+                                : "outline"
+                            }
+                            disabled={pending}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void handleCastSwipe(candidateIdByPlace.get(item.place.id)!, "pass")
+                            }}
+                          >
+                            Bỏ qua
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant={item.votedByMe ? "default" : "outline"}
+                          disabled={!isMember || pending}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            void handleVote(item.place.id)
+                          }}
+                          className="gap-1 tabular-nums"
+                          aria-label={`Bình chọn ${item.place.name}`}
+                        >
+                          <HeartIcon
+                            className={cn("size-3.5", item.votedByMe && "fill-current")}
+                            aria-hidden="true"
+                          />
+                          {item.voteCount}
+                        </Button>
+                      )}
 
                       {isOwner && !isWinner ? (
                         <Button

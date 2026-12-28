@@ -23,7 +23,9 @@ export default defineConfig({
 
     reuseExistingServer: !backendURL,
     timeout: 60_000,
-    env: backendURL ? { VITE_ENABLE_MOCKS: "false", VITE_PROXY_TARGET: backendURL } : {},
+    env: backendURL
+      ? { VITE_ENABLE_MOCKS: "false", VITE_PROXY_TARGET: backendURL }
+      : { VITE_ENABLE_MOCKS: "true" },
   },
   projects: [
     {
