@@ -201,7 +201,7 @@ export function PlaceDetailHero({
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div className="hidden flex-wrap items-center gap-2 pt-2 lg:flex">
             <CheckInDialog place={place}>
               <Button size="sm">
                 <CameraIcon className="size-4" />
@@ -210,7 +210,7 @@ export function PlaceDetailHero({
             </CheckInDialog>
 
             <SaveToCollectionDialog placeId={place.id} placeName={place.name}>
-              <Button size="sm" variant="outline">
+              <Button size="sm" variant="outline" aria-label="Lưu vào bộ sưu tập">
                 <FolderPlusIcon className="size-4" />
                 Lưu
               </Button>

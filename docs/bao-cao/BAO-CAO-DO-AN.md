@@ -251,7 +251,7 @@ Retrieval uses **hybrid search** over parallel lexical/FTS streams, dense `Xenov
 | Hình 4.2 | Kết quả PR-STEM so với baseline trên tập đánh giá giữ lại |
 | Hình 4.3 | Màn hình Đăng nhập với ảnh địa điểm Đà Nẵng chuyển cảnh mượt mà |
 | Hình 4.4 | Màn hình Đăng ký tài khoản mới và chấp thuận Điều khoản sử dụng |
-| Hình 4.5 | Màn hình Khám phá địa điểm với thanh lọc địa bàn, mức giá và bộ lọc URL |
+| Hình 4.5 | Màn hình Khám phá địa điểm với dải gợi ý, chip danh mục và nút Bộ lọc (địa bàn, mức giá, sắp xếp) ghi lên URL |
 | Hình 4.6 | Màn hình Bản đồ cụm địa điểm đồng bộ điều kiện lọc |
 | Hình 4.7 | Màn hình Chi tiết địa điểm kèm giờ mở cửa, đánh giá 4 mức và bản đồ thu nhỏ |
 | Hình 4.8 | Bảng tin cộng đồng kèm khung soạn bài và bài đăng gắn thẻ địa điểm |
@@ -1753,9 +1753,9 @@ Chiến lược kiểm thử tự động gồm bốn tầng (Hình 2.1). Các k
 | 1. Lược đồ và logic thuần (`packages/schema`) | `bun:test`, `fast-check` | 4 tệp | 23/23 ca đạt | 100% | Giờ mở cửa xuyên đêm đa múi giờ, biên tọa độ, chống ReDoS, bất biến lược đồ, Taste Profile |
 | 2. Backend API, bảo mật & tương tranh | `bun:test`, Testcontainers, `fast-check` | 54 tệp | 54/54 tệp đạt | 100% | Mã hóa AES-256-GCM (AAD/tampering), con trỏ PBT, tranh chấp phòng nhóm, IDOR, SSRF, phân quyền RBAC, media local, admin 5 tab |
 | 3. Frontend Unit & Component | Vitest, Testing Library, `fast-check` | 56 tệp | 246/246 ca đạt | 100% | Cô lập vai trò Quản trị/Người dùng, tách bộ lọc URL, tính điểm nhóm, hoàn tác lạc quan, banner Taste và thẻ Taste |
-| 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 23 tệp | 51/51 ca desktop + 2/2 ca mobile đạt (project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE |
+| 4. Kiểm thử đầu cuối trên trình duyệt (E2E) | Playwright | 23 tệp | 51/51 ca desktop + 2/2 ca mobile đạt (project `mock`) | 100% | Đăng nhập, đăng ký kèm điều khoản, tìm kiếm, bản đồ cụm, chi tiết, cộng đồng, phòng nhóm SSE; chạy lại 53/53 ca ngày 2026-12-28 |
 
-Ngày 2026-12-22 có 53/54 tệp backend đạt; `test/places.test.ts` còn 1 ca timeout 30 s ở kiểm thử `sort=rating` do phân trang toàn bộ corpus 1.729 địa điểm hai lượt ở kích thước trang 9 (193 trang mỗi lượt). Đã xử lý gốc bằng cách giới hạn ca kiểm thử vào một địa bàn (Hải Vân, 23 địa điểm, 3 trang) mà vẫn giữ nguyên bất biến thứ tự và khóa keyset; chạy lại riêng `test/places.test.ts` ngày 2026-12-27 đạt 35/35 ca, nâng tổng lên 54/54 tệp.
+Ngày 2026-12-22 có 53/54 tệp backend đạt; `test/places.test.ts` còn 1 ca timeout 30 s ở kiểm thử `sort=rating` do phân trang toàn bộ corpus 1.729 địa điểm hai lượt ở kích thước trang 9 (193 trang mỗi lượt). Đã xử lý gốc bằng cách giới hạn ca kiểm thử vào một địa bàn (Hải Vân, 23 địa điểm, 3 trang) mà vẫn giữ nguyên bất biến thứ tự và khóa keyset; chạy lại riêng `test/places.test.ts` ngày 2026-12-27 đạt 35/35 ca, nâng tổng lên 54/54 tệp. Lần chạy lại toàn bộ backend ngày 2026-12-28 xác nhận 54/54 tệp đạt.
 
 Ba khiếm khuyết phát hiện qua các lần chạy trước đây đã được xử lý tận gốc thay vì nới ngưỡng chờ hay bỏ qua ca kiểm thử: (i) `backend/src/lib/prisma.ts` tạo `PrismaPg` mà không bật `disposeExternalPool`, khiến `prisma.$disconnect()` để nhóm kết nối sống tới `idleTimeoutMillis` 30 giây và đẩy ca `SEED_MODE=prod` trong `backend/test/resilience.test.ts` vượt ngưỡng `30_000 ms`; bật cờ này đưa ca đó về 2,7 giây; (ii) `priceLevelFor()` trong `backend/scripts/seed.ts` chỉ nhận số nguyên nên bỏ qua toàn bộ chuỗi VNĐ của dataset — nay `parsePriceLevel()` quy đổi khoảng VNĐ thành bậc 1–3; (iii) ca kiểm thử sắp xếp khám phá đếm toàn bộ tiêu đề thẻ trên trang thay vì chỉ vùng kết quả — nay bộ chọn được giới hạn trong vùng kết quả và kiểm thêm tính duy nhất của tiêu đề thẻ.
 
@@ -1939,9 +1939,9 @@ Tám màn hình đại diện dưới đây trình bày các phân hệ trọng 
 
 *Hình 4.4: Màn hình Đăng ký tài khoản mới và chấp thuận Điều khoản sử dụng*
 
-![Màn hình Khám phá địa điểm với thanh lọc địa bàn, mức giá và bộ lọc URL](hinh/fig-4-05-discover.png)
+![Màn hình Khám phá địa điểm với dải gợi ý, chip danh mục và nút Bộ lọc ghi điều kiện lên URL](hinh/fig-4-05-discover.png)
 
-*Hình 4.5: Màn hình Khám phá địa điểm với thanh lọc địa bàn, mức giá và bộ lọc URL*
+*Hình 4.5: Màn hình Khám phá địa điểm với dải gợi ý, chip danh mục và nút Bộ lọc ghi điều kiện lên URL*
 
 ![Màn hình Bản đồ cụm địa điểm đồng bộ điều kiện lọc](hinh/fig-4-07-map.png)
 
@@ -2399,7 +2399,7 @@ Phụ lục này lưu trữ 23 màn hình phụ trợ (chi tiết từng hộp t
 
 ![Khu vực Đánh giá 4 mức](hinh/fig-4-09-place-reviews.png)
 
-*Hình D.7: Khu vực Đánh giá 4 mức (Phải thử, Rất ngon, Ổn, Cần cải thiện) và bình chọn hữu ích*
+*Hình D.7: Khu vực Đánh giá 4 mức (Phải thử, Rất ngon, Bình thường, Cần cải thiện), điểm trung bình thang 5 và bình chọn hữu ích*
 
 ![Hộp thoại Lưu vào bộ sưu tập](hinh/fig-4-10-save-collection-dialog.png)
 

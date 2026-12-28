@@ -1,10 +1,15 @@
 import { expect, test } from "./fixtures.js"
 
+async function openFilters(page: import("@playwright/test").Page) {
+  const trigger = page.getByRole("button", { name: /Mở bộ lọc|Bộ lọc/u }).first()
+  await trigger.click()
+  await expect(page.getByText("Bộ lọc & Vị trí")).toBeVisible()
+}
+
 async function chooseSort(page: import("@playwright/test").Page, label: string) {
-  await page.getByRole("button", { name: /^(Sắp xếp|Đánh giá cao)$/u }).click()
-  const item = page.getByRole("menuitemradio", { name: new RegExp(label, "u") })
-  await expect(item).toBeVisible()
-  await item.click()
+  await openFilters(page)
+  await page.getByRole("button", { name: label, exact: true }).click()
+  await page.keyboard.press("Escape")
 }
 
 test("chọn 'Đánh giá cao' → URL sort=rating và request có sort=rating", async ({ page }) => {
@@ -32,12 +37,13 @@ test("bật 'Tìm quán gần tôi' → sort=distance + lat/lng, toggle bật", 
       .first(),
   ).toBeVisible()
 
-  await page.getByRole("button", { name: "Tìm quán gần tôi" }).click()
+  await openFilters(page)
+  await page.getByRole("button", { name: "Gần tôi" }).click()
 
   await expect(page).toHaveURL(/sort=distance/u)
   await expect(page).toHaveURL(/lat=16\.06/u)
   await expect(page).toHaveURL(/lng=108\.22/u)
-  await expect(page.getByRole("button", { name: "Tìm quán gần tôi" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Gần tôi" })).toHaveAttribute(
     "aria-pressed",
     "true",
   )
@@ -59,7 +65,8 @@ test("vào thẳng URL ?sort=distance → tự định vị và bật nút Tìm 
   ).toBeVisible()
 
   await expect(page).toHaveURL(/sort=distance/u)
-  await expect(page.getByRole("button", { name: "Tìm quán gần tôi" })).toHaveAttribute(
+  await openFilters(page)
+  await expect(page.getByRole("button", { name: "Gần tôi" })).toHaveAttribute(
     "aria-pressed",
     "true",
   )
@@ -79,16 +86,20 @@ test("đổi sort 2 lần không nhân đôi card", async ({ page, context }) =>
   const initialCount = await cards.count()
   expect(initialCount).toBeGreaterThan(0)
 
-  const nearbyToggle = page.getByRole("button", { name: "Tìm quán gần tôi" })
+  await openFilters(page)
+  const nearbyToggle = page.getByRole("button", { name: "Gần tôi" })
   await nearbyToggle.click()
   await expect(page).toHaveURL(/sort=distance/u)
   await expect(page).toHaveURL(/lat=16\.06/u)
+  await page.keyboard.press("Escape")
   await expect(picks).toBeHidden()
   await expect(cards).toHaveCount(initialCount)
 
   expect(new Set(await cards.allTextContents()).size).toBe(initialCount)
 
-  await nearbyToggle.click({ force: true })
+  await openFilters(page)
+  await page.getByRole("button", { name: "Gần tôi" }).click({ force: true })
+  await page.keyboard.press("Escape")
   await expect(page).not.toHaveURL(/sort=distance/u)
   await expect(picks).toBeVisible()
   await expect(cards).toHaveCount(initialCount)

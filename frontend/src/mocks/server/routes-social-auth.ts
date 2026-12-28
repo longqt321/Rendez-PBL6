@@ -266,7 +266,24 @@ export const socialAuthMockRoutes: Route[] = [
       const name = typeof body.name === "string" ? body.name.trim() : ""
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
       const password = typeof body.password === "string" ? body.password : ""
-      const handle = typeof body.handle === "string" ? body.handle.trim().toLowerCase() : ""
+      const requestedHandle =
+        typeof body.handle === "string" ? body.handle.trim().toLowerCase() : ""
+      const baseHandle =
+        name
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 24) || "user"
+      let handle = requestedHandle || (baseHandle.length >= 3 ? baseHandle : `${baseHandle}_dn`)
+      let suffix = 1
+      while (!requestedHandle && Object.values(db.users).some((user) => user.handle === handle)) {
+        handle = `${baseHandle.slice(0, 26)}_${suffix}`
+        suffix += 1
+      }
 
       if (name.length < 2 || name.length > MAX_PROFILE_NAME_LENGTH) {
         badRequest(config, "Tên cần từ 2 đến 40 ký tự")

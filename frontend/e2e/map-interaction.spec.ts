@@ -54,10 +54,14 @@ test("bộ lọc quận trên toolbar bản đồ cập nhật số lượng và
   const counter = page.getByText(/Đang hiển thị [\d/]+ địa điểm/)
   await expect(counter).toBeVisible({ timeout: 10_000 })
 
-  await page.getByRole("button", { name: "Khu vực" }).click()
-  const haiChauItem = page.getByRole("menuitemradio", { name: "Hải Châu" })
+  await page
+    .getByRole("button", { name: /Mở bộ lọc|Bộ lọc/u })
+    .first()
+    .click()
+  const haiChauItem = page.getByRole("button", { name: "Hải Châu", exact: true })
   await expect(haiChauItem).toBeVisible()
   await haiChauItem.click()
+  await page.keyboard.press("Escape")
 
   await expect(page).toHaveURL(/district=/)
 

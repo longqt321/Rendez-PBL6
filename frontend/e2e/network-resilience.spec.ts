@@ -13,8 +13,12 @@ test("hiển thị ErrorState khi server lỗi và phục hồi thành công khi
     win.__setMockScenario?.("server-error")
   })
 
-  await page.getByRole("button", { name: "Khu vực" }).click()
-  await page.getByRole("menuitemradio", { name: "Hải Châu" }).click()
+  await page
+    .getByRole("button", { name: /Mở bộ lọc|Bộ lọc/u })
+    .first()
+    .click()
+  await page.getByRole("button", { name: "Hải Châu", exact: true }).click()
+  await page.keyboard.press("Escape")
 
   const errorHeading = page.getByText("Không tải được danh sách địa điểm")
   await expect(errorHeading).toBeVisible({ timeout: 10_000 })

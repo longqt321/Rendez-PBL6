@@ -77,7 +77,6 @@ test("đăng ký tài khoản mới → yêu cầu đồng ý điều khoản v�
 
   await page.getByLabel("Tên hiển thị").fill("E2E Tester")
   await page.getByLabel("Email").fill(`${handle}@rendez.test`)
-  await page.getByLabel("Tên người dùng").fill(handle)
   await page.getByLabel("Mật khẩu", { exact: true }).fill("password123")
   await page.getByLabel("Nhập lại mật khẩu").fill("password123")
   await page.getByRole("button", { name: "Đăng ký" }).click()
@@ -103,7 +102,6 @@ test("chưa xác thực email không đăng nhập được; gửi lại mail xo
   await openRegisterAsGuest(page)
   await page.getByLabel("Tên hiển thị").fill("E2E Tester")
   await page.getByLabel("Email").fill(email)
-  await page.getByLabel("Tên người dùng").fill(handle)
   await page.getByLabel("Mật khẩu", { exact: true }).fill("password123")
   await page.getByLabel("Nhập lại mật khẩu").fill("password123")
   await page.getByRole("checkbox").click()

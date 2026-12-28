@@ -8,7 +8,6 @@ import {
   IceCreamBowlIcon,
   LayoutGridIcon,
   MapIcon,
-  SlidersHorizontalIcon,
   UtensilsIcon,
   WineIcon,
 } from "lucide-react"
@@ -229,17 +228,6 @@ export function DiscoverToolbar({
                 aria-label="Đang tải thêm địa điểm"
               />
             ) : null}
-
-            <Button
-              type="button"
-              variant={activeFilterCount > 0 ? "secondary" : "outline"}
-              size="sm"
-              className="h-8 gap-1.5 rounded-full px-3 text-xs"
-              onClick={() => setMobileFilterOpen(true)}
-            >
-              <SlidersHorizontalIcon className="size-3.5 text-primary" aria-hidden="true" />
-              <span>Bộ lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
-            </Button>
 
             <MobileFilterDrawer
               open={mobileFilterOpen}

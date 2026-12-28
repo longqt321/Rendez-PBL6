@@ -41,13 +41,13 @@ export function MobileFilterDrawer({
             type="button"
             variant={activeFilterCount > 0 ? "secondary" : "outline"}
             size="sm"
-            className="h-7 shrink-0 gap-1 rounded-full px-2.5 text-xs"
+            className="h-8 shrink-0 gap-1.5 rounded-full px-3 text-xs"
             aria-label="Mở bộ lọc"
           />
         }
       >
         <SlidersHorizontalIcon className="size-3.5" aria-hidden="true" />
-        <span>Lọc</span>
+        <span>Bộ lọc</span>
         {activeFilterCount > 0 ? (
           <Badge variant="default" className="h-4 min-w-4 px-1 text-xs">
             {activeFilterCount}
