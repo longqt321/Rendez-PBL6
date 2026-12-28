@@ -73,7 +73,21 @@ export const api = axios.create({
   withCredentials: true,
 })
 
+const PREVIEW_READONLY_METHODS = new Set(["get", "head"])
+
 api.interceptors.request.use((config) => {
+  const method = (config.method ?? "get").toLowerCase()
+  const isPreview =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("preview") === "1"
+  if (isPreview && !PREVIEW_READONLY_METHODS.has(method)) {
+    return Promise.reject(
+      new ApiError(
+        "Đang xem trước giao diện người dùng — tắt tab xem trước để thực hiện thao tác này.",
+        409,
+      ),
+    )
+  }
   const id = getAnonId()
   if (id) config.headers.set("x-anon-id", id)
   if (!env.enableMocks) {

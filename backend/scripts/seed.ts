@@ -484,6 +484,11 @@ async function seedDevFixtures(
 
   console.info("[seed] Đã đồng bộ Dev Fixtures (3 user mẫu, reviews, posts, collection).")
 
+  if (process.env.SEED_RICH_DEMO?.trim().toLowerCase() !== "true") {
+    console.info("[seed] Bỏ qua persona demo (đặt SEED_RICH_DEMO=true để bật).")
+    return
+  }
+
   await seedRichDemoData(
     places.map((p) => ({
       id: p.id,
