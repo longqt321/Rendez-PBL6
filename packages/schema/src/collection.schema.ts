@@ -9,6 +9,16 @@ export const collectionSummarySchema = z.object({
   isPrivate: z.boolean(),
   placeCount: z.number(),
   previewPlaceIds: z.array(z.string()),
+  previewPlaces: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        imageUrl: z.string().nullable(),
+        category: z.string(),
+      }),
+    )
+    .optional(),
   createdAt: z.string(),
   containsPlace: z.boolean().optional(),
   likeCount: z.number(),

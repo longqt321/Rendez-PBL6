@@ -26,6 +26,12 @@ export interface CollectionSummary {
   placeCount: number;
 
   previewPlaceIds: string[];
+  previewPlaces?: Array<{
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    category: string;
+  }>;
   createdAt: string;
 
   containsPlace?: boolean;

@@ -13,13 +13,24 @@ export interface CollectionRow {
   like_count: number
   liked_by_me: boolean
   place_ids: string[]
+  preview_places: Array<{ id: string; name: string; imageUrl: string | null; category: string }>
 }
 
 function buildCollectionInclude(viewerId: string | null) {
   return {
     owner: { select: { id: true, name: true, handle: true } },
     items: {
-      select: { placeId: true },
+      select: {
+        placeId: true,
+        place: {
+          select: {
+            id: true,
+            name: true,
+            category: true,
+            images: { select: { url: true }, orderBy: { position: "asc" as const }, take: 1 },
+          },
+        },
+      },
       orderBy: { position: "asc" as const },
     },
     _count: { select: { likes: true } },
@@ -34,7 +45,15 @@ type PrismaCollectionRecord = {
   isPrivate: boolean
   createdAt: Date
   owner: { id: string; name: string; handle: string }
-  items: { placeId: string }[]
+  items: {
+    placeId: string
+    place: {
+      id: string
+      name: string
+      category: string
+      images: { url: string }[]
+    }
+  }[]
   _count: { likes: number }
   likes?: { userId: string }[]
 }
@@ -52,6 +71,12 @@ function toCollectionRow(record: PrismaCollectionRecord): CollectionRow {
     like_count: record._count.likes,
     liked_by_me: Array.isArray(record.likes) && record.likes.length > 0,
     place_ids: record.items.map((item) => item.placeId),
+    preview_places: record.items.slice(0, 3).map((item) => ({
+      id: item.place.id,
+      name: item.place.name,
+      imageUrl: item.place.images[0]?.url ?? null,
+      category: item.place.category,
+    })),
   }
 }
 
@@ -83,6 +108,7 @@ export function toCollectionSummary(row: CollectionRow, targetPlaceId?: string |
     isPrivate: row.is_private,
     placeCount: row.place_ids.length,
     previewPlaceIds: row.place_ids.slice(0, 3),
+    previewPlaces: row.preview_places,
     createdAt: row.created_at.toISOString(),
     likeCount: Number(row.like_count),
     likedByMe: row.liked_by_me,

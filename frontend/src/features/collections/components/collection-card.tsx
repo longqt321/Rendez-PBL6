@@ -4,43 +4,47 @@ import { CoverImage } from "@/components/shared/cover-image"
 import { placeImageAlt } from "@/components/shared/place-image-alt"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { usePlace } from "@/features/places/hooks/use-place"
 import { formatCount, formatRelativeTime } from "@/lib/format"
+import type { PlaceCategory } from "@/features/places/types/place"
 import type { CollectionSummary } from "../types/collection"
 
-function CollectionPreviewTile({ placeId }: Readonly<{ placeId: string }>) {
-  const { data: place } = usePlace(placeId)
-
-  if (!place) {
-    return (
-      <div className="flex h-24 items-center justify-center bg-muted/80">
-        <MapPinIcon className="size-4 text-muted-foreground/50" aria-hidden="true" />
-      </div>
-    )
-  }
-
+function CollectionPreviewTile({
+  place,
+}: Readonly<{
+  place: { id: string; name: string; imageUrl: string | null; category: string }
+}>) {
   return (
     <CoverImage
-      src={place.imageUrl}
-      placeholder={place.category}
+      src={place.imageUrl ?? undefined}
+      placeholder={place.category as PlaceCategory}
       name={place.name}
       height={96}
       sizes="140px"
-      alt={placeImageAlt(place)}
+      alt={placeImageAlt({
+        name: place.name,
+        imageUrl: place.imageUrl ?? undefined,
+      })}
       className="h-24 w-full"
     />
   )
 }
 
 export function CollectionCard({ collection }: Readonly<{ collection: CollectionSummary }>) {
-  const previewIds = collection.previewPlaceIds.slice(0, 3)
-  const emptySlotCount = Math.max(0, 3 - previewIds.length)
+  const previewPlaces =
+    collection.previewPlaces ??
+    collection.previewPlaceIds.slice(0, 3).map((id) => ({
+      id,
+      name: "Địa điểm",
+      imageUrl: null,
+      category: "cafe",
+    }))
+  const emptySlotCount = Math.max(0, 3 - previewPlaces.length)
 
   return (
     <Card className="group relative gap-0 overflow-hidden border-border/80 py-0 shadow-(--shadow-soft) transition-colors hover:border-foreground/20">
       <div className="grid grid-cols-3 gap-0.5 bg-border/60">
-        {previewIds.map((placeId) => (
-          <CollectionPreviewTile key={placeId} placeId={placeId} />
+        {previewPlaces.map((place) => (
+          <CollectionPreviewTile key={place.id} place={place} />
         ))}
         {Array.from({ length: emptySlotCount }).map((_, index) => (
           <div key={`empty-${index}`} className="flex h-24 items-center justify-center bg-muted/60">

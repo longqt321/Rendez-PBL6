@@ -32,6 +32,17 @@ export function toCollectionSummary(
     isPrivate: collection.isPrivate,
     placeCount: collection.placeIds.length,
     previewPlaceIds: collection.placeIds.slice(0, 3),
+    previewPlaces: collection.placeIds.slice(0, 3).map((id) => {
+      const place = db.places.find((item) => item.id === id)
+      return place
+        ? {
+            id: place.id,
+            name: place.name,
+            imageUrl: place.imageUrl ?? null,
+            category: place.category,
+          }
+        : { id, name: "Địa điểm", imageUrl: null, category: "cafe" }
+    }),
     createdAt: collection.createdAt,
     likeCount: collection.likeCount,
     likedByMe: collection.likedByMe,
