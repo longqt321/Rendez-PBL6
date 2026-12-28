@@ -32,7 +32,15 @@ import {
 } from "../lib/room-voting"
 import { getRoomRecommendations } from "../lib/room-recommendations"
 import { resolveRoomActor, tryResolveRoomActor } from "../lib/room-actor"
-import { clearRoomTokenCookie, readRoomToken, setRoomTokenCookie } from "../lib/room-token"
+import {
+  clearActiveRoomCookie,
+  clearRoomTokenCookie,
+  readActiveRoomCookie,
+  readRoomToken,
+  setActiveRoomCookie,
+  setRoomTokenCookie,
+} from "../lib/room-token"
+import { hashRoomToken } from "../lib/room-token"
 import { rateLimit } from "../lib/rate-limit"
 import { createRoomEventNotification } from "../lib/notifications"
 import {
@@ -50,6 +58,7 @@ import {
   updateRoomFilter,
   type RoomWithRelations,
 } from "../lib/rooms"
+import { ROOM_INCLUDE } from "../lib/rooms/dto"
 import { clearRoomMemberLocation, setRoomMemberLocation } from "../lib/room-location"
 import { getViewer, requireAuth } from "../lib/session"
 import { requireUuid } from "../lib/cursor"
@@ -88,6 +97,42 @@ async function roomDtoFor(c: Context<AppEnv>, room: RoomWithRelations): Promise<
   const viewer = await getViewer(c)
   const actor = tryResolveRoomActor(c, room, viewer)
   return toRoomDtoAsync(room, viewer?.id ?? null, actor?.memberId ?? null)
+}
+
+async function findActiveRoomFor(
+  c: Context<AppEnv>,
+  viewerId: string | null,
+): Promise<RoomWithRelations | null> {
+  const active = readActiveRoomCookie(c)
+  if (active) {
+    const room = await findRoomByCode(active.code)
+    if (room) {
+      const hash = hashRoomToken(active.token)
+      const member = room.members.find((item) => item.tokenHash === hash)
+      if (member) return room
+    }
+  }
+  if (!viewerId) return null
+  const row = await prisma.roomMember.findFirst({
+    where: { userId: viewerId },
+    orderBy: { joinedAt: "desc" },
+    select: { room: { include: ROOM_INCLUDE } },
+  })
+  return row?.room ?? null
+}
+
+async function assertNotInAnotherRoom(
+  c: Context<AppEnv>,
+  targetCode: string,
+  viewerId: string | null,
+): Promise<void> {
+  const active = await findActiveRoomFor(c, viewerId)
+  if (!active || active.code === targetCode) return
+  throw new ApiError(
+    409,
+    `Bạn đang ở phòng ${active.code}. Rời phòng đó trước khi tạo hoặc vào phòng khác.`,
+    "ALREADY_IN_ROOM",
+  )
 }
 
 async function streamRoomEvents(stream: SSEStreamingApi, code: string): Promise<void> {
@@ -137,11 +182,21 @@ export function createRoomsRouter() {
     const viewer = await getViewer(c)
     if (!viewer) throw new ApiError(401, "Chưa đăng nhập")
 
+    await assertNotInAnotherRoom(c, "", viewer.id)
+
     const { room, guestToken } = await createRoom(c.get("userId"), parsed.data.name, viewer.name)
 
     setRoomTokenCookie(c, room.code, guestToken)
+    setActiveRoomCookie(c, room.code, guestToken)
     const dto = await toRoomDtoAsync(room, viewer.id, null)
     return c.json({ ...dto, guestToken }, 201)
+  })
+
+  router.get("/rooms/active", rateLimit(READ_RATE_LIMIT), async (c) => {
+    const viewer = await getViewer(c)
+    const room = await findActiveRoomFor(c, viewer?.id ?? null)
+    if (!room) return c.json({ room: null })
+    return c.json({ room: await roomDtoFor(c, room) })
   })
 
   router.get("/rooms/:code", rateLimit(READ_RATE_LIMIT), async (c) => {
@@ -161,13 +216,17 @@ export function createRoomsRouter() {
     }
 
     const viewer = await getViewer(c)
+    await assertNotInAnotherRoom(c, code, viewer?.id ?? null)
     const result = await joinRoom(
       room,
       parsed.data.displayName,
       readRoomToken(c, code),
       viewer?.id ?? null,
     )
-    if (result.guestToken) setRoomTokenCookie(c, code, result.guestToken)
+    if (result.guestToken) {
+      setRoomTokenCookie(c, code, result.guestToken)
+      setActiveRoomCookie(c, code, result.guestToken)
+    }
 
     const dto = await toRoomDtoAsync(result.room, viewer?.id ?? null, result.memberId)
     if (result.joined) publishRoom(code)
@@ -309,7 +368,10 @@ export function createRoomsRouter() {
     }
 
     await prisma.roomMember.deleteMany({ where: { id: target.id, roomId: room.id } })
-    if (actor.memberId === target.id) clearRoomTokenCookie(c, code)
+    if (actor.memberId === target.id) {
+      clearRoomTokenCookie(c, code)
+      clearActiveRoomCookie(c)
+    }
     await clearRoomMemberLocation(code, target.id)
 
     const updated = await loadRoom(code)

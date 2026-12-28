@@ -26,6 +26,7 @@ export interface UseRoomsResult {
   rooms: Record<string, Room>
   activeCode: string
   setActiveCode: (code: string) => void
+  syncActiveRoom: (code: string) => void
   getRoom: (code: string) => Room | undefined
   getRoomStatus: (code: string) => RoomStatus
   storeRoom: (room: Room) => void
@@ -69,6 +70,17 @@ export function useMyRooms(enabled: boolean) {
     },
     enabled,
     staleTime: 30_000,
+  })
+}
+
+export function useActiveRoom() {
+  return useQuery({
+    queryKey: ["rooms", "active"] as const,
+    queryFn: async ({ signal }) => {
+      const { data } = await api.get<{ room: Room | null }>("/rooms/active", { signal })
+      return data.room
+    },
+    staleTime: 0,
   })
 }
 
@@ -162,6 +174,13 @@ export function useRoomsState(): UseRoomsResult {
   const markMutation = useCallback((code: string) => {
     mutationSeqRef.current.set(code, ++seqRef.current)
   }, [])
+
+  const syncActiveRoom = useCallback(
+    (code: string) => {
+      setActiveCode(code)
+    },
+    [setActiveCode],
+  )
 
   const createRoom = useCallback(
     async (name: string): Promise<string> => {
@@ -351,6 +370,7 @@ export function useRoomsState(): UseRoomsResult {
     rooms,
     activeCode,
     setActiveCode,
+    syncActiveRoom,
     getRoom,
     getRoomStatus,
     storeRoom,

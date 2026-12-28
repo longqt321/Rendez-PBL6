@@ -3,7 +3,6 @@ import { appliedProposalSchema, roomSchema } from "@rendez/schema"
 import { startTestDb, stopTestDb } from "./helpers/pg"
 import { registerVerifiedUser } from "./helpers/auth"
 
-
 let app: Awaited<ReturnType<typeof import("../src/app").createApp>>
 let prisma: typeof import("../src/lib/prisma").prisma
 
@@ -51,7 +50,6 @@ interface JoinBody {
   guestToken?: string
 }
 
-
 function roomCookie(res: Response, code: string): string {
   const raw = res.headers.getSetCookie().find((cookie) => cookie.startsWith(`rendez_room_${code}=`))
   expect(raw).toBeDefined()
@@ -68,12 +66,18 @@ describe("phòng lọc nhóm", () => {
     ownerCookie = await register("Chủ Phòng", `room_owner_${suffix}`)
   })
 
+  async function clearOwnerMemberships() {
+    const user = await prisma.user.findFirst({ where: { handle: `room_owner_${suffix}` } })
+    if (user) await prisma.roomMember.deleteMany({ where: { userId: user.id } })
+  }
+
   test("POST /rooms cần đăng nhập", async () => {
     const res = await call("/api/v1/rooms", { method: "POST", body: JSON.stringify({}) })
     expect(res.status).toBe(401)
   })
 
   test("POST /rooms: tên tuỳ chọn (rỗng vẫn tạo được), quá 80 ký tự trả 400", async () => {
+    await clearOwnerMemberships()
     const empty = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
@@ -90,13 +94,14 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("POST /rooms tạo phòng, mã base32 Crockford 6 ký tự, cookie token được gắn", async () => {
+    await clearOwnerMemberships()
     const res = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
       body: JSON.stringify({ name: "Ăn tối nhóm" }),
     })
     expect(res.status).toBe(201)
-    const body = (await res.json())
+    const body = await res.json()
     expect(roomSchema.safeParse(body).success).toBe(true)
     const room = body as RoomBody & { guestToken?: string }
     expect(room.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{6}$/u)
@@ -105,7 +110,6 @@ describe("phòng lọc nhóm", () => {
     expect(room.members[0]!.isMe).toBe(true)
     expect(typeof room.guestToken).toBe("string")
     code = room.code
-
 
     const cookie = roomCookie(res, code)
     expect(cookie).toContain(`rendez_room_${code}=`)
@@ -117,7 +121,7 @@ describe("phòng lọc nhóm", () => {
 
     const res = await call(`/api/v1/rooms/${code}`, { cookie: ownerCookie })
     expect(res.status).toBe(200)
-    const body = (await res.json())
+    const body = await res.json()
     expect(roomSchema.safeParse(body).success).toBe(true)
   })
 
@@ -140,7 +144,6 @@ describe("phòng lọc nhóm", () => {
     expect(body.room.members.find((member) => member.id === body.memberId)?.isMe).toBe(true)
     guestMemberId = body.memberId
     guestCookie = roomCookie(join, code)
-
 
     const again = await call(`/api/v1/rooms/${code}/join`, {
       method: "POST",
@@ -194,8 +197,6 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("đề xuất giá trị không hợp lệ trả 400, không lưu rác vào filter", async () => {
-
-
     const badCategory = await call(`/api/v1/rooms/${code}/proposals`, {
       method: "POST",
       cookie: guestCookie,
@@ -211,7 +212,6 @@ describe("phòng lọc nhóm", () => {
     })
     expect(badPrice.status).toBe(400)
 
-
     const normalized = await call(`/api/v1/rooms/${code}/proposals`, {
       method: "POST",
       cookie: guestCookie,
@@ -220,7 +220,6 @@ describe("phòng lọc nhóm", () => {
     expect(normalized.status).toBe(201)
     const body = (await normalized.json()) as RoomBody
     expect(body.proposals[0]?.value).toBe("street-food")
-
 
     expect((await call(`/api/v1/rooms/${code}`)).status).toBe(200)
   })
@@ -233,11 +232,10 @@ describe("phòng lọc nhóm", () => {
         body: JSON.stringify(payload),
       })
       expect(res.status).toBe(201)
-      const body = (await res.json())
+      const body = await res.json()
       expect(roomSchema.safeParse(body).success).toBe(true)
       return body as RoomBody
     }
-
 
     const afterInclude = await add({ kind: "include", field: "category", value: "cafe" })
     const includeProposal = afterInclude.proposals[0]!
@@ -248,7 +246,7 @@ describe("phòng lọc nhóm", () => {
       cookie: guestCookie,
     })
     expect(apply.status).toBe(200)
-    const applied = (await apply.json())
+    const applied = await apply.json()
     expect(appliedProposalSchema.safeParse(applied).success).toBe(true)
     const appliedBody = applied as {
       room: RoomBody
@@ -257,7 +255,6 @@ describe("phòng lọc nhóm", () => {
     expect(appliedBody.room.filter.categories).toEqual(["cafe"])
     expect(appliedBody.room.proposals[0]!.status).toBe("applied")
     expect(appliedBody.summary).toBe("＋ Loại hình: Cà phê")
-
 
     const afterExclude = await add({ kind: "exclude", field: "category", value: "cafe" })
     const excludeProposal = afterExclude.proposals[0]!
@@ -271,7 +268,6 @@ describe("phòng lọc nhóm", () => {
     expect(excludeBody.room.filter.categories).toEqual([])
     expect(excludeBody.room.filter.excludedCategories).toEqual(["cafe"])
 
-
     const afterPrice = await add({ kind: "include", field: "priceMax", value: "2" })
     const applyPrice = await call(
       `/api/v1/rooms/${code}/proposals/${afterPrice.proposals[0]!.id}/apply`,
@@ -279,7 +275,6 @@ describe("phòng lọc nhóm", () => {
     )
     const priceBody = (await applyPrice.json()) as { room: RoomBody }
     expect(priceBody.room.filter.priceMax).toBe(2)
-
 
     const afterKeyword = await add({ kind: "exclude", field: "keyword", value: "chay" })
     const applyKeyword = await call(
@@ -301,7 +296,6 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("người ngoài (không tác giả, không chủ phòng) không apply/dismiss được", async () => {
-
     const joined = await call(`/api/v1/rooms/${code}/join`, {
       method: "POST",
       body: JSON.stringify({ displayName: `Khách phụ ${suffix}` }),
@@ -323,7 +317,6 @@ describe("phòng lọc nhóm", () => {
       cookie: secondCookie,
     })
     expect(dismissOther.status).toBe(403)
-
 
     const byOwner = await call(`/api/v1/rooms/${code}/proposals/${openProposal.id}/apply`, {
       method: "POST",
@@ -389,10 +382,8 @@ describe("phòng lọc nhóm", () => {
     expect(body.members.some((member) => member.id === guestMemberId)).toBe(false)
     expect(body.proposals.some((item) => item.memberId === guestMemberId)).toBe(false)
 
-
     const cleared = leave.headers.getSetCookie().find((c) => c.startsWith(`rendez_room_${code}=`))
     expect(cleared).toContain("Max-Age=0")
-
 
     const again = await call(`/api/v1/rooms/${code}/members/${guestMemberId}`, {
       method: "DELETE",
@@ -402,7 +393,6 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("thành viên thường không xoá được người khác, chủ phòng thì được", async () => {
-
     const joinedA = await call(`/api/v1/rooms/${code}/join`, {
       method: "POST",
       body: JSON.stringify({ displayName: `Khách A ${suffix}` }),
@@ -417,13 +407,11 @@ describe("phòng lọc nhóm", () => {
     expect(joinedB.status).toBe(200)
     const guestBId = ((await joinedB.json()) as JoinBody).memberId
 
-
     const forbidden = await call(`/api/v1/rooms/${code}/members/${guestBId}`, {
       method: "DELETE",
       cookie: cookieA,
     })
     expect(forbidden.status).toBe(403)
-
 
     const byOwner = await call(`/api/v1/rooms/${code}/members/${guestBId}`, {
       method: "DELETE",
@@ -448,14 +436,12 @@ describe("phòng lọc nhóm", () => {
       let buffer = ""
       while (true) {
         const chunk = await reader.read()
-        const value: Uint8Array =
-          chunk.value instanceof Uint8Array ? chunk.value : new Uint8Array()
+        const value: Uint8Array = chunk.value instanceof Uint8Array ? chunk.value : new Uint8Array()
         buffer += decoder.decode(value)
         const match = buffer.match(/event: (.+)\ndata: (.+)\n/u)
         if (match) return { event: match[1]!, data: match[2]! }
       }
     }
-
 
     const first = await readEvent()
     expect(first.event).toBe("room-updated")
@@ -464,7 +450,6 @@ describe("phòng lọc nhóm", () => {
     expect(first.data).not.toContain("isMe")
     expect(first.data).not.toContain("memberId")
     expect(first.data).not.toContain("token")
-
 
     await call(`/api/v1/rooms/${code}/join`, {
       method: "POST",
@@ -480,7 +465,7 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("rate limit join theo IP → 429 kèm Retry-After sau ngưỡng", async () => {
-
+    await clearOwnerMemberships()
     const created = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
@@ -504,6 +489,7 @@ describe("phòng lọc nhóm", () => {
   })
 
   test("autoApply đề xuất 1 bước và POST /rooms/:code/filter (toggle / remove / reset)", async () => {
+    await clearOwnerMemberships()
     const created = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,
@@ -511,7 +497,6 @@ describe("phòng lọc nhóm", () => {
     })
     expect(created.status).toBe(201)
     const freshRoom = (await created.json()) as RoomBody
-
 
     const directRes = await call(`/api/v1/rooms/${freshRoom.code}/proposals`, {
       method: "POST",
@@ -528,7 +513,6 @@ describe("phòng lọc nhóm", () => {
     expect(afterDirect.filter.districts).toEqual(["Sơn Trà"])
     expect(afterDirect.proposals[0]?.status).toBe("applied")
 
-
     const toggleOn = await call(`/api/v1/rooms/${freshRoom.code}/filter`, {
       method: "POST",
       cookie: ownerCookie,
@@ -541,7 +525,6 @@ describe("phòng lọc nhóm", () => {
     })
     expect(toggleOn.status).toBe(200)
     expect(((await toggleOn.json()) as RoomBody).filter.categories).toEqual(["cafe"])
-
 
     const removed = await call(`/api/v1/rooms/${freshRoom.code}/filter`, {
       method: "POST",
@@ -557,7 +540,6 @@ describe("phòng lọc nhóm", () => {
     const afterRemove = (await removed.json()) as RoomBody
     expect(afterRemove.filter.districts).toEqual([])
     expect(afterRemove.filter.categories).toEqual(["cafe"])
-
 
     const resetRes = await call(`/api/v1/rooms/${freshRoom.code}/filter`, {
       method: "POST",

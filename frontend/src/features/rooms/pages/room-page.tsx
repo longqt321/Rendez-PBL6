@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 import { useCopyToClipboard } from "@uidotdev/usehooks"
 import {
   ChevronDownIcon,
@@ -46,12 +46,13 @@ import { RoomPreferencesPanel } from "../components/room-preferences-panel"
 import { RoomRecommendedPanel } from "../components/room-recommended-panel"
 import { useRoomRecommendations } from "../hooks/use-room-recommendations"
 import { useRoomVoting } from "../hooks/use-room-voting"
-import { useRooms, type RoomStatus } from "../hooks/use-rooms"
+import { useActiveRoom, useRooms, type RoomStatus } from "../hooks/use-rooms"
 import type { ParsedRoomProposalInput } from "../lib/room"
 import { scoreAndRankRoomCandidates } from "../lib/room-scoring"
 
 export function RoomPage() {
   const { code = "" } = useParams<{ code: string }>()
+  const navigate = useNavigate()
   const isDesktop = useIsDesktop()
   const { data: me } = useMe()
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
@@ -81,6 +82,7 @@ export function RoomPage() {
     retryRoom,
     activeCode,
     joinRoom,
+    setActiveCode,
     addMyProposals,
     deleteProposal,
     updateMyLocation,
@@ -89,6 +91,20 @@ export function RoomPage() {
   const room = getRoom(code)
   const status: RoomStatus = room ? "ready" : getRoomStatus(code)
   const voting = useRoomVoting(code, storeRoom)
+  const activeRoomQuery = useActiveRoom()
+  const serverActiveCode = activeRoomQuery.data?.code ?? null
+
+  useEffect(() => {
+    if (!serverActiveCode) return
+    if (serverActiveCode === code) {
+      if (activeCode !== serverActiveCode) setActiveCode(serverActiveCode)
+      return
+    }
+    if (!status.startsWith("loading")) {
+      toast.info(`Bạn đang ở phòng ${serverActiveCode}, mỗi người chỉ ở một phòng.`)
+      void navigate(`/rooms/${serverActiveCode}`, { replace: true })
+    }
+  }, [serverActiveCode, code, status, activeCode, setActiveCode, navigate])
   const roomSyncKey = room
     ? `${room.phase}:${room.winnerPlaceId ?? ""}:${room.proposals.length}:${room.candidates.length}:${room.members.map((m) => `${m.id}:${m.lat ?? ""},${m.lng ?? ""}`).join(";")}:${room.voteSummaries.map((v) => `${v.candidateId}:${v.likeCount}`).join(";")}`
     : undefined

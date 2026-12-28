@@ -59,6 +59,7 @@ afterAll(async () => {
 }, 60_000)
 
 async function createRoomWithGuests() {
+  await prisma.roomMember.deleteMany({ where: { userId: owner.id } })
   const createRes = await req("/api/v1/rooms", {
     method: "POST",
     cookie: owner.cookie,

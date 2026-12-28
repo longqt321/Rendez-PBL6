@@ -214,6 +214,9 @@ export const roomMockRoutes: Route[] = [
       if (name.length > MAX_ROOM_NAME_LENGTH) {
         badRequest(config, `Tên phòng tối đa ${MAX_ROOM_NAME_LENGTH} ký tự`)
       }
+      if (Object.keys(db.roomTokens).length > 0) {
+        conflict(config, "Bạn đang ở phòng khác. Rời phòng đó trước khi tạo hoặc vào phòng khác.")
+      }
 
       const now = new Date().toISOString()
       const owner: MockRoomMember = {
@@ -235,6 +238,17 @@ export const roomMockRoutes: Route[] = [
 
       db.roomTokens[room.code] = owner.id
       return { ...toRoomDto(room), guestToken: `mock-room-token-${owner.id}` }
+    },
+  },
+  {
+    method: "get",
+    pattern: /^\/rooms\/active$/,
+    handler: () => {
+      const activeCode = Object.keys(db.roomTokens)[0]
+      if (!activeCode) return { room: null }
+      const room = db.rooms.find((item) => item.code === activeCode.toUpperCase())
+      if (!room) return { room: null }
+      return { room: toRoomDto(room) }
     },
   },
   {
@@ -262,6 +276,10 @@ export const roomMockRoutes: Route[] = [
       const tokenMember = room.members.find((member) => member.id === db.roomTokens[room.code])
       if (tokenMember) {
         return { room: toRoomDto(room), memberId: tokenMember.id, joined: false }
+      }
+      const activeCode = Object.keys(db.roomTokens)[0]
+      if (activeCode && activeCode !== room.code) {
+        conflict(config, "Bạn đang ở phòng khác. Rời phòng đó trước khi tạo hoặc vào phòng khác.")
       }
 
       const duplicate = room.members.some(

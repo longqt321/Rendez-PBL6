@@ -109,6 +109,11 @@ export const API_CONTRACTS: ApiContract[] = [
   { pattern: /^\/rooms\/[^/]+\/join$/, method: "POST", schema: joinRoomResponseSchema },
   { pattern: /^\/rooms\/[^/]+\/proposals$/, method: "POST", schema: roomSchema },
   { pattern: /^\/rooms\/[^/]+\/members\/[^/]+$/, method: "DELETE", schema: roomSchema },
+  {
+    pattern: /^\/rooms\/active$/,
+    method: "GET",
+    schema: z.object({ room: roomSchema.nullable() }),
+  },
   { pattern: /^\/rooms\/[^/]+$/, method: "GET", schema: roomSchema },
   { pattern: /^\/rooms$/, method: "POST", schema: createRoomResponseSchema },
 
