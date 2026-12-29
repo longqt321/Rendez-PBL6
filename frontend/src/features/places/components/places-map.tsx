@@ -19,6 +19,7 @@ import { calculateDistanceKm } from "../lib/danang-districts"
 import { formatPlaceTrustLabel } from "../lib/review-tier-meta"
 import type { Place, PlaceCategory } from "../types/place"
 import { ClusteredPlaceMarkers } from "./map/clustered-place-markers"
+import { DistrictBoundariesLayer } from "./map/district-boundaries-layer"
 import {
   MapBoundsUpdater,
   MapCategoryLegend,
@@ -134,6 +135,7 @@ export function PlacesMap({
       >
         {isDesktop ? <ZoomControl position="bottomleft" /> : null}
         <ResilientTileLayer />
+        <DistrictBoundariesLayer isDark={isDark} />
         <MapBoundsUpdater
           places={validPlaces}
           userCoordinates={userCoordinates}

@@ -32,6 +32,7 @@ vi.mock("react-leaflet", () => {
       <div data-testid="map-container">{children}</div>
     ),
     TileLayer: () => <div data-testid="tile-layer" />,
+    GeoJSON: () => <div data-testid="district-boundaries" />,
     Marker: ({
       children,
       icon,

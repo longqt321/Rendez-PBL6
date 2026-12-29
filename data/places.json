@@ -369,7 +369,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "100 Nguyễn Hữu An, Thọ Quang",
+      "address": "100 Nguyễn Hữu An, Sơn Trà",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Phong cách trang trại Bắc Âu, sát vịnh Sơn Trà.",
@@ -411,7 +411,7 @@
       ]
     },
     {
-      "address": "01 Yết Kiêu, Thọ Quang",
+      "address": "01 Yết Kiêu, Sơn Trà",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê và nhà hàng ven biển gần cảng Tiên Sa tại 01 Yết Kiêu, Thọ Quang.",
@@ -615,7 +615,7 @@
       ]
     },
     {
-      "address": "72 Lê Mạnh Trinh, Phước Mỹ",
+      "address": "72 Lê Mạnh Trinh, An Hải",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê sân vườn nhiều cây xanh và hồ cá Koi tại 72 Lê Mạnh Trinh.",
@@ -655,7 +655,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "230 Nguyễn Công Trứ, An Hải Bắc",
+      "address": "230 Nguyễn Công Trứ, An Hải",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê phong cách mộc mạc nhiều cây xanh tại 230 Nguyễn Công Trứ.",
@@ -1113,7 +1113,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "05 Thái Thị Bôi, Chính Gián",
+      "address": "05 Thái Thị Bôi, Thanh Khê",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê không gian rộng rãi, thoáng mát tại 05 Thái Thị Bôi.",
@@ -1154,7 +1154,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "66 Đỗ Quang, Vĩnh Trung",
+      "address": "66 Đỗ Quang, Thanh Khê",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê mở cửa đến khuya tại 66 Đỗ Quang, phù hợp học bài và làm việc.",
@@ -1195,7 +1195,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "29-31 Thanh Tịnh, Hòa Minh",
+      "address": "29-31 Thanh Tịnh, Hòa Khánh",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê phong cách vintage ấm cúng tại 29-31 Thanh Tịnh, Hòa Minh.",
@@ -1236,7 +1236,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "04 Nguyễn Huy Tưởng, Hòa Minh",
+      "address": "04 Nguyễn Huy Tưởng, Hòa Khánh",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê sân vườn yên tĩnh tại 04 Nguyễn Huy Tưởng, Hòa Minh.",
@@ -1279,7 +1279,7 @@
       ]
     },
     {
-      "address": "01 Phạm Như Xương, Hòa Khánh Nam",
+      "address": "01 Phạm Như Xương, Hòa Khánh",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê sân vườn phong cách Nhật Bản tại 01 Phạm Như Xương, Liên Chiểu.",
@@ -1319,7 +1319,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "238 Kinh Dương Vương, Hòa Minh",
+      "address": "238 Kinh Dương Vương, Hòa Khánh",
       "category": "dessert",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê và tráng miệng tại 238 Kinh Dương Vương, Hòa Minh.",
@@ -1361,7 +1361,7 @@
       ]
     },
     {
-      "address": "155 Lạc Long Quân, Hòa Khánh Bắc",
+      "address": "155 Lạc Long Quân, Liên Chiểu",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê không gian gỗ ấm cúng tại 155 Lạc Long Quân, Hòa Khánh Bắc.",
@@ -1401,7 +1401,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "1 Tân Trào, Hòa Minh",
+      "address": "1 Tân Trào, Hòa Khánh",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê Saigon Brown tại 1 Tân Trào, Hòa Minh, Liên Chiểu.",
@@ -2173,7 +2173,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "277 Hồ Tùng Mậu, Hòa Minh",
+      "address": "277 Hồ Tùng Mậu, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -2215,7 +2215,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "36 Ngô Văn Sở, Hòa Khánh",
+      "address": "36 Ngô Văn Sở, Liên Chiểu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán bún đậu mắm tôm nổi tiếng khu vực Hòa Khánh tại 36 Ngô Văn Sở.",
@@ -2375,7 +2375,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "72 Bùi Tá Hán, Khuê Mỹ",
+      "address": "72 Bùi Tá Hán, Ngũ Hành Sơn",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -2417,7 +2417,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "43 Bình Minh 5, Bình Thuận",
+      "address": "43 Bình Minh 5, Hòa Cường",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng ẩm thực Thái Lan Thai Market chi nhánh 43 Bình Minh 5.",
@@ -2457,7 +2457,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "87 Yên Bái, Phước Ninh",
+      "address": "87 Yên Bái, Hải Châu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng lẩu Trung Hoa Gang Yu Hotpot tại 87 Yên Bái.",
@@ -2497,7 +2497,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "03 Phan Bội Châu, Thạch Thang",
+      "address": "03 Phan Bội Châu, Hải Châu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng rượu vang và ẩm thực Âu DOM – The Wine Bistro tại 03 Phan Bội Châu.",
@@ -2537,7 +2537,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "35 An Thượng 26, Mỹ An",
+      "address": "35 An Thượng 26, Ngũ Hành Sơn",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán cơm gia đình Việt Nam ấm cúng tại 35 An Thượng 26.",
@@ -2580,7 +2580,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "1 Nguyễn Sinh Sắc, Hòa Minh",
+      "address": "1 Nguyễn Sinh Sắc, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng lẩu nấm thanh đạm tại 1 Nguyễn Sinh Sắc, Liên Chiểu.",
@@ -2620,7 +2620,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "22 Hồng Thái, Hòa Minh",
+      "address": "22 Hồng Thái, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán cơm gia đình hương vị truyền thống tại 22 Hồng Thái, Hòa Minh.",
@@ -2663,7 +2663,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "54 Ngô Thì Nhậm, Hòa Khánh Nam",
+      "address": "54 Ngô Thì Nhậm, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng quán nhậu rộng rãi, thoáng mát tại Hòa Khánh, có phòng riêng và bãi đỗ xe phù hợp tụ tập gia đình, bạn bè.",
@@ -2705,7 +2705,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "65/86 Phạm Như Xương, Hòa Khánh Nam",
+      "address": "65/86 Phạm Như Xương, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán bún lòng xào nghệ và súp hầm xương bình dân tại 65/86 Phạm Như Xương, Hòa Khánh Nam.",
@@ -2745,7 +2745,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "38 Ngô Văn Sở, Hòa Khánh",
+      "address": "38 Ngô Văn Sở, Liên Chiểu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán lẩu và nướng phục vụ sinh viên tại 38 Ngô Văn Sở, Hòa Khánh.",
@@ -2789,7 +2789,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "16 Lê Doãn Nhạ, Hòa Khánh Nam",
+      "address": "16 Lê Doãn Nhạ, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Tiệm pizza và đồ ăn nhanh Papa Pizza tại 16 Lê Doãn Nhạ.",
@@ -2829,7 +2829,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "K59/6 Ngô Thì Nhậm, Hòa Khánh Bắc",
+      "address": "K59/6 Ngô Thì Nhậm, Liên Chiểu",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê kết hợp ẩm thực Nhật – Hàn trong kiệt K59/6 Ngô Thì Nhậm, Hòa Khánh Bắc.",
@@ -3151,7 +3151,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "140-142 Bùi Hiển, Hòa An",
+      "address": "140-142 Bùi Hiển, Cẩm Lệ",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán bê thui Cầu Mống Quán Rô tại 140-142 Bùi Hiển, Hòa An.",
@@ -3193,7 +3193,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "260 Nguyễn Hữu Thọ, Khuê Trung",
+      "address": "260 Nguyễn Hữu Thọ, Cẩm Lệ",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán cơm gia đình bình dân tại 260 Nguyễn Hữu Thọ.",
@@ -3237,7 +3237,7 @@
       "website": "https://bephue.com/"
     },
     {
-      "address": "07 Nguyễn Văn Huyên, Khuê Trung",
+      "address": "07 Nguyễn Văn Huyên, Cẩm Lệ",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": null,
@@ -3320,7 +3320,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "107 Ông Ích Đường, Khuê Trung",
+      "address": "107 Ông Ích Đường, Cẩm Lệ",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán cơm gà tại 107 Ông Ích Đường, Khuê Trung.",
@@ -4675,7 +4675,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "116 Hà Huy Tập, Hòa Khê",
+      "address": "116 Hà Huy Tập, Thanh Khê",
       "category": "bakery",
       "collectedAt": "2026-11-14",
       "description": "Cửa hàng bánh mì và bánh ngọt Đồng Tiến Bakery tại 116 Hà Huy Tập.",
@@ -5001,7 +5001,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "112/40 Trần Cao Vân, Tam Thuận",
+      "address": "112/40 Trần Cao Vân, Thanh Khê",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán ốc hút và bánh tráng kẹp Bà Tuyết trong kiệt 112/40 Trần Cao Vân.",
@@ -5163,7 +5163,7 @@
       ]
     },
     {
-      "address": "40/6 Đồng Kè, Hòa Khánh Bắc",
+      "address": "40/6 Đồng Kè, Liên Chiểu",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán bánh tráng kẹp bình dân Bé Lan trong kiệt 40/6 Đồng Kè, Liên Chiểu.",
@@ -5205,7 +5205,7 @@
       ]
     },
     {
-      "address": "K40/14 Nguyễn Huy Tưởng, Hòa Minh",
+      "address": "K40/14 Nguyễn Huy Tưởng, Hòa Khánh",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán bánh kẹp và bánh tráng trộn Liên trong kiệt K40/14 Nguyễn Huy Tưởng, Hòa Minh.",
@@ -5247,7 +5247,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "K183/25 Tô Hiệu, Hòa Minh",
+      "address": "K183/25 Tô Hiệu, Hòa Khánh",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Tiệm ăn vặt bình dân Bé Mụp trong kiệt K183/25 Tô Hiệu, Hòa Minh.",
@@ -5290,7 +5290,7 @@
       "website": "https://www.foody.vn/da-nang/an-vat-2k"
     },
     {
-      "address": "62A Đà Sơn, Hòa Khánh Nam",
+      "address": "62A Đà Sơn, Hòa Khánh",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán bánh tráng kẹp Dì Ngọc tại 62A Đà Sơn, Hòa Khánh Nam.",
@@ -5330,7 +5330,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "43 Ngô Thì Nhậm, Hòa Khánh Bắc",
+      "address": "43 Ngô Thì Nhậm, Liên Chiểu",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán ăn vặt Phố Cổ Hà Nội nổi tiếng với nem chua rán tại 43 Ngô Thì Nhậm.",
@@ -5370,7 +5370,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "455 Âu Cơ, Hòa Khánh Bắc",
+      "address": "455 Âu Cơ, Liên Chiểu",
       "category": "street-food",
       "collectedAt": "2026-11-14",
       "description": "Quán ăn vặt bình dân Xấu Xí Quán tại 455 Âu Cơ, Hòa Khánh Bắc.",
@@ -5699,7 +5699,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "K139/H59/38 Trần Quang Khải, Thọ Quang",
+      "address": "K139/H59/38 Trần Quang Khải, Sơn Trà",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán hải sản bình dân nổi tiếng đông khách trong kiệt K139/H59/38 Trần Quang Khải, Thọ Quang.",
@@ -5740,7 +5740,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "Lô 8 Võ Nguyên Giáp, Mân Thái",
+      "address": "Lô 8 Võ Nguyên Giáp, Sơn Trà",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng hải sản tươi sống nổi tiếng ven biển tại Lô 8 Võ Nguyên Giáp.",
@@ -5948,7 +5948,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "354/1 Võ Nguyên Giáp, Bắc Mỹ An",
+      "address": "354/1 Võ Nguyên Giáp, Ngũ Hành Sơn",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán hải sản bình dân nổi tiếng với các món chế biến sẵn tại 354/1 Võ Nguyên Giáp.",
@@ -6235,7 +6235,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "Lô A19-2 Võ Văn Kiệt, Phước Mỹ",
+      "address": "Lô A19-2 Võ Văn Kiệt, An Hải",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Thương hiệu hải sản lâu đời Bà Thôi phục vụ hải sản tươi sống ven biển.",
@@ -6318,7 +6318,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "231 Nguyễn Tất Thành, Thanh Bình",
+      "address": "231 Nguyễn Tất Thành, Hải Châu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng hải sản Phố Biển ven vịnh Đà Nẵng tại 231 Nguyễn Tất Thành.",
@@ -6402,7 +6402,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "1109 Nguyễn Tất Thành, Xuân Hà",
+      "address": "1109 Nguyễn Tất Thành, Thanh Khê",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán nhậu hải sản bình dân Quán Lành tại 1109 Nguyễn Tất Thành, Xuân Hà.",
@@ -6486,7 +6486,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "Lô 28 Thăng Long, Khuê Trung",
+      "address": "Lô 28 Thăng Long, Cẩm Lệ",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng hải sản và món nhậu đồng quê ven sông tại Lô 28 Thăng Long.",
@@ -6817,7 +6817,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "237 Trần Hưng Đạo, An Hải Bắc",
+      "address": "237 Trần Hưng Đạo, An Hải",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Nhà hàng chuyên các món dê tại 237 Trần Hưng Đạo, Sơn Trà.",
@@ -6897,7 +6897,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "279 Yên Khê 2, Thanh Khê Tây",
+      "address": "279 Yên Khê 2, Thanh Khê",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán nhậu bình dân quen thuộc tại 279 Yên Khê 2, Thanh Khê Tây.",
@@ -7109,7 +7109,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "17 Phạm Như Xương, Hòa Khánh Nam",
+      "address": "17 Phạm Như Xương, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Tiệm nướng buổi tối quen thuộc của sinh viên Hòa Khánh tại 17 Phạm Như Xương.",
@@ -7193,7 +7193,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "17 Đặng Tất, Hòa Khánh Nam",
+      "address": "17 Đặng Tất, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Tiệm nướng phong cách Hàn Quốc Daegu tại 17 Đặng Tất, Liên Chiểu.",
@@ -7233,7 +7233,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "67 Ngô Thì Nhậm, Hòa Khánh Bắc",
+      "address": "67 Ngô Thì Nhậm, Liên Chiểu",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán nướng và món nhậu Muối Ớt tại 67 Ngô Thì Nhậm, Hòa Khánh Bắc.",
@@ -7273,7 +7273,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "3 Trương Văn Đa, Hòa Khánh Nam",
+      "address": "3 Trương Văn Đa, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-14",
       "description": "Quán lẩu nướng Warning BBQ tại 3 Trương Văn Đa, Liên Chiểu.",
@@ -8325,7 +8325,7 @@
       ]
     },
     {
-      "address": "46 Bạch Đằng, Hải Châu 1",
+      "address": "46 Bạch Đằng, Hải Châu",
       "category": "cafe",
       "collectedAt": "2026-11-14",
       "description": "Quán cà phê sách yên tĩnh view sông Hàn trên đường Bạch Đằng, phù hợp học tập và làm việc.",
@@ -8534,7 +8534,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "48 Phan Tứ, Mỹ An",
+      "address": "48 Phan Tứ, Ngũ Hành Sơn",
       "category": "bar",
       "collectedAt": "2026-11-14",
       "description": "Cocktail bar thủ công yên tĩnh tại 48 Phan Tứ, chuyên các dòng cocktail sáng tạo và cổ điển.",
@@ -9072,7 +9072,7 @@
       "priceLevel": "100.000-300.000 ₫"
     },
     {
-      "address": "26 Quang Trung, Thạch Thang",
+      "address": "26 Quang Trung, Hải Châu",
       "category": "bar",
       "collectedAt": "2026-11-14",
       "description": "Quán bia thủ công và đồ nhậu phong cách hiện đại tại 26 Quang Trung.",
@@ -10089,7 +10089,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "158 Chính Hữu, Sơn Trà, Đà Nẵng",
+      "address": "158 Chính Hữu, An Hải, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán cơm nhà hương vị truyền thống tại 158 Chính Hữu, Sơn Trà.",
@@ -10311,7 +10311,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "119 Nguyễn Đình Tứ, Cẩm Lệ, Đà Nẵng",
+      "address": "119 Nguyễn Đình Tứ, An Khê, Đà Nẵng",
       "category": "street-food",
       "collectedAt": "2026-11-09",
       "description": "Quán ăn vặt và đồ ăn gia đình Bếp Mẹ Na tại 119 Nguyễn Đình Tứ, Cẩm Lệ.",
@@ -10547,7 +10547,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "16 Trần Lê, gần chợ Hoà Xuân, Cẩm Lệ",
+      "address": "16 Trần Lê, gần chợ Hoà Xuân, Thanh Khê",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": null,
@@ -10586,7 +10586,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "366 Nguyễn Đình Tựu, An Khê, Thanh Khê, Đà Nẵng",
+      "address": "366 Nguyễn Đình Tựu, An Khê, An Khê, Đà Nẵng",
       "category": "cafe",
       "collectedAt": "2026-11-09",
       "description": null,
@@ -10980,7 +10980,7 @@
       "website": "https://www.foody.vn/da-nang/co-hoa-banh-canh-mi-quang-ong-ich-duong"
     },
     {
-      "address": "32 Phan Huy Chú, An Hải, Sơn Trà, Đà Nẵng",
+      "address": "32 Phan Huy Chú, An Hải, An Hải, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán bún bò nấu lò củi truyền thống tại 32 Phan Huy Chú, Sơn Trà.",
@@ -11020,7 +11020,7 @@
       "website": "https://www.facebook.com/profile.php?id=100093979133123"
     },
     {
-      "address": "9 Nguyễn Thế Lộc, Sơn Trà, Đà Nẵng",
+      "address": "9 Nguyễn Thế Lộc, An Hải, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán bún chả cá buổi sáng tại 9 Nguyễn Thế Lộc, Sơn Trà.",
@@ -11098,7 +11098,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "669 Trường Chinh, Cẩm Lệ, Đà Nẵng",
+      "address": "669 Trường Chinh, An Khê, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán cháo lòng bình dân Hồng tại 669 Trường Chinh, Cẩm Lệ.",
@@ -11248,7 +11248,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "37-39 Phạm Quang Ảnh, Sơn Trà, Đà Nẵng",
+      "address": "37-39 Phạm Quang Ảnh, An Hải, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán mì Quảng Cô Sáu khu vực Sơn Trà.",
@@ -11323,7 +11323,7 @@
       ]
     },
     {
-      "address": "90 Bùi Dương Lịch, Nại Hiên Đông, Sơn Trà, Đà Nẵng",
+      "address": "90 Bùi Dương Lịch, Sơn Trà, Sơn Trà, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán mỳ Quảng Sơn Lé tại 90 Bùi Dương Lịch, Nại Hiên Đông, Sơn Trà.",
@@ -11399,7 +11399,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "105 Phạm Thế Hiển, Khuê Trung, Cẩm Lệ, Đà Nẵng",
+      "address": "105 Phạm Thế Hiển, Cẩm Lệ, Cẩm Lệ, Đà Nẵng",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán Chay Tâm An phục vụ cơm chay và đồ chay tại 105 Phạm Thế Hiển, Cẩm Lệ.",
@@ -11475,7 +11475,7 @@
       "priceLevel": "1-100.000 ₫"
     },
     {
-      "address": "10 Hồ Tùng Mậu, phường Hòa Khánh, Liên Chiểu",
+      "address": "10 Hồ Tùng Mậu, phường Hòa Khánh, Hòa Khánh",
       "category": "restaurant",
       "collectedAt": "2026-11-09",
       "description": "Quán nhậu bình dân Những Người Bạn tại 10 Hồ Tùng Mậu, Liên Chiểu.",
@@ -22298,7 +22298,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng Việt Nam",
       "district": "Hòa Cường",
-      "address": "86 Đ. 2 Tháng 9, Hải Châu, Đà Nẵng 10000",
+      "address": "86 Đ. 2 Tháng 9, Hòa Cường, Đà Nẵng 10000",
       "lat": 16.0566182,
       "lng": 108.22206709999999,
       "phone": "+84 933 865 786",
@@ -23180,7 +23180,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng hải sản",
       "district": "An Hải",
-      "address": "56 Phạm Thiều, Sơn Trà, Đà Nẵng 550000",
+      "address": "56 Phạm Thiều, An Hải, Đà Nẵng 550000",
       "lat": 16.0721043,
       "lng": 108.24247589999999,
       "phone": "+84 904 197 631",
@@ -24776,7 +24776,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "Hải Châu",
-      "address": "K21/20 Ông Ích Khiêm, Phường Thanh Bình, Hải Châu, Đà Nẵng 550000",
+      "address": "K21/20 Ông Ích Khiêm, Hải Châu, Hải Châu, Đà Nẵng 550000",
       "lat": 16.0765155,
       "lng": 108.2129435,
       "phone": "+84 949 555 949",
@@ -28210,7 +28210,7 @@
       "category": "bar",
       "originalCategory": "Câu lạc bộ bi da lỗ",
       "district": "Hòa Cường",
-      "address": "Lô A4 - A5, Đ. 2 Tháng 9, Hải Châu, Đà Nẵng 51000",
+      "address": "Lô A4 - A5, Đ. 2 Tháng 9, Hòa Cường, Đà Nẵng 51000",
       "lat": 16.0558436,
       "lng": 108.2224512,
       "phone": "+84 927 313 777",
@@ -28336,7 +28336,7 @@
       "category": "entertainment",
       "originalCategory": "Karaoke theo video",
       "district": "An Hải",
-      "address": "53 Võ Nghĩa, Sơn Trà, Đà Nẵng 55000",
+      "address": "53 Võ Nghĩa, An Hải, Đà Nẵng 55000",
       "lat": 16.0729261,
       "lng": 108.24449919999999,
       "phone": "+84 379 799 926",
@@ -28714,7 +28714,7 @@
       "category": "bar",
       "originalCategory": "Quán bar karaoke",
       "district": "An Hải",
-      "address": "2 Đinh Thị Hòa, An Hải, Sơn Trà, Đà Nẵng 550000",
+      "address": "2 Đinh Thị Hòa, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0710846,
       "lng": 108.2364582,
       "phone": "+84 777 086 666",
@@ -29218,7 +29218,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng cho người ăn chay",
       "district": "Thanh Khê",
-      "address": "02 Trường Thi 1, Hòa Cường, Đà Nẵng 550000",
+      "address": "02 Trường Thi 1, Thanh Khê, Đà Nẵng 550000",
       "lat": 16.0621242,
       "lng": 108.20351149999999,
       "phone": "+84 905 988 963",
@@ -34927,7 +34927,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "Hòa Cường",
-      "address": "237 Nguyễn Tri Phương, Thanh Khê, Đà Nẵng 550000",
+      "address": "237 Nguyễn Tri Phương, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0535788,
       "lng": 108.2100684,
       "phone": "+84 961 329 277",
@@ -35851,7 +35851,7 @@
       "category": "bakery",
       "originalCategory": "Phòng thu âm",
       "district": "Hòa Khánh",
-      "address": "Lô 14, 15 Hoàng Thị Loan, Thanh Khê, Đà Nẵng 550000",
+      "address": "Lô 14, 15 Hoàng Thị Loan, Hòa Khánh, Đà Nẵng 550000",
       "lat": 16.0713969,
       "lng": 108.1648515,
       "phone": "+84 377 297 984",
@@ -36522,7 +36522,7 @@
       "category": "restaurant",
       "originalCategory": "Quán ăn nhỏ",
       "district": "Sơn Trà",
-      "address": "18 Nại Tú 2, An Hải, Đà Nẵng 550000",
+      "address": "18 Nại Tú 2, Sơn Trà, Đà Nẵng 550000",
       "lat": 16.081981,
       "lng": 108.2296349,
       "phone": "+84 905 663 810",
@@ -37446,7 +37446,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng hải sản",
       "district": "An Hải",
-      "address": "G28-29-30 Phạm Văn Đồng, An Hải, Sơn Trà, Đà Nẵng 550000",
+      "address": "G28-29-30 Phạm Văn Đồng, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0705821,
       "lng": 108.2373999,
       "phone": "+84 935 113 800",
@@ -37824,7 +37824,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "An Hải",
-      "address": "K33/H01/27, Đông Giang, An Hải, Sơn Trà, Đà Nẵng 550000",
+      "address": "K33/H01/27, Đông Giang, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0606033,
       "lng": 108.2333977,
       "phone": "+84 356 403 562",
@@ -37866,7 +37866,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "An Hải",
-      "address": "40 Lâm Hoành, An Hải, Sơn Trà, Đà Nẵng 50000",
+      "address": "40 Lâm Hoành, An Hải, An Hải, Đà Nẵng 50000",
       "lat": 16.0620637,
       "lng": 108.2452029,
       "phone": "+84 703 539 947",
@@ -37950,7 +37950,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "An Hải",
-      "address": "282 Nguyễn Công Trứ, An Hải, Sơn Trà, Đà Nẵng 550000",
+      "address": "282 Nguyễn Công Trứ, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0652613,
       "lng": 108.24042259999999,
       "phone": "+84 948 431 243",
@@ -38916,7 +38916,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "An Hải",
-      "address": "105C Đ. Nguyễn Trung Trực, An Hải, Sơn Trà, Đà Nẵng 550000",
+      "address": "105C Đ. Nguyễn Trung Trực, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0821044,
       "lng": 108.2301411,
       "phone": "+84 935 888 025",
@@ -40886,7 +40886,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng",
       "district": "An Hải",
-      "address": "62 Vương Thừa Vũ, Sơn Trà, Đà Nẵng 550000",
+      "address": "62 Vương Thừa Vũ, An Hải, Đà Nẵng 550000",
       "lat": 16.081420299999998,
       "lng": 108.2426806,
       "phone": null,
@@ -41054,7 +41054,7 @@
       "category": "restaurant",
       "originalCategory": "Quán ăn nhỏ",
       "district": "Sơn Trà",
-      "address": "Lô 33,34, 35 36 Đường Hoàng Sa, P, Sơn Trà, Đà Nẵng",
+      "address": "Lô 33, 34, 35 36 Đường Hoàng Sa, P, Sơn Trà, Đà Nẵng",
       "lat": 16.0992964,
       "lng": 108.25437269999999,
       "phone": "+84 905 043 494",
@@ -47773,7 +47773,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "Hòa Khánh",
-      "address": "30 Đ. Khánh An 8, Liên Chiểu, Đà Nẵng 550000",
+      "address": "30 Đ. Khánh An 8, Hòa Khánh, Đà Nẵng 550000",
       "lat": 16.0630554,
       "lng": 108.14386119999999,
       "phone": null,
@@ -48655,7 +48655,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "Thanh Khê",
-      "address": "211 Nguyễn Chích, Hòa Khánh, Đà Nẵng 550000",
+      "address": "211 Nguyễn Chích, Thanh Khê, Đà Nẵng 550000",
       "lat": 16.0735103,
       "lng": 108.16723049999999,
       "phone": "+84 932 550 394",
@@ -50545,7 +50545,7 @@
       "category": "cafe",
       "originalCategory": "Quán cà phê",
       "district": "Hòa Xuân",
-      "address": "2 - 4 Mẹ Thứ, Cẩm Lệ, Đà Nẵng 550000",
+      "address": "2 - 4 Mẹ Thứ, Hòa Xuân, Đà Nẵng 550000",
       "lat": 16.0029672,
       "lng": 108.222314,
       "phone": "+84 932 695 138",
@@ -53316,7 +53316,7 @@
       "category": "restaurant",
       "originalCategory": "Quán ăn nhỏ",
       "district": "Hòa Cường",
-      "address": "201 Châu Thị Vĩnh Tế, Hòa Cường, Ngũ Hành Sơn, Đà Nẵng 550000",
+      "address": "201 Châu Thị Vĩnh Tế, Hòa Cường, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0271897,
       "lng": 108.2222901,
       "phone": "+84 777 913 188",
@@ -53358,7 +53358,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng món nướng",
       "district": "An Hải",
-      "address": "177 Nguyễn Văn Thoại, An Hải, Ngũ Hành Sơn, Đà Nẵng 550000",
+      "address": "177 Nguyễn Văn Thoại, An Hải, An Hải, Đà Nẵng 550000",
       "lat": 16.0552164,
       "lng": 108.24207729999999,
       "phone": "+84 776 177 177",
@@ -56911,7 +56911,7 @@
       "category": "entertainment",
       "originalCategory": "Câu lạc bộ bi da lỗ",
       "district": "Hòa Cường",
-      "address": "246a Nguyễn Hữu Thọ, Hòa Cường, Cẩm Lệ, Đà Nẵng 550000",
+      "address": "246a Nguyễn Hữu Thọ, Hòa Cường, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.038788999999998,
       "lng": 108.2102424,
       "phone": "+84 966 677 355",
@@ -56953,7 +56953,7 @@
       "category": "entertainment",
       "originalCategory": "Trung tâm vui chơi giải trí",
       "district": "Hòa Cường",
-      "address": "Tòa nhà Helio, 01 Đ. 2 Tháng 9, Hòa Cường, Hải Châu, Đà Nẵng",
+      "address": "Tòa nhà Helio, 01 Đ. 2 Tháng 9, Hòa Cường, Hòa Cường, Đà Nẵng",
       "lat": 16.036293399999998,
       "lng": 108.2247361,
       "phone": "+84 905 335 358",
@@ -58365,7 +58365,7 @@
       "category": "restaurant",
       "originalCategory": "restaurant",
       "district": "Thanh Khê",
-      "address": "Tầng trệt, Coopmart, 478 Điện Biên Phủ, Q. Thanh Khê, TP, Thanh Khê Đông, Thanh Khê, Đà Nẵng, Vietnam, Thanh Khê",
+      "address": "Tầng trệt, Coopmart, 478 Điện Biên Phủ, Q. Thanh Khê, TP, Thanh Khê, Thanh Khê, Đà Nẵng, Vietnam, Thanh Khê",
       "lat": 16.0667331,
       "lng": 108.1870304,
       "phone": "+8419006066",
@@ -58401,7 +58401,7 @@
       "category": "restaurant",
       "originalCategory": "fast_food",
       "district": "Thanh Khê",
-      "address": "Thanh Khê Đông, Thanh Khê, Da Nang, Vietnam, Thanh Khê",
+      "address": "Thanh Khê, Thanh Khê, Da Nang, Vietnam, Thanh Khê",
       "lat": 16.066512,
       "lng": 108.1870359,
       "phone": null,
@@ -61138,7 +61138,7 @@
       "category": "restaurant",
       "originalCategory": "restaurant",
       "district": "Hòa Cường",
-      "address": "Lô B6-B7, Đường 2/9, Bình Thuận, Hải Châu Đường 2 Tháng 9, Hòa Cường",
+      "address": "Lô B6-B7, Đường 2/9, Hòa Cường, Hải Châu Đường 2 Tháng 9, Hòa Cường",
       "lat": 16.0543706,
       "lng": 108.2224112,
       "phone": "0397366673",
@@ -61248,7 +61248,7 @@
       "category": "cafe",
       "originalCategory": "cafe",
       "district": "Ngũ Hành Sơn",
-      "address": "Holiday Coffee,, Ngũ Hành Sơn",
+      "address": "Holiday Coffee, Ngũ Hành Sơn",
       "lat": 16.0500935,
       "lng": 108.2489953,
       "phone": null,
@@ -62681,7 +62681,7 @@
       "category": "restaurant",
       "originalCategory": "Cửa hàng bán thực phẩm đặc sản",
       "district": "Hải Châu",
-      "address": "31 Nguyễn Hữu Cảnh, Phường Thuận Phước, Hải Châu, Đà Nẵng 550000",
+      "address": "31 Nguyễn Hữu Cảnh, Hải Châu, Hải Châu, Đà Nẵng 550000",
       "lat": 16.0866965,
       "lng": 108.2192177,
       "phone": "+84 977 939 509",
@@ -62886,7 +62886,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng Việt Nam",
       "district": "An Hải",
-      "address": "64 Hà Bổng, Sơn Trà, Đà Nẵng 550000",
+      "address": "64 Hà Bổng, An Hải, Đà Nẵng 550000",
       "lat": 16.0660246,
       "lng": 108.244216,
       "phone": "+84 906 123 858",
@@ -63009,7 +63009,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng Việt Nam",
       "district": "Hòa Cường",
-      "address": "149 Huỳnh Thúc Kháng, Hải Châu, Đà Nẵng 550000",
+      "address": "149 Huỳnh Thúc Kháng, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0572801,
       "lng": 108.2181418,
       "phone": "+84 934 890 193",
@@ -64936,7 +64936,7 @@
       "category": "street-food",
       "originalCategory": "Quán ăn nhỏ",
       "district": "An Khê",
-      "address": "46 Tú Mỡ, Hòa Khánh, Đà Nẵng 550000",
+      "address": "46 Tú Mỡ, An Khê, Đà Nẵng 550000",
       "lat": 16.0523941,
       "lng": 108.17077019999999,
       "phone": "+84 905 139 973",
@@ -65838,7 +65838,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng Nhật Bản",
       "district": "Hòa Cường",
-      "address": "03 Bình Minh 5, Bình Thuận, Hòa Cường, Đà Nẵng 550000",
+      "address": "03 Bình Minh 5, Hòa Cường, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0554655,
       "lng": 108.22245319999999,
       "phone": "+84 973 377 246",
@@ -66617,7 +66617,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng cho người ăn chay",
       "district": "Hòa Cường",
-      "address": "504 Trưng Nữ Vương, Hải Châu, Đà Nẵng 550000",
+      "address": "504 Trưng Nữ Vương, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0491118,
       "lng": 108.2136226,
       "phone": "+84 376 617 769",
@@ -67355,7 +67355,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng món chay",
       "district": "Hòa Cường",
-      "address": "191 Nguyễn Tri Phương, Thanh Khê, Đà Nẵng 550000",
+      "address": "191 Nguyễn Tri Phương, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0546558,
       "lng": 108.2098001,
       "phone": "+84 905 411 893",
@@ -69159,7 +69159,7 @@
       "category": "restaurant",
       "originalCategory": "Nhà hàng",
       "district": "Sơn Trà",
-      "address": "Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng 550000",
+      "address": "Võ Nguyên Giáp, Sơn Trà, Đà Nẵng 550000",
       "lat": 16.0798705,
       "lng": 108.24715739999999,
       "phone": "+84 779 472 997",
@@ -70635,7 +70635,7 @@
       "category": "restaurant",
       "originalCategory": "Dịch vụ cưới hỏi",
       "district": "Hòa Cường",
-      "address": "K149 Lê Đình Lý, nhà 69, phường Hòa Thuận Đông, Hòa Cường, Đà Nẵng 550000",
+      "address": "K149 Lê Đình Lý, nhà 69, Hòa Cường, Hòa Cường, Đà Nẵng 550000",
       "lat": 16.0536597,
       "lng": 108.2139162,
       "phone": "+84 772 888 488",
