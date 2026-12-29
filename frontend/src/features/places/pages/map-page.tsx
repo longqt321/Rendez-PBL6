@@ -150,10 +150,11 @@ export function MapPage() {
 
   const [fittedKey, setFittedKey] = useState<string | null>(null)
   const needsRefit = fittedKey !== fitKey
-  const effectiveBounds = needsRefit ? null : bounds
+  const boundsReady = fittedKey === fitKey && rawBounds !== null && bounds !== null
+  const effectiveBounds = needsRefit || !boundsReady ? null : bounds
 
   const mapQuery = useMapPlaces(view.serverFilters, effectiveBounds, {
-    allowUnbounded: needsRefit,
+    allowUnbounded: needsRefit || !boundsReady,
   })
   const mapPlaces = mapQuery.data?.items ?? []
   const selectedDistrict =
@@ -176,7 +177,10 @@ export function MapPage() {
       needsRefit={needsRefit}
       isEmptyViewport={isEmptyViewport}
       selectedDistrict={selectedDistrict}
-      onFitApplied={() => setFittedKey(fitKey)}
+      onFitApplied={() => {
+        setRawBounds(null)
+        setFittedKey(fitKey)
+      }}
       hasBottomSheet={!isDesktop}
       room={room}
     />

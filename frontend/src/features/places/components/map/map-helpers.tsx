@@ -49,9 +49,9 @@ export function MapBoundsUpdater({
       userCoordinates.lng <= 108.35
 
     if (isNearbyActive && !selectedDistrict && hasValidUserCoords) {
-      map.flyTo([userCoordinates.lat, userCoordinates.lng], 15, { duration: 0.6 })
       fittedKeyRef.current = fitKey ?? null
       onFitAppliedRef.current?.()
+      map.flyTo([userCoordinates.lat, userCoordinates.lng], 15, { duration: 0.6 })
       return
     }
 
@@ -59,11 +59,11 @@ export function MapBoundsUpdater({
     const points: [number, number][] = validPlaces.map((p) => [p.lat!, p.lng!])
     if (points.length === 0) {
       const center = selectedDistrict ? DANANG_DISTRICT_CENTERS[selectedDistrict] : undefined
+      fittedKeyRef.current = fitKey ?? null
+      onFitAppliedRef.current?.()
       if (center) {
         map.flyTo(center, 13, { duration: 0.6 })
       }
-      fittedKeyRef.current = fitKey ?? null
-      onFitAppliedRef.current?.()
       return
     }
 
@@ -78,15 +78,15 @@ export function MapBoundsUpdater({
       points.push([userCoordinates.lat, userCoordinates.lng])
     }
 
+    fittedKeyRef.current = fitKey ?? null
+    onFitAppliedRef.current?.()
     const firstPoint = points[0]
     if (points.length === 1 && firstPoint) {
       map.flyTo(firstPoint, 16, { duration: 0.6 })
     } else {
       const bounds = L.latLngBounds(points)
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 })
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16, animate: false })
     }
-    fittedKeyRef.current = fitKey ?? null
-    onFitAppliedRef.current?.()
   }, [
     fitKey,
     isNearbyActive,
