@@ -147,7 +147,7 @@ export function ReviewForm({
                 if (selected) setTier(selected)
               }}
               variant="outline"
-              className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid w-full grid-cols-1 items-stretch gap-2 sm:grid-cols-2 lg:grid-cols-4"
             >
               {TIER_ORDER.map((item) => {
                 const meta = REVIEW_TIER_META[item]
@@ -156,12 +156,12 @@ export function ReviewForm({
                   <ToggleGroupItem
                     key={item}
                     value={item}
-                    className="h-auto min-h-12 min-w-0 justify-start gap-2.5 px-3 py-2 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    className="h-20 w-full min-w-0 items-start justify-start gap-2.5 rounded-control px-3 py-2.5 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <div className="flex min-w-0 flex-1 flex-col leading-tight">
                       <span className="text-sm font-semibold whitespace-normal">{meta.label}</span>
-                      <span className="text-xs font-normal break-words whitespace-normal opacity-80">
+                      <span className="line-clamp-2 text-xs leading-snug font-normal opacity-80">
                         {meta.hint}
                       </span>
                     </div>
