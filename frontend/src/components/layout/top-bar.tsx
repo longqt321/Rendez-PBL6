@@ -44,6 +44,21 @@ export function TopBar() {
   const [inputWarning, setInputWarning] = useState<string | null>(null)
   const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
+  const composingRef = useRef(false)
+
+  function applySanitizedInput(rawValue: string) {
+    const { value, removed, hadDisallowed } = sanitizeSearchQuery(rawValue, {
+      preserveSpaces: true,
+    })
+    if (hadDisallowed) {
+      setInputWarning(formatDisallowedSearchWarning(removed))
+      if (warningTimerRef.current) clearTimeout(warningTimerRef.current)
+      warningTimerRef.current = setTimeout(() => setInputWarning(null), 4000)
+    } else if (inputWarning) {
+      setInputWarning(null)
+    }
+    setDraft(value)
+  }
 
   const clearWarningTimerOnUnmount = useEffectEvent(() => {
     if (warningTimerRef.current) {
@@ -178,20 +193,25 @@ export function TopBar() {
                 aria-invalid={Boolean(inputWarning)}
                 className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                 onFocus={() => setSuggestOpen(true)}
+                onCompositionStart={() => {
+                  composingRef.current = true
+                }}
+                onCompositionEnd={(event) => {
+                  composingRef.current = false
+                  setActiveOptionIndex(-1)
+                  applySanitizedInput(event.currentTarget.value)
+                  setSuggestOpen(true)
+                }}
                 onChange={(event) => {
                   setActiveOptionIndex(-1)
-                  const { value, removed, hadDisallowed } = sanitizeSearchQuery(
-                    event.target.value,
-                    { preserveSpaces: true },
-                  )
-                  if (hadDisallowed) {
-                    setInputWarning(formatDisallowedSearchWarning(removed))
-                    if (warningTimerRef.current) clearTimeout(warningTimerRef.current)
-                    warningTimerRef.current = setTimeout(() => setInputWarning(null), 4000)
-                  } else if (inputWarning) {
-                    setInputWarning(null)
+                  if (
+                    composingRef.current ||
+                    (event.nativeEvent as InputEvent).isComposing === true
+                  ) {
+                    setDraft(event.target.value)
+                    return
                   }
-                  setDraft(value)
+                  applySanitizedInput(event.target.value)
                   setSuggestOpen(true)
                 }}
                 onKeyDown={(event) => {
