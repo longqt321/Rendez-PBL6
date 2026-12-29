@@ -42,3 +42,14 @@ export function installPreloadErrorHandler(): void {
     reloadOnceForChunkError()
   })
 }
+
+export function installServiceWorkerUpdateReload(): void {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return
+  if (!navigator.serviceWorker.controller) return
+  let reloading = false
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return
+    reloading = true
+    reloadOnceForChunkError()
+  })
+}
