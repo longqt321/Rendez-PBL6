@@ -11,12 +11,14 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { ApiError } from "@/lib/axios"
+import { isChunkLoadError } from "@/lib/chunk-errors"
 import { formatNumber } from "@/lib/format"
 import { reportClientError } from "@/lib/telemetry"
 
 export function RouteErrorPage() {
   const error = useRouteError()
   const status = isRouteErrorResponse(error) ? error.status : null
+  const isChunkError = isChunkLoadError(error)
 
   useEffect(() => {
     const message =
@@ -41,16 +43,32 @@ export function RouteErrorPage() {
           <EmptyMedia variant="icon">
             <TriangleAlertIcon />
           </EmptyMedia>
-          <EmptyTitle>Đã có lỗi xảy ra</EmptyTitle>
+          <EmptyTitle>
+            {isChunkError ? "Ứng dụng vừa được cập nhật" : "Đã có lỗi xảy ra"}
+          </EmptyTitle>
           <EmptyDescription>
-            Trang này không tải được. Thử lại hoặc quay về trang Khám phá.
+            {isChunkError
+              ? "Cần tải lại trang để nhận phiên bản mới nhất."
+              : "Trang này không tải được. Thử lại hoặc quay về trang Khám phá."}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           {status === null ? null : (
             <p className="text-xs text-muted-foreground">Mã lỗi: {formatNumber(status)}</p>
           )}
-          <Button render={<Link to="/discover" />}>Về trang Khám phá</Button>
+          {isChunkError ? (
+            <Button
+              type="button"
+              onClick={() => {
+                window.location.reload()
+              }}
+            >
+              Tải lại trang
+            </Button>
+          ) : null}
+          <Button variant={isChunkError ? "outline" : "default"} render={<Link to="/discover" />}>
+            Về trang Khám phá
+          </Button>
         </EmptyContent>
       </Empty>
     </div>

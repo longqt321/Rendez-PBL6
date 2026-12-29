@@ -79,6 +79,9 @@ export default defineConfig(({ mode }) => {
               registerType: "autoUpdate",
               manifest: false,
               workbox: {
+                clientsClaim: true,
+                skipWaiting: true,
+                cleanupOutdatedCaches: true,
                 globPatterns: ["**/*.{js,css,html,svg,woff2}"],
                 // Không precache toàn bộ ảnh cold-start để tránh phình SW; cache lúc runtime
                 globIgnores: ["**/data/cold-start/**"],
