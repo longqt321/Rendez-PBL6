@@ -24,7 +24,7 @@ const COMMENT_RATE_LIMIT = rateLimit({
 
 const createCommentSchema = z.object({
   body: z.string().trim().min(1, "Nội dung bình luận trống").max(MAX_REVIEW_CONTENT_LENGTH),
-  parentId: z.string().uuid().nullable().optional(),
+  parentId: z.uuid().nullable().optional(),
 })
 
 const toggleSchema = z.object({

@@ -14,10 +14,10 @@ import { recordRedisTiming } from "../lib/request-context"
 import { getViewer } from "../lib/session"
 
 const eventSchema = z.object({
-  eventId: z.string().uuid().optional(),
+  eventId: z.uuid().optional(),
   eventType: z.string().min(1).max(64),
   placeId: z.string().min(1).max(128).optional(),
-  postId: z.string().uuid().optional(),
+  postId: z.uuid().optional(),
   query: z.string().max(200).optional(),
   context: z.record(z.string(), z.unknown()).optional(),
   sessionId: z.string().max(64).optional(),

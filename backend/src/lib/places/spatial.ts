@@ -5,8 +5,7 @@ import { selectPlaces } from "./select"
 import { promotePlaceFilters } from "./query-promotion"
 import { toPlaceDto, type PlaceDto, type PlaceRow, type PlaceFilters } from "./types"
 import { hybridSearch, HYBRID_POOL } from "../search/hybrid"
-import { NAME_HAYSTACK } from "../search/name-matcher"
-import { normalizeSearchText } from "../search-synonyms"
+import { hasExactVenueName } from "./exact-venue"
 
 export function distanceSql(lat: number, lng: number): Prisma.Sql {
   return Prisma.sql`(6371 * acos(least(1, greatest(-1,
@@ -82,16 +81,8 @@ export async function listPlacesInMap(
 
   if (filters.q && promotion.isPureSqlFastPath) {
     const baseConditions = buildConditionsFn({ ...filters, q: undefined })
-    const norm = normalizeSearchText(filters.q)
-    const exactRows = norm
-      ? await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
-          SELECT p.id FROM places p
-          WHERE ${Prisma.join(baseConditions, " AND ")}
-            AND ${NAME_HAYSTACK} = immutable_search_normalize(${norm})
-          LIMIT 1
-        `)
-      : []
-    if (exactRows.length === 0) {
+    const exactMatch = await hasExactVenueName(filters.q, baseConditions)
+    if (!exactMatch) {
       const fastMap = await runMapSql(promotion.promotedFilters, limit, buildConditionsFn)
       if (fastMap.total > 0) return fastMap
     }

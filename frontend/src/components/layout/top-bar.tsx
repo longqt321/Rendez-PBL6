@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { formatDisallowedSearchWarning, sanitizeSearchQuery } from "@rendez/schema"
 import { AlertCircleIcon, ClockIcon, CompassIcon, SearchIcon, XIcon } from "lucide-react"
 import { Link, NavLink } from "react-router"
@@ -34,19 +34,24 @@ export function TopBar() {
   const isDesktop = useIsDesktop()
   const { draft, setDraft, submit, goToUnifiedSearch, clear, isFilterPage } = useSearchQuerySync()
   const { recentSearches, addRecentSearch } = useRecentSearches()
-  const { activeCode, getRoom } = useRooms()
+  const { activeCode, getRoom, ensureRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
+  useEffect(() => {
+    if (activeCode) ensureRoom(activeCode)
+  }, [activeCode, ensureRoom])
   const [suggestOpen, setSuggestOpen] = useState(false)
   const [activeOptionIndex, setActiveOptionIndex] = useState(-1)
   const [inputWarning, setInputWarning] = useState<string | null>(null)
   const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    return () => {
-      if (warningTimerRef.current) clearTimeout(warningTimerRef.current)
+  const clearWarningTimerOnUnmount = useEffectEvent(() => {
+    if (warningTimerRef.current) {
+      clearTimeout(warningTimerRef.current)
+      warningTimerRef.current = null
     }
-  }, [])
+  })
+  useEffect(() => () => clearWarningTimerOnUnmount(), [])
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {

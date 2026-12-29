@@ -200,7 +200,7 @@ export const updateAdminPlaceInputSchema = z
     description: z.string().trim().max(1000).nullable().optional(),
     phone: z.string().trim().max(30).nullable().optional(),
     openingHours: z.string().trim().max(100).nullable().optional(),
-    imageUrl: z.string().url().nullable().optional(),
+    imageUrl: z.url().nullable().optional(),
     tags: z.array(z.string().trim()).max(10).optional(),
     moderationNote: z.string().trim().max(300).nullable().optional(),
   })

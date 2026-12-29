@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto"
 import { InstantRunoff } from "votes"
 import { prisma } from "./prisma"
 import { ApiError } from "./errors"
-import { findRoomByCode } from "./rooms"
+import { findRoomByCode, lockRoomRow } from "./rooms"
 import { publishRoom } from "./room-events"
 import type { CastRoomVoteInput, RoomVotingMode } from "@rendez/schema"
 
@@ -44,15 +44,6 @@ export function computeInstantRunoffWinner(
   return candidateIds.find((id) => topSet.has(id)) ?? topTier[0] ?? null
 }
 
-async function lockRoom(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
-  roomId: string,
-) {
-  await tx.$queryRaw<{ id: string }[]>`
-    SELECT id FROM rooms WHERE id = ${roomId}::uuid FOR UPDATE
-  `
-}
-
 export async function addRoomCandidate(code: string, memberId: string, placeId: string) {
   const room = await prisma.room.findUnique({ where: { code }, select: { id: true } })
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
@@ -64,7 +55,7 @@ export async function addRoomCandidate(code: string, memberId: string, placeId: 
   if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { phase: true },
@@ -106,7 +97,7 @@ export async function removeRoomCandidate(
   const room = await findRoomByCode(code)
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { phase: true },
@@ -173,7 +164,7 @@ export async function startRoomVoting(
         votingMode,
         winnerPlaceId: picked.placeId,
         lockedAt: new Date(),
-        version: room.version + 1,
+        version: { increment: 1 },
       },
     })
     if (res.count === 0) throw new ApiError(409, "Trạng thái phòng đã thay đổi, thử lại")
@@ -187,7 +178,7 @@ export async function startRoomVoting(
       phase: "voting",
       votingMode,
       votingDeadlineAt: null,
-      version: room.version + 1,
+      version: { increment: 1 },
     },
   })
   if (res.count === 0) throw new ApiError(409, "Trạng thái phòng đã thay đổi, thử lại")
@@ -200,7 +191,7 @@ export async function castRoomVote(code: string, memberId: string, input: CastRo
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
 
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { phase: true, votingMode: true },
@@ -279,7 +270,7 @@ export async function finalizeRoomVoting(code: string, ownerId: string, explicit
   if (!room) throw new ApiError(404, "Không tìm thấy phòng")
 
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { ownerId: true, phase: true, votingMode: true },
@@ -369,7 +360,7 @@ export async function quickVoteRoomPlace(code: string, memberId: string, placeId
   if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { phase: true },
@@ -447,7 +438,7 @@ export async function quickPickRoomWinner(
 
   if (options.reopen) {
     await prisma.$transaction(async (tx) => {
-      await lockRoom(tx, room.id)
+      await lockRoomRow(tx, room.id)
       await tx.room.update({
         where: { id: room.id },
         data: {
@@ -479,7 +470,7 @@ export async function quickPickRoomWinner(
   if (!place) throw new ApiError(404, "Không tìm thấy địa điểm")
 
   await prisma.$transaction(async (tx) => {
-    await lockRoom(tx, room.id)
+    await lockRoomRow(tx, room.id)
     const current = await tx.room.findUniqueOrThrow({
       where: { id: room.id },
       select: { phase: true },

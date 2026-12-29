@@ -27,9 +27,8 @@ export const createPlaceSubmissionInputSchema = z.object({
   imageUrls: z
     .array(
       z
-        .string()
-        .max(2048, "URL ảnh quá dài")
         .url()
+        .max(2048, "URL ảnh quá dài")
         .refine(
           (url) =>
             /^https?:\/\//i.test(url) && !/^https?:\/\/[^/@]*@/i.test(url),

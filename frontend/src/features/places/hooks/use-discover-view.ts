@@ -50,8 +50,11 @@ export function useDiscoverView(options?: { fetchList?: boolean }): DiscoverView
   const fetchList = options?.fetchList ?? true
   const queryClient = useQueryClient()
   const filters = useDiscoverFilters()
-  const { activeCode, getRoom, updateRoomFilter } = useRooms()
+  const { activeCode, getRoom, ensureRoom, updateRoomFilter } = useRooms()
   const room = activeCode ? getRoom(activeCode) : undefined
+  useEffect(() => {
+    if (activeCode) ensureRoom(activeCode)
+  }, [activeCode, ensureRoom])
   const {
     coordinates,
     locationSource,

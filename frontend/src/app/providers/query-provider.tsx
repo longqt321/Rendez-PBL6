@@ -5,10 +5,16 @@ import { isNotFoundError, isUnauthorizedError } from "@/lib/axios"
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 60 * 1000,
+      gcTime: 5 * 60 * 1000,
       retry: (failureCount, error) => {
         if (isNotFoundError(error) || isUnauthorizedError(error)) return false
-        return failureCount < 3
+        return failureCount < 2
       },
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 1,
     },
   },
 })

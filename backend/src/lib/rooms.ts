@@ -25,6 +25,41 @@ const CODE_LENGTH = 6
 const CODE_SPACE = CODE_ALPHABET.length ** CODE_LENGTH
 const DEFAULT_ROOM_NAME = "Phòng lọc nhóm"
 
+type RoomTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+
+export async function lockRoomRow(tx: RoomTransaction, roomId: string): Promise<void> {
+  await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM rooms WHERE id = ${roomId}::uuid FOR UPDATE
+  `
+}
+
+export async function applyRoomProposal(
+  roomId: string,
+  proposalId: string,
+  actorMemberId: string,
+  proposal: { kind: "include" | "exclude"; field: RoomProposalField; value: string },
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    await lockRoomRow(tx, roomId)
+    const result = await tx.roomProposal.updateMany({
+      where: { id: proposalId, roomId, status: "open" },
+      data: { status: "applied", appliedBy: actorMemberId, appliedAt: new Date() },
+    })
+    if (result.count === 0) return false
+    const current = await tx.room.findUniqueOrThrow({ where: { id: roomId } })
+    const filter = applyProposalToFilter(parseRoomFilter(current.filter), {
+      kind: proposal.kind,
+      field: proposal.field,
+      value: proposal.value,
+    })
+    await tx.room.update({
+      where: { id: roomId },
+      data: { filter: serializeRoomFilter(filter), version: { increment: 1 } },
+    })
+    return true
+  })
+}
+
 export function generateRoomCode(): string {
   let value = randomInt(0, CODE_SPACE)
   let code = ""
@@ -252,8 +287,9 @@ export async function addProposal(
           appliedAt: new Date(),
         },
       })
+      await lockRoomRow(tx, room.id)
       const [current] = await tx.$queryRaw<{ filter: unknown; version: number }[]>`
-        SELECT filter, version FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
+        SELECT filter, version FROM rooms WHERE id = ${room.id}::uuid
       `
       if (!current) throw new Error("Phòng không tồn tại")
       const nextFilter = applyProposalToFilter(parseRoomFilter(current.filter), {

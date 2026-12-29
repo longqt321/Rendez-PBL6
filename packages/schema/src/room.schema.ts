@@ -155,13 +155,13 @@ export const addRoomCandidateInputSchema = z.object({
 
 export const startRoomVotingInputSchema = z.object({
   votingMode: roomVotingModeSchema,
-  votingDeadlineAt: z.string().datetime().optional(),
+  votingDeadlineAt: z.iso.datetime().optional(),
 });
 
 export const castRoomVoteInputSchema = z.union([
   z.object({
     mode: z.literal("swipe_match"),
-    candidateId: z.string().uuid(),
+    candidateId: z.uuid(),
     decision: z.enum(["like", "pass"]),
   }),
   z.object({
@@ -169,7 +169,7 @@ export const castRoomVoteInputSchema = z.union([
     rankings: z
       .array(
         z.object({
-          candidateId: z.string().uuid(),
+          candidateId: z.uuid(),
           rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
         }),
       )

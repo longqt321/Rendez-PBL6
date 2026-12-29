@@ -6,8 +6,7 @@ import { toPlaceDto, type PlaceDto, type PlaceRow, type PlaceFilters } from "./t
 import { distanceSql } from "./spatial"
 import { promotePlaceFilters } from "./query-promotion"
 import { hybridSearch, HYBRID_MAX_RESULTS } from "../search/hybrid"
-import { NAME_HAYSTACK } from "../search/name-matcher"
-import { normalizeSearchText } from "../search-synonyms"
+import { hasExactVenueName } from "./exact-venue"
 import type { PlaceCursor, PlaceSort } from "../cursor"
 
 export function cursorForSort(sort: PlaceSort, row: PlaceRow): PlaceCursor {
@@ -165,19 +164,6 @@ async function runSqlPaginated(
   const next = rows.length > pageSize && last ? cursorForSort(filters.sort, last) : null
 
   return { items: page.map(toPlaceDto), next, total: Number(countRows[0]?.count ?? 0) }
-}
-
-async function hasExactVenueName(q: string, baseConditions: Prisma.Sql[]): Promise<boolean> {
-  const normalized = normalizeSearchText(q)
-  if (!normalized) return false
-  const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
-    SELECT p.id
-    FROM places p
-    WHERE ${Prisma.join(baseConditions, " AND ")}
-      AND ${NAME_HAYSTACK} = immutable_search_normalize(${normalized})
-    LIMIT 1
-  `)
-  return rows.length > 0
 }
 
 export async function listPlacesPaginated(

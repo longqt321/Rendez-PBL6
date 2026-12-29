@@ -33,18 +33,29 @@ export function getDbPoolStats(): DbPoolStats {
 
 const adapter = new PrismaPg(pgPool, { disposeExternalPool: true })
 
+const slowQueryThresholdRaw = Number(process.env.DB_SLOW_QUERY_MS)
+const slowQueryThresholdMs =
+  Number.isFinite(slowQueryThresholdRaw) && slowQueryThresholdRaw > 0 ? slowQueryThresholdRaw : 250
+
+const queryEventEnabled =
+  process.env.DB_QUERY_LOG === "1" ||
+  (process.env.DB_QUERY_LOG !== "0" &&
+    (env.NODE_ENV !== "production" || env.LOG_LEVEL === "debug" || env.LOG_LEVEL === "trace"))
+
 export const prisma = new PrismaClient({
   adapter,
   log: [
-    { emit: "event", level: "query" },
+    ...(queryEventEnabled ? [{ emit: "event" as const, level: "query" as const }] : []),
     { emit: "stdout", level: "warn" },
     { emit: "stdout", level: "error" },
   ],
 })
 
-prisma.$on("query", (event) => {
-  recordDbTiming(event.duration)
-  if (event.duration > 250) {
-    logger.warn({ durationMs: event.duration, query: event.query.slice(0, 240) }, "slow-query")
-  }
-})
+if (queryEventEnabled) {
+  prisma.$on("query", (event) => {
+    recordDbTiming(event.duration)
+    if (event.duration > slowQueryThresholdMs) {
+      logger.warn({ durationMs: event.duration, query: event.query.slice(0, 240) }, "slow-query")
+    }
+  })
+}

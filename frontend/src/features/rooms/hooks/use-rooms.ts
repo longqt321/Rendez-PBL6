@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { UpdateRoomFilterInput } from "@rendez/schema"
 import { useSessionStorage } from "@uidotdev/usehooks"
 import { isEqual } from "es-toolkit"
@@ -28,6 +28,7 @@ export interface UseRoomsResult {
   setActiveCode: (code: string) => void
   syncActiveRoom: (code: string) => void
   getRoom: (code: string) => Room | undefined
+  ensureRoom: (code: string) => void
   getRoomStatus: (code: string) => RoomStatus
   storeRoom: (room: Room) => void
   retryRoom: (code: string) => void
@@ -61,8 +62,8 @@ interface ApplyProposalResponse {
   summary: string
 }
 
-export function useActiveRoom() {
-  return useQuery({
+export function activeRoomQueryOptions() {
+  return queryOptions({
     queryKey: ["rooms", "active"] as const,
     queryFn: async ({ signal }) => {
       const { data } = await api.get<{ room: Room | null }>("/rooms/active", { signal })
@@ -70,6 +71,10 @@ export function useActiveRoom() {
     },
     staleTime: 0,
   })
+}
+
+export function useActiveRoom() {
+  return useQuery(activeRoomQueryOptions())
 }
 
 export function useRoomsState(enabled = true): UseRoomsResult {
@@ -123,14 +128,13 @@ export function useRoomsState(enabled = true): UseRoomsResult {
     [storeRoom],
   )
 
-  const getRoom = useCallback(
+  const getRoom = useCallback((code: string) => rooms[code], [rooms])
+
+  const ensureRoom = useCallback(
     (code: string) => {
-      const cached = rooms[code]
-      if (!cached && code && !fetchedRef.current.has(code)) {
-        fetchedRef.current.add(code)
-        void fetchRoom(code)
-      }
-      return cached
+      if (!code || rooms[code] || fetchedRef.current.has(code)) return
+      fetchedRef.current.add(code)
+      void fetchRoom(code)
     },
     [rooms, fetchRoom],
   )
@@ -332,6 +336,7 @@ export function useRoomsState(enabled = true): UseRoomsResult {
       pollTimer = setInterval(() => void pull(), POLL_INTERVAL_MS)
     }
 
+    fetchedRef.current.add(activeCode)
     if (env.enableMocks) {
       startPolling()
     } else {
@@ -360,6 +365,7 @@ export function useRoomsState(enabled = true): UseRoomsResult {
     setActiveCode,
     syncActiveRoom,
     getRoom,
+    ensureRoom,
     getRoomStatus,
     storeRoom,
     retryRoom,

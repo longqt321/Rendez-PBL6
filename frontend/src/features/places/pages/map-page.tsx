@@ -217,11 +217,12 @@ export function MapPage() {
                 </Button>
               ) : null}
             </div>
-            <ScrollArea
-              aria-label="Danh sách địa điểm trong vùng bản đồ"
-              className="min-h-0 flex-1"
-            >
-              <div className="space-y-3 p-3.5">
+            <ScrollArea className="min-h-0 flex-1">
+              <div
+                role="region"
+                aria-label="Danh sách địa điểm trong vùng bản đồ"
+                className="space-y-3 p-3.5"
+              >
                 {mapPlaces.length === 0 && !mapQuery.isFetching ? (
                   <p className="py-12 text-center text-sm text-muted-foreground">
                     Kéo hoặc thu nhỏ bản đồ để xem thêm quán trong khu vực.
@@ -266,11 +267,12 @@ export function MapPage() {
                   <span className="tabular-nums">Xem {mapPlaces.length} địa điểm trong vùng</span>
                 </DrawerTitle>
               </DrawerHeader>
-              <ScrollArea
-                aria-label="Danh sách địa điểm trên bản đồ"
-                className="min-h-0 flex-1 border-t border-border/60"
-              >
-                <div className="space-y-2.5 p-3">
+              <ScrollArea className="min-h-0 flex-1 border-t border-border/60">
+                <div
+                  role="region"
+                  aria-label="Danh sách địa điểm trên bản đồ"
+                  className="space-y-2.5 p-3"
+                >
                   {mapPlaces.length === 0 && !mapQuery.isFetching ? (
                     <p className="py-8 text-center text-sm text-muted-foreground">
                       Kéo hoặc thu nhỏ bản đồ để xem thêm quán trong khu vực.

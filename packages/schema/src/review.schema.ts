@@ -33,9 +33,8 @@ export const reviewSchema = z.object({
 }) satisfies z.ZodType<Review>;
 
 const httpImageUrlSchema = z
-  .string()
-  .max(2048, "URL ảnh quá dài")
   .url()
+  .max(2048, "URL ảnh quá dài")
   .refine(
     (url) => /^https?:\/\//i.test(url),
     "URL ảnh phải bắt đầu bằng http:// hoặc https://",

@@ -11,6 +11,7 @@ const mockUseMe = vi.fn<() => { data: UserProfile | undefined; isPending: boolea
 const mockUpdateTaste = vi.fn<(input: UpdateTasteInput) => Promise<TasteResponse>>()
 
 vi.mock("@/features/profile/hooks/use-me", () => ({
+  meQueryKey: ["me"] as const,
   useMe: () => mockUseMe(),
 }))
 

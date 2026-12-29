@@ -19,7 +19,7 @@ Monorepo TypeScript: React 19 + Vite + Hono + Bun + PostgreSQL 17 (pgvector) + R
 
 ## Chạy thử
 
-Cần Bun 1.3.14 và Docker.
+Cần Bun 1.3.14 (workspace catalog) và Docker.
 
 ```bash
 bun install
@@ -41,11 +41,25 @@ cd frontend && bun run dev:mock
 | Lệnh                           | Việc                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------- |
 | `bun run check`                | typecheck, lint, format, banned-phrases, ruff, shellcheck, actionlint, yamllint |
+| `bun run check:dead-code`      | phát hiện code/dependency không sử dụng (knip)                                  |
+| `bun run check:deps`           | vòng lặp dependency (dependency-cruiser)                                        |
 | `bun run test`                 | unit/component frontend                                                         |
+| `bun run test:coverage`        | unit/component frontend + coverage (v8, gate CI)                                |
 | `bun run test:api`             | tích hợp backend, mỗi tệp một Testcontainer PostgreSQL                          |
 | `bun run e2e`                  | Playwright project `mock`                                                       |
 | `bun run build:all`            | build production frontend và backend                                            |
-| `docker compose up -d --build` | full stack: postgres, redis, migrate, api, ml-service, web                       |
+| `docker compose up -d --build` | full stack: postgres, redis, migrate, api, ml-service, web                      |
+
+## Công cụ & phụ thuộc
+
+- Phiên bản dùng chung (zod, typescript, prettier, date-fns, es-toolkit, fast-check, @turf/*, ...) khai báo một lần trong `catalog` của `package.json` gốc; workspace dùng `"catalog:"`.
+- `unstorage` được ghim bản ổn định `1.17.6` (API `createStorage` + `fs-lite` tương thích) thay cho bản beta 2.0.
+- `@axe-core/playwright` đã có sẵn trong `frontend` để viết smoke test accessibility trong `frontend/e2e` (hiện không gắn vào CI).
+- E2E vẫn chạy Playwright bằng Node runner: `bunx --bun playwright test` với cấu hình hiện tại làm Vite webServer không khởi động kịp trong 60s.
+- Coverage frontend chạy trong CI với ngưỡng tối thiểu lines 50 / statements 48 / functions 45 / branches 35.
+- `bun audit` không còn advisory critical/high; còn 3 moderate: `minimatch` (2 GHSA: GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) và `glob` (GHSA-3g3m-2fjr-6pw4), đều là transitive của công cụ build/test; chưa override major để tránh rủi ro tương thích.
+- Test backend vẫn chạy tuần tự từng tệp trong `scripts/test-all.sh` vì mỗi tệp tự dựng Testcontainer; `bun test --isolate` và `--parallel=2` đã chạy thử thành công nhưng chưa bật mặc định để tránh tăng RAM CI.
+- Nâng major chờ: Prisma 8 (mới GA), Leaflet 2 (beta), TypeScript 7 (mới), fast-check 5.
 
 ## Quy mô hiện hành
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { CameraIcon, ImagePlusIcon, MapPinIcon, XIcon } from "lucide-react"
 import { useDropzone } from "react-dropzone"
@@ -44,31 +44,25 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
   const [mediaUnavailable, setMediaUnavailable] = useState(false)
   const fileInputId = useId()
   const imageSeq = useRef(0)
-  const imagesRef = useRef(images)
   const createPost = useCreatePost()
   const queryClient = useQueryClient()
   const { data: me, isPending: mePending } = useMe()
 
-  useEffect(() => {
-    imagesRef.current = images
-  }, [images])
-
-  useEffect(() => {
-    return () => {
-      for (const image of imagesRef.current) URL.revokeObjectURL(image.previewUrl)
-    }
-  }, [])
+  const revokeAllPreviews = useEffectEvent(() => {
+    for (const image of images) URL.revokeObjectURL(image.previewUrl)
+  })
+  useEffect(() => () => revokeAllPreviews(), [])
 
   const canSubmit = caption.trim().length >= 3 && !createPost.isPending && !uploading
 
   function removeImage(id: string) {
-    const target = imagesRef.current.find((image) => image.id === id)
+    const target = images.find((image) => image.id === id)
     if (target) URL.revokeObjectURL(target.previewUrl)
     setImages((current) => current.filter((image) => image.id !== id))
   }
 
   function clearImages() {
-    for (const image of imagesRef.current) URL.revokeObjectURL(image.previewUrl)
+    for (const image of images) URL.revokeObjectURL(image.previewUrl)
     setImages([])
   }
 
@@ -89,7 +83,7 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
   function handleFilesDropped(acceptedFiles: File[]) {
     if (acceptedFiles.length === 0) return
 
-    const accepted = acceptedFiles.slice(0, MAX_POST_IMAGES - imagesRef.current.length)
+    const accepted = acceptedFiles.slice(0, MAX_POST_IMAGES - images.length)
     if (accepted.length === 0) {
       toast.error(`Tối đa ${MAX_POST_IMAGES} ảnh mỗi bài đăng`)
       return
@@ -119,11 +113,11 @@ export function CheckInDialog({ place, children }: CheckInDialogProps) {
   })
 
   async function uploadImages(): Promise<string[] | null> {
-    if (imagesRef.current.length === 0) return []
+    if (images.length === 0) return []
     setUploading(true)
     try {
       const urls: string[] = []
-      for (const image of imagesRef.current) {
+      for (const image of images) {
         const ticket = await requestMediaUpload("posts", image.file.type)
         urls.push(await uploadMediaFile(image.file, ticket))
       }

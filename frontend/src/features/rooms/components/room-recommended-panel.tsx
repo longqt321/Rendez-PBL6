@@ -1,17 +1,6 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useDebounce } from "@uidotdev/usehooks"
-import {
-  CheckCircle2Icon,
-  CrownIcon,
-  DicesIcon,
-  HeartIcon,
-  MapPinIcon,
-  NavigationIcon,
-  PlusIcon,
-  RotateCcwIcon,
-  SearchIcon,
-} from "lucide-react"
-import { Link } from "react-router"
+import { DicesIcon, MapPinIcon, PlusIcon, SearchIcon } from "lucide-react"
 import { toast } from "sonner"
 import {
   AlertDialog,
@@ -23,33 +12,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Item, ItemActions, ItemContent, ItemDescription } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { useDiscoverPlaces } from "@/features/places/hooks/use-discover-places"
 import { CATEGORY_META } from "@/features/places/lib/category-meta"
-import { formatDistance } from "@/lib/format"
-import { cn } from "@/lib/utils"
-import type {
-  RoomGroupInsight,
-  RoomGroupStrategy,
-  RoomRecommendedItem,
-} from "../hooks/use-room-recommendations"
+import type { RoomGroupInsight, RoomRecommendedItem } from "../hooks/use-room-recommendations"
 import type { Room } from "../types/room"
-
-const GROUP_STRATEGY_LABELS: Record<RoomGroupStrategy, string> = {
-  aligned: "Cả nhóm đồng gu",
-  balanced: "Cân bằng gu",
-  conflict: "Gu khá lệch",
-}
-
-function formatSatisfactionPercent(score: number): number {
-  return Math.round(Math.max(0, Math.min(1, score)) * 100)
-}
+import { RoomGroupInsightCard } from "./room-group-insight"
+import { RoomRecommendedItemCard } from "./room-recommended-item"
+import { RoomWinnerCard } from "./room-winner-card"
 
 interface RoomRecommendedPanelProps {
   readonly room: Room
@@ -91,19 +65,27 @@ export function RoomRecommendedPanel({
     { enabled: debouncedSearch.length >= 2 },
   )
 
-  const meMember = room.members.find((m) => m.isMe)
+  const meMember = useMemo(() => room.members.find((m) => m.isMe), [room.members])
   const isOwner = Boolean(meMember?.isOwner)
-  const existingIds = new Set(items.map((item) => item.place.id))
-  const searchResults = (searchQuery.data?.pages.flatMap((page) => page.items) ?? [])
-    .filter((p) => !existingIds.has(p.id))
-    .slice(0, 5)
+  const existingIds = useMemo(() => new Set(items.map((item) => item.place.id)), [items])
+  const searchResults = useMemo(
+    () =>
+      (searchQuery.data?.pages.flatMap((page) => page.items) ?? [])
+        .filter((p) => !existingIds.has(p.id))
+        .slice(0, 5),
+    [searchQuery.data, existingIds],
+  )
 
   const winnerItem = room.winnerPlaceId
     ? items.find((item) => item.place.id === room.winnerPlaceId)
     : undefined
-  const winnerCandidate = room.winnerPlaceId
-    ? room.candidates.find((c) => c.placeId === room.winnerPlaceId)
-    : undefined
+  const winnerCandidate = useMemo(
+    () =>
+      room.winnerPlaceId
+        ? room.candidates.find((c) => c.placeId === room.winnerPlaceId)
+        : undefined,
+    [room.winnerPlaceId, room.candidates],
+  )
   const winnerPlace = winnerItem?.place ?? winnerCandidate?.place
 
   async function handlePinPlace(placeId: string, placeName: string) {
@@ -142,21 +124,24 @@ export function RoomRecommendedPanel({
     setConfirmPick({ placeId: picked.place.id, placeName: picked.place.name })
   }
 
-  const filteredItems = items.filter((item) => {
-    if (viewMode === "all") return true
+  const filteredItems = useMemo(() => {
+    if (viewMode === "all") return items
     if (viewMode === "mine") {
-      if (!meMember) return true
-      const mine = item.satisfactionByMember.find((m) => m.memberId === meMember.id)
-      return mine ? mine.matchesCriteria : true
+      if (!meMember) return items
+      return items.filter((item) => {
+        const mine = item.satisfactionByMember.find((m) => m.memberId === meMember.id)
+        return mine ? mine.matchesCriteria : true
+      })
     }
     if (viewMode === "everyone") {
-      return (
-        item.satisfactionByMember.length > 0 &&
-        item.satisfactionByMember.every((m) => m.matchesCriteria)
+      return items.filter(
+        (item) =>
+          item.satisfactionByMember.length > 0 &&
+          item.satisfactionByMember.every((m) => m.matchesCriteria),
       )
     }
-    return item.satisfactionByMember.some((m) => m.matchesCriteria)
-  })
+    return items.filter((item) => item.satisfactionByMember.some((m) => m.matchesCriteria))
+  }, [items, viewMode, meMember])
 
   async function handleReopen() {
     try {
@@ -170,88 +155,15 @@ export function RoomRecommendedPanel({
   return (
     <div className="space-y-3">
       {winnerPlace ? (
-        <Card className="border-primary/40 bg-primary/5 p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-              <CrownIcon className="size-4 shrink-0" aria-hidden="true" />
-              <span>Địa điểm đã chốt cho nhóm</span>
-            </div>
-            {isMember ? (
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={pending}
-                onClick={() => setConfirmReopen(true)}
-                className="gap-1"
-              >
-                <RotateCcwIcon className="size-3" aria-hidden="true" />
-                Mở lại
-              </Button>
-            ) : null}
-          </div>
-          <Link
-            to={`/discover/${winnerPlace.id}`}
-            className="mt-1.5 block font-display text-lg font-bold text-foreground hover:text-primary"
-          >
-            {winnerPlace.name}
-          </Link>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {CATEGORY_META[winnerPlace.category]?.label ?? winnerPlace.category}
-            {winnerPlace.district ? ` · ${winnerPlace.district}` : ""}
-            {winnerPlace.address ? ` · ${winnerPlace.address}` : ""}
-          </p>
-          {winnerPlace.lat !== undefined && winnerPlace.lng !== undefined ? (
-            <Button
-              size="sm"
-              variant="outline"
-              className="mt-3 gap-1.5"
-              nativeButton={false}
-              render={
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${winnerPlace.lat},${winnerPlace.lng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Chỉ đường Google Maps tới ${winnerPlace.name}`}
-                >
-                  <NavigationIcon className="size-3.5" aria-hidden="true" />
-                  Chỉ đường Google Maps
-                </a>
-              }
-            />
-          ) : null}
-        </Card>
+        <RoomWinnerCard
+          winnerPlace={winnerPlace}
+          isMember={isMember}
+          pending={pending}
+          onReopen={() => setConfirmReopen(true)}
+        />
       ) : null}
 
-      {groupInsight ? (
-        <section
-          aria-label={`Đồng thuận nhóm ${groupInsight.consensus}%`}
-          className="rounded-control border border-border/70 bg-muted/20 p-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-foreground">
-              Đồng thuận nhóm {groupInsight.consensus}%
-            </span>
-            <Badge variant="secondary" className="h-5 px-2 text-xs font-medium">
-              {GROUP_STRATEGY_LABELS[groupInsight.strategy]}
-            </Badge>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Mức đồng thuận của nhóm"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={groupInsight.consensus}
-            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${Math.max(0, Math.min(100, groupInsight.consensus))}%` }}
-            />
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">{groupInsight.summary}</p>
-        </section>
-      ) : null}
+      {groupInsight ? <RoomGroupInsightCard groupInsight={groupInsight} /> : null}
 
       <div
         className="flex flex-wrap items-center gap-1.5"
@@ -369,149 +281,20 @@ export function RoomRecommendedPanel({
         </Empty>
       ) : (
         <ul className="space-y-2">
-          {filteredItems.map((item, idx) => {
-            const isSelected = selectedPlaceId === item.place.id
-            const isWinner = room.winnerPlaceId === item.place.id
-            return (
-              <li key={item.place.id}>
-                <Card
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isSelected}
-                  aria-label={`Chọn ${item.place.name}`}
-                  onClick={() => onSelectPlace(item.place.id)}
-                  onKeyDown={(event) => {
-                    if (event.target !== event.currentTarget) return
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault()
-                      onSelectPlace(item.place.id)
-                    }
-                  }}
-                  className={cn(
-                    "cursor-pointer gap-2 p-3 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    isSelected && "border-primary bg-primary/5",
-                    isWinner && "ring-2 ring-primary/40",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/15 px-1.5 text-xs font-bold text-primary">
-                          #{idx + 1}
-                        </span>
-                        <Link
-                          to={`/discover/${item.place.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="truncate font-display text-sm font-bold text-foreground hover:text-primary"
-                        >
-                          {item.place.name}
-                        </Link>
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {CATEGORY_META[item.place.category]?.label ?? item.place.category}
-                        {item.place.district ? ` · ${item.place.district}` : ""}
-                        {item.maxDistanceKm !== null
-                          ? ` · Xa nhất ${formatDistance(item.maxDistanceKm)}`
-                          : ""}
-                      </p>
-                      <p
-                        className="mt-1 inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
-                        aria-label={`Điểm phù hợp nhóm ${formatSatisfactionPercent(item.groupScore)}%`}
-                      >
-                        Phù hợp nhóm {formatSatisfactionPercent(item.groupScore)}%
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant={item.votedByMe ? "default" : "outline"}
-                        disabled={!isMember || pending}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          void handleVote(item.place.id)
-                        }}
-                        className="gap-1 tabular-nums"
-                        aria-label={`Muốn đi ${item.place.name}`}
-                      >
-                        <HeartIcon
-                          className={cn("size-3.5", item.votedByMe && "fill-current")}
-                          aria-hidden="true"
-                        />
-                        {item.voteCount}
-                      </Button>
-
-                      {isMember && !isWinner ? (
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="secondary"
-                          disabled={pending}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            void handlePickWinner(item.place.id, item.place.name)
-                          }}
-                          className="gap-1"
-                        >
-                          <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
-                          Chốt
-                        </Button>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {item.reasons.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
-                      {item.reasons.map((reason) => (
-                        <Badge
-                          key={reason}
-                          variant="secondary"
-                          className="h-5 px-2 text-xs font-normal"
-                        >
-                          {reason}
-                        </Badge>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {item.satisfactionByMember.length > 0 ? (
-                    <div
-                      className="flex flex-wrap gap-1"
-                      aria-label={`Mức độ hài lòng của các thành viên cho ${item.place.name}`}
-                    >
-                      {item.satisfactionByMember.map((member) => {
-                        const percent = formatSatisfactionPercent(member.score)
-                        return (
-                          <span
-                            key={member.memberId}
-                            title={
-                              member.matchesCriteria
-                                ? "Hợp tiêu chí của thành viên"
-                                : "Chưa hợp tiêu chí của thành viên"
-                            }
-                            aria-label={`${member.displayName}: ${percent}%${member.matchesCriteria ? ", hợp tiêu chí" : ", chưa hợp tiêu chí"}`}
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs tabular-nums",
-                              member.matchesCriteria
-                                ? "border-border bg-background text-foreground"
-                                : "border-destructive/40 bg-destructive/5 text-destructive",
-                              percent < 50 && member.matchesCriteria && "text-muted-foreground",
-                            )}
-                          >
-                            <span className="max-w-24 truncate font-medium">
-                              {member.displayName}
-                            </span>
-                            <span>{percent}%</span>
-                          </span>
-                        )
-                      })}
-                    </div>
-                  ) : null}
-                </Card>
-              </li>
-            )
-          })}
+          {filteredItems.map((item, idx) => (
+            <RoomRecommendedItemCard
+              key={item.place.id}
+              item={item}
+              index={idx}
+              isSelected={selectedPlaceId === item.place.id}
+              isWinner={room.winnerPlaceId === item.place.id}
+              isMember={isMember}
+              pending={pending}
+              onSelectPlace={onSelectPlace}
+              onVote={(placeId) => void handleVote(placeId)}
+              onPickWinner={(placeId, placeName) => void handlePickWinner(placeId, placeName)}
+            />
+          ))}
         </ul>
       )}
 

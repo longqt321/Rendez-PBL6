@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { Place } from "@/features/places/types/place"
 import { api } from "@/lib/axios"
 
@@ -49,8 +49,8 @@ export interface RoomRecommendationsResponse {
   groupInsight: RoomGroupInsight | null
 }
 
-export function useRoomRecommendations(code: string, syncKey: string | undefined) {
-  return useQuery({
+export function roomRecommendationsQueryOptions(code: string, syncKey: string | undefined) {
+  return queryOptions({
     queryKey: ["room-recommendations", code, syncKey ?? ""],
     queryFn: async ({ signal }) => {
       const { data } = await api.get<RoomRecommendationsResponse>(
@@ -62,4 +62,8 @@ export function useRoomRecommendations(code: string, syncKey: string | undefined
     enabled: Boolean(code) && syncKey !== undefined,
     staleTime: 10_000,
   })
+}
+
+export function useRoomRecommendations(code: string, syncKey: string | undefined) {
+  return useQuery(roomRecommendationsQueryOptions(code, syncKey))
 }

@@ -45,16 +45,15 @@ import { rateLimit } from "../lib/rate-limit"
 import { createRoomEventNotification } from "../lib/notifications"
 import {
   addProposal,
-  applyProposalToFilter,
+  applyRoomProposal,
   createEmptyFilter,
   createRoom,
   describeProposal,
   findRoomByCode,
   joinRoom,
   listRoomsForUser,
+  lockRoomRow,
   normalizeProposalValue,
-  parseRoomFilter,
-  serializeRoomFilter,
   toRoomDtoAsync,
   updateRoomFilter,
   type RoomWithRelations,
@@ -334,27 +333,10 @@ export function createRoomsRouter() {
       throw new ApiError(403, "Chỉ tác giả đề xuất hoặc chủ phòng mới được áp dụng")
     }
 
-    const applied = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
-      `
-      const result = await tx.roomProposal.updateMany({
-        where: { id: proposalId, roomId: room.id, status: "open" },
-        data: { status: "applied", appliedBy: actor.memberId, appliedAt: new Date() },
-      })
-      if (result.count === 0) return false
-
-      const current = await tx.room.findUniqueOrThrow({ where: { id: room.id } })
-      const filter = applyProposalToFilter(parseRoomFilter(current.filter), {
-        kind: proposal.kind,
-        field: toApiProposalField(proposal.field),
-        value: proposal.value,
-      })
-      await tx.room.update({
-        where: { id: room.id },
-        data: { filter: serializeRoomFilter(filter), version: { increment: 1 } },
-      })
-      return true
+    const applied = await applyRoomProposal(room.id, proposalId, actor.memberId, {
+      kind: proposal.kind,
+      field: toApiProposalField(proposal.field),
+      value: proposal.value,
     })
 
     if (!applied) throw new ApiError(409, "Đề xuất đã được áp dụng hoặc đã bị bỏ")
@@ -410,9 +392,7 @@ export function createRoomsRouter() {
     }
 
     const deletedRoom = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM rooms WHERE id = ${room.id}::uuid FOR UPDATE
-      `
+      await lockRoomRow(tx, room.id)
       await tx.roomMember.deleteMany({ where: { id: target.id, roomId: room.id } })
       if (target.userId !== null && target.userId === room.ownerId) {
         const nextOwner = await tx.roomMember.findFirst({

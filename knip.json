@@ -1,0 +1,42 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.ts"],
+      "ignoreDependencies": ["prettier-plugin-tailwindcss"]
+    },
+    "frontend": {
+      "entry": [
+        "src/main.tsx",
+        "src/**/*.test.{ts,tsx}",
+        "e2e/*.spec.ts",
+        "e2e/fixtures.ts",
+        "e2e/global-setup.ts",
+        "e2e/global-teardown.ts",
+        "scripts/**/*.mjs",
+        "eslint.backend.config.js"
+      ],
+      "ignoreDependencies": [
+        "@types/supercluster",
+        "husky",
+        "lint-staged"
+      ]
+    },
+    "backend": {
+      "entry": ["scripts/*.ts", "test/*.test.ts"],
+      "ignoreDependencies": ["onnxruntime-node"]
+    },
+    "packages/*": {
+      "entry": ["src/**/*.test.ts"]
+    }
+  },
+  "include": [
+    "files",
+    "dependencies",
+    "devDependencies",
+    "unlisted",
+    "binaries"
+  ],
+  "ignore": ["docs/**", "scripts/load-test/**"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["ruff", "shellcheck", "actionlint", "yamllint"]
+}

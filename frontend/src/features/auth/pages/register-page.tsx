@@ -121,7 +121,7 @@ export function RegisterPage() {
             Đã xác thực xong?{" "}
             <Link
               to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-              className="text-primary underline-offset-4 hover:underline"
+              className="text-primary underline underline-offset-4"
             >
               Đăng nhập
             </Link>
@@ -174,7 +174,7 @@ export function RegisterPage() {
           Đã có tài khoản?{" "}
           <Link
             to={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4"
           >
             Đăng nhập
           </Link>

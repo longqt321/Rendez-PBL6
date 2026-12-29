@@ -126,8 +126,26 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7,
 
     updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 300,
+    },
     fields: {
       ipAddress: "ip",
+    },
+  },
+
+  rateLimit: {
+    enabled:
+      env.NODE_ENV !== "test" &&
+      !(process.env.BYPASS_RATE_LIMIT === "1" && env.NODE_ENV !== "production"),
+    window: 60,
+    max: 60,
+    customRules: {
+      "/sign-in/*": { window: 60, max: 20 },
+      "/sign-up/*": { window: 60, max: 20 },
+      "/forget-password": { window: 60, max: 10 },
+      "/request-password-reset": { window: 60, max: 10 },
     },
   },
 
@@ -145,6 +163,7 @@ export const auth = betterAuth({
   },
 
   advanced: {
+    useSecureCookies: env.NODE_ENV === "production",
     trustedProxyHeaders: Boolean(process.env.TRUSTED_PROXIES?.trim()),
     database: {
       generateId: false,

@@ -1,5 +1,5 @@
 import type { Review } from "../types/review"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { getOpeningHoursDetail, type ReviewTier } from "@rendez/schema"
@@ -78,8 +78,11 @@ export function PlaceDetailPage() {
     refetch: refetchReviews,
   } = usePlaceReviews(placeId)
   const { data: me } = useMe()
-  const { activeCode, getRoom, storeRoom } = useRooms()
+  const { activeCode, getRoom, ensureRoom, storeRoom } = useRooms()
   const activeRoom = activeCode ? getRoom(activeCode) : undefined
+  useEffect(() => {
+    if (activeCode) ensureRoom(activeCode)
+  }, [activeCode, ensureRoom])
   const proposeToRoomMutation = useMutation({
     mutationFn: async (targetPlaceId: string) => {
       const { data } = await api.post<Room>(`/rooms/${activeCode}/candidates`, {

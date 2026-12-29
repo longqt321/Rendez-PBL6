@@ -80,7 +80,7 @@ export function LoginPage() {
           Chưa có tài khoản?{" "}
           <Link
             to={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4"
           >
             Đăng ký
           </Link>
@@ -187,7 +187,7 @@ export function LoginPage() {
           <div className="flex items-center text-sm text-muted-foreground">
             <Link
               to="/forgot-password"
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline sm:min-h-0"
+              className="inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-0"
             >
               Quên mật khẩu?
             </Link>

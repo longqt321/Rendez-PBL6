@@ -4,7 +4,7 @@ import { useContext, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { DANANG_DISTRICTS } from "@/features/places/lib/danang-districts"
-import { useMe } from "@/features/profile/hooks/use-me"
+import { meQueryKey, useMe } from "@/features/profile/hooks/use-me"
 import type { UserProfile } from "@/features/profile/types/profile"
 import { updateTaste } from "@/features/taste/api/update-taste"
 import { clearLocalTaste, readLocalTaste, writeLocalTaste } from "@/features/taste/lib/local-taste"
@@ -105,14 +105,14 @@ function OnboardingBannerForm({
     void updateTaste(payload)
       .then(({ taste }) => {
         clearLocalTaste(currentUserId)
-        queryClient.setQueryData<UserProfile>(["me"], (previous) =>
+        queryClient.setQueryData<UserProfile>(meQueryKey, (previous) =>
           previous ? { ...previous, taste } : previous,
         )
       })
       .catch(() => {
         const fallback: TasteProfile = { ...payload, updatedAt: new Date().toISOString() }
         writeLocalTaste(currentUserId, fallback)
-        queryClient.setQueryData<UserProfile>(["me"], (previous) =>
+        queryClient.setQueryData<UserProfile>(meQueryKey, (previous) =>
           previous ? { ...previous, taste: fallback } : previous,
         )
         toast.error("Không lưu được gu lên máy chủ, đã lưu tạm trên thiết bị.")

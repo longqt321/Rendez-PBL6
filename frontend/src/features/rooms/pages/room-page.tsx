@@ -2,14 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { parseAsString, useQueryState } from "nuqs"
 import { Link, useNavigate, useParams } from "react-router"
 import { useCopyToClipboard } from "@uidotdev/usehooks"
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  LocateFixedIcon,
-  MapIcon,
-  MapPinIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react"
+import { ChevronUpIcon, MapIcon, SlidersHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
 import {
   PageContainer,
@@ -19,15 +12,6 @@ import {
   SurfaceCard,
 } from "@/components/layout/page-primitives"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
   Drawer,
@@ -36,25 +20,17 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from "@/components/ui/item"
 import { useLandmarks } from "@/features/location/hooks/use-location-data"
 import { useMe } from "@/features/profile/hooks/use-me"
-import { MAX_MEMBER_NAME_LENGTH } from "@/lib/constants"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
-import { useUserLocation } from "@/hooks/use-user-location"
 import { RoomGroupMap } from "../components/room-group-map"
 import { RoomHeader } from "../components/room-header"
+import { RoomJoinDialog } from "../components/room-join-dialog"
+import { RoomLocationQuickBar } from "../components/room-location-quick-bar"
 import { RoomPreferencesPanel } from "../components/room-preferences-panel"
 import { RoomRecommendedPanel } from "../components/room-recommended-panel"
+import { useRoomLocation } from "../hooks/use-room-location"
 import { useRoomRecommendations } from "../hooks/use-room-recommendations"
 import { useRoomVoting } from "../hooks/use-room-voting"
 import { useActiveRoom, useRooms, type RoomStatus } from "../hooks/use-rooms"
@@ -73,9 +49,7 @@ export function RoomPage() {
   const [copiedCode, setCopiedCode] = useState(false)
   const [joinParam] = useQueryState("join", parseAsString)
   const joinRequested = joinParam === "1"
-  const [joinModalName, setJoinModalName] = useState("")
   const [joinModalDismissed, setJoinModalDismissed] = useState(false)
-  const [joinModalError, setJoinModalError] = useState<string | null>(null)
   const [, copyToClipboard] = useCopyToClipboard()
   const copyTimerRef = useRef<number | null>(null)
 
@@ -89,6 +63,7 @@ export function RoomPage() {
 
   const {
     getRoom,
+    ensureRoom,
     getRoomStatus,
     storeRoom,
     retryRoom,
@@ -101,6 +76,9 @@ export function RoomPage() {
     leaveRoom,
   } = useRooms()
   const room = getRoom(code)
+  useEffect(() => {
+    ensureRoom(code)
+  }, [code, ensureRoom])
   const status: RoomStatus = room ? "ready" : getRoomStatus(code)
   const voting = useRoomVoting(code, storeRoom)
   const activeRoomQuery = useActiveRoom()
@@ -124,21 +102,13 @@ export function RoomPage() {
   const recommendedItems = recQuery.data?.items ?? []
   const meetingPoint = recQuery.data?.meetingPoint ?? null
 
-  const { coordinates, locationSource, isLocating, requestLocation, locationGate } =
-    useUserLocation()
-  const pendingDeviceLocationRef = useRef(false)
-
-  useEffect(() => {
-    if (!pendingDeviceLocationRef.current || !coordinates || !room) return
-    pendingDeviceLocationRef.current = false
-    void updateMyLocation(room.code, {
-      lat: coordinates.lat,
-      lng: coordinates.lng,
-      locationLabel: locationSource?.label ?? "Vị trí hiện tại",
-    })
-      .then(() => toast.success("Đã cập nhật vị trí của bạn trên bản đồ nhóm"))
-      .catch(() => toast.error("Không cập nhật được vị trí"))
-  }, [coordinates, locationSource, room, updateMyLocation])
+  const {
+    isLocating,
+    locationGate,
+    handleSetPresetLocation,
+    handlePickMyLocation,
+    handleUseDeviceLocation,
+  } = useRoomLocation(room, updateMyLocation)
 
   const scoredCandidates = useMemo(() => (room ? scoreAndRankRoomCandidates(room) : []), [room])
 
@@ -248,129 +218,7 @@ export function RoomPage() {
     }
   }
 
-  async function handleSetPresetLocation(input: { lat: number; lng: number; label: string }) {
-    if (!room) return
-    try {
-      await updateMyLocation(room.code, {
-        lat: input.lat,
-        lng: input.lng,
-        locationLabel: input.label,
-      })
-      toast.success(`Đã đặt vị trí của bạn: ${input.label}`)
-    } catch {
-      toast.error("Không cập nhật được vị trí")
-    }
-  }
-
-  async function handlePickMyLocation(coords: { lat: number; lng: number }) {
-    await handleSetPresetLocation({
-      lat: coords.lat,
-      lng: coords.lng,
-      label: "Vị trí đã ghim trên bản đồ",
-    })
-  }
-
-  function handleUseDeviceLocation() {
-    if (!room) return
-    if (coordinates) {
-      void handleSetPresetLocation({
-        lat: coordinates.lat,
-        lng: coordinates.lng,
-        label: locationSource?.label ?? "Vị trí hiện tại",
-      })
-      return
-    }
-    pendingDeviceLocationRef.current = true
-    requestLocation()
-  }
-
-  const locationQuickBar = isMember ? (
-    <Item variant="muted" size="sm" className="mb-3 flex-wrap">
-      <ItemMedia variant="icon">
-        <MapPinIcon className="text-primary" aria-hidden="true" />
-      </ItemMedia>
-      <ItemContent>
-        <ItemDescription className="truncate text-xs">
-          {meMember?.lat != null ? (
-            <>
-              Vị trí của bạn:{" "}
-              <strong className="text-foreground">
-                {meMember.locationLabel ?? "Đã chia sẻ toạ độ"}
-              </strong>
-            </>
-          ) : (
-            "Đặt vị trí để tính khoảng cách công bằng cho nhóm"
-          )}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions className="flex-wrap">
-        <Button
-          type="button"
-          size="xs"
-          variant="secondary"
-          disabled={isLocating}
-          onClick={handleUseDeviceLocation}
-        >
-          <LocateFixedIcon className="size-3.5" aria-hidden="true" />
-          GPS hiện tại
-        </Button>
-
-        {landmarks.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button type="button" size="xs" variant="outline">
-                  Chọn địa danh
-                  <ChevronDownIcon className="size-3" aria-hidden="true" />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end" className="max-h-72 w-56 overflow-y-auto">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Địa danh Đà Nẵng</DropdownMenuLabel>
-                {landmarks.slice(0, 12).map((lm) => (
-                  <DropdownMenuItem
-                    key={lm.id}
-                    onClick={() =>
-                      void handleSetPresetLocation({ lat: lm.lat, lng: lm.lng, label: lm.name })
-                    }
-                  >
-                    {lm.name}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
-      </ItemActions>
-    </Item>
-  ) : null
-
   const joinModalOpen = joinRequested && !isMember && !joinModalDismissed
-
-  async function handleJoinModalSubmit() {
-    const name = joinModalName.trim()
-    if (!name) {
-      setJoinModalError("Nhập tên hiển thị của bạn")
-      return
-    }
-    try {
-      const result = await joinRoom(code, name)
-      if (result === "duplicate") {
-        setJoinModalError("Tên này đã có người dùng trong phòng, chọn tên khác")
-        return
-      }
-      if (result === "not-found") {
-        setJoinModalError("Không tìm thấy phòng này")
-        return
-      }
-      setJoinModalDismissed(true)
-      toast.success("Đã vào phòng nhóm")
-    } catch (error) {
-      setJoinModalError(error instanceof Error ? error.message : "Không vào được phòng")
-    }
-  }
-
   const missingLocationMembers = room.members.filter((m) => m.lat == null || m.lng == null)
 
   const mainPanel = (
@@ -436,57 +284,12 @@ export function RoomPage() {
   return (
     <PageContainer size="wide" padded="compact">
       {locationGate}
-      <Dialog
+      <RoomJoinDialog
         open={joinModalOpen && !isMember}
-        onOpenChange={(open) => {
-          if (!open) setJoinModalDismissed(true)
-          if (open) setJoinModalError(null)
-        }}
-      >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Tham gia “{room.name}”</DialogTitle>
-            <DialogDescription>
-              Nhập tên hiển thị để bạn bè trong phòng nhận ra bạn.
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void handleJoinModalSubmit()
-            }}
-          >
-            <Input
-              value={joinModalName}
-              onChange={(event) => setJoinModalName(event.target.value)}
-              maxLength={MAX_MEMBER_NAME_LENGTH}
-              placeholder="Tên của bạn"
-              aria-label="Tên hiển thị của bạn"
-              aria-invalid={Boolean(joinModalError)}
-              aria-describedby={joinModalError ? "room-join-error" : undefined}
-            />
-            {joinModalError ? (
-              <p id="room-join-error" role="alert" className="text-xs text-destructive">
-                {joinModalError}
-              </p>
-            ) : null}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setJoinModalDismissed(true)}
-              >
-                Để sau
-              </Button>
-              <Button type="submit" size="sm">
-                Tham gia
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        roomName={room.name}
+        onDismiss={() => setJoinModalDismissed(true)}
+        onJoin={(name) => joinRoom(code, name)}
+      />
       <RoomHeader
         room={room}
         isMember={isMember}
@@ -503,7 +306,15 @@ export function RoomPage() {
         }}
       />
 
-      {locationQuickBar}
+      {isMember ? (
+        <RoomLocationQuickBar
+          meMember={meMember}
+          isLocating={isLocating}
+          landmarks={landmarks}
+          onUseDeviceLocation={handleUseDeviceLocation}
+          onSetPresetLocation={(input) => void handleSetPresetLocation(input)}
+        />
+      ) : null}
 
       {isMember && room.members.length > 1 && missingLocationMembers.length > 0 ? (
         <p className="mb-3 rounded-control border border-star/40 bg-star/10 px-3 py-2 text-xs text-foreground">

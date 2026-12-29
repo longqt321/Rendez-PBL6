@@ -12,7 +12,7 @@ const envSchema = z.object({
       message: "DATABASE_URL phải là connection string Postgres",
     }),
 
-  REDIS_URL: z.string().url().or(z.literal("")).default(""),
+  REDIS_URL: z.url().or(z.literal("")).default(""),
 
   CORS_ORIGINS: z.string().default(""),
 
@@ -22,9 +22,9 @@ const envSchema = z.object({
 
   BETTER_AUTH_SECRET: z.string().min(32).default("rendez-dev-secret-0123456789abcdef"),
 
-  BETTER_AUTH_URL: z.string().url().default("http://localhost:8000"),
+  BETTER_AUTH_URL: z.url().default("http://localhost:8000"),
 
-  APP_ORIGIN: z.string().url().default("http://localhost:5173"),
+  APP_ORIGIN: z.url().default("http://localhost:5173"),
 
   SMTP_HOST: z.string().default(""),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),

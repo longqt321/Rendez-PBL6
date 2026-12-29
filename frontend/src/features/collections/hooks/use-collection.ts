@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { toast } from "sonner"
 import {
   getCollection,
@@ -8,8 +14,8 @@ import {
 } from "../api/collections"
 import { collectionsQueryKey, userCollectionsQueryKey } from "./use-collections"
 
-export function useCollections(params?: { placeId?: string; enabled?: boolean }) {
-  return useQuery({
+export function collectionsQueryOptions(params?: { placeId?: string; enabled?: boolean }) {
+  return queryOptions({
     queryKey: collectionsQueryKey(params?.placeId),
     queryFn: () => getCollections(params?.placeId ? { placeId: params.placeId } : undefined),
     placeholderData: keepPreviousData,
@@ -17,8 +23,8 @@ export function useCollections(params?: { placeId?: string; enabled?: boolean })
   })
 }
 
-export function useUserCollections(handle: string) {
-  return useQuery({
+export function userCollectionsQueryOptions(handle: string) {
+  return queryOptions({
     queryKey: userCollectionsQueryKey(handle),
     queryFn: () => getUserCollections(handle),
     placeholderData: keepPreviousData,
@@ -26,13 +32,25 @@ export function useUserCollections(handle: string) {
   })
 }
 
-export function useCollection(id: string) {
-  return useQuery({
-    queryKey: ["collections", id],
+export function collectionQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: ["collections", id] as const,
     queryFn: () => getCollection(id),
     enabled: id.length > 0,
     placeholderData: keepPreviousData,
   })
+}
+
+export function useCollections(params?: { placeId?: string; enabled?: boolean }) {
+  return useQuery(collectionsQueryOptions(params))
+}
+
+export function useUserCollections(handle: string) {
+  return useQuery(userCollectionsQueryOptions(handle))
+}
+
+export function useCollection(id: string) {
+  return useQuery(collectionQueryOptions(id))
 }
 
 export function useUpdateCollectionPlaceNote(collectionId: string) {

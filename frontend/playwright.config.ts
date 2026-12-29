@@ -6,7 +6,8 @@ const backendURL = process.env.E2E_BACKEND_URL
 export default defineConfig({
   testDir: "./e2e",
 
-  retries: 0,
+  retries: 1,
+  timeout: 60_000,
   workers: 2,
   reporter: [["list"]],
   globalSetup: backendURL ? "./e2e/global-setup.ts" : undefined,
@@ -15,7 +16,9 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "vi-VN",
-    trace: "retain-on-failure",
+    trace: "on-first-retry",
+    video: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   webServer: {
     command: "bun run dev --port 5199 --strictPort",

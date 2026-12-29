@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const cityLandmarkSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   slug: z.string(),
   name: z.string(),
   district: z.string().nullable(),

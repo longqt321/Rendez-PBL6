@@ -98,16 +98,18 @@ export async function readLocalMedia(key: string): Promise<Uint8Array | null> {
 }
 
 export async function deleteLocalMediaForUser(userId: string): Promise<void> {
-  for (const folder of ["avatars", "covers", "posts", "places"]) {
-    const prefix = `${folder}:${userId}:`
-    try {
-      const keys = await localMediaStorage.getKeys()
-      for (const key of keys) {
-        if (key.startsWith(prefix)) await localMediaStorage.removeItem(key)
-      }
-    } catch {
-      continue
-    }
+  const prefixes = ["avatars", "covers", "posts", "places"].map((folder) => `${folder}:${userId}:`)
+  let keys: string[]
+  try {
+    keys = await localMediaStorage.getKeys()
+  } catch {
+    return
+  }
+  const targets = keys.filter((key) => prefixes.some((prefix) => key.startsWith(prefix)))
+  const BATCH_SIZE = 20
+  for (let index = 0; index < targets.length; index += BATCH_SIZE) {
+    const batch = targets.slice(index, index + BATCH_SIZE)
+    await Promise.allSettled(batch.map((key) => localMediaStorage.removeItem(key)))
   }
 }
 

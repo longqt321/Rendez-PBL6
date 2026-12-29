@@ -1,89 +1,30 @@
-import { lazy, Suspense } from "react"
+import type { ComponentType, ReactNode } from "react"
 import type { RouteObject } from "react-router"
-import { Navigate } from "react-router"
+import { Navigate, Outlet } from "react-router"
 import { AppShell } from "@/components/layout/app-shell"
 import { PageLoading } from "@/components/shared/page-loading"
 import { RequireAuth } from "./require-auth"
 import { RequireRole } from "./require-role"
 import { RouteErrorPage } from "./route-error-page"
 
-const DiscoverPage = lazy(() =>
-  import("@/features/places/pages/discover-page").then((m) => ({ default: m.DiscoverPage })),
-)
-const MapPage = lazy(() =>
-  import("@/features/places/pages/map-page").then((m) => ({ default: m.MapPage })),
-)
-const PlaceDetailPage = lazy(() =>
-  import("@/features/places/pages/place-detail-page").then((m) => ({ default: m.PlaceDetailPage })),
-)
-const SocialPage = lazy(() =>
-  import("@/features/social/pages/social-page").then((m) => ({ default: m.SocialPage })),
-)
-const PostDetailPage = lazy(() =>
-  import("@/features/social/pages/post-detail-page").then((m) => ({ default: m.PostDetailPage })),
-)
-const NotificationPage = lazy(() =>
-  import("@/features/notification/pages/notification-page").then((m) => ({
-    default: m.NotificationPage,
-  })),
-)
-const ProfilePage = lazy(() =>
-  import("@/features/profile/pages/profile-page").then((m) => ({ default: m.ProfilePage })),
-)
-const UserProfilePageRoute = lazy(() =>
-  import("./user-profile-route").then((m) => ({ default: m.UserProfilePageRoute })),
-)
-const SearchPage = lazy(() =>
-  import("@/features/search/pages/search-page").then((m) => ({ default: m.SearchPage })),
-)
-const SavedPage = lazy(() =>
-  import("@/features/saved/pages/saved-page").then((m) => ({ default: m.SavedPage })),
-)
-const CollectionDetailPage = lazy(() =>
-  import("@/features/collections/pages/collection-detail-page").then((m) => ({
-    default: m.CollectionDetailPage,
-  })),
-)
-const RoomsLobbyPage = lazy(() =>
-  import("@/features/rooms/pages/rooms-lobby-page").then((m) => ({ default: m.RoomsLobbyPage })),
-)
-const RoomPage = lazy(() =>
-  import("@/features/rooms/pages/room-page").then((m) => ({ default: m.RoomPage })),
-)
-const SettingsPage = lazy(() =>
-  import("@/features/settings/pages/settings-page").then((m) => ({ default: m.SettingsPage })),
-)
-const AdminPage = lazy(() =>
-  import("@/features/admin/pages/admin-page").then((m) => ({ default: m.AdminPage })),
-)
-const NotFoundPage = lazy(() =>
-  import("@/features/not-found/pages/not-found-page").then((m) => ({ default: m.NotFoundPage })),
-)
-const TermsPage = lazy(() =>
-  import("@/features/static/pages/terms-page").then((m) => ({ default: m.TermsPage })),
-)
-const PrivacyPage = lazy(() =>
-  import("@/features/static/pages/privacy-page").then((m) => ({ default: m.PrivacyPage })),
-)
-const LoginPage = lazy(() =>
-  import("@/features/auth/pages/login-page").then((m) => ({ default: m.LoginPage })),
-)
-const RegisterPage = lazy(() =>
-  import("@/features/auth/pages/register-page").then((m) => ({ default: m.RegisterPage })),
-)
-const ForgotPasswordPage = lazy(() =>
-  import("@/features/auth/pages/forgot-password-page").then((m) => ({
-    default: m.ForgotPasswordPage,
-  })),
-)
-const ResetPasswordPage = lazy(() =>
-  import("@/features/auth/pages/reset-password-page").then((m) => ({
-    default: m.ResetPasswordPage,
-  })),
-)
-const VerifyEmailPage = lazy(() =>
-  import("@/features/auth/pages/verify-email-page").then((m) => ({ default: m.VerifyEmailPage })),
-)
+type RouteModule = Record<string, ComponentType>
+
+interface LazyPageRoute {
+  lazy: () => Promise<{ Component: ComponentType }>
+  hydrateFallbackElement: ReactNode
+}
+
+function lazyPage(load: () => Promise<RouteModule>, exportName: string): LazyPageRoute {
+  return {
+    lazy: async () => {
+      const mod = await load()
+      const Component = mod[exportName]
+      if (!Component) throw new Error(`Missing route component: ${exportName}`)
+      return { Component }
+    },
+    hydrateFallbackElement: <PageLoading />,
+  }
+}
 
 export const routes: RouteObject[] = [
   {
@@ -93,47 +34,27 @@ export const routes: RouteObject[] = [
 
   {
     path: "/login",
-    element: (
-      <Suspense fallback={<PageLoading />}>
-        <LoginPage />
-      </Suspense>
-    ),
+    ...lazyPage(() => import("@/features/auth/pages/login-page"), "LoginPage"),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/register",
-    element: (
-      <Suspense fallback={<PageLoading />}>
-        <RegisterPage />
-      </Suspense>
-    ),
+    ...lazyPage(() => import("@/features/auth/pages/register-page"), "RegisterPage"),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/forgot-password",
-    element: (
-      <Suspense fallback={<PageLoading />}>
-        <ForgotPasswordPage />
-      </Suspense>
-    ),
+    ...lazyPage(() => import("@/features/auth/pages/forgot-password-page"), "ForgotPasswordPage"),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/reset-password",
-    element: (
-      <Suspense fallback={<PageLoading />}>
-        <ResetPasswordPage />
-      </Suspense>
-    ),
+    ...lazyPage(() => import("@/features/auth/pages/reset-password-page"), "ResetPasswordPage"),
     errorElement: <RouteErrorPage />,
   },
   {
     path: "/verify-email",
-    element: (
-      <Suspense fallback={<PageLoading />}>
-        <VerifyEmailPage />
-      </Suspense>
-    ),
+    ...lazyPage(() => import("@/features/auth/pages/verify-email-page"), "VerifyEmailPage"),
     errorElement: <RouteErrorPage />,
   },
 
@@ -141,62 +62,135 @@ export const routes: RouteObject[] = [
     path: "/admin",
     element: (
       <RequireRole roles={["admin", "moderator"]}>
-        <Suspense fallback={<PageLoading />}>
-          <AdminPage />
-        </Suspense>
+        <Outlet />
       </RequireRole>
     ),
     errorElement: <RouteErrorPage />,
+    children: [
+      {
+        index: true,
+        ...lazyPage(() => import("@/features/admin/pages/admin-page"), "AdminPage"),
+      },
+    ],
   },
   {
     element: <AppShell />,
     errorElement: <RouteErrorPage />,
     children: [
-      { path: "/discover", element: <DiscoverPage /> },
-      { path: "/map", element: <MapPage /> },
-      { path: "/social", element: <SocialPage /> },
-      { path: "/post/:id", element: <PostDetailPage /> },
+      {
+        path: "/discover",
+        ...lazyPage(() => import("@/features/places/pages/discover-page"), "DiscoverPage"),
+      },
+      {
+        path: "/map",
+        ...lazyPage(() => import("@/features/places/pages/map-page"), "MapPage"),
+      },
+      {
+        path: "/social",
+        ...lazyPage(() => import("@/features/social/pages/social-page"), "SocialPage"),
+      },
+      {
+        path: "/post/:id",
+        ...lazyPage(() => import("@/features/social/pages/post-detail-page"), "PostDetailPage"),
+      },
       {
         path: "/notification",
         element: (
           <RequireAuth>
-            <NotificationPage />
+            <Outlet />
           </RequireAuth>
         ),
+        children: [
+          {
+            index: true,
+            ...lazyPage(
+              () => import("@/features/notification/pages/notification-page"),
+              "NotificationPage",
+            ),
+          },
+        ],
       },
-      { path: "/discover/:id", element: <PlaceDetailPage /> },
-      { path: "/search", element: <SearchPage /> },
+      {
+        path: "/discover/:id",
+        ...lazyPage(() => import("@/features/places/pages/place-detail-page"), "PlaceDetailPage"),
+      },
+      {
+        path: "/search",
+        ...lazyPage(() => import("@/features/search/pages/search-page"), "SearchPage"),
+      },
       {
         path: "/saved",
         element: (
           <RequireAuth>
-            <SavedPage />
+            <Outlet />
           </RequireAuth>
         ),
+        children: [
+          {
+            index: true,
+            ...lazyPage(() => import("@/features/saved/pages/saved-page"), "SavedPage"),
+          },
+        ],
       },
-      { path: "/collections/:id", element: <CollectionDetailPage /> },
-      { path: "/rooms", element: <RoomsLobbyPage /> },
-      { path: "/rooms/:code", element: <RoomPage /> },
+      {
+        path: "/collections/:id",
+        ...lazyPage(
+          () => import("@/features/collections/pages/collection-detail-page"),
+          "CollectionDetailPage",
+        ),
+      },
+      {
+        path: "/rooms",
+        ...lazyPage(() => import("@/features/rooms/pages/rooms-lobby-page"), "RoomsLobbyPage"),
+      },
+      {
+        path: "/rooms/:code",
+        ...lazyPage(() => import("@/features/rooms/pages/room-page"), "RoomPage"),
+      },
       {
         path: "/profile",
         element: (
           <RequireAuth>
-            <ProfilePage />
+            <Outlet />
           </RequireAuth>
         ),
+        children: [
+          {
+            index: true,
+            ...lazyPage(() => import("@/features/profile/pages/profile-page"), "ProfilePage"),
+          },
+        ],
       },
-      { path: "/u/:handle", element: <UserProfilePageRoute /> },
+      {
+        path: "/u/:handle",
+        ...lazyPage(() => import("./user-profile-route"), "UserProfilePageRoute"),
+      },
       {
         path: "/settings",
         element: (
           <RequireAuth>
-            <SettingsPage />
+            <Outlet />
           </RequireAuth>
         ),
+        children: [
+          {
+            index: true,
+            ...lazyPage(() => import("@/features/settings/pages/settings-page"), "SettingsPage"),
+          },
+        ],
       },
-      { path: "/terms", element: <TermsPage /> },
-      { path: "/privacy", element: <PrivacyPage /> },
-      { path: "*", element: <NotFoundPage /> },
+      {
+        path: "/terms",
+        ...lazyPage(() => import("@/features/static/pages/terms-page"), "TermsPage"),
+      },
+      {
+        path: "/privacy",
+        ...lazyPage(() => import("@/features/static/pages/privacy-page"), "PrivacyPage"),
+      },
+      {
+        path: "*",
+        ...lazyPage(() => import("@/features/not-found/pages/not-found-page"), "NotFoundPage"),
+      },
     ],
   },
 ]

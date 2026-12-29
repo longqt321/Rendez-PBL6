@@ -40,7 +40,7 @@ export function ForgotPasswordPage() {
       title="Quên mật khẩu"
       description="Nhập email đã đăng ký, chúng tôi sẽ gửi link đặt lại mật khẩu."
       footer={
-        <Link to="/login" className="text-primary underline-offset-4 hover:underline">
+        <Link to="/login" className="text-primary underline underline-offset-4">
           Quay lại đăng nhập
         </Link>
       }

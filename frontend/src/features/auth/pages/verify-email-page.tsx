@@ -37,7 +37,7 @@ export function VerifyEmailPage() {
         title="Email đã được xác thực"
         description="Tài khoản của bạn đã sẵn sàng. Nếu vừa bấm liên kết trong email, bạn đã được đăng nhập."
         footer={
-          <Link to={loginHref} className="text-primary underline-offset-4 hover:underline">
+          <Link to={loginHref} className="text-primary underline underline-offset-4">
             Sang trang đăng nhập
           </Link>
         }
@@ -69,7 +69,7 @@ export function VerifyEmailPage() {
       title="Chưa xác thực được email"
       description={reason}
       footer={
-        <Link to="/login" className="text-primary underline-offset-4 hover:underline">
+        <Link to="/login" className="text-primary underline underline-offset-4">
           Quay lại đăng nhập
         </Link>
       }

@@ -18,6 +18,7 @@ import { requireUuid } from "../lib/cursor"
 import { rateLimit } from "../lib/rate-limit"
 import { localMediaBaseUrl } from "../lib/media-storage"
 import { invalidateSuggestionCache } from "../lib/suggestions"
+import { replacePlaceTags } from "../lib/place-tags"
 import { invalidatePlacesReadCaches } from "./places"
 
 function toSubmissionDto(row: {
@@ -239,25 +240,8 @@ export function createSubmissionsRouter() {
             })
           }
 
-          const tagNames = [...new Set(submission.tags.map((tag) => tag.trim()).filter(Boolean))]
-          const tagRows: { tagId: string; position: number }[] = []
-          for (const [position, name] of tagNames.entries()) {
-            const tag = await tx.tag.upsert({
-              where: { name },
-              create: { name },
-              update: {},
-              select: { id: true },
-            })
-            tagRows.push({ tagId: tag.id, position })
-          }
-          if (tagRows.length > 0) {
-            await tx.placeTag.createMany({
-              data: tagRows.map((row) => ({
-                placeId: newPlace.id,
-                tagId: row.tagId,
-                position: row.position,
-              })),
-            })
+          if (submission.tags.length > 0) {
+            await replacePlaceTags(tx, newPlace.id, submission.tags)
           }
         } else if (status === "reviewed" && createdPlaceId) {
           const republished = await tx.place.updateMany({

@@ -81,32 +81,29 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
             </span>
           </div>
 
-          <dl
+          <ul
             aria-label="Thống kê"
             className="mt-5 flex flex-wrap items-center gap-6 border-t border-border/60 pt-4"
           >
-            <div className="flex items-baseline gap-1.5">
-              <dt className="sr-only">Bài đăng</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">
+            <li className="flex items-baseline gap-1.5">
+              <span className="font-display text-xl font-bold tabular-nums">
                 {formatCount(profile.postCount)}
-              </dd>
+              </span>
               <span className="text-xs text-muted-foreground">Bài đăng</span>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <dt className="sr-only">Người theo dõi</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">
+            </li>
+            <li className="flex items-baseline gap-1.5">
+              <span className="font-display text-xl font-bold tabular-nums">
                 {formatCount(profile.followerCount)}
-              </dd>
+              </span>
               <span className="text-xs text-muted-foreground">Người theo dõi</span>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <dt className="sr-only">Đang theo dõi</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">
+            </li>
+            <li className="flex items-baseline gap-1.5">
+              <span className="font-display text-xl font-bold tabular-nums">
                 {formatCount(profile.followingCount)}
-              </dd>
+              </span>
               <span className="text-xs text-muted-foreground">Đang theo dõi</span>
-            </div>
-          </dl>
+            </li>
+          </ul>
         </div>
       </SurfaceCard>
     </header>

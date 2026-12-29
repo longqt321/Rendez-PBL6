@@ -8,6 +8,28 @@
     "backend",
     "packages/*"
   ],
+  "catalog": {
+    "@axe-core/playwright": "4.14.1",
+    "@turf/boolean-point-in-polygon": "^7.4.0",
+    "@turf/distance": "^7.4.0",
+    "@turf/helpers": "^7.4.0",
+    "@types/escape-html": "^1.0.4",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "5.1.2",
+    "cockatiel": "^4.0.0",
+    "date-fns": "^4.4.0",
+    "dependency-cruiser": "18.9.1",
+    "es-toolkit": "^1.53.2",
+    "escape-html": "^1.0.3",
+    "fast-check": "^4.11.0",
+    "husky": "^9.1.7",
+    "knip": "6.59.0",
+    "lint-staged": "^17.6.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~6.0.3",
+    "zod": "4.6.7"
+  },
   "scripts": {
     "dev": "cd frontend && bun run dev",
     "dev:web": "cd frontend && bun run dev",
@@ -22,6 +44,8 @@
     "lint:sh": "shellcheck -f gcc deploy/backup-db.sh backend/scripts/test-all.sh backend/scripts/verify-corpus.sh frontend/scripts/generate-image-variants.sh",
     "lint:ci": "actionlint",
     "lint:yaml": "yamllint compose.yaml deploy/compose.prod.yml .github/workflows/ci.yml",
+    "check:dead-code": "DATABASE_URL=${DATABASE_URL:-postgresql://knip:knip@localhost:5432/knip} knip",
+    "check:deps": "depcruise frontend/src backend/src packages/schema/src --config .dependency-cruiser.js",
     "check:banned": "bun run scripts/check-banned-phrases.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run check:banned && bun run lint:py && bun run lint:sh && bun run lint:ci && bun run lint:yaml",
     "format": "cd frontend && bun run format && cd .. && ./node_modules/.bin/prettier --write \"backend/src/**/*.ts\" \"backend/scripts/**/*.ts\" \"backend/test/**/*.ts\" \"packages/schema/src/**/*.ts\" \"scripts/**/*.ts\"",
@@ -75,10 +99,19 @@
       "yamllint"
     ]
   },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "effect": "^3.22.6",
+    "lodash-es": "4.18.1",
+    "mysql2": "^3.27.0",
+    "postcss-selector-parser": "^7.2.1"
+  },
   "devDependencies": {
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.8.1"
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-tailwindcss": "catalog:",
+    "knip": "catalog:",
+    "dependency-cruiser": "catalog:"
   }
 }

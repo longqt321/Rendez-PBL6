@@ -64,7 +64,7 @@ export function ResetPasswordPage() {
       title="Đặt lại mật khẩu"
       description="Chọn mật khẩu mới cho tài khoản của bạn."
       footer={
-        <Link to="/login" className="text-primary underline-offset-4 hover:underline">
+        <Link to="/login" className="text-primary underline underline-offset-4">
           Quay lại đăng nhập
         </Link>
       }
