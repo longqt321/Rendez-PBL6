@@ -5,18 +5,18 @@ import { point } from "@turf/helpers"
 export const DANANG_DISTRICTS = DANANG_DISTRICTS_CANONICAL
 
 export const DANANG_DISTRICT_CENTERS: Readonly<Record<string, [number, number]>> = {
-  "Hải Châu": [16.0797, 108.214],
-  "Hòa Cường": [16.043, 108.2124],
-  "Thanh Khê": [16.0666, 108.1892],
-  "An Khê": [16.0402, 108.1793],
-  "An Hải": [16.07, 108.2372],
-  "Sơn Trà": [16.1172, 108.2738],
-  "Ngũ Hành Sơn": [16.0064, 108.2532],
-  "Hòa Khánh": [16.0553, 108.1313],
-  "Liên Chiểu": [16.0885, 108.0978],
-  "Hải Vân": [16.1296, 108.0146],
-  "Cẩm Lệ": [16.0157, 108.1895],
-  "Hòa Xuân": [15.9859, 108.2106],
+  "Hải Châu": [16.068, 108.2203],
+  "Hòa Cường": [16.0445, 108.22],
+  "Thanh Khê": [16.0667, 108.2015],
+  "An Khê": [16.0488, 108.1818],
+  "An Hải": [16.0675, 108.2418],
+  "Sơn Trà": [16.0954, 108.2488],
+  "Ngũ Hành Sơn": [16.0488, 108.2451],
+  "Hòa Khánh": [16.0679, 108.1582],
+  "Liên Chiểu": [16.0712, 108.1476],
+  "Hải Vân": [16.1168, 108.1237],
+  "Cẩm Lệ": [16.0172, 108.207],
+  "Hòa Xuân": [16.0149, 108.2235],
 }
 
 export function calculateDistanceKm(
