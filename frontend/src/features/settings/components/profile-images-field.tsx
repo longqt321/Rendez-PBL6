@@ -60,7 +60,7 @@ export function ProfileImagesField({ profile }: Readonly<{ profile: UserProfile 
         setMediaUnavailable(true)
         toast.error("Tính năng ảnh chưa được cấu hình")
       } else {
-        toast.error(error instanceof Error ? error.message : "Không tải được ảnh. Thử lại nhé.")
+        toast.error(error instanceof Error ? error.message : "Không tải được ảnh.")
       }
     } finally {
       setUploadingKind(null)
@@ -78,7 +78,7 @@ export function ProfileImagesField({ profile }: Readonly<{ profile: UserProfile 
       })
       toast.success(`Đã xoá ${LABEL_BY_KIND[kind]}.`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không xoá được ảnh. Thử lại nhé.")
+      toast.error(error instanceof Error ? error.message : "Không xoá được ảnh.")
     }
   }
 
@@ -109,9 +109,7 @@ export function ProfileImagesField({ profile }: Readonly<{ profile: UserProfile 
   return (
     <FieldSet>
       <FieldLegend>Ảnh hồ sơ</FieldLegend>
-      <FieldDescription>
-        Ảnh JPEG, PNG, WebP hoặc AVIF. Ảnh được tải lên ngay khi chọn, không cần bấm "Lưu thay đổi".
-      </FieldDescription>
+      <FieldDescription>Tải lên ngay khi chọn. Định dạng: JPEG, PNG, WebP, AVIF.</FieldDescription>
 
       <div className="flex flex-col gap-4">
         <Field orientation="horizontal">

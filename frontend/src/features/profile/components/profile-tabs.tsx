@@ -63,7 +63,7 @@ function PrivateProfileNotice() {
         </EmptyMedia>
         <EmptyTitle>Hồ sơ riêng tư</EmptyTitle>
         <EmptyDescription>
-          Người này đã đặt hồ sơ ở chế độ riêng tư, chỉ chính họ xem được bài đăng và bộ sưu tập.
+          Hồ sơ này để riêng tư. Chỉ chủ tài khoản xem được bài viết và bộ sưu tập.
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -86,15 +86,15 @@ function ProfileTabContentInner({
   const copy = {
     posts: {
       title: "Chưa có bài đăng nào",
-      description: "Bài đăng của người này sẽ xuất hiện ở đây.",
+      description: "Người này chưa đăng bài.",
     },
     pinned: {
       title: "Chưa ghim bài nào",
-      description: "Ghim bài đăng để luôn thấy chúng ở đầu trang cá nhân.",
+      description: "Ghim bài để nó luôn ở đầu trang.",
     },
     saved: {
       title: "Chưa lưu bài nào",
-      description: "Các bài bạn lưu sẽ nằm ở đây và chỉ mình bạn nhìn thấy.",
+      description: "Bài bạn lưu sẽ ở đây. Chỉ bạn thấy.",
     },
   }[tab]
 

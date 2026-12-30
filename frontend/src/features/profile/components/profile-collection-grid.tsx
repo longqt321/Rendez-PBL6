@@ -44,9 +44,7 @@ export function ProfileCollectionGrid({ handle, isMe }: ProfileCollectionGridPro
           </EmptyMedia>
           <EmptyTitle>Chưa có bộ sưu tập công khai</EmptyTitle>
           <EmptyDescription>
-            {isMe
-              ? "Tạo bộ sưu tập từ trang địa điểm để gom những quán bạn thích."
-              : "Người này chưa chia sẻ bộ sưu tập nào."}
+            {isMe ? "Vào một quán để tạo bộ sưu tập." : "Chưa có bộ sưu tập công khai."}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

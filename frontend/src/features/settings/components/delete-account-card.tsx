@@ -34,8 +34,8 @@ export function DeleteAccountCard({ handle }: Readonly<{ handle: string }>) {
           Vùng nguy hiểm · Xoá tài khoản
         </FieldLegend>
         <FieldDescription>
-          Tài khoản sẽ bị vô hiệu hoá và đăng xuất khỏi mọi thiết bị. Bài đăng và bình luận cũ vẫn
-          được giữ lại nhưng hồ sơ không còn hiển thị.
+          Tài khoản bị khoá và đăng xuất mọi thiết bị. Bài đăng, bình luận vẫn còn nhưng hồ sơ bị
+          ẩn.
         </FieldDescription>
         <AlertDialog
           open={confirmDelete}
@@ -55,8 +55,7 @@ export function DeleteAccountCard({ handle }: Readonly<{ handle: string }>) {
             <AlertDialogHeader>
               <AlertDialogTitle>Xoá tài khoản?</AlertDialogTitle>
               <AlertDialogDescription>
-                Hành động này không thể hoàn tác. Hồ sơ của bạn sẽ bị vô hiệu hoá, đồng thời giải
-                phóng @{handle} và email để có thể sử dụng lại sau này.
+                Không thể hoàn tác. Hồ sơ bị ẩn, @{handle} và email được giải phóng.
               </AlertDialogDescription>
             </AlertDialogHeader>
 

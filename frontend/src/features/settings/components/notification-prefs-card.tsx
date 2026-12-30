@@ -34,16 +34,14 @@ export function NotificationPrefsCard() {
     <SurfaceCard>
       <FieldSet>
         <FieldLegend>Cài đặt thông báo</FieldLegend>
-        <FieldDescription>
-          Tuỳ chỉnh các kênh thông báo và hoạt động bạn muốn nhận.
-        </FieldDescription>
+        <FieldDescription>Chọn loại thông báo bạn muốn nhận.</FieldDescription>
 
         <FieldGroup>
           <Field orientation="horizontal">
             <FieldContent>
               <FieldLabel htmlFor="pref-room">Hoạt động phòng nhóm</FieldLabel>
               <FieldDescription>
-                Thông báo khi có thành viên mới, địa điểm đề xuất mới hoặc phòng chốt kết quả.
+                Thành viên mới, quán đề xuất mới, kết quả chốt phòng.
               </FieldDescription>
             </FieldContent>
             <Switch

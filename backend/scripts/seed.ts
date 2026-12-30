@@ -331,7 +331,7 @@ const DEV_USERS = [
     handle: "rendez_admin",
     email: "admin@rendez.local",
     role: "admin" as const,
-    bio: "Điều phối dữ liệu địa điểm & kiểm duyệt cộng đồng Đà Nẵng.",
+    bio: "Quản trị dữ liệu địa điểm Đà Nẵng.",
     location: "Hải Châu, Đà Nẵng",
   },
   {
@@ -340,7 +340,7 @@ const DEV_USERS = [
     handle: "minhanh_dn",
     email: "minhanh@rendez.local",
     role: "user" as const,
-    bio: "Thích cà phê sân vườn yên tĩnh & mì Quảng buổi sáng.",
+    bio: "Cà phê sân vườn, mì Quảng sáng.",
     location: "Sơn Trà, Đà Nẵng",
   },
   {
@@ -349,7 +349,7 @@ const DEV_USERS = [
     handle: "quanghuy_food",
     email: "quanghuy@rendez.local",
     role: "user" as const,
-    bio: "Săn quán ăn vặt kiệt nhỏ và hải sản bình dân.",
+    bio: "Quán ăn vặt trong hẻm, hải sản bình dân.",
     location: "Thanh Khê, Đà Nẵng",
   },
 ]

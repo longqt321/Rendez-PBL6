@@ -332,7 +332,7 @@ export async function seedRichDemoData(
         email,
         emailVerified: true,
         role: "user",
-        bio: `Thổ địa ẩm thực tại ${district}, Đà Nẵng.`,
+        bio: `Hay ăn ở ${district}.`,
         location: `${district}, Đà Nẵng`,
         ...(avatar ? { avatarUrl: avatar } : {}),
         ...(cover ? { coverUrl: cover } : {}),

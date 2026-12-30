@@ -64,9 +64,7 @@ export function ChangePasswordCard() {
       <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-4">
         <FieldSet>
           <FieldLegend>Đổi mật khẩu</FieldLegend>
-          <FieldDescription>
-            Cập nhật mật khẩu đăng nhập định kỳ để bảo vệ tài khoản của bạn.
-          </FieldDescription>
+          <FieldDescription>Mật khẩu mới cần ít nhất 8 ký tự.</FieldDescription>
           <FieldGroup>
             <Field data-invalid={Boolean(form.formState.errors.currentPassword)}>
               <FieldLabel htmlFor="settings-current-password">Mật khẩu hiện tại</FieldLabel>

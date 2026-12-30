@@ -128,9 +128,7 @@ export function SettingsPage() {
                   }
                   {...form.register("bio")}
                 />
-                <FieldDescription id="settings-bio-hint">
-                  Đoạn ngắn giới thiệu bản thân, tối đa 160 ký tự.
-                </FieldDescription>
+                <FieldDescription id="settings-bio-hint">Tối đa 160 ký tự.</FieldDescription>
                 {form.formState.errors.bio && (
                   <FieldError id="settings-bio-error">
                     {form.formState.errors.bio.message}
@@ -170,9 +168,7 @@ export function SettingsPage() {
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor="settings-private">Hồ sơ riêng tư</FieldLabel>
-                  <FieldDescription>
-                    Chỉ mình bạn xem được bài đăng và bộ sưu tập của mình.
-                  </FieldDescription>
+                  <FieldDescription>Ẩn bài đăng và bộ sưu tập với người khác.</FieldDescription>
                 </FieldContent>
                 <Controller
                   control={form.control}
