@@ -74,6 +74,25 @@ export function patchFetchForMockStorage(): void {
 
 patchFetchForMockStorage()
 
+export const MOCK_ONBOARDING_STORAGE_KEY = "rendez_mock_onboarding_completed"
+
+function createInitialMe() {
+  const initial = { ...ME, onboardingCompleted: true }
+  try {
+    if (
+      typeof window !== "undefined" &&
+      window.localStorage.getItem(MOCK_ONBOARDING_STORAGE_KEY) === "false"
+    ) {
+      return { ...initial, onboardingCompleted: false }
+    }
+  } catch {
+    return initial
+  }
+  return initial
+}
+
+const initialMe = createInitialMe()
+
 export const db = {
   places: MOCK_PLACES.map((place) => ({ ...place })),
   posts: MOCK_POSTS.map((post) => ({ ...post })),
@@ -84,7 +103,7 @@ export const db = {
   reports: [] as MockReport[],
   users: { ...MOCK_USERS },
 
-  me: { ...ME },
+  me: { ...initialMe },
 
   accounts: [
     { userId: "u-me", email: MOCK_EMAIL, password: MOCK_PASSWORD, verified: true },
@@ -112,6 +131,10 @@ export const db = {
   >,
 
   auditLogs: [] as AuditLogEntry[],
+}
+
+if (!db.me.onboardingCompleted) {
+  db.users[db.me.id] = { ...db.me }
 }
 
 export const seedPlace = db.places[0]

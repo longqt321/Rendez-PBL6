@@ -41,6 +41,7 @@ const SUGGESTION: UserSuggestion = {
     followedByMe: false,
     isMe: false,
     privateProfile: false,
+    onboardingCompleted: true,
   },
   reason: "Gợi ý cho bạn",
 }

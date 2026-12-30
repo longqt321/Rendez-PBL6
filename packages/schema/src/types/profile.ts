@@ -1,5 +1,3 @@
-import type { TasteProfile } from "./taste";
-
 export type UserRole = "user" | "moderator" | "admin";
 
 export interface UserProfile {
@@ -25,7 +23,7 @@ export interface UserProfile {
   privateProfile: boolean;
 
   role?: UserRole;
-  taste?: TasteProfile;
+  onboardingCompleted: boolean;
 }
 
 export type ProfileTab = "posts" | "pinned" | "saved";

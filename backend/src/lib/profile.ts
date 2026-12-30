@@ -1,6 +1,5 @@
 import type { UserRole } from "@rendez/schema"
 import type { User } from "../../generated/prisma/client"
-import { normalizeTasteProfile } from "./taste-profile"
 
 export function formatInitials(name: string): string {
   return name
@@ -22,7 +21,7 @@ export type ProfileSource = Pick<
   | "coverUrl"
   | "privateProfile"
   | "createdAt"
-> & { role?: UserRole; tastePrefs?: unknown }
+> & { role?: UserRole; onboardingCompletedAt?: Date | null }
 
 export function toUserProfile(
   user: ProfileSource,
@@ -51,10 +50,8 @@ export function toUserProfile(
     followedByMe: counts.followedByMe,
     isMe,
     privateProfile: user.privateProfile,
+    onboardingCompleted: user.onboardingCompletedAt != null,
     ...(isMe && user.role ? { role: user.role } : {}),
-    ...(isMe && user.tastePrefs !== undefined
-      ? { taste: normalizeTasteProfile(user.tastePrefs) }
-      : {}),
   }
 }
 

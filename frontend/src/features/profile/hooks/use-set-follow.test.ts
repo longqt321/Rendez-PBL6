@@ -26,6 +26,7 @@ const PROFILE: UserProfile = {
   followedByMe: false,
   isMe: false,
   privateProfile: false,
+  onboardingCompleted: true,
 }
 
 const SEARCH_KEY = usersSearchQueryKey("lan")

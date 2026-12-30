@@ -34,12 +34,6 @@ export function AppFooter() {
           <Link to="/rooms" className="hover:text-foreground">
             Phòng nhóm
           </Link>
-          <Link to="/terms" className="hover:text-foreground">
-            Điều khoản
-          </Link>
-          <Link to="/privacy" className="hover:text-foreground">
-            Bảo mật
-          </Link>
         </nav>
       </div>
     </footer>

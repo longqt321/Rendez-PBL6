@@ -52,6 +52,7 @@ export function createUsersRouter() {
       "u.cover_url",
       "u.private_profile",
       "u.created_at",
+      "u.onboarding_completed_at",
     ])
     if (cursor) {
       listQuery = listQuery.where(
@@ -122,6 +123,7 @@ export function createUsersRouter() {
             coverUrl: user.cover_url,
             privateProfile: user.private_profile,
             createdAt: user.created_at,
+            onboardingCompletedAt: user.onboarding_completed_at,
           },
           viewerId,
           {

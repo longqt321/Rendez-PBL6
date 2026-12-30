@@ -3,7 +3,6 @@ import { useTheme } from "next-themes"
 import {
   BellIcon,
   BookmarkIcon,
-  FileTextIcon,
   LogInIcon,
   LogOutIcon,
   MoonIcon,
@@ -242,10 +241,6 @@ export function UserMenu() {
         <DropdownMenuItem render={<Link to="/settings" />}>
           <SettingsIcon />
           Cài đặt
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/terms" />}>
-          <FileTextIcon />
-          Điều khoản sử dụng
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" disabled={isLoggingOut} onClick={handleLogout}>

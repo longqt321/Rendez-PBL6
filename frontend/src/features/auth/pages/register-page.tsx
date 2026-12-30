@@ -19,16 +19,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useRegister } from "../hooks/use-register"
-import {
-  defaultAuthenticatedPath,
-  useAuthenticatedRedirect,
-  useAuthPageTitle,
-} from "../hooks/use-auth-page"
+import { useAuthenticatedRedirect, useAuthPageTitle } from "../hooks/use-auth-page"
 import { useAuthProviders } from "../hooks/use-auth-providers"
 import { useSendVerificationEmail } from "../hooks/use-send-verification-email"
 import { AuthLayout } from "../components/auth-layout"
 import { PasswordInput } from "../components/password-input"
-import { TermsDialog } from "../components/terms-dialog"
+import { TermsDialog, type LegalTab } from "../components/terms-dialog"
 import { env } from "@/lib/env"
 import { safeRedirectPath } from "../lib/safe-redirect"
 import { serverErrorField } from "../lib/server-field-error"
@@ -70,7 +66,7 @@ export function RegisterPage() {
   useAuthPageTitle("Tạo tài khoản")
 
   const [sentTo, setSentTo] = useState<string | null>(null)
-  const [termsOpen, setTermsOpen] = useState(false)
+  const [legalDialogTab, setLegalDialogTab] = useState<LegalTab | null>(null)
 
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
@@ -284,17 +280,20 @@ export function RegisterPage() {
                   variant="link"
                   size="sm"
                   className="h-auto p-0 align-baseline font-medium"
-                  onClick={() => setTermsOpen(true)}
+                  onClick={() => setLegalDialogTab("terms")}
                 >
                   Điều khoản sử dụng
                 </Button>{" "}
                 và{" "}
-                <Link
-                  to="/privacy"
-                  className="font-medium text-primary underline underline-offset-4"
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 align-baseline font-medium"
+                  onClick={() => setLegalDialogTab("privacy")}
                 >
                   Chính sách bảo mật
-                </Link>
+                </Button>
                 .
               </FieldLabel>
               {form.formState.errors.acceptTerms && (
@@ -306,12 +305,16 @@ export function RegisterPage() {
           </Field>
 
           <TermsDialog
-            open={termsOpen}
-            onOpenChange={setTermsOpen}
+            open={legalDialogTab !== null}
+            onOpenChange={(open) => {
+              if (!open) setLegalDialogTab(null)
+            }}
+            tab={legalDialogTab ?? "terms"}
+            onTabChange={setLegalDialogTab}
             acceptLabel="Tôi đồng ý điều khoản"
             onAccept={() => {
               form.setValue("acceptTerms", true, { shouldValidate: true })
-              setTermsOpen(false)
+              setLegalDialogTab(null)
             }}
           />
 
@@ -346,7 +349,7 @@ export function RegisterPage() {
                   }
                   const base = env.apiBaseUrl.replace(/\/$/, "")
                   window.location.href = `${base}/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent(
-                    window.location.origin + (next ?? defaultAuthenticatedPath("user")),
+                    window.location.origin + (next ?? "/onboarding"),
                   )}`
                 }}
               >

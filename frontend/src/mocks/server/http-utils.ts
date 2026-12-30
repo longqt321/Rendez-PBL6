@@ -7,7 +7,7 @@ import {
   MAX_PROFILE_LOCATION_LENGTH,
   MAX_PROFILE_NAME_LENGTH,
 } from "@rendez/schema"
-import { db } from "./db-core"
+import { db, MOCK_ONBOARDING_STORAGE_KEY } from "./db-core"
 
 export const RESPONSE_DELAY_MS = 320
 
@@ -16,12 +16,22 @@ export const scenario = resolveScenario(env.mockScenario)
 declare global {
   interface Window {
     __setMockScenario?: (name: string) => void
+    __setMockOnboardingCompleted?: (completed: boolean) => void
   }
 }
 
 if (typeof window !== "undefined") {
   window.__setMockScenario = (name: string) => {
     Object.assign(scenario, resolveScenario(name))
+  }
+  window.__setMockOnboardingCompleted = (completed: boolean) => {
+    db.me = { ...db.me, onboardingCompleted: completed }
+    db.users[db.me.id] = { ...db.me }
+    try {
+      window.localStorage.setItem(MOCK_ONBOARDING_STORAGE_KEY, completed ? "true" : "false")
+    } catch {
+      return
+    }
   }
 }
 

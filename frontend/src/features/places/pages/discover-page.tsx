@@ -12,7 +12,6 @@ import { useInfiniteScroll } from "@/hooks/use-infinite-scroll"
 import { cn } from "@/lib/utils"
 import { DidYouMean } from "../components/did-you-mean"
 import { DiscoverToolbar } from "../components/discover-toolbar"
-import { OnboardingBanner } from "../components/onboarding-banner"
 import { PlaceCard } from "../components/place-card"
 import { PlaceCardSkeleton } from "../components/place-card-skeleton"
 import { RecommendedSection } from "../components/recommended-section"
@@ -160,12 +159,7 @@ export function DiscoverPage() {
 
       <DidYouMean suggestion={view.meta?.didYouMean} onSelect={filters.commitQueryNow} />
 
-      {!isFiltering ? (
-        <>
-          <OnboardingBanner />
-          <RecommendedSection />
-        </>
-      ) : null}
+      {!isFiltering ? <RecommendedSection /> : null}
 
       <DiscoverContent
         view={view}

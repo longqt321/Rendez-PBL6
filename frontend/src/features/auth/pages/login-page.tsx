@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useLogin } from "../hooks/use-login"
 import { useAuthProviders } from "../hooks/use-auth-providers"
 import {
-  defaultAuthenticatedPath,
+  authenticatedDestination,
   useAuthenticatedRedirect,
   useAuthPageTitle,
 } from "../hooks/use-auth-page"
@@ -58,7 +58,7 @@ export function LoginPage() {
   const onSubmit = (values: LoginForm) => {
     login.mutate(values, {
       onSuccess: (profile) => {
-        void navigate(next ?? defaultAuthenticatedPath(profile.role))
+        void navigate(authenticatedDestination(profile, next), { replace: true })
       },
       onError: (error) => {
         const field = serverErrorField(error.message, LOGIN_FIELDS)
@@ -173,7 +173,7 @@ export function LoginPage() {
                 onClick={() => {
                   const base = env.apiBaseUrl.replace(/\/$/, "")
                   window.location.href = `${base}/auth/sign-in/social?provider=google&callbackURL=${encodeURIComponent(
-                    window.location.origin + (next ?? defaultAuthenticatedPath("user")),
+                    window.location.origin + (next ?? "/onboarding"),
                   )}`
                 }}
               >

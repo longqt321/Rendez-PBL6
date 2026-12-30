@@ -14,7 +14,19 @@ import {
   userVectorHasSignal,
   userVectorSeedCount,
 } from "./pr-stem-runtime"
-import { getUserTaste } from "./taste-profile"
+import {
+  THOMPSON_EXPLORATION_MAX_DAYS,
+  createSeededRng,
+  getUserTaste,
+  isTasteEmpty,
+  isThompsonExplorationActive,
+  onboardingDecayFactor,
+  onboardingPlaceBoost,
+  sampleCategoryThompson,
+  thompsonCategoryAlpha,
+  thompsonCategoryBeta,
+  type CategoryBehaviorStats,
+} from "./taste-profile"
 import {
   applyCategoryCap,
   applyContextualScore,
@@ -472,6 +484,56 @@ async function loadColdStartSeedTokens(userId: string): Promise<string[]> {
   return ids
 }
 
+interface UserRecommendationBehavior {
+  totalEvents: number
+  byCategory: Map<string, CategoryBehaviorStats>
+}
+
+async function loadUserRecommendationBehavior(
+  userId: string,
+  since: Date,
+): Promise<UserRecommendationBehavior> {
+  const [totalRows, categoryRows] = await Promise.all([
+    prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
+      SELECT COUNT(*)::int AS count
+      FROM interaction_events
+      WHERE user_id = ${userId}::uuid
+    `),
+    prisma.$queryRaw<{ category: string; positive: number; negative: number }[]>(Prisma.sql`
+      SELECT p.category::text AS category,
+             COUNT(*) FILTER (WHERE e.weight > 0)::int AS positive,
+             COUNT(*) FILTER (WHERE e.weight <= 0)::int AS negative
+      FROM interaction_events e
+      JOIN places p ON p.id = e.place_id
+      WHERE e.user_id = ${userId}::uuid
+        AND e.place_id IS NOT NULL
+        AND e.created_at >= ${since}
+      GROUP BY p.category::text
+    `),
+  ])
+  const byCategory = new Map<string, CategoryBehaviorStats>()
+  for (const row of categoryRows) {
+    byCategory.set(row.category, {
+      positive: Number(row.positive),
+      negative: Number(row.negative),
+    })
+  }
+  return { totalEvents: Number(totalRows[0]?.count ?? 0), byCategory }
+}
+
+function thompsonCategoryAdjustment(
+  taste: Parameters<typeof sampleCategoryThompson>[0],
+  category: string,
+  stats: CategoryBehaviorStats | undefined,
+  rng: () => number,
+): number {
+  const sample = sampleCategoryThompson(taste, category, stats, rng)
+  const alpha = thompsonCategoryAlpha(taste, category, stats)
+  const beta = thompsonCategoryBeta(stats)
+  const mean = alpha / (alpha + beta)
+  return 0.1 * (sample - mean)
+}
+
 async function getPrStemColdStart(
   userId: string,
   limit: number,
@@ -479,9 +541,12 @@ async function getPrStemColdStart(
   const runtime = loadPrStemRuntime()
   if (!runtime) return null
   try {
-    const [taste, seedPlaceIds] = await Promise.all([
+    const now = new Date()
+    const behaviorSince = subDays(now, THOMPSON_EXPLORATION_MAX_DAYS)
+    const [taste, seedPlaceIds, behavior] = await Promise.all([
       getUserTaste(userId),
       loadColdStartSeedTokens(userId),
+      loadUserRecommendationBehavior(userId, behaviorSince),
     ])
     const seedTokens: number[][] = []
     for (const id of seedPlaceIds) {
@@ -499,12 +564,29 @@ async function getPrStemColdStart(
       .execute()) as PlaceRow[]
     const rowById = new Map(rows.map((row) => [row.id, row]))
     const districtSet = new Set(taste.districts)
+    const hasOnboarding = !isTasteEmpty(taste)
+    const onboardingDecay = onboardingDecayFactor(taste, now)
+    const exploreThompson =
+      hasOnboarding && isThompsonExplorationActive(taste, behavior.totalEvents, now)
+    const rng = createSeededRng(`${userId}:${Math.floor(now.getTime() / 3_600_000)}`)
     const ranked: { row: PlaceRow; score: number; result: (typeof scored)[number] }[] = []
     for (const result of scored) {
       const row = rowById.get(result.id)
       if (!row) continue
       let score = result.score
       if (row.district && districtSet.has(row.district)) score += 0.15
+      if (hasOnboarding) {
+        score += onboardingPlaceBoost(taste, row, now) * onboardingDecay
+        if (exploreThompson) {
+          score +=
+            thompsonCategoryAdjustment(
+              taste,
+              row.category,
+              behavior.byCategory.get(row.category),
+              rng,
+            ) * onboardingDecay
+        }
+      }
       ranked.push({ row, score, result })
     }
     ranked.sort((a, b) => b.score - a.score || a.row.id.localeCompare(b.row.id))
@@ -664,23 +746,63 @@ export async function getRecommendedPlaces(
     if (prStemResult) return prStemResult
   }
 
+  const now = new Date()
+  const fallbackTaste = !affinity && actor.userId ? await getUserTaste(actor.userId) : null
+  const fallbackHasTaste = fallbackTaste !== null && !isTasteEmpty(fallbackTaste)
+  const fallbackBehavior =
+    fallbackHasTaste && actor.userId
+      ? await loadUserRecommendationBehavior(
+          actor.userId,
+          subDays(now, THOMPSON_EXPLORATION_MAX_DAYS),
+        )
+      : null
+  const fallbackDecay = fallbackTaste ? onboardingDecayFactor(fallbackTaste, now) : 1
+  const fallbackExplore =
+    fallbackTaste !== null &&
+    fallbackHasTaste &&
+    fallbackBehavior !== null &&
+    isThompsonExplorationActive(fallbackTaste, fallbackBehavior.totalEvents, now)
+  const fallbackRng =
+    actor.userId !== null
+      ? createSeededRng(`${actor.userId}:${Math.floor(now.getTime() / 3_600_000)}`)
+      : createSeededRng(`${actor.anonId}:${Math.floor(now.getTime() / 3_600_000)}`)
+
   const ids = await coldStartCandidates(limit * 3)
   const rows = await fetchRows(ids)
-  if (onboardingPrefs) {
-    const vibes = new Set(onboardingPrefs.vibes ?? [])
-    const prefPrice = onboardingPrefs.priceLevel ? Number(onboardingPrefs.priceLevel) : null
-    const prefDistrict = onboardingPrefs.district ?? null
-    rows.sort((a, b) => {
-      const score = (r: PlaceRow) =>
+  if (onboardingPrefs || fallbackHasTaste) {
+    const vibes = new Set([...(onboardingPrefs?.vibes ?? []), ...(fallbackTaste?.vibes ?? [])])
+    const prefPrice = onboardingPrefs?.priceLevel
+      ? Number(onboardingPrefs.priceLevel)
+      : (fallbackTaste?.priceLevel ?? null)
+    const prefDistrict = onboardingPrefs?.district ?? null
+    const prefDistricts = new Set(fallbackTaste?.districts ?? [])
+    const score = (r: PlaceRow) => {
+      let value =
         (vibes.has(r.category) ? 2 : 0) +
         (prefDistrict && r.district === prefDistrict ? 1.5 : 0) +
         (prefPrice && r.price_level === prefPrice ? 1 : 0)
-      return score(b) - score(a)
-    })
-    return {
-      items: rows.slice(0, limit).map(toPlaceDto),
-      strategy: "affinity",
-      seedCount: vibes.size,
+      if (r.district && prefDistricts.has(r.district)) value += 0.15
+      if (fallbackTaste && fallbackHasTaste) {
+        value += onboardingPlaceBoost(fallbackTaste, r, now) * fallbackDecay
+        if (fallbackExplore && fallbackBehavior) {
+          value +=
+            thompsonCategoryAdjustment(
+              fallbackTaste,
+              r.category,
+              fallbackBehavior.byCategory.get(r.category),
+              fallbackRng,
+            ) * fallbackDecay
+        }
+      }
+      return value
+    }
+    rows.sort((a, b) => score(b) - score(a))
+    if (onboardingPrefs) {
+      return {
+        items: rows.slice(0, limit).map(toPlaceDto),
+        strategy: "affinity",
+        seedCount: vibes.size,
+      }
     }
   }
   return {

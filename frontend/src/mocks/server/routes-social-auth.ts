@@ -4,14 +4,14 @@ import type { Post } from "@/features/social/types/post"
 import type { Page } from "@/types/api"
 import { CURRENT_USER } from "../fixtures/users"
 import { normalizeText } from "../text"
-import { updateTasteInputSchema } from "@/features/taste/types/taste.schema"
-import { normalizeTaste as normalizeMockTaste } from "@/features/taste/types/taste"
+import { onboardingCompleteInputSchema } from "@/features/onboarding/types/onboarding.schema"
 import { formatInitials } from "@/lib/format"
 import { MAX_PROFILE_NAME_LENGTH } from "@rendez/schema"
 import {
   POSTS_PAGE_SIZE,
   NOTIFICATIONS_PAGE_SIZE,
   db,
+  MOCK_ONBOARDING_STORAGE_KEY,
   mockPlaceMedia,
   nextUserId,
   findPlace,
@@ -198,27 +198,28 @@ export const socialAuthMockRoutes: Route[] = [
     },
   },
   {
-    method: "get",
-    pattern: /^\/me\/taste$/,
+    method: "post",
+    pattern: /^\/onboarding\/complete$/,
     handler: (config) => {
       if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
-      return { taste: normalizeMockTaste(db.me.taste) }
-    },
-  },
-  {
-    method: "put",
-    pattern: /^\/me\/taste$/,
-    handler: (config) => {
-      if (!db.authenticated) unauthorized(config, "Chưa đăng nhập")
-      const parsed = updateTasteInputSchema.safeParse(parseBody(config))
-      if (!parsed.success) badRequest(config, "Gu ăn uống không hợp lệ")
-      const taste = {
-        ...parsed.data,
-        updatedAt: new Date().toISOString(),
+      if (db.me.onboardingCompleted) {
+        conflict(config, "Thiết lập trải nghiệm đã được hoàn tất")
       }
-      db.me = { ...db.me, taste }
+      const parsed = onboardingCompleteInputSchema.safeParse(parseBody(config))
+      if (!parsed.success) {
+        badRequest(
+          config,
+          parsed.error.issues[0]?.message ?? "Dữ liệu thiết lập trải nghiệm không hợp lệ",
+        )
+      }
+      db.me = { ...db.me, onboardingCompleted: true }
       db.users[db.me.id] = { ...db.me }
-      return { taste }
+      try {
+        window.localStorage.setItem(MOCK_ONBOARDING_STORAGE_KEY, "true")
+      } catch {
+        return { ...db.me }
+      }
+      return { ...db.me }
     },
   },
   {
@@ -321,7 +322,7 @@ export const socialAuthMockRoutes: Route[] = [
         followedByMe: false,
         isMe: true,
         privateProfile: false,
-        taste: normalizeMockTaste(null),
+        onboardingCompleted: true,
       }
       db.users[id] = user
       db.accounts.push({ userId: id, email, password, verified: false })

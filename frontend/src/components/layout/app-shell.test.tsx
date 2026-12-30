@@ -1,15 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8"
-import { createMemoryRouter, RouterProvider } from "react-router"
+import { createMemoryRouter, RouterProvider, useLocation } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ThemeProvider } from "@/app/providers/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppShell } from "./app-shell"
 
-const testState = vi.hoisted((): { role: "admin" | "moderator" | "user" | null } => ({
-  role: "user",
-}))
+const testState = vi.hoisted(
+  (): { role: "admin" | "moderator" | "user" | null; onboardingCompleted: boolean } => ({
+    role: "user",
+    onboardingCompleted: true,
+  }),
+)
 
 vi.mock("@/features/profile/hooks/use-me", () => ({
   useMe: () => ({
@@ -23,6 +26,7 @@ vi.mock("@/features/profile/hooks/use-me", () => ({
           location: "Đà Nẵng",
           joinedAt: "2026-10-01T00:00:00Z",
           privateProfile: false,
+          onboardingCompleted: testState.onboardingCompleted,
           followersCount: 0,
           followingCount: 0,
           postCount: 0,
@@ -59,6 +63,11 @@ vi.mock("@/hooks/use-user-location", () => ({
   useMobileGpsAutoSync: () => undefined,
 }))
 
+function LocationProbe() {
+  const location = useLocation()
+  return <div>{location.pathname + location.search}</div>
+}
+
 function renderShell(initialPath = "/discover") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const router = createMemoryRouter(
@@ -66,6 +75,10 @@ function renderShell(initialPath = "/discover") {
       {
         path: "/admin",
         element: <div>Trang quản trị</div>,
+      },
+      {
+        path: "/onboarding",
+        element: <LocationProbe />,
       },
       {
         element: (
@@ -93,6 +106,7 @@ function renderShell(initialPath = "/discover") {
 describe("AppShell role isolation", () => {
   beforeEach(() => {
     testState.role = "user"
+    testState.onboardingCompleted = true
   })
 
   it("chuyển hướng tài khoản admin sang /admin thay vì mở giao diện người dùng", () => {
@@ -122,6 +136,23 @@ describe("AppShell role isolation", () => {
 
   it("khách chưa đăng nhập vẫn xem được giao diện khám phá", () => {
     testState.role = null
+    renderShell("/discover")
+
+    expect(screen.getByText("Nội dung khám phá")).toBeInTheDocument()
+  })
+
+  it("người dùng chưa hoàn tất onboarding bị buộc sang /onboarding kèm next path", () => {
+    testState.role = "user"
+    testState.onboardingCompleted = false
+    renderShell("/discover?sort=rating")
+
+    expect(screen.queryByText("Nội dung khám phá")).not.toBeInTheDocument()
+    expect(screen.getByText("/onboarding?next=%2Fdiscover%3Fsort%3Drating")).toBeInTheDocument()
+  })
+
+  it("người dùng đã hoàn tất onboarding xem bình thường", () => {
+    testState.role = "user"
+    testState.onboardingCompleted = true
     renderShell("/discover")
 
     expect(screen.getByText("Nội dung khám phá")).toBeInTheDocument()

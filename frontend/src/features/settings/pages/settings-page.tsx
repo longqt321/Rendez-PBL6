@@ -25,7 +25,6 @@ import { ChangePasswordCard } from "@/features/settings/components/change-passwo
 import { DeleteAccountCard } from "@/features/settings/components/delete-account-card"
 import { NotificationPrefsCard } from "@/features/settings/components/notification-prefs-card"
 import { ProfileImagesField } from "@/features/settings/components/profile-images-field"
-import { TasteProfileCard } from "@/features/settings/components/taste-profile-card"
 import {
   MAX_PROFILE_BIO_LENGTH,
   MAX_PROFILE_LOCATION_LENGTH,
@@ -162,8 +161,6 @@ export function SettingsPage() {
         <SurfaceCard>
           <ProfileImagesField profile={me} />
         </SurfaceCard>
-
-        <TasteProfileCard key={me.taste?.updatedAt ?? "initial"} taste={me.taste} />
 
         <SurfaceCard>
           <FieldSet>

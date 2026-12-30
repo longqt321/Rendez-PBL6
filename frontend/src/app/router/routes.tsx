@@ -59,6 +59,22 @@ export const routes: RouteObject[] = [
   },
 
   {
+    path: "/onboarding",
+    element: (
+      <RequireAuth>
+        <Outlet />
+      </RequireAuth>
+    ),
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        index: true,
+        ...lazyPage(() => import("@/features/onboarding/pages/onboarding-page"), "OnboardingPage"),
+      },
+    ],
+  },
+
+  {
     path: "/admin",
     element: (
       <RequireRole roles={["admin", "moderator"]}>
@@ -178,14 +194,6 @@ export const routes: RouteObject[] = [
             ...lazyPage(() => import("@/features/settings/pages/settings-page"), "SettingsPage"),
           },
         ],
-      },
-      {
-        path: "/terms",
-        ...lazyPage(() => import("@/features/static/pages/terms-page"), "TermsPage"),
-      },
-      {
-        path: "/privacy",
-        ...lazyPage(() => import("@/features/static/pages/privacy-page"), "PrivacyPage"),
       },
       {
         path: "*",

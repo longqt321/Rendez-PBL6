@@ -3,8 +3,8 @@ import { Hono } from "hono"
 import { z } from "zod"
 import { isAPIError } from "better-auth/api"
 import {
+  onboardingCompleteInputSchema,
   updateMeInputSchema,
-  updateTasteInputSchema,
   validateProfileImageUrl,
   type ProfileMediaFolder,
 } from "@rendez/schema"
@@ -19,7 +19,7 @@ import { clientIp, rateLimit } from "../lib/rate-limit"
 import { findProfileById } from "../lib/users"
 import { requireAuth } from "../lib/session"
 import { noStore } from "../lib/http-cache"
-import { buildTastePrefsRecord, getUserTaste, tasteToJson } from "../lib/taste-profile"
+import { buildTastePrefsRecord, tasteToJson } from "../lib/taste-profile"
 
 const handleSchema = z
   .string()
@@ -146,33 +146,49 @@ export function createAuthRouter() {
     return noStore(c, await buildProfile(c.get("userId"), c.get("userId")))
   })
 
-  router.get("/me/taste", requireAuth, async (c) => {
-    const taste = await getUserTaste(c.get("userId"))
-    return noStore(c, { taste })
+  router.get("/onboarding/status", requireAuth, async (c) => {
+    const user = await prisma.user.findUnique({
+      where: { id: c.get("userId") },
+      select: { onboardingCompletedAt: true },
+    })
+    return noStore(c, { onboardingCompleted: user?.onboardingCompletedAt != null })
   })
 
-  router.put(
-    "/me/taste",
+  router.post(
+    "/onboarding/complete",
     requireAuth,
-    rateLimit({ scope: "me-taste", limit: 30, windowSeconds: 60, byUser: true }),
+    rateLimit({ scope: "onboarding-complete", limit: 10, windowSeconds: 60, byUser: true }),
     async (c) => {
       const raw = await c.req.json<unknown>().catch(() => null)
-      const parsed = updateTasteInputSchema.safeParse(raw)
+      const parsed = onboardingCompleteInputSchema.safeParse(raw)
       if (!parsed.success) {
-        throw new ApiError(400, parsed.error.issues[0]?.message ?? "Dữ liệu gu không hợp lệ")
+        throw new ApiError(
+          400,
+          parsed.error.issues[0]?.message ?? "Dữ liệu onboarding không hợp lệ",
+        )
       }
       const userId = c.get("userId")
       const taste = buildTastePrefsRecord({
-        vibes: parsed.data.vibes ?? [],
-        priceLevel: parsed.data.priceLevel ?? null,
-        districts: parsed.data.districts ?? [],
+        vibes: parsed.data.vibes,
+        priceLevel: parsed.data.priceLevel,
+        districts: parsed.data.districts,
+        needs: parsed.data.needs,
+        timeSlots: parsed.data.timeSlots,
+        amenities: parsed.data.amenities,
+        companions: parsed.data.companions,
         updatedAt: new Date().toISOString(),
       })
-      await prisma.user.update({
-        where: { id: userId },
-        data: { tastePrefs: tasteToJson(taste) },
+      const updated = await prisma.user.updateMany({
+        where: { id: userId, onboardingCompletedAt: null },
+        data: {
+          tastePrefs: tasteToJson(taste),
+          onboardingCompletedAt: new Date(),
+        },
       })
-      return noStore(c, { taste })
+      if (updated.count === 0) {
+        throw new ApiError(409, "Bạn đã hoàn thành onboarding")
+      }
+      return noStore(c, { onboardingCompleted: true })
     },
   )
 

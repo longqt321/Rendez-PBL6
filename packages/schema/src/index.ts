@@ -20,15 +20,33 @@ export type {
   ReviewTier,
   ReviewTierSummary,
 } from "./types/review";
-export type { TasteProfile, TasteVibe, TastePriceLevel } from "./types/taste";
+export type {
+  TasteProfile,
+  TasteVibe,
+  TastePriceLevel,
+  OnboardingNeed,
+  OnboardingTimeSlot,
+  OnboardingAmenity,
+  OnboardingCompanion,
+} from "./types/taste";
 export {
   TASTE_VIBES,
+  ONBOARDING_NEEDS,
+  ONBOARDING_TIME_SLOTS,
+  ONBOARDING_AMENITIES,
+  ONBOARDING_COMPANIONS,
   tasteVibeSchema,
+  onboardingNeedSchema,
+  onboardingTimeSlotSchema,
+  onboardingAmenitySchema,
+  onboardingCompanionSchema,
   tastePriceLevelSchema,
   tasteDistrictSchema,
   tasteProfileSchema,
   updateTasteInputSchema,
+  onboardingCompleteInputSchema,
   type UpdateTasteInput,
+  type OnboardingCompleteInput,
 } from "./taste.schema";
 export type {
   UserProfile,

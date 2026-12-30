@@ -14,7 +14,12 @@ import {
 } from "./pr-stem-runtime"
 import { getDaypartBoost, haversineKm } from "./recommendations-ranking"
 import { toRoomDtoAsync, type RoomWithRelations } from "./rooms"
-import { normalizeTasteProfile } from "./taste-profile"
+import {
+  isTasteEmpty,
+  normalizeTasteProfile,
+  onboardingDecayFactor,
+  onboardingPlaceBoost,
+} from "./taste-profile"
 import type { PlaceScoreResult, UserVector } from "./ai/pr-stem"
 
 export interface RoomMeetingPoint {
@@ -217,6 +222,13 @@ function buildDistribution(pref: MemberPrefSummary, taste: TasteProfile): Map<st
   for (const vibe of taste.vibes) {
     weights.set(vibe, (weights.get(vibe) ?? 0) + 1)
   }
+  const addSignal = (key: string) => {
+    weights.set(key, (weights.get(key) ?? 0) + 0.5)
+  }
+  for (const need of taste.needs) addSignal(`need:${need}`)
+  for (const companion of taste.companions) addSignal(`companion:${companion}`)
+  for (const slot of taste.timeSlots) addSignal(`time:${slot}`)
+  for (const amenity of taste.amenities) addSignal(`amenity:${amenity}`)
   const total = [...weights.values()].reduce((sum, value) => sum + value, 0)
   if (total <= 0) return new Map()
   const normalized = new Map<string, number>()
@@ -395,11 +407,7 @@ export async function getRoomRecommendations(
           if (place && place.tokens.length > 0) seedTokens.push([...place.tokens])
         }
       }
-      const hasTasteSignal =
-        taste.vibes.length > 0 ||
-        taste.priceLevel !== null ||
-        taste.districts.length > 0 ||
-        seedIds.length > 0
+      const hasTasteSignal = !isTasteEmpty(taste) || seedIds.length > 0
       const hasCriteriaSignal = hasAnyCriteria(pref)
       const vector =
         runtime && (hasTasteSignal || seedTokens.length > 0)
@@ -537,6 +545,10 @@ export async function getRoomRecommendations(
         score = criteria
       }
       if (score === null) continue
+      score = clamp01(
+        score +
+          onboardingPlaceBoost(signal.taste, row, now) * onboardingDecayFactor(signal.taste, now),
+      )
       if (aiScore !== null && aiScore >= 0.5) hasPersonalMatch = true
       if (!topReasonSource && aiResult) topReasonSource = aiResult
       memberScores.push(score)

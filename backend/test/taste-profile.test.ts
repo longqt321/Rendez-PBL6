@@ -8,6 +8,16 @@ let getRecommendedPlaces: typeof import("../src/lib/recommendations").getRecomme
 
 const suffix = Math.random().toString(36).slice(2, 8)
 
+const onboardingPayload = {
+  vibes: ["cafe", "restaurant", "bar"],
+  priceLevel: 2 as const,
+  districts: ["Hải Châu"],
+  needs: ["work_study", "friends"],
+  timeSlots: ["morning", "evening"],
+  amenities: ["wifi", "quiet"],
+  companions: ["solo", "close_friends"],
+}
+
 beforeAll(async () => {
   const url = await startTestDb()
   process.env.DATABASE_URL = url
@@ -52,105 +62,49 @@ describe("Taste profile API", () => {
     userId = user.id
   })
 
-  test("GET /me/taste cần đăng nhập", async () => {
-    const res = await call("/api/v1/me/taste")
-    expect(res.status).toBe(401)
+  test("GET/PUT /me/taste đã bị ẩn (404)", async () => {
+    const get = await call("/api/v1/me/taste", { cookie })
+    expect(get.status).toBe(404)
+
+    const put = await call("/api/v1/me/taste", {
+      method: "PUT",
+      cookie,
+      body: JSON.stringify({ vibes: ["cafe"], priceLevel: 1, districts: [] }),
+    })
+    expect(put.status).toBe(404)
   })
 
-  test("GET /me/taste mặc định rỗng và GET /me có taste", async () => {
-    const res = await call("/api/v1/me/taste", { cookie })
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as { taste: Record<string, unknown> }
-    expect(body.taste).toEqual({ vibes: [], priceLevel: null, districts: [], updatedAt: null })
-
-    const me = await call("/api/v1/me", { cookie })
-    expect(me.status).toBe(200)
-    const meBody = (await me.json()) as { taste: Record<string, unknown> }
-    expect(meBody.taste).toEqual(body.taste)
-  })
-
-  test("PUT /me/taste validate dữ liệu sai", async () => {
-    const badVibe = await call("/api/v1/me/taste", {
-      method: "PUT",
+  test("POST /onboarding/complete ghi đầy đủ và /me ẩn taste", async () => {
+    const res = await call("/api/v1/onboarding/complete", {
+      method: "POST",
       cookie,
-      body: JSON.stringify({ vibes: ["khong_co"] }),
-    })
-    expect(badVibe.status).toBe(400)
-
-    const badDistrict = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({ districts: ["Quận 1"] }),
-    })
-    expect(badDistrict.status).toBe(400)
-
-    const dupVibes = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({ vibes: ["cafe", "cafe"] }),
-    })
-    expect(dupVibes.status).toBe(400)
-
-    const tooManyDistricts = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({
-        districts: [
-          "Hải Châu",
-          "Hòa Cường",
-          "Thanh Khê",
-          "An Khê",
-          "An Hải",
-          "Sơn Trà",
-          "Ngũ Hành Sơn",
-        ],
-      }),
-    })
-    expect(tooManyDistricts.status).toBe(400)
-
-    const extraField = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({ vibes: ["cafe"], foo: true }),
-    })
-    expect(extraField.status).toBe(400)
-  })
-
-  test("PUT /me/taste ghi đầy đủ, persistence và /me phản ánh", async () => {
-    const res = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({
-        vibes: ["cafe", "restaurant"],
-        priceLevel: 2,
-        districts: ["Hải Châu"],
-      }),
+      body: JSON.stringify(onboardingPayload),
     })
     expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      taste: {
-        vibes: string[]
-        priceLevel: number | null
-        districts: string[]
-        updatedAt: string | null
-      }
-    }
-    expect(body.taste.vibes).toEqual(["cafe", "restaurant"])
-    expect(body.taste.priceLevel).toBe(2)
-    expect(body.taste.districts).toEqual(["Hải Châu"])
-    expect(typeof body.taste.updatedAt).toBe("string")
+    const body = await res.json()
+    expect(body).toEqual({ onboardingCompleted: true })
+    expect("taste" in (body as Record<string, unknown>)).toBe(false)
 
     const stored = await prisma.user.findUnique({
       where: { id: userId },
-      select: { tastePrefs: true },
+      select: { tastePrefs: true, onboardingCompletedAt: true },
     })
-    expect(stored?.tastePrefs).toMatchObject({ vibes: ["cafe", "restaurant"], priceLevel: 2 })
+    expect(stored?.onboardingCompletedAt).not.toBeNull()
+    expect(stored?.tastePrefs).toMatchObject({
+      vibes: onboardingPayload.vibes,
+      priceLevel: 2,
+      districts: ["Hải Châu"],
+      needs: onboardingPayload.needs,
+      timeSlots: onboardingPayload.timeSlots,
+      amenities: onboardingPayload.amenities,
+      companions: onboardingPayload.companions,
+    })
 
-    const get = await call("/api/v1/me/taste", { cookie })
-    expect(await get.json()).toEqual(body)
-
-    const me = (await (await call("/api/v1/me", { cookie })).json()) as { taste: unknown }
-    expect(me.taste).toEqual(body.taste)
+    const me = await call("/api/v1/me", { cookie })
+    expect(me.status).toBe(200)
+    const meBody = (await me.json()) as Record<string, unknown>
+    expect(meBody.onboardingCompleted).toBe(true)
+    expect("taste" in meBody).toBe(false)
 
     const patched = await call("/api/v1/me", {
       method: "PATCH",
@@ -158,33 +112,12 @@ describe("Taste profile API", () => {
       body: JSON.stringify({ name: "Gu Ngon", bio: "", location: "", privateProfile: false }),
     })
     expect(patched.status).toBe(200)
-    const patchedBody = (await patched.json()) as { taste: unknown }
-    expect(patchedBody.taste).toEqual(body.taste)
-  })
-
-  test("PUT /me/taste body là full state, thiếu field -> reset", async () => {
-    const res = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({}),
-    })
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      taste: { vibes: string[]; priceLevel: null; districts: string[] }
-    }
-    expect(body.taste.vibes).toEqual([])
-    expect(body.taste.priceLevel).toBeNull()
-    expect(body.taste.districts).toEqual([])
+    const patchedBody = (await patched.json()) as Record<string, unknown>
+    expect(patchedBody.onboardingCompleted).toBe(true)
+    expect("taste" in patchedBody).toBe(false)
   })
 
   test("Cold-start dùng PR-STEM khi có taste", async () => {
-    const put = await call("/api/v1/me/taste", {
-      method: "PUT",
-      cookie,
-      body: JSON.stringify({ vibes: ["cafe"], priceLevel: 1, districts: ["Hải Châu"] }),
-    })
-    expect(put.status).toBe(200)
-
     const res = await getRecommendedPlaces({ userId, anonId: null }, 5)
     expect(res.strategy).toBe("cold-start")
     expect(res.items.length).toBeGreaterThan(0)
@@ -196,7 +129,85 @@ describe("Taste profile API", () => {
       expect(item.explain?.factors.length).toBeLessThanOrEqual(3)
       const totalPct = item.explain?.factors.reduce((sum, factor) => sum + factor.pct, 0)
       expect(totalPct).toBe(100)
+      expect("taste" in item).toBe(false)
     }
+  })
+})
+
+describe("Hybrid onboarding signals", () => {
+  test("onboardingPlaceBoost deterministic, capped và phản ánh nhu cầu/tiện ích/giờ mở", async () => {
+    const helpers = await import("../src/lib/taste-profile")
+    const now = new Date("2026-12-30T03:00:00.000Z")
+    const taste = helpers.buildTastePrefsRecord({
+      vibes: ["cafe"],
+      priceLevel: 2,
+      districts: [],
+      needs: ["work_study"],
+      timeSlots: ["morning"],
+      amenities: ["wifi", "quiet"],
+      companions: ["solo"],
+      updatedAt: now.toISOString(),
+    })
+    const matchedPlace = {
+      category: "cafe",
+      name: "Quiet Work Cafe",
+      tags: ["wifi", "yên tĩnh"],
+      description: "Không gian yên tĩnh để làm việc",
+      opening_hours: "07:00-22:00",
+    }
+    const unmatchedPlace = {
+      category: "bar",
+      name: "Late Bar",
+      tags: ["ồn ào"],
+      description: "Nhạc mạnh",
+      opening_hours: "20:00-23:00",
+    }
+    const matched = helpers.onboardingPlaceBoost(taste, matchedPlace, now)
+    const unmatched = helpers.onboardingPlaceBoost(taste, unmatchedPlace, now)
+    expect(matched).toBeGreaterThan(0)
+    expect(matched).toBeLessThanOrEqual(helpers.MAX_ONBOARDING_BOOST)
+    expect(matched).toBeGreaterThan(unmatched)
+    expect(helpers.onboardingPlaceBoost(taste, matchedPlace, now)).toBe(matched)
+
+    const older = { ...taste, updatedAt: "2026-10-01T00:00:00.000Z" }
+    expect(helpers.onboardingDecayFactor(older, now)).toBeLessThan(
+      helpers.onboardingDecayFactor(taste, now),
+    )
+  })
+
+  test("Thompson Beta ổn định theo seed, nằm trong [0,1], alpha cao hơn với vibe đã chọn", async () => {
+    const helpers = await import("../src/lib/taste-profile")
+    const taste = helpers.buildTastePrefsRecord({
+      vibes: ["cafe"],
+      priceLevel: 1,
+      districts: [],
+      needs: ["work_study"],
+      timeSlots: ["morning"],
+      amenities: [],
+      companions: ["solo"],
+      updatedAt: "2026-12-30T00:00:00.000Z",
+    })
+    expect(helpers.thompsonCategoryAlpha(taste, "cafe")).toBeGreaterThan(
+      helpers.thompsonCategoryAlpha(taste, "bar"),
+    )
+    const sampleA = helpers.sampleCategoryThompson(
+      taste,
+      "cafe",
+      { positive: 2, negative: 1 },
+      helpers.createSeededRng("seed-1"),
+    )
+    const sampleB = helpers.sampleCategoryThompson(
+      taste,
+      "cafe",
+      { positive: 2, negative: 1 },
+      helpers.createSeededRng("seed-1"),
+    )
+    expect(sampleA).toBe(sampleB)
+    expect(sampleA).toBeGreaterThanOrEqual(0)
+    expect(sampleA).toBeLessThanOrEqual(1)
+    expect(
+      helpers.isThompsonExplorationActive(taste, helpers.THOMPSON_EXPLORATION_MAX_EVENTS),
+    ).toBe(false)
   })
 })
 
@@ -264,11 +275,20 @@ describe("GCE room recommendations", () => {
   })
 
   test("Có tín hiệu taste + criteria -> groupScore, satisfactionByMember, reasons", async () => {
-    await call("/api/v1/me/taste", {
-      method: "PUT",
+    const onboarding = await call("/api/v1/onboarding/complete", {
+      method: "POST",
       cookie: ownerCookie,
-      body: JSON.stringify({ vibes: ["cafe"], priceLevel: 1, districts: [] }),
+      body: JSON.stringify({
+        vibes: ["cafe", "restaurant", "bakery"],
+        priceLevel: 1,
+        districts: [],
+        needs: ["work_study"],
+        timeSlots: ["morning"],
+        amenities: ["quiet", "wifi"],
+        companions: ["solo"],
+      }),
     })
+    expect(onboarding.status).toBe(200)
     const proposal = await call(`/api/v1/rooms/${roomCode}/proposals`, {
       method: "POST",
       cookie: guestCookie,
@@ -319,9 +339,67 @@ describe("GCE room recommendations", () => {
     ).toBe(true)
   })
 
+  test("Tín hiệu onboarding mới (needs/timeSlots/amenities/companions) vào satisfaction", async () => {
+    const owner = await prisma.user.findFirst({ where: { handle: `gce_owner_${suffix}` } })
+    expect(owner).not.toBeNull()
+    await prisma.user.update({
+      where: { id: owner!.id },
+      data: {
+        tastePrefs: {
+          vibes: [],
+          priceLevel: null,
+          districts: [],
+          needs: ["late_night"],
+          timeSlots: ["late_night"],
+          amenities: ["late_open"],
+          companions: ["close_friends"],
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    })
+    await prisma.roomMember.deleteMany({ where: { userId: owner!.id } })
+    const createRes = await call("/api/v1/rooms", {
+      method: "POST",
+      cookie: ownerCookie,
+      body: JSON.stringify({ name: "Phòng Onboarding Mới" }),
+    })
+    expect(createRes.status).toBe(201)
+    const code2 = ((await createRes.json()) as { code: string }).code
+    const joinRes = await call(`/api/v1/rooms/${code2}/join`, {
+      method: "POST",
+      body: JSON.stringify({ displayName: "Khách Mới" }),
+    })
+    expect(joinRes.status).toBe(200)
+    const res = await call(`/api/v1/rooms/${code2}/recommendations`, { cookie: ownerCookie })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      items: Array<{ satisfactionByMember: unknown[]; minSatisfaction: number }>
+      groupInsight: { signalCount: number; strategy: string; consensus: number }
+    }
+    expect(body.groupInsight.signalCount).toBe(1)
+    expect(["aligned", "balanced", "conflict"]).toContain(body.groupInsight.strategy)
+    expect(body.items.length).toBeGreaterThan(0)
+    expect(body.items.some((item) => item.satisfactionByMember.length > 0)).toBe(true)
+  })
+
   test("Gu xung đột -> strategy conflict và consensus thấp", async () => {
     const owner = await prisma.user.findFirst({ where: { handle: `gce_owner_${suffix}` } })
     if (owner) await prisma.roomMember.deleteMany({ where: { userId: owner.id } })
+    await prisma.user.update({
+      where: { id: owner!.id },
+      data: {
+        tastePrefs: {
+          vibes: ["cafe"],
+          priceLevel: 1,
+          districts: [],
+          needs: ["work_study"],
+          timeSlots: ["morning"],
+          amenities: ["quiet"],
+          companions: ["solo"],
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    })
     const createRes = await call("/api/v1/rooms", {
       method: "POST",
       cookie: ownerCookie,

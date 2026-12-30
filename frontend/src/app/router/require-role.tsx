@@ -43,6 +43,11 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />
   }
 
+  if (me.onboardingCompleted === false) {
+    const next = `${location.pathname}${location.search}`
+    return <Navigate to={`/onboarding?next=${encodeURIComponent(next)}`} replace />
+  }
+
   if (!me.role || !roles.includes(me.role)) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20">

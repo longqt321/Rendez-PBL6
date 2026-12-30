@@ -22,8 +22,6 @@ const PAGE_TITLES: [RegExp, string][] = [
   [/^\/saved$/, "Đã lưu"],
   [/^\/profile$/, "Trang cá nhân"],
   [/^\/settings$/, "Cài đặt"],
-  [/^\/terms$/, "Điều khoản sử dụng"],
-  [/^\/privacy$/, "Chính sách bảo mật"],
   [/^.*$/, "Không tìm thấy trang"],
 ]
 
@@ -63,6 +61,11 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
   useNotificationStream()
 
   const showFooter = location.pathname !== "/map"
+
+  if (me?.onboardingCompleted === false) {
+    const next = `${location.pathname}${location.search}`
+    return <Navigate to={`/onboarding?next=${encodeURIComponent(next)}`} replace />
+  }
 
   const previewParam = new URLSearchParams(location.search).get("preview") === "1"
   const isStaff = me?.role === "admin" || me?.role === "moderator"

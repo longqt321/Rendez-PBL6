@@ -6,7 +6,6 @@ import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { LoginPage } from "./login-page"
 import { RegisterPage } from "./register-page"
-import { TermsPage } from "@/features/static/pages/terms-page"
 
 const registerMutate = vi.fn()
 const loginMutate = vi.fn()
@@ -82,11 +81,26 @@ describe("Terms visibility and registration enforcement", () => {
     expect(screen.queryByText(/Điều khoản sử dụng/u)).not.toBeInTheDocument()
   })
 
-  it("trang /terms đầy đủ nội dung và không trỏ tới trang Giới thiệu đã xóa", () => {
-    renderWithProviders(<TermsPage />, "/terms")
+  it("mở Chính sách bảo mật trong dialog ngay tại form đăng ký mà không làm mất dữ liệu đã nhập", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<RegisterPage />, "/register")
 
-    expect(screen.getByText(/1\. Điều kiện sử dụng & Chấp nhận điều khoản/u)).toBeInTheDocument()
-    expect(screen.getByText(/6\. Kiểm duyệt vi phạm & Xoá tài khoản/u)).toBeInTheDocument()
-    expect(screen.queryByText(/trang Giới thiệu/u)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText("Tên hiển thị"), "Minh Anh")
+    await user.type(screen.getByLabelText("Email"), "minhanh@rendez.local")
+    await user.type(screen.getByLabelText("Mật khẩu"), "password123")
+    await user.type(screen.getByLabelText("Nhập lại mật khẩu"), "password123")
+
+    await user.click(screen.getByRole("button", { name: "Chính sách bảo mật" }))
+    expect(screen.getByText(/Chính sách bảo mật Rendez/u)).toBeInTheDocument()
+    expect(screen.getByText(/1\. Loại dữ liệu cá nhân được thu thập/u)).toBeInTheDocument()
+
+    await user.click(screen.getByRole("tab", { name: "Điều khoản sử dụng" }))
+    expect(screen.getByText(/1\. Chấp nhận điều khoản và điều kiện tài khoản/u)).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Đóng" }))
+    expect(screen.getByLabelText("Tên hiển thị")).toHaveValue("Minh Anh")
+    expect(screen.getByLabelText("Email")).toHaveValue("minhanh@rendez.local")
+    expect(screen.getByLabelText("Mật khẩu")).toHaveValue("password123")
+    expect(screen.getByLabelText("Nhập lại mật khẩu")).toHaveValue("password123")
   })
 })
